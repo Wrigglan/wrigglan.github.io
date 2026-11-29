@@ -1,0 +1,451 @@
+import { CARS, GROUPS, STEP_MS, STYLES, carById, defaultEnabled } from "./spec.js";
+import { analyze, mp3SampleRate } from "./audio.js";
+import { generateShow, rulesFor } from "./show.js";
+import { auditShow, encodeFseq, formatTimedelta } from "./fseq.js";
+import { TESLA_RATE, classifyAudio, encodeWav16, wavSampleRate } from "./wav.js";
+import { guideDocument, guidePlain } from "./guide.js";
+import { drawPreview, drawTimeline } from "./preview.js";
+
+const $ = (id) => document.getElementById(id);
+const modelsEl = $("models");
+const stylesEl = $("styles");
+const togglesEl = $("toggles");
+const blurbEl = $("blurb");
+const drop = $("drop");
+const fileInput = $("file");
+const playBtn = $("play");
+const audio = $("audio");
+const view = $("view");
+const time = $("time");
+const validatorEl = $("validator");
+const downloadBtn = $("download");
+const statusEl = $("status");
+const fileStatus = $("file-status");
+const seedInput = $("seed");
+
+let modelId = localStorage.getItem("skirnir.model") || "modely-juniper";
+if (!CARS.some((c) => c.id === modelId)) modelId = "modely-juniper";
+let styleId = localStorage.getItem("skirnir.style") || "party";
+if (!STYLES[styleId]) styleId = "party";
+let closuresOn = false;
+
+let sourceFile = null;
+let sourceBytes = null;
+let sourceKind = null;
+let decodedRate = 44100;
+let fileRate = null;
+let channels = null;
+let analysis = null;
+let show = null;
+let fseq = null;
+let audit = null;
+let playUrl = null;
+let frame = 0;
+let timer = 0;
+
+const vctx = view.getContext("2d");
+const tctx = time.getContext("2d");
+
+function car() { return carById(modelId); }
+function seed() { return (Number(seedInput.value) || 1) >>> 0; }
+function audioName() {
+  if (sourceKind === "mp3") return "lightshow.mp3";
+  return "lightshow.wav";
+}
+
+function setStatus(text) { statusEl.textContent = text || ""; }
+
+function renderModels() {
+  modelsEl.replaceChildren();
+  for (const c of CARS) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = c.name;
+    b.classList.toggle("on", c.id === modelId);
+    b.onclick = () => {
+      modelId = c.id;
+      localStorage.setItem("skirnir.model", modelId);
+      renderModels();
+      renderToggles();
+      renderGuide();
+      schedule();
+    };
+    modelsEl.appendChild(b);
+  }
+  blurbEl.textContent = car().blurb;
+}
+
+function renderStyles() {
+  stylesEl.replaceChildren();
+  for (const s of Object.values(STYLES)) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = s.name;
+    b.classList.toggle("on", s.id === styleId);
+    b.onclick = () => {
+      styleId = s.id;
+      localStorage.setItem("skirnir.style", styleId);
+      renderStyles();
+      schedule();
+    };
+    stylesEl.appendChild(b);
+  }
+}
+
+function renderToggles() {
+  const previous = new Map();
+  togglesEl.querySelectorAll("[data-control]").forEach((el) => previous.set(el.dataset.control, el.checked));
+  const fresh = previous.size === 0;
+  togglesEl.replaceChildren();
+  const defaults = defaultEnabled(car());
+  for (const group of GROUPS) {
+    const controls = car().controls.filter((c) => c.group === group.id);
+    if (!controls.length) continue;
+    const wrap = document.createElement("div");
+    wrap.className = "group";
+    const h = document.createElement("h3");
+    h.textContent = group.title;
+    wrap.appendChild(h);
+    if (group.id === "closure") {
+      const master = document.createElement("label");
+      master.className = "master";
+      const box = document.createElement("input");
+      box.type = "checkbox";
+      box.checked = closuresOn;
+      box.onchange = () => {
+        closuresOn = box.checked;
+        togglesEl.querySelectorAll("[data-closure]").forEach((el) => { el.disabled = !closuresOn; });
+        schedule();
+      };
+      const text = document.createElement("span");
+      text.innerHTML = "<b>Tillåt rörelser</b><br><small>Av som standard. Kryssa sedan i varje del du vill att bilen ska röra. Stå inte nära.</small>";
+      master.append(box, text);
+      wrap.appendChild(master);
+    }
+    for (const control of controls) {
+      const label = document.createElement("label");
+      label.className = "toggle";
+      const box = document.createElement("input");
+      box.type = "checkbox";
+      box.dataset.control = control.id;
+      if (control.kind === "closure") box.dataset.closure = "1";
+      const checked = fresh ? control.defaultOn : previous.get(control.id) ?? control.defaultOn;
+      box.checked = control.kind === "closure" ? (closuresOn && checked) : checked;
+      if (control.kind === "closure" && !closuresOn) {
+        box.checked = false;
+        box.disabled = true;
+      }
+      box.onchange = () => schedule();
+      const text = document.createElement("span");
+      text.textContent = control.label;
+      if (control.hint) {
+        const small = document.createElement("small");
+        small.textContent = control.hint;
+        text.appendChild(small);
+      }
+      label.append(box, text);
+      wrap.appendChild(label);
+    }
+    togglesEl.appendChild(wrap);
+  }
+}
+
+function enabledSet() {
+  const on = new Set();
+  togglesEl.querySelectorAll("[data-control]").forEach((el) => {
+    if (el.checked && !el.disabled) on.add(el.dataset.control);
+  });
+  return on;
+}
+
+function renderGuide() {
+  const name = sourceFile ? audioName() : "lightshow.mp3 eller lightshow.wav";
+  const doc = guideDocument({ audioName: name, modelName: car().name });
+  const root = $("guide-body");
+  root.replaceChildren();
+  for (const step of doc.steps) {
+    const sec = document.createElement("article");
+    sec.className = "step";
+    sec.id = step.id;
+    const num = document.createElement("div");
+    num.className = "num";
+    num.textContent = step.n;
+    const body = document.createElement("div");
+    const h = document.createElement("h3");
+    h.textContent = step.title;
+    const lead = document.createElement("p");
+    lead.className = "lead";
+    lead.textContent = step.lead;
+    const ol = document.createElement("ol");
+    for (const block of step.blocks) {
+      const li = document.createElement("li");
+      li.textContent = block;
+      ol.appendChild(li);
+    }
+    body.append(h, lead, ol);
+    sec.append(num, body);
+    root.appendChild(sec);
+  }
+}
+
+function fit() {
+  const d = window.devicePixelRatio || 1;
+  for (const canvas of [view, time]) {
+    const r = canvas.getBoundingClientRect();
+    canvas.width = Math.max(10, Math.round(r.width * d));
+    canvas.height = Math.max(10, Math.round(r.height * d));
+  }
+}
+
+function paint() {
+  drawPreview(vctx, view.width, view.height, car(), show, frame);
+  drawTimeline(tctx, time.width, time.height, analysis && analysis.env, frame, show ? show.frames : 0);
+}
+
+function clock(t) {
+  if (!Number.isFinite(t)) t = 0;
+  const s = Math.floor(t % 60);
+  const m = Math.floor(t / 60);
+  return `${m}:${String(s).padStart(2, "0")}`;
+}
+
+function frameAt(seconds) {
+  if (!show) return 0;
+  return Math.max(0, Math.min(show.frames - 1, Math.floor(seconds * 1000 / STEP_MS)));
+}
+
+function loop() {
+  if (audio && !audio.paused) {
+    frame = frameAt(audio.currentTime);
+    $("clock").textContent = `${clock(audio.currentTime)} / ${clock(audio.duration || 0)}`;
+    paint();
+  }
+  requestAnimationFrame(loop);
+}
+
+function showAudit() {
+  validatorEl.classList.remove("ok", "bad");
+  const bits = [];
+  const h = document.createElement("h2");
+  h.textContent = "Kontroll";
+  bits.push(h);
+  if (!audit) {
+    const p = document.createElement("p");
+    p.className = "note";
+    p.textContent = "Samma krav som Teslas validator.py, plus kanalvärden och rörelsegränser.";
+    bits.push(p);
+  } else {
+    validatorEl.classList.add(audit.ok ? "ok" : "bad");
+    const p = document.createElement("p");
+    p.textContent = audit.officialOk
+      ? `Godkänd. ${audit.frameCount} bildrutor, ${audit.stepTime} ms, längd ${formatTimedelta(audit.durationS)}.`
+      : "Filen klarade inte Teslas validator.";
+    bits.push(p);
+    const code = document.createElement("code");
+    code.textContent = audit.message;
+    bits.push(code);
+    for (const w of audit.warnings || []) {
+      const el = document.createElement("p");
+      el.className = "warn";
+      el.textContent = w;
+      bits.push(el);
+    }
+    for (const e of audit.errors || []) {
+      const el = document.createElement("p");
+      el.className = "err";
+      el.textContent = e;
+      bits.push(el);
+    }
+    if (audit.counts && audit.counts.length) {
+      const el = document.createElement("p");
+      el.className = "note";
+      el.textContent = audit.counts.map((c) => `${c.label}: ${c.used} av ${c.limit}`).join(" · ");
+      bits.push(el);
+    }
+  }
+  validatorEl.replaceChildren(...bits);
+  downloadBtn.disabled = !(audit && audit.ok && fseq);
+}
+
+function schedule() {
+  clearTimeout(timer);
+  timer = setTimeout(rebuild, 60);
+}
+
+function rebuild() {
+  renderGuide();
+  if (!analysis) {
+    show = null;
+    fseq = null;
+    audit = null;
+    paint();
+    showAudit();
+    return;
+  }
+  setStatus("Bygger ljusshowen…");
+  show = generateShow(analysis, car(), styleId, enabledSet(), seed());
+  const name = audioName();
+  fseq = encodeFseq(show.data, 200, STEP_MS, name);
+  audit = auditShow(fseq, rulesFor(car(), enabledSet()));
+  showAudit();
+  paint();
+  const extra = [];
+  if (analysis.fallback) extra.push("Ingen tydlig takt hittades, så en lugn puls används.");
+  if (analysis.truncated) extra.push("Låten är längre än 4 timmar och klipptes där, som Tesla kräver.");
+  if (sourceKind === "mp3" || sourceKind === "wav") {
+    extra.push(`${sourceKind === "mp3" ? "MP3" : "WAV"} läggs in oförändrad som ${name}.`);
+    if (fileRate && fileRate !== TESLA_RATE) {
+      extra.push(`Filen är ${fileRate} Hz. Tesla vill ha 44 100 Hz, annars kan ljudet hamna ur takt.`);
+    }
+  } else if (sourceKind) {
+    extra.push(`Ljudet görs om till ${name}, 16-bitars PCM, 44 100 Hz.`);
+  }
+  if (show.bpm && !analysis.fallback) extra.push(`Takt cirka ${Math.round(show.bpm)} slag i minuten.`);
+  setStatus(extra.join(" "));
+}
+
+async function useFile(file) {
+  if (!file) return;
+  sourceFile = file;
+  const kindGuess = classifyAudio(file);
+  fileStatus.textContent = "Läser " + file.name + "…";
+  setStatus("");
+  playBtn.disabled = true;
+  try {
+    const buf = await file.arrayBuffer();
+    sourceBytes = new Uint8Array(buf);
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    const ctx = new Ctx();
+    let decoded;
+    try {
+      decoded = await ctx.decodeAudioData(buf.slice(0));
+    } catch (err) {
+      await ctx.close().catch(() => {});
+      throw new Error("Webbläsaren kunde inte läsa filen. Använd MP3, WAV, FLAC, OGG eller M4A/AAC.");
+    }
+    decodedRate = decoded.sampleRate;
+    channels = [];
+    const take = Math.min(2, decoded.numberOfChannels);
+    for (let c = 0; c < take; c++) channels.push(new Float32Array(decoded.getChannelData(c)));
+    const mono = new Float32Array(channels[0].length);
+    if (channels.length === 1) mono.set(channels[0]);
+    else for (let i = 0; i < mono.length; i++) mono[i] = (channels[0][i] + channels[1][i]) * 0.5;
+    await ctx.close().catch(() => {});
+
+    sourceKind = kindGuess === "unknown" ? "convert" : kindGuess;
+    fileRate = sourceKind === "mp3" ? mp3SampleRate(sourceBytes) : sourceKind === "wav" ? wavSampleRate(sourceBytes) : TESLA_RATE;
+
+    if (playUrl) URL.revokeObjectURL(playUrl);
+    if (sourceKind === "mp3" || sourceKind === "wav") {
+      playUrl = URL.createObjectURL(file);
+    } else {
+      const wav = encodeWav16(channels, decodedRate, TESLA_RATE);
+      playUrl = URL.createObjectURL(new Blob([wav], { type: "audio/wav" }));
+    }
+    audio.src = playUrl;
+    audio.volume = Number($("vol").value) / 100;
+
+    fileStatus.textContent = "Hittar takten…";
+    analysis = await analyze(mono, decodedRate, STEP_MS, (p) => {
+      fileStatus.textContent = "Hittar takten… " + Math.round(p * 100) + " %";
+    });
+    const dur = (analysis.n * STEP_MS / 1000);
+    const kindLabel = sourceKind === "mp3" ? "MP3, oförändrad" : sourceKind === "wav" ? "WAV, oförändrad" : "görs om till WAV";
+    fileStatus.textContent = `${file.name} · ${clock(dur)} · ${kindLabel}`;
+    playBtn.disabled = false;
+    rebuild();
+  } catch (err) {
+    analysis = null;
+    show = null;
+    fseq = null;
+    audit = null;
+    fileStatus.textContent = err.message || String(err);
+    playBtn.disabled = true;
+    showAudit();
+    paint();
+  }
+}
+
+async function download() {
+  if (!audit || !audit.ok || !fseq || !sourceBytes) return;
+  setStatus("Packar ZIP…");
+  const name = audioName();
+  let audioBytes = sourceBytes;
+  if (sourceKind !== "mp3" && sourceKind !== "wav") {
+    audioBytes = encodeWav16(channels, decodedRate, TESLA_RATE);
+  }
+  const zip = new JSZip();
+  const folder = zip.folder("LightShow");
+  folder.file("lightshow.fseq", fseq);
+  folder.file(name, audioBytes);
+  const text = "\uFEFF" + guidePlain({ audioName: name, modelName: car().name });
+  zip.file("LASMIG.txt", text);
+  const blob = await zip.generateAsync({ type: "blob" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "Skirnir-LightShow.zip";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  setStatus("ZIP nedladdad. Packa upp och lägg mappen LightShow i rot på USB-minnet. Läs LASMIG.txt.");
+}
+
+drop.addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("over"); });
+drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+drop.addEventListener("drop", (e) => {
+  e.preventDefault();
+  drop.classList.remove("over");
+  const f = e.dataTransfer.files && e.dataTransfer.files[0];
+  if (f) useFile(f);
+});
+fileInput.addEventListener("change", () => {
+  if (fileInput.files[0]) useFile(fileInput.files[0]);
+});
+playBtn.addEventListener("click", async () => {
+  if (!audio.src) return;
+  if (audio.paused) {
+    try { await audio.play(); playBtn.textContent = "Paus"; }
+    catch (err) { setStatus("Kunde inte spela ljudet: " + err.message); }
+  } else {
+    audio.pause();
+    playBtn.textContent = "Spela";
+  }
+});
+audio.addEventListener("ended", () => { playBtn.textContent = "Spela"; });
+audio.addEventListener("pause", () => { if (audio.ended || audio.paused) playBtn.textContent = "Spela"; });
+$("vol").addEventListener("input", () => { audio.volume = Number($("vol").value) / 100; });
+seedInput.addEventListener("change", schedule);
+$("reseed").addEventListener("click", () => {
+  seedInput.value = String(1 + Math.floor(Math.random() * 999999));
+  schedule();
+});
+time.addEventListener("click", (e) => {
+  if (!show || !audio.duration) return;
+  const r = time.getBoundingClientRect();
+  const t = ((e.clientX - r.left) / r.width) * audio.duration;
+  audio.currentTime = Math.max(0, t);
+  frame = frameAt(audio.currentTime);
+  paint();
+});
+downloadBtn.addEventListener("click", download);
+window.addEventListener("resize", () => { fit(); paint(); });
+document.addEventListener("keydown", (e) => {
+  if (e.code === "Space" && e.target.tagName !== "INPUT" && e.target.tagName !== "TEXTAREA") {
+    e.preventDefault();
+    playBtn.click();
+  }
+});
+window.addEventListener("scroll", () => {
+  $("top").classList.toggle("scrolled", window.scrollY > 8);
+}, { passive: true });
+
+renderModels();
+renderStyles();
+renderToggles();
+renderGuide();
+fit();
+paint();
+showAudit();
+requestAnimationFrame(loop);
