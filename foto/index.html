@@ -12,6 +12,9 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family:"Gotham SSm","Gotham","Helvetica Neue",Arial,system-ui,sans-serif;overflow:hidden}
 button{font:inherit;color:inherit} a{color:var(--acc2)}
+a.home{color:var(--dim);text-decoration:none;font-weight:500;font-size:clamp(11px,.8vw,15px);white-space:nowrap}
+a.home:hover{color:var(--txt)}
+.titles{min-width:0;display:flex;flex-direction:column;gap:2px}
 .app{display:grid;grid-template-rows:auto auto 1fr auto;height:100vh;padding:1.4vh 1.4vw;gap:1.2vh}
 @supports (height:100dvh){.app{height:100dvh}}
 header{display:flex;align-items:center;justify-content:space-between;gap:1vw;min-width:0}
@@ -94,6 +97,7 @@ footer{display:grid;grid-template-columns:auto 1fr auto auto;gap:1vw;align-items
 .car i{position:absolute;left:50%;top:-14px;margin-left:-6px;border:6px solid transparent;border-bottom:10px solid #fff}
 @media (max-height:500px){
  .app{padding:6px 8px;gap:5px} header .chip.opt{display:none}
+ a.home{font-size:10px}
  .banner{padding:4px 10px} .banner .ico{font-size:24px} .banner .sub{display:none}
  .tabs{padding:4px} .tab{min-height:36px} .btn{min-height:42px} .seg button{min-height:34px} .seg{padding:3px}
  .item{min-height:50px;padding:.45em .2em}
@@ -105,7 +109,7 @@ footer{display:grid;grid-template-columns:auto 1fr auto auto;gap:1vw;align-items
 <body>
 <div class="app">
  <header>
-  <h1>📷 Fototips <span>· fina platser nära dig</span></h1>
+  <div class="titles"><a class="home" href="../">Tillbaka till startsidan</a><h1>📷 Fototips <span>· fina platser nära dig</span></h1></div>
   <div class="chips">
    <div class="chip demo" id="chipDemo" style="display:none"></div>
    <div class="chip"><span class="dot" id="dGps"></span><span id="tGps">GPS: av</span></div>
@@ -136,6 +140,7 @@ footer{display:grid;grid-template-columns:auto 1fr auto auto;gap:1vw;align-items
   <div class="col" id="demoBtns"></div>
  </div>
  <p style="color:var(--dim);font-size:.85em;margin-top:2vh">Ingen spårning, inga konton. Data: © OpenStreetMap-bidragsgivare (Overpass), Wikimedia Commons, Open-Meteo. Favoriter sparas bara i den här webbläsaren.</p>
+ <p style="margin-top:1.2vh"><a class="home" href="../">Tillbaka till startsidan</a></p>
 </div></div>
 <div class="overlay" id="ovSpot"><div class="sheet" id="spotSheet"></div></div>
 <div id="msg"></div>

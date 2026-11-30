@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#070708">
+<meta name="description" content="Skirnir. Stefans sidor för bilen: motorljud, reseguide, fototips, K.I.T.T. och ljusshow. Varje sida har en egen adress.">
+<title>Skirnir – Stefans sidor</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23111'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23e31937'/%3E%3C/svg%3E">
+<style>
+@font-face {
+  font-family: Montserrat;
+  src: url("lightshow/assets/fonts/montserrat-300.woff2") format("woff2");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: Montserrat;
+  src: url("lightshow/assets/fonts/montserrat-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: Montserrat;
+  src: url("lightshow/assets/fonts/montserrat-500.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: Montserrat;
+  src: url("lightshow/assets/fonts/montserrat-600.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --bg: #070708;
+  --bg-2: #101114;
+  --line: rgba(255, 255, 255, 0.1);
+  --text: #f5f5f7;
+  --muted: #a0a0a8;
+  --faint: #6e6e76;
+  --red: #e31937;
+  --red-2: #ff4d63;
+  --radius: 18px;
+  --shadow: 0 30px 80px rgba(0, 0, 0, 0.35);
+  --font: Montserrat, "Segoe UI", Helvetica, Arial, sans-serif;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 1.55;
+  letter-spacing: 0.01em;
+}
+img { max-width: 100%; display: block; }
+a { color: inherit; }
+
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 18px 7vw;
+  background: rgba(7, 7, 8, 0.78);
+  backdrop-filter: blur(16px);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-decoration: none;
+}
+.logo {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center 42%;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.04);
+}
+.brand b {
+  display: block;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  font-size: 13px;
+  text-transform: uppercase;
+}
+.brand span {
+  display: block;
+  color: var(--muted);
+  font-weight: 300;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+}
+
+.hero {
+  position: relative;
+  min-height: 46vh;
+  display: grid;
+  align-items: end;
+  overflow: hidden;
+  background: #050506;
+}
+.hero img.full {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 68% 58%;
+}
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.78) 0%, rgba(0, 0, 0, 0.38) 46%, rgba(0, 0, 0, 0.12) 72%),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.18), rgba(0, 0, 0, 0.08) 55%, #070708);
+}
+.hero-copy {
+  position: relative;
+  z-index: 1;
+  padding: 8vh 7vw 7vh;
+  max-width: 760px;
+}
+.kicker {
+  margin: 0 0 14px;
+  color: var(--red-2);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  font-size: 12px;
+  font-weight: 500;
+}
+.hero h1 {
+  margin: 0;
+  font-weight: 300;
+  font-size: clamp(40px, 6vw, 72px);
+  letter-spacing: -0.03em;
+  line-height: 0.98;
+}
+.hero-copy p.lede {
+  margin: 18px 0 0;
+  max-width: 38ch;
+  color: rgba(255, 255, 255, 0.82);
+  font-weight: 300;
+  font-size: 18px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 18px;
+  padding: 8px 7vw 28px;
+}
+.card {
+  grid-column: span 2;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 230px;
+  padding: 26px 24px 22px;
+  text-decoration: none;
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: 0 0 0 rgba(0, 0, 0, 0);
+  transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+.card:nth-child(4),
+.card:nth-child(5) { grid-column: span 3; }
+.card:hover, .card:focus-visible {
+  border-color: var(--red);
+  transform: translateY(-3px);
+  box-shadow: var(--shadow);
+  outline: none;
+}
+.ico {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--text);
+  background: rgba(227, 25, 55, 0.12);
+  border: 1px solid rgba(227, 25, 55, 0.45);
+}
+.ico svg { width: 24px; height: 24px; display: block; }
+.card small {
+  color: var(--red);
+  letter-spacing: 0.16em;
+  font-size: 11px;
+  font-weight: 500;
+}
+.card h2 {
+  margin: 0;
+  font-weight: 500;
+  font-size: 26px;
+  letter-spacing: -0.02em;
+}
+.card p {
+  margin: 0;
+  color: var(--muted);
+  font-weight: 300;
+  font-size: 15px;
+  max-width: 42ch;
+}
+.card .go {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 14px;
+  color: var(--faint);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.card .go b { font-weight: 500; color: var(--text); letter-spacing: 0.12em; }
+.card:hover .go b { color: var(--red-2); }
+
+.note {
+  margin: 0;
+  padding: 0 7vw 18px;
+  color: var(--faint);
+  font-weight: 300;
+  font-size: 13px;
+}
+.foot {
+  padding: 22px 7vw 40px;
+  color: var(--faint);
+  font-size: 12px;
+  font-weight: 300;
+  border-top: 1px solid var(--line);
+}
+
+@media (max-width: 980px) {
+  .top { padding: 14px 20px; }
+  .hero { min-height: 58vh; }
+  .hero-copy, .grid, .note, .foot { padding-left: 20px; padding-right: 20px; }
+  .grid { grid-template-columns: 1fr; }
+  .card, .card:nth-child(4), .card:nth-child(5) { grid-column: auto; min-height: 0; }
+  .logo { width: 44px; height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card { transition: border-color 0.2s ease; }
+  .card:hover, .card:focus-visible { transform: none; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./">
+    <img class="logo" src="lightshow/assets/skirnir-logo.jpg" alt="Skirnir, vit Tesla med skylten SKIRNIR">
+    <div>
+      <b>Skirnir</b>
+      <span>Stefans sidor</span>
+    </div>
+  </a>
+</header>
+
+<section class="hero" aria-label="Skirnir">
+  <img class="full" src="lightshow/assets/skirnir.jpg" alt="">
+  <div class="hero-copy">
+    <p class="kicker">Samling</p>
+    <h1>Sidorna för bilen.</h1>
+    <p class="lede">Fem sidor, var och en på sin egen adress. Öppna den du vill använda och spara den som favorit.</p>
+  </div>
+</section>
+
+<main class="grid">
+  <a class="card" href="motorljud/">
+    <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 19a7 7 0 1 1 7-7"/><path d="M12 12l4.2-2.4"/><path d="M5 19h14"/></svg></span>
+    <small>01</small>
+    <h2>Motorljud</h2>
+    <p>Syntetiska motorer som följer farten. V8, V12, Trabant, Harley, Viggen och warp – med GPS eller demoläge.</p>
+    <span class="go"><b>Öppna</b><span>/motorljud/</span></span>
+  </a>
+
+  <a class="card" href="guide/">
+    <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11z"/><circle cx="12" cy="10" r="2.2"/></svg></span>
+    <small>02</small>
+    <h2>Reseguide</h2>
+    <p>Berättar om slott, kyrkor, sjöar och orter ni passerar. Svensk röst, karta och fakta från Wikipedia.</p>
+    <span class="go"><b>Öppna</b><span>/guide/</span></span>
+  </a>
+
+  <a class="card" href="foto/">
+    <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="7.2"/><path d="M12 4.8V3M12 21v-1.8M4.8 12H3M21 12h-1.8" stroke-linecap="round"/></svg></span>
+    <small>03</small>
+    <h2>Fototips</h2>
+    <p>Foto- och filmplatser nära bilen, med gyllene timmen, väder och bilder som andra tagit på platsen.</p>
+    <span class="go"><b>Öppna</b><span>/foto/</span></span>
+  </a>
+
+  <a class="card" href="kitt/">
+    <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 15V9M9 17V7M15 17V7M20 15V9"/></svg></span>
+    <small>04</small>
+    <h2>K.I.T.T.</h2>
+    <p>Instrumentpanel i Knight Rider-anda, med lokal svensk röst. Bara grafik och ljud – ingen styrning av bilen.</p>
+    <span class="go"><b>Öppna</b><span>/kitt/</span></span>
+  </a>
+
+  <a class="card" href="lightshow/">
+    <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 3v3M6.5 6.2l2.1 2.1M17.5 6.2l-2.1 2.1"/><circle cx="12" cy="14" r="4.2"/><path d="M9 21h6"/></svg></span>
+    <small>05</small>
+    <h2>Skirnir Light Show Studio</h2>
+    <p>Gör en Tesla-ljusshow av din musik. Allt stannar i webbläsaren. Ingenting laddas upp.</p>
+    <span class="go"><b>Öppna</b><span>/lightshow/</span></span>
+  </a>
+</main>
+
+<p class="note">Sidorna fungerar var för sig. Ingenting här kräver ett konto.</p>
+<footer class="foot">Skirnir · Stefan</footer>
+</body>
+</html>
