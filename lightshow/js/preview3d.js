@@ -1,28 +1,24 @@
-// Low-poly 3D preview. Procedural bodies, no network, Three.js (MIT) vendored locally.
+// Smooth studio preview. Bodies are lofted shells (Cybertruck is flat panels).
+// Three.js and RoomEnvironment are vendored (MIT).
 import * as THREE from "three";
 import { OrbitControls } from "./vendor/three/OrbitControls.js";
+import { RoomEnvironment } from "./vendor/three/RoomEnvironment.js";
 import { apparent } from "./preview.js";
-
-const PEARL = 0xf4f1ea;
-const INK = 0x141418;
 
 function ctrl(car, id) {
   return car && car.controls.find((c) => c.id === id);
 }
-
 function chLevel(show, frame, control, index) {
   if (!show || !control || !control.channels.length) return 0;
   const ch = control.channels[Math.min(index, control.channels.length - 1)];
   return apparent(show.data, frame, ch, show.channels, show.stepMs, control.kind);
 }
-
 function maxLevel(show, frame, control) {
   if (!show || !control) return 0;
   let m = 0;
   for (let i = 0; i < control.channels.length; i++) m = Math.max(m, chLevel(show, frame, control, i));
   return m;
 }
-
 function closurePos(show, frame, id) {
   const arr = show && show.positions && show.positions[id];
   if (!arr || !arr.length) return 0;
@@ -30,94 +26,361 @@ function closurePos(show, frame, id) {
   return arr[f] / 255;
 }
 
-function makeBody(top, bottom, width, bevel) {
-  const shape = new THREE.Shape();
-  shape.moveTo(top[0][0], bottom);
-  for (const [x, y] of top) shape.lineTo(x, y);
-  shape.lineTo(top[top.length - 1][0], bottom);
-  shape.closePath();
-  const geo = new THREE.ExtrudeGeometry(shape, {
-    depth: width,
-    bevelEnabled: true,
-    bevelThickness: bevel,
-    bevelSize: bevel * 0.85,
-    bevelSegments: 2,
-    curveSegments: 1,
-  });
-  geo.translate(0, 0, -width / 2);
-  geo.rotateY(-Math.PI / 2);
+function smooth(a, b, t) {
+  const s = t * t * (3 - 2 * t);
+  return a + (b - a) * s;
+}
+function sampleStations(stations, zn, sharp) {
+  let i = 0;
+  while (i < stations.length - 2 && stations[i + 1][0] < zn) i++;
+  const a = stations[i];
+  const b = stations[i + 1];
+  const t = Math.max(0, Math.min(1, (zn - a[0]) / ((b[0] - a[0]) || 1)));
+  const m = (k) => sharp ? a[k] + (b[k] - a[k]) * t : smooth(a[k], b[k], t);
+  return { rocker: m(1), belt: m(2), roof: m(3), halfW: m(4) };
+}
+
+// zNorm -1 rear … 1 front. Values: rocker, belt, roof, half-width in metres.
+const MODELS = {
+  juniper: {
+    len: 4.62,
+    stations: [
+      [-1, 0.34, 0.52, 0.58, 0.28],
+      [-0.9, 0.3, 0.9, 1.16, 0.78],
+      [-0.68, 0.28, 0.98, 1.46, 0.94],
+      [-0.28, 0.28, 1.02, 1.54, 0.97],
+      [0.08, 0.28, 1.0, 1.5, 0.97],
+      [0.32, 0.28, 0.9, 1.22, 0.95],
+      [0.52, 0.28, 0.72, 0.82, 0.92],
+      [0.72, 0.3, 0.58, 0.62, 0.9],
+      [0.9, 0.32, 0.5, 0.52, 0.84],
+      [1, 0.34, 0.48, 0.5, 0.8],
+    ],
+    wheelsZ: [-1.46, 1.5], arch: 0.43, round: 2.15,
+    blackRoof: true, lightBar: true, wheel: "crossflow", plate: "SKIRNIR",
+  },
+  y: {
+    len: 4.58,
+    stations: [
+      [-1, 0.34, 0.55, 0.62, 0.3],
+      [-0.88, 0.3, 0.92, 1.18, 0.8],
+      [-0.6, 0.28, 1.0, 1.5, 0.95],
+      [-0.15, 0.28, 1.02, 1.56, 0.97],
+      [0.22, 0.28, 0.94, 1.28, 0.96],
+      [0.5, 0.28, 0.78, 0.9, 0.92],
+      [0.78, 0.3, 0.6, 0.66, 0.8],
+      [1, 0.36, 0.48, 0.5, 0.4],
+    ],
+    wheelsZ: [-1.44, 1.48], arch: 0.42, round: 2.2,
+    lightBar: false, wheel: "spoke",
+  },
+  model3: {
+    len: 4.48,
+    stations: [
+      [-1, 0.3, 0.48, 0.52, 0.26],
+      [-0.86, 0.26, 0.78, 0.98, 0.74],
+      [-0.55, 0.24, 0.86, 1.12, 0.9],
+      [-0.1, 0.24, 0.88, 1.16, 0.92],
+      [0.28, 0.24, 0.8, 1.0, 0.91],
+      [0.55, 0.24, 0.66, 0.74, 0.88],
+      [0.8, 0.26, 0.52, 0.56, 0.74],
+      [1, 0.3, 0.4, 0.42, 0.34],
+    ],
+    wheelsZ: [-1.4, 1.42], arch: 0.4, round: 2.25,
+    wheel: "spoke",
+  },
+  highland: {
+    len: 4.5,
+    stations: [
+      [-1, 0.3, 0.5, 0.54, 0.3],
+      [-0.84, 0.26, 0.82, 1.02, 0.78],
+      [-0.5, 0.24, 0.88, 1.14, 0.91],
+      [-0.05, 0.24, 0.9, 1.18, 0.93],
+      [0.3, 0.24, 0.82, 0.98, 0.92],
+      [0.58, 0.24, 0.64, 0.7, 0.86],
+      [0.82, 0.28, 0.5, 0.54, 0.7],
+      [1, 0.32, 0.42, 0.44, 0.4],
+    ],
+    wheelsZ: [-1.4, 1.42], arch: 0.4, round: 2.3,
+    band: true, wheel: "spoke",
+  },
+  s: {
+    len: 5.02,
+    stations: [
+      [-1, 0.28, 0.46, 0.5, 0.24],
+      [-0.88, 0.24, 0.78, 0.96, 0.76],
+      [-0.62, 0.22, 0.86, 1.08, 0.92],
+      [-0.2, 0.22, 0.88, 1.12, 0.95],
+      [0.2, 0.22, 0.82, 1.02, 0.94],
+      [0.5, 0.22, 0.66, 0.74, 0.9],
+      [0.78, 0.24, 0.5, 0.54, 0.78],
+      [1, 0.28, 0.38, 0.4, 0.32],
+    ],
+    wheelsZ: [-1.62, 1.58], arch: 0.4, round: 2.35,
+    wheel: "spoke", handles: true,
+  },
+  x: {
+    len: 5.02,
+    stations: [
+      [-1, 0.34, 0.58, 0.66, 0.3],
+      [-0.86, 0.3, 0.98, 1.28, 0.82],
+      [-0.55, 0.28, 1.08, 1.6, 0.98],
+      [-0.1, 0.28, 1.1, 1.66, 1.0],
+      [0.25, 0.28, 1.0, 1.4, 0.98],
+      [0.52, 0.28, 0.82, 0.96, 0.94],
+      [0.8, 0.3, 0.58, 0.64, 0.8],
+      [1, 0.34, 0.46, 0.48, 0.36],
+    ],
+    wheelsZ: [-1.58, 1.55], arch: 0.42, round: 2.2,
+    falcon: true, wheel: "spoke",
+  },
+  cyber: {
+    len: 5.68,
+    stations: [
+      [-1, 0.42, 0.7, 1.18, 0.96],
+      [-0.72, 0.4, 0.72, 1.18, 1.0],
+      [-0.48, 0.4, 0.78, 1.22, 1.0],
+      [-0.18, 0.4, 0.9, 1.58, 0.98],
+      [0.12, 0.4, 0.95, 1.52, 0.96],
+      [0.38, 0.4, 0.7, 0.78, 0.98],
+      [0.85, 0.42, 0.62, 0.66, 0.94],
+      [1, 0.46, 0.55, 0.56, 0.7],
+    ],
+    wheelsZ: [-1.85, 1.78], arch: 0.46, round: 5.2, sharp: true,
+    lightBar: true, stainless: true, wheel: "geo",
+  },
+};
+
+function archScale(x, y, z, wheels, radius) {
+  let s = 1;
+  for (const w of wheels) {
+    const d = Math.hypot(z - w.z, y - w.y);
+    if (d < radius && Math.abs(x) > 0.25) {
+      const t = 1 - d / radius;
+      s *= 1 - 0.55 * t * t;
+    }
+  }
+  return Math.max(0.62, s);
+}
+
+function loftGeometry(model, opts = {}) {
+  const nz = opts.nz || (model.sharp ? 28 : 72);
+  const nphi = opts.nphi || (model.sharp ? 16 : 40);
+  const z0 = opts.z0 ?? -1;
+  const z1 = opts.z1 ?? 1;
+  const phi0 = opts.phi0 ?? 0;
+  const phi1 = opts.phi1 ?? Math.PI * 2;
+  const half = model.len / 2;
+  const wheels = (model.wheelsZ || []).map((z) => ({ z, y: 0.34 }));
+  const positions = [];
+  const indices = [];
+  const rows = nz + 1;
+  const cols = nphi + 1;
+  for (let i = 0; i < rows; i++) {
+    const u = i / nz;
+    const zn = z0 + (z1 - z0) * u;
+    const sec = sampleStations(model.stations, zn, model.sharp);
+    const z = zn * half;
+    for (let j = 0; j < cols; j++) {
+      const v = j / nphi;
+      const phi = phi0 + (phi1 - phi0) * v;
+      const ay = Math.cos(phi);
+      const ax = Math.sin(phi);
+      const n = model.round || 2.2;
+      const px = Math.sign(ax) * Math.pow(Math.abs(ax), 2 / n);
+      const py = Math.sign(ay) * Math.pow(Math.abs(ay), 2 / n);
+      let y;
+      let x;
+      if (py >= 0) {
+        y = sec.belt + py * (sec.roof - sec.belt);
+        x = px * sec.halfW * (1 - 0.22 * py);
+      } else {
+        y = sec.belt + py * (sec.belt - sec.rocker);
+        x = px * sec.halfW * (1 - 0.12 * -py);
+      }
+      y += opts.lift || 0;
+      x *= opts.inset || 1;
+      if (opts.arch !== false) x *= archScale(x, y, z, wheels, model.arch || 0.42);
+      positions.push(x, y, z);
+    }
+  }
+  for (let i = 0; i < nz; i++) {
+    for (let j = 0; j < nphi; j++) {
+      const a = i * cols + j;
+      const b = a + 1;
+      const c = a + cols;
+      const d = c + 1;
+      indices.push(a, c, b, b, c, d);
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  geo.setIndex(indices);
   geo.computeVertexNormals();
   return geo;
 }
 
+function canvasTex(draw, w, h) {
+  const c = document.createElement("canvas");
+  c.width = w;
+  c.height = h;
+  draw(c.getContext("2d"), w, h);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
+  return tex;
+}
+
+function crossflowTexture() {
+  return canvasTex((g, s) => {
+    g.fillStyle = "#14161a";
+    g.beginPath();
+    g.arc(s / 2, s / 2, s / 2 - 1, 0, Math.PI * 2);
+    g.fill();
+    const cx = s / 2;
+    const cy = s / 2;
+    g.strokeStyle = "#3e434c";
+    g.lineWidth = 22;
+    g.lineCap = "round";
+    for (let i = 0; i < 7; i++) {
+      const a = (i / 7) * Math.PI * 2 - 0.4;
+      g.beginPath();
+      g.moveTo(cx + Math.cos(a) * 36, cy + Math.sin(a) * 36);
+      g.quadraticCurveTo(
+        cx + Math.cos(a + 0.55) * 150,
+        cy + Math.sin(a + 0.55) * 150,
+        cx + Math.cos(a + 1.15) * 228,
+        cy + Math.sin(a + 1.15) * 228
+      );
+      g.stroke();
+    }
+    g.strokeStyle = "#0c0d10";
+    g.lineWidth = 10;
+    for (let i = 0; i < 7; i++) {
+      const a = (i / 7) * Math.PI * 2 + 0.15;
+      g.beginPath();
+      g.moveTo(cx + Math.cos(a) * 70, cy + Math.sin(a) * 70);
+      g.quadraticCurveTo(
+        cx + Math.cos(a + 0.7) * 140,
+        cy + Math.sin(a + 0.7) * 140,
+        cx + Math.cos(a + 1.25) * 210,
+        cy + Math.sin(a + 1.25) * 210
+      );
+      g.stroke();
+    }
+    g.fillStyle = "#2c3036";
+    g.beginPath();
+    g.arc(cx, cy, 42, 0, Math.PI * 2);
+    g.fill();
+    g.strokeStyle = "#0a0a0c";
+    g.lineWidth = 6;
+    g.stroke();
+  }, 512, 512);
+}
+
+function spokeTexture() {
+  return canvasTex((g, s) => {
+    const cx = s / 2;
+    g.fillStyle = "#1a1c20";
+    g.beginPath();
+    g.arc(cx, cx, s / 2 - 1, 0, Math.PI * 2);
+    g.fill();
+    g.strokeStyle = "#8d929a";
+    g.lineWidth = 14;
+    g.lineCap = "round";
+    for (let i = 0; i < 5; i++) {
+      const a = (i / 5) * Math.PI * 2;
+      g.beginPath();
+      g.moveTo(cx + Math.cos(a) * 40, cx + Math.sin(a) * 40);
+      g.lineTo(cx + Math.cos(a + 0.18) * 210, cx + Math.sin(a + 0.18) * 210);
+      g.stroke();
+    }
+    g.fillStyle = "#c5c8ce";
+    g.beginPath();
+    g.arc(cx, cx, 36, 0, Math.PI * 2);
+    g.fill();
+  }, 512, 512);
+}
+
+function plateTexture(text) {
+  return canvasTex((g, w, h) => {
+    g.fillStyle = "#f3f3f3";
+    g.fillRect(0, 0, w, h);
+    g.fillStyle = "#003399";
+    g.fillRect(0, 0, 52, h);
+    g.fillStyle = "#ffcc00";
+    g.font = "700 22px Arial, sans-serif";
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.fillText("S", 26, h / 2 + 2);
+    if (text) {
+      g.fillStyle = "#141414";
+      g.font = "700 68px Montserrat, Arial, sans-serif";
+      g.fillText(text, (w + 40) / 2, h / 2 + 2);
+    }
+    g.strokeStyle = "#222";
+    g.lineWidth = 6;
+    g.strokeRect(3, 3, w - 6, h - 6);
+  }, 520, 112);
+}
+
 function lampMesh(w, h, d, color) {
   const mat = new THREE.MeshStandardMaterial({
-    color: 0x1a1a1c,
+    color: 0x111113,
     emissive: new THREE.Color(color),
     emissiveIntensity: 0,
-    roughness: 0.4,
+    roughness: 0.35,
     metalness: 0.05,
   });
   mat.userData.owned = true;
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
   const halo = new THREE.Mesh(
-    new THREE.PlaneGeometry(w * 2.1, h * 2.4),
+    new THREE.PlaneGeometry(w * 1.8, h * 2.2),
     new THREE.MeshBasicMaterial({
-      color,
-      transparent: true,
-      opacity: 0,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-      toneMapped: false,
+      color, transparent: true, opacity: 0, depthWrite: false,
+      blending: THREE.AdditiveBlending, toneMapped: false,
     })
   );
   halo.material.userData.owned = true;
-  halo.position.z = d * 0.55;
+  halo.position.z = d * 0.6;
   mesh.add(halo);
   mesh.userData.halo = halo;
   return mesh;
 }
-
 function setGlow(mesh, level) {
   if (!mesh) return;
-  mesh.material.emissiveIntensity = Math.max(0, level) * 3.1;
-  if (mesh.userData.halo) mesh.userData.halo.material.opacity = Math.max(0, Math.min(0.7, level * 0.5));
+  mesh.material.emissiveIntensity = Math.max(0, level) * 3.4;
+  if (mesh.userData.halo) mesh.userData.halo.material.opacity = Math.max(0, Math.min(0.65, level * 0.55));
 }
-
-function makeBar(count, span, thickness, depth, y, z) {
-  const geo = new THREE.BoxGeometry((span / count) * 0.78, thickness, depth);
+function makeBar(count, span, thickness, y, z, curve) {
+  const geo = new THREE.BoxGeometry((span / count) * 0.86, thickness, 0.02);
   const mat = new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false });
   mat.userData.owned = true;
   const mesh = new THREE.InstancedMesh(geo, mat, count);
-  mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   const dummy = new THREE.Object3D();
   for (let i = 0; i < count; i++) {
     const x = -span / 2 + (i + 0.5) * (span / count);
-    dummy.position.set(x, y, z);
+    dummy.position.set(x, y, z - Math.abs(x) * (curve || 0));
     dummy.rotation.set(0, 0, 0);
     dummy.scale.set(1, 1, 1);
     dummy.updateMatrix();
     mesh.setMatrixAt(i, dummy.matrix);
-    mesh.setColorAt(i, new THREE.Color(0.015, 0.015, 0.015));
+    mesh.setColorAt(i, new THREE.Color(0.02, 0.02, 0.02));
   }
   mesh.userData.count = count;
-  mesh.userData.tint = "white";
   return mesh;
 }
-
 function paintBar(mesh, levels, tint) {
   if (!mesh) return;
   const color = new THREE.Color();
   for (let i = 0; i < mesh.userData.count; i++) {
     const v = Math.max(0, Math.min(1, levels[i] || 0));
-    if (tint === "red") color.setRGB(v, v * 0.07, v * 0.04);
-    else if (tint === "amber") color.setRGB(v, v * 0.55, v * 0.08);
-    else color.setRGB(v * 1.05, v * 0.98, v * 0.82);
+    if (tint === "red") color.setRGB(v, v * 0.06, v * 0.03);
+    else color.setRGB(v * 1.05, v, v * 0.86);
     mesh.setColorAt(i, color);
   }
   if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
 }
-
 function barFromChannels(control, show, frame, count) {
   const levels = new Array(count).fill(0);
   if (!control || !show) return levels;
@@ -132,303 +395,253 @@ function barFromChannels(control, show, frame, count) {
   return levels;
 }
 
-const SPECS = {
-  model3: {
-    top: [[-2.05, 0.5], [-1.95, 0.86], [-1.25, 1.08], [-0.2, 1.16], [0.55, 1.08], [1.15, 0.74], [1.75, 0.58], [2.08, 0.42]],
-    bottom: 0.3, width: 1.78, bevel: 0.05, wheelR: 0.34, wheelZ: 1.38,
-    glass: { wind: [0, 0.92, 0.72, 1.35, 0.62, -0.62], roof: [0, 1.14, -0.15, 1.15, 0.85], rear: [0, 0.9, -1.35, 1.15, 0.48, 0.55] },
-    nose: 2.02, tail: -1.98, lampY: 0.58,
-  },
-  highland: {
-    top: [[-2.02, 0.5], [-1.92, 0.9], [-1.15, 1.12], [-0.1, 1.18], [0.7, 1.02], [1.35, 0.72], [1.85, 0.58], [2.02, 0.4]],
-    bottom: 0.3, width: 1.8, bevel: 0.04, wheelR: 0.34, wheelZ: 1.36,
-    glass: { wind: [0, 0.96, 0.85, 1.4, 0.58, -0.5], roof: [0, 1.16, -0.05, 1.2, 0.78], rear: [0, 0.92, -1.28, 1.2, 0.42, 0.42] },
-    nose: 1.98, tail: -1.95, lampY: 0.62, band: true,
-  },
-  y: {
-    top: [[-2.12, 0.58], [-2.0, 1.08], [-1.2, 1.48], [-0.15, 1.56], [0.55, 1.4], [1.05, 0.95], [1.6, 0.72], [2.08, 0.5]],
-    bottom: 0.36, width: 1.86, bevel: 0.05, wheelR: 0.36, wheelZ: 1.4,
-    glass: { wind: [0, 1.12, 0.62, 1.4, 0.72, -0.58], roof: [0, 1.5, -0.2, 1.25, 0.95], rear: [0, 1.12, -1.45, 1.2, 0.62, 0.62] },
-    nose: 2.02, tail: -2.02, lampY: 0.7,
-  },
-  juniper: {
-    top: [[-2.12, 0.56], [-2.02, 1.02], [-1.25, 1.46], [-0.2, 1.54], [0.4, 1.42], [0.95, 0.98], [1.55, 0.7], [2.1, 0.5]],
-    bottom: 0.34, width: 1.88, bevel: 0.055, wheelR: 0.36, wheelZ: 1.42,
-    glass: { wind: [0, 1.16, 0.95, 1.45, 0.62, -0.5], roof: [0, 1.52, -0.1, 1.2, 0.85], rear: [0, 1.18, -1.35, 1.2, 0.5, 0.48] },
-    nose: 2.06, tail: -2.04, lampY: 0.62, lightBar: true,
-  },
-  s: {
-    top: [[-2.35, 0.48], [-2.2, 0.92], [-1.4, 1.08], [-0.2, 1.12], [0.85, 0.95], [1.55, 0.66], [2.15, 0.5], [2.32, 0.38]],
-    bottom: 0.28, width: 1.86, bevel: 0.05, wheelR: 0.34, wheelZ: 1.55,
-    glass: { wind: [0, 0.9, 0.95, 1.45, 0.55, -0.7], roof: [0, 1.08, 0.05, 1.45, 0.7], rear: [0, 0.82, -1.55, 1.25, 0.4, 0.72] },
-    nose: 2.25, tail: -2.22, lampY: 0.55,
-  },
-  x: {
-    top: [[-2.32, 0.58], [-2.15, 1.15], [-1.35, 1.58], [-0.2, 1.66], [0.55, 1.5], [1.15, 1.05], [1.75, 0.75], [2.22, 0.52]],
-    bottom: 0.36, width: 1.96, bevel: 0.045, wheelR: 0.37, wheelZ: 1.52,
-    glass: { wind: [0, 1.2, 0.85, 1.5, 0.7, -0.48], roof: [0, 1.6, -0.15, 1.4, 1.05], rear: [0, 1.15, -1.5, 1.3, 0.55, 0.5] },
-    nose: 2.15, tail: -2.2, lampY: 0.72, falcon: true,
-  },
-  cyber: {
-    top: [[-2.7, 0.55], [-2.55, 1.2], [-1.15, 1.2], [-0.15, 1.62], [0.85, 0.95], [2.45, 0.78], [2.62, 0.48]],
-    bottom: 0.4, width: 2.02, bevel: 0.012, wheelR: 0.4, wheelZ: 1.7,
-    glass: { wind: [0, 1.15, 0.55, 1.7, 0.85, -0.42], roof: [0, 1.55, -0.55, 0.9, 0.7], rear: [0, 1.05, -1.7, 1.5, 0.35, 0.15] },
-    nose: 2.55, tail: -2.6, lampY: 0.72, lightBar: true, angular: true,
-  },
-};
+function makeWheel(side, style, mats) {
+  const g = new THREE.Group();
+  const R = 0.345;
+  const tire = new THREE.Mesh(new THREE.CylinderGeometry(R, R, 0.18, 36), mats.rubber);
+  tire.rotation.z = Math.PI / 2;
+  tire.castShadow = true;
+  g.add(tire);
+  const face = side > 0 ? 1 : -1;
+  const rim = new THREE.Mesh(
+    new THREE.CylinderGeometry(R * 0.74, R * 0.74, 0.022, 36),
+    style === "crossflow" ? mats.crossflow : mats.spoke
+  );
+  rim.rotation.z = Math.PI / 2;
+  rim.position.x = face * 0.095;
+  g.add(rim);
+  g.userData.radius = R;
+  return g;
+}
 
 function buildCar(shape, mats) {
-  const spec = SPECS[shape] || SPECS.y;
+  const model = MODELS[shape] || MODELS.juniper;
   const root = new THREE.Group();
-  const body = new THREE.Mesh(makeBody(spec.top, spec.bottom, spec.width, spec.bevel), mats.pearl);
-  body.castShadow = false;
+  const body = new THREE.Mesh(loftGeometry(model), shape === "cyber" ? mats.steel : mats.pearl);
+  body.castShadow = true;
+  body.receiveShadow = true;
   root.add(body);
 
-  const glassMat = mats.glass;
-  const g = spec.glass;
-  const wind = new THREE.Mesh(new THREE.PlaneGeometry(g.wind[3], g.wind[4]), glassMat);
-  wind.position.set(g.wind[0], g.wind[1], g.wind[2]);
-  wind.rotation.x = g.wind[5];
-  root.add(wind);
-  const roof = new THREE.Mesh(new THREE.PlaneGeometry(g.roof[3], g.roof[4]), glassMat);
-  roof.position.set(g.roof[0], g.roof[1], g.roof[2]);
-  roof.rotation.x = -Math.PI / 2;
-  if (!spec.falcon) root.add(roof);
-  const rearG = new THREE.Mesh(new THREE.PlaneGeometry(g.rear[3], g.rear[4]), glassMat);
-  rearG.position.set(g.rear[0], g.rear[1], g.rear[2]);
-  rearG.rotation.x = g.rear[5];
-  root.add(rearG);
+  const glassGeo = loftGeometry(model, { z0: -0.72, z1: 0.42, phi0: -1.15, phi1: 1.15, nz: 28, nphi: 16, lift: 0.012, inset: 0.985, arch: false });
+  const glass = new THREE.Mesh(glassGeo, mats.glass);
+  root.add(glass);
 
-  const skirt = new THREE.Mesh(new THREE.BoxGeometry(spec.width * 0.92, 0.08, (spec.nose - spec.tail) * 0.72), mats.black);
-  skirt.position.set(0, spec.bottom + 0.02, 0);
-  root.add(skirt);
+  if (model.blackRoof || model.falcon) {
+    const roofGeo = loftGeometry(model, { z0: -0.62, z1: 0.22, phi0: -0.42, phi1: 0.42, nz: 16, nphi: 8, lift: 0.02, inset: 0.97, arch: false });
+    if (model.falcon) {
+      roofGeo.translate(0, 0, 0);
+      const left = new THREE.Group();
+      const right = new THREE.Group();
+      const panelL = new THREE.Mesh(roofGeo, mats.blackRoof);
+      const panelR = new THREE.Mesh(roofGeo.clone(), mats.blackRoof);
+      left.add(panelL);
+      right.add(panelR);
+      left.position.set(0, 1.55, -0.15);
+      right.position.set(0, 1.55, -0.15);
+      panelL.position.y = -1.55;
+      panelL.position.z = 0.15;
+      panelR.position.y = -1.55;
+      panelR.position.z = 0.15;
+      root.add(left, right);
+      root.userData.falconL = left;
+      root.userData.falconR = right;
+    } else {
+      root.add(new THREE.Mesh(roofGeo, mats.blackRoof));
+    }
+  }
 
-  const parts = { shape, spec };
-  const addWheel = (x, z) => {
-    const g = new THREE.Group();
-    const tire = new THREE.Mesh(new THREE.CylinderGeometry(spec.wheelR, spec.wheelR, 0.22, 18), mats.rubber);
-    tire.rotation.z = Math.PI / 2;
-    const cap = new THREE.Mesh(new THREE.CylinderGeometry(spec.wheelR * 0.58, spec.wheelR * 0.58, 0.23, 12), mats.metal);
-    cap.rotation.z = Math.PI / 2;
-    g.add(tire, cap);
-    g.position.set(x, spec.wheelR, z);
-    root.add(g);
-  };
-  const wx = spec.width * 0.5 - 0.02;
-  addWheel(-wx, spec.wheelZ);
-  addWheel(wx, spec.wheelZ);
-  addWheel(-wx, -spec.wheelZ);
-  addWheel(wx, -spec.wheelZ);
+  const nose = model.len / 2;
+  const tail = -model.len / 2;
+  const parts = { shape };
+  const yLamp = shape === "cyber" ? 0.62 : shape === "juniper" || shape === "y" || shape === "x" ? 0.58 : 0.52;
 
-  const yL = spec.lampY;
-  const zF = spec.nose + 0.02;
-  parts.headL = lampMesh(0.32, 0.1, 0.04, 0xfff4dc);
-  parts.headR = lampMesh(0.32, 0.1, 0.04, 0xfff4dc);
-  parts.headL.position.set(-0.55, yL, zF);
-  parts.headR.position.set(0.55, yL, zF);
-  if (!spec.lightBar) {
+  if (model.lightBar || model.band) {
+    const span = shape === "cyber" ? 1.72 : 1.62;
+    parts.frontBar = makeBar(36, Math.min(span, 1.42), model.band ? 0.02 : 0.026, 0.56, nose - 0.08, 0.04);
+    root.add(parts.frontBar);
+  }
+  if (!model.lightBar) {
+    parts.headL = lampMesh(0.42, 0.07, 0.03, 0xfff6e2);
+    parts.headR = lampMesh(0.42, 0.07, 0.03, 0xfff6e2);
+    parts.headL.position.set(-0.48, yLamp + 0.06, nose - 0.04);
+    parts.headR.position.set(0.48, yLamp + 0.06, nose - 0.04);
     root.add(parts.headL, parts.headR);
-    parts.sigL = lampMesh(0.28, 0.025, 0.03, 0xfff6e8);
-    parts.sigR = lampMesh(0.28, 0.025, 0.03, 0xfff6e8);
-    parts.sigL.position.set(-0.55, yL - 0.1, zF);
-    parts.sigR.position.set(0.55, yL - 0.1, zF);
+    parts.sigL = lampMesh(0.36, 0.02, 0.02, 0xfff8ee);
+    parts.sigR = lampMesh(0.36, 0.02, 0.02, 0xfff8ee);
+    parts.sigL.position.set(-0.48, yLamp - 0.06, nose - 0.02);
+    parts.sigR.position.set(0.48, yLamp - 0.06, nose - 0.02);
     if (shape !== "highland") root.add(parts.sigL, parts.sigR);
   } else {
-    parts.headL.scale.set(0.55, 0.7, 1);
-    parts.headR.scale.set(0.55, 0.7, 1);
-    parts.headL.position.x = -0.78;
-    parts.headR.position.x = 0.78;
+    parts.headL = lampMesh(0.16, 0.05, 0.02, 0xfff6e2);
+    parts.headR = lampMesh(0.16, 0.05, 0.02, 0xfff6e2);
+    parts.headL.position.set(-0.78, yLamp - 0.02, nose - 0.04);
+    parts.headR.position.set(0.78, yLamp - 0.02, nose - 0.04);
     root.add(parts.headL, parts.headR);
   }
 
-  parts.fogL = lampMesh(0.16, 0.07, 0.03, 0xffe7b0);
-  parts.fogR = lampMesh(0.16, 0.07, 0.03, 0xffe7b0);
-  parts.fogL.position.set(-0.62, yL - 0.28, zF);
-  parts.fogR.position.set(0.62, yL - 0.28, zF);
+  parts.fogL = lampMesh(0.14, 0.05, 0.02, 0xffe6b0);
+  parts.fogR = lampMesh(0.14, 0.05, 0.02, 0xffe6b0);
+  parts.fogL.position.set(-0.55, 0.36, nose - 0.08);
+  parts.fogR.position.set(0.55, 0.36, nose - 0.08);
   root.add(parts.fogL, parts.fogR);
-
-  parts.turnL = lampMesh(0.1, 0.06, 0.03, 0xffb020);
-  parts.turnR = lampMesh(0.1, 0.06, 0.03, 0xffb020);
-  parts.turnL.position.set(-0.82, yL - 0.02, zF);
-  parts.turnR.position.set(0.82, yL - 0.02, zF);
+  parts.turnL = lampMesh(0.07, 0.045, 0.02, 0xffb020);
+  parts.turnR = lampMesh(0.07, 0.045, 0.02, 0xffb020);
+  parts.turnL.position.set(-0.82, yLamp, nose - 0.1);
+  parts.turnR.position.set(0.82, yLamp, nose - 0.1);
   root.add(parts.turnL, parts.turnR);
 
-  const repL = lampMesh(0.04, 0.08, 0.12, 0xffb020);
-  const repR = lampMesh(0.04, 0.08, 0.12, 0xffb020);
-  repL.rotation.y = Math.PI / 2;
-  repR.rotation.y = -Math.PI / 2;
-  repL.position.set(-spec.width / 2 - 0.01, yL, 0.2);
-  repR.position.set(spec.width / 2 + 0.01, yL, 0.2);
-  root.add(repL, repR);
-  parts.repL = repL;
-  parts.repR = repR;
-
-  if (spec.lightBar || spec.band) {
-    const span = spec.width * 0.86;
-    parts.frontBar = makeBar(28, span, spec.lightBar ? 0.035 : 0.028, 0.025, spec.band ? yL - 0.12 : yL + 0.02, zF + 0.03);
-    root.add(parts.frontBar);
-    parts.frontHalo = new THREE.Mesh(
-      new THREE.PlaneGeometry(span, 0.12),
-      new THREE.MeshBasicMaterial({ color: 0xfff6e4, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })
-    );
-    parts.frontHalo.material.userData.owned = true;
-    parts.frontHalo.position.set(0, parts.frontBar.position.y || (spec.band ? yL - 0.12 : yL + 0.02), zF + 0.04);
-    root.add(parts.frontHalo);
-  }
-
-  const zB = spec.tail - 0.02;
-  if (spec.lightBar || shape === "highland" || shape === "juniper") {
-    parts.rearBar = makeBar(24, spec.width * 0.78, 0.04, 0.025, 0.72, zB);
-    parts.rearBar.userData.tint = "red";
-    root.add(parts.rearBar);
-  }
-  parts.tailL = lampMesh(0.38, 0.08, 0.03, 0xff2a2a);
-  parts.tailR = lampMesh(0.38, 0.08, 0.03, 0xff2a2a);
-  parts.tailL.position.set(-0.48, 0.7, zB);
-  parts.tailR.position.set(0.48, 0.7, zB);
+  parts.rearBar = makeBar(28, shape === "cyber" ? 1.5 : 1.35, 0.03, 0.7, tail + 0.1, 0.02);
+  parts.rearBar.userData.tint = "red";
+  root.add(parts.rearBar);
+  parts.tailL = lampMesh(0.34, 0.045, 0.02, 0xff2a2a);
+  parts.tailR = lampMesh(0.34, 0.045, 0.02, 0xff2a2a);
+  parts.tailL.position.set(-0.42, 0.7, tail + 0.02);
+  parts.tailR.position.set(0.42, 0.7, tail + 0.02);
   parts.tailL.rotation.y = Math.PI;
   parts.tailR.rotation.y = Math.PI;
-  if (!(spec.lightBar || shape === "highland" || shape === "juniper")) root.add(parts.tailL, parts.tailR);
-  parts.brake = lampMesh(spec.width * 0.5, 0.045, 0.03, 0xff1c1c);
-  parts.brake.position.set(0, 0.84, zB);
+  if (!model.lightBar && shape !== "highland" && shape !== "juniper") root.add(parts.tailL, parts.tailR);
+  parts.brake = lampMesh(1.1, 0.03, 0.02, 0xff1a1a);
+  parts.brake.position.set(0, 0.9, tail + 0.02);
   parts.brake.rotation.y = Math.PI;
   root.add(parts.brake);
-  parts.turnRL = lampMesh(0.1, 0.06, 0.03, 0xffb020);
-  parts.turnRR = lampMesh(0.1, 0.06, 0.03, 0xffb020);
-  parts.turnRL.position.set(-0.78, 0.62, zB);
-  parts.turnRR.position.set(0.78, 0.62, zB);
+  parts.turnRL = lampMesh(0.08, 0.04, 0.02, 0xffb020);
+  parts.turnRR = lampMesh(0.08, 0.04, 0.02, 0xffb020);
+  parts.turnRL.position.set(-0.72, 0.62, tail + 0.02);
+  parts.turnRR.position.set(0.72, 0.62, tail + 0.02);
   parts.turnRL.rotation.y = Math.PI;
   parts.turnRR.rotation.y = Math.PI;
   root.add(parts.turnRL, parts.turnRR);
-  parts.plateLamp = lampMesh(0.22, 0.03, 0.02, 0xf4f7ff);
-  parts.plateLamp.position.set(0, 0.5, zB);
+  parts.plateLamp = lampMesh(0.28, 0.025, 0.015, 0xf7f7ff);
+  parts.plateLamp.position.set(0, 0.62, tail + 0.03);
   parts.plateLamp.rotation.y = Math.PI;
   root.add(parts.plateLamp);
-  const plate = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.1, 0.012), mats.plate);
-  plate.position.set(0, 0.42, zB - 0.01);
-  root.add(plate);
-  parts.reverse = lampMesh(0.2, 0.05, 0.02, 0xf7f7ff);
-  parts.reverse.position.set(0, 0.32, zB);
+  parts.reverse = lampMesh(0.18, 0.04, 0.015, 0xf4f6ff);
+  parts.reverse.position.set(0, 0.32, tail + 0.02);
   parts.reverse.rotation.y = Math.PI;
   root.add(parts.reverse);
 
+  const plateMat = model.plate ? mats.skirnirPlate : mats.plainPlate;
+  const frontPlate = new THREE.Mesh(new THREE.PlaneGeometry(0.52, 0.112), plateMat);
+  frontPlate.position.set(0, 0.42, nose - 0.08);
+  const rearPlate = new THREE.Mesh(new THREE.PlaneGeometry(0.52, 0.112), plateMat);
+  rearPlate.position.set(0, 0.58, tail + 0.02);
+  rearPlate.rotation.y = Math.PI;
+  root.add(frontPlate, rearPlate);
+
+  const rep = (side) => {
+    const m = lampMesh(0.035, 0.07, 0.1, 0xffb020);
+    m.rotation.y = side > 0 ? -Math.PI / 2 : Math.PI / 2;
+    m.position.set(side * 0.98, 0.85, 0.15);
+    return m;
+  };
+  parts.repL = rep(-1);
+  parts.repR = rep(1);
+  root.add(parts.repL, parts.repR);
+
   const cabin = new THREE.Mesh(
-    new THREE.BoxGeometry(0.7, 0.08, 0.35),
+    new THREE.BoxGeometry(0.55, 0.05, 0.28),
     new THREE.MeshBasicMaterial({ color: 0x000000, toneMapped: false })
   );
   cabin.material.userData.owned = true;
-  cabin.position.set(0, 0.95, 0.35);
+  cabin.position.set(0, 1.05, 0.2);
   root.add(cabin);
   parts.cabin = cabin;
 
-  const mirrorPivot = (side) => {
+  const wx = (model.stainless ? 0.86 : 0.8);
+  for (const z of model.wheelsZ) {
+    const left = makeWheel(-1, model.wheel, mats);
+    const right = makeWheel(1, model.wheel, mats);
+    left.position.set(-wx, left.userData.radius, z);
+    right.position.set(wx, right.userData.radius, z);
+    root.add(left, right);
+  }
+
+  const mirror = (side) => {
     const p = new THREE.Group();
-    p.position.set(side * (spec.width / 2 - 0.02), yL + 0.28, spec.nose * 0.35);
-    const m = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.08, 0.08), mats.black);
-    m.position.set(side * 0.1, 0, 0);
-    p.add(m);
+    p.position.set(side * 0.9, 1.02, nose * 0.28);
+    const head = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.07, 0.08), mats.trim);
+    head.position.x = side * 0.1;
+    p.add(head);
     root.add(p);
     return p;
   };
-  parts.mirrorL = mirrorPivot(-1);
-  parts.mirrorR = mirrorPivot(1);
+  parts.mirrorL = mirror(-1);
+  parts.mirrorR = mirror(1);
 
-  const win = (w, h, x, y, z) => {
-    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), glassMat);
-    mesh.position.set(x, y, z);
-    mesh.userData.baseY = y;
-    root.add(mesh);
-    return mesh;
+  const sideGlass = (side, z, h) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(0.55, 0.32), mats.glass);
+    m.position.set(side * 0.9, h, z);
+    m.rotation.y = side > 0 ? Math.PI / 2 : -Math.PI / 2;
+    m.userData.baseY = h;
+    root.add(m);
+    return m;
   };
-  if (!spec.falcon) {
-    parts.winLF = win(0.46, 0.32, -spec.width / 2 - 0.05, 1.02, 0.35);
-    parts.winRF = win(0.46, 0.32, spec.width / 2 + 0.05, 1.02, 0.35);
-    parts.winLR = win(0.42, 0.3, -spec.width / 2 - 0.05, 1.05, -0.55);
-    parts.winRR = win(0.42, 0.3, spec.width / 2 + 0.05, 1.05, -0.55);
-    parts.winLF.rotation.y = Math.PI / 2;
-    parts.winRF.rotation.y = -Math.PI / 2;
-    parts.winLR.rotation.y = Math.PI / 2;
-    parts.winRR.rotation.y = -Math.PI / 2;
+  if (!model.falcon) {
+    parts.winLF = sideGlass(-1, 0.35, 1.05);
+    parts.winRF = sideGlass(1, 0.35, 1.05);
+    parts.winLR = sideGlass(-1, -0.55, 1.08);
+    parts.winRR = sideGlass(1, -0.55, 1.08);
+  } else {
+    parts.falconL = root.userData.falconL;
+    parts.falconR = root.userData.falconR;
   }
 
-  if (spec.falcon) {
-    const mk = (side) => {
-      const pivot = new THREE.Group();
-      pivot.position.set(0, 1.58, -0.1);
-      const panel = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.04, 1.35), glassMat);
-      panel.position.set(side * 0.42, -0.12, 0);
-      panel.rotation.z = side * 0.35;
-      pivot.add(panel);
-      const skin = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.05, 1.2), mats.pearl);
-      skin.position.set(side * 0.55, -0.22, 0);
-      skin.rotation.z = side * 0.55;
-      pivot.add(skin);
-      root.add(pivot);
-      return pivot;
-    };
-    parts.falconL = mk(-1);
-    parts.falconR = mk(1);
-  }
-
-  const hatchPivot = new THREE.Group();
-  hatchPivot.position.set(0, 1.15, spec.tail + 0.15);
-  const hatch = new THREE.Mesh(new THREE.BoxGeometry(spec.width * 0.72, 0.5, 0.04), mats.pearl);
-  hatch.position.set(0, -0.22, -0.08);
-  hatchPivot.add(hatch);
-  root.add(hatchPivot);
-  parts.lift = hatchPivot;
-
+  const hatch = new THREE.Group();
+  hatch.position.set(0, 1.15, tail + 0.2);
+  const lid = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.42, 0.03), shape === "cyber" ? mats.steel : mats.pearl);
+  lid.position.set(0, -0.18, -0.02);
+  hatch.add(lid);
+  root.add(hatch);
+  parts.lift = hatch;
   if (shape === "cyber") {
-    const hoodPivot = new THREE.Group();
-    hoodPivot.position.set(0, 0.85, 0.9);
-    const hood = new THREE.Mesh(new THREE.BoxGeometry(spec.width * 0.9, 0.06, 1.3), mats.pearl);
-    hood.position.set(0, 0, 0.55);
-    hoodPivot.add(hood);
-    root.add(hoodPivot);
-    parts.frunk = hoodPivot;
+    const frunk = new THREE.Group();
+    frunk.position.set(0, 0.7, nose * 0.45);
+    const hood = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.04, 1.15), mats.steel);
+    hood.position.set(0, 0, 0.4);
+    frunk.add(hood);
+    root.add(frunk);
+    parts.frunk = frunk;
   }
 
-  const chargePivot = new THREE.Group();
-  chargePivot.position.set(-spec.width / 2 + 0.02, 0.72, -0.85);
-  const flap = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.12, 0.16), mats.pearl);
-  flap.position.set(-0.01, 0, 0);
-  const port = new THREE.Mesh(
-    new THREE.CircleGeometry(0.035, 16),
-    new THREE.MeshBasicMaterial({ color: 0x9ad7ff, toneMapped: false })
-  );
+  const charge = new THREE.Group();
+  charge.position.set(-0.9, 0.75, -0.7);
+  const flap = new THREE.Mesh(new THREE.BoxGeometry(0.015, 0.1, 0.14), mats.trim);
+  const port = new THREE.Mesh(new THREE.CircleGeometry(0.03, 16), new THREE.MeshBasicMaterial({ color: 0x9ad7ff, toneMapped: false }));
   port.material.userData.owned = true;
-  port.position.set(0.01, 0, 0);
   port.rotation.y = -Math.PI / 2;
-  chargePivot.add(flap, port);
-  root.add(chargePivot);
-  parts.charge = chargePivot;
-  parts.port = port;
+  charge.add(flap, port);
+  root.add(charge);
+  parts.charge = charge;
+
+  parts.handles = [];
+  const handleZs = [0.55, -0.45];
+  for (const z of handleZs) {
+    for (const side of [-1, 1]) {
+      const h = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.025, 0.1), mats.trim);
+      h.position.set(side * 0.93, 0.92, z);
+      h.userData.baseX = h.position.x;
+      h.userData.side = side;
+      root.add(h);
+      if (model.handles) parts.handles.push(h);
+    }
+  }
+  if (model.handles) {
+    while (parts.handles.length < 4) parts.handles.push(parts.handles[0]);
+  }
 
   if (shape === "x") {
     const door = (side) => {
       const p = new THREE.Group();
-      p.position.set(side * (spec.width / 2), 0.7, 0.35);
-      const panel = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.45, 0.7), mats.pearl);
-      panel.position.set(side * 0.02, 0, 0);
+      p.position.set(side * 0.95, 0.7, 0.4);
+      const panel = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.4, 0.75), mats.pearl);
       p.add(panel);
       root.add(p);
       return p;
     };
     parts.doorL = door(-1);
     parts.doorR = door(1);
-  }
-
-  parts.handles = [];
-  if (shape === "s") {
-    const spots = [[-1, 0.55], [1, 0.55], [-1, -0.45], [1, -0.45]];
-    for (const [side, z] of spots) {
-      const h = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.03, 0.12), mats.metal);
-      h.position.set(side * (spec.width / 2 + 0.01), 0.78, z);
-      h.userData.baseX = h.position.x;
-      h.userData.side = side;
-      root.add(h);
-      parts.handles.push(h);
-    }
+    parts.falconL = root.userData.falconL;
+    parts.falconR = root.userData.falconR;
   }
 
   root.userData.parts = parts;
@@ -438,7 +651,7 @@ function buildCar(shape, mats) {
 function disposeCar(group) {
   group.traverse((child) => {
     if (child.geometry) child.geometry.dispose();
-    const mats = Array.isArray(child.material) ? child.material : [child.material];
+    const mats = [].concat(child.material || []);
     for (const m of mats) if (m && m.userData && m.userData.owned) m.dispose();
   });
 }
@@ -446,7 +659,7 @@ function disposeCar(group) {
 export function createStage(canvas) {
   let gl = null;
   try {
-    gl = canvas.getContext("webgl2", { antialias: true, alpha: false, powerPreference: "default" })
+    gl = canvas.getContext("webgl2", { antialias: true, alpha: false })
       || canvas.getContext("webgl", { antialias: true, alpha: false });
   } catch (err) {
     gl = null;
@@ -462,59 +675,125 @@ export function createStage(canvas) {
   renderer.setClearColor(0x070708, 1);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.12;
+  renderer.toneMappingExposure = 1.05;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x070708);
-  scene.fog = new THREE.Fog(0x070708, 12, 22);
 
-  const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 40);
-  const homePos = new THREE.Vector3(2.7, 1.15, 5.1);
-  const homeTarget = new THREE.Vector3(0, 0.55, 0.35);
+  let envMap = null;
+  try {
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    envMap = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environment = envMap;
+    pmrem.dispose();
+  } catch (err) {
+    envMap = null;
+  }
+
+  const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 50);
+  const homePos = new THREE.Vector3(2.85, 1.05, 5.35);
+  const homeTarget = new THREE.Vector3(0, 0.62, 0.15);
   camera.position.copy(homePos);
-
   const controls = new OrbitControls(camera, canvas);
   controls.target.copy(homeTarget);
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
   controls.enablePan = false;
-  controls.minDistance = 3.1;
-  controls.maxDistance = 8.5;
-  controls.minPolarAngle = 0.45;
+  controls.minDistance = 3.2;
+  controls.maxDistance = 9;
+  controls.minPolarAngle = 0.4;
   controls.maxPolarAngle = Math.PI * 0.49;
-  controls.rotateSpeed = 0.7;
+  controls.rotateSpeed = 0.65;
   controls.update();
 
-  scene.add(new THREE.HemisphereLight(0x9eb0c8, 0x0c0c0e, 0.7));
-  const key = new THREE.DirectionalLight(0xfff6ee, 2.4);
-  key.position.set(4.5, 6.5, 5);
+  scene.add(new THREE.HemisphereLight(0xd5deea, 0x1a1a1c, 0.35));
+  const key = new THREE.DirectionalLight(0xfff7ee, 2.6);
+  key.position.set(4.2, 7.2, 5.4);
+  key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024);
+  key.shadow.camera.near = 1;
+  key.shadow.camera.far = 22;
+  key.shadow.camera.left = -5;
+  key.shadow.camera.right = 5;
+  key.shadow.camera.top = 5;
+  key.shadow.camera.bottom = -5;
+  key.shadow.bias = -0.0004;
+  key.shadow.normalBias = 0.025;
   scene.add(key);
-  const fill = new THREE.DirectionalLight(0xb7c4d6, 0.45);
-  fill.position.set(-4, 2.5, -2);
-  scene.add(fill);
+  scene.add(new THREE.DirectionalLight(0xb9c6d8, 0.55).translateX(-5).translateY(3).translateZ(-2));
 
   const ground = new THREE.Mesh(
-    new THREE.CircleGeometry(7, 48),
-    new THREE.MeshStandardMaterial({ color: 0x101114, roughness: 0.92, metalness: 0 })
+    new THREE.CircleGeometry(9, 64),
+    new THREE.MeshStandardMaterial({ color: 0x0b0b0d, roughness: 0.88, metalness: 0.04, envMapIntensity: 0.4 })
   );
   ground.rotation.x = -Math.PI / 2;
+  ground.receiveShadow = true;
   scene.add(ground);
-  const shadow = new THREE.Mesh(
-    new THREE.CircleGeometry(1.7, 32),
-    new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.4 })
-  );
-  shadow.rotation.x = -Math.PI / 2;
-  shadow.position.y = 0.012;
-  scene.add(shadow);
+
+  const skirnirPlate = new THREE.MeshPhysicalMaterial({
+    map: plateTexture("SKIRNIR"),
+    roughness: 0.45,
+    metalness: 0.02,
+    clearcoat: 0.4,
+    clearcoatRoughness: 0.2,
+  });
+  skirnirPlate.userData.owned = true;
+  skirnirPlate.map.colorSpace = THREE.SRGBColorSpace;
+  const plainPlate = new THREE.MeshPhysicalMaterial({
+    map: plateTexture(""),
+    roughness: 0.45,
+    metalness: 0.02,
+  });
+  plainPlate.userData.owned = true;
 
   const mats = {
-    pearl: new THREE.MeshStandardMaterial({ color: PEARL, roughness: 0.32, metalness: 0.16 }),
-    black: new THREE.MeshStandardMaterial({ color: INK, roughness: 0.6, metalness: 0.15 }),
-    glass: new THREE.MeshStandardMaterial({ color: 0x0b1016, roughness: 0.06, metalness: 0.55, transparent: true, opacity: 0.78 }),
-    rubber: new THREE.MeshStandardMaterial({ color: 0x141414, roughness: 0.85, metalness: 0 }),
-    metal: new THREE.MeshStandardMaterial({ color: 0x2a2c30, roughness: 0.35, metalness: 0.7 }),
-    plate: new THREE.MeshStandardMaterial({ color: 0xe8e8ea, roughness: 0.45, metalness: 0.05 }),
+    pearl: new THREE.MeshPhysicalMaterial({
+      color: 0xf4f1ea,
+      metalness: 0.12,
+      roughness: 0.22,
+      clearcoat: 1,
+      clearcoatRoughness: 0.06,
+      envMapIntensity: 1.15,
+    }),
+    steel: new THREE.MeshPhysicalMaterial({
+      color: 0xd5d8de,
+      metalness: 1,
+      roughness: 0.28,
+      clearcoat: 0.35,
+      clearcoatRoughness: 0.15,
+      envMapIntensity: 1.2,
+      flatShading: true,
+    }),
+    glass: new THREE.MeshPhysicalMaterial({
+      color: 0x070a10,
+      metalness: 0.92,
+      roughness: 0.05,
+      clearcoat: 1,
+      clearcoatRoughness: 0.04,
+      envMapIntensity: 1.7,
+      transparent: true,
+      opacity: 0.94,
+    }),
+    blackRoof: new THREE.MeshPhysicalMaterial({
+      color: 0x050608,
+      metalness: 1,
+      roughness: 0.08,
+      clearcoat: 1,
+      clearcoatRoughness: 0.03,
+      envMapIntensity: 1.5,
+    }),
+    rubber: new THREE.MeshStandardMaterial({ color: 0x121212, roughness: 0.9, metalness: 0 }),
+    metal: new THREE.MeshStandardMaterial({ color: 0xcfd2d6, roughness: 0.3, metalness: 0.85 }),
+    trim: new THREE.MeshStandardMaterial({ color: 0x1a1b1e, roughness: 0.5, metalness: 0.2 }),
+    crossflow: new THREE.MeshStandardMaterial({ map: crossflowTexture(), roughness: 0.45, metalness: 0.35 }),
+    spoke: new THREE.MeshStandardMaterial({ map: spokeTexture(), roughness: 0.4, metalness: 0.55 }),
+    skirnirPlate,
+    plainPlate,
   };
+  mats.crossflow.userData.owned = true;
+  mats.spoke.userData.owned = true;
 
   let carGroup = null;
   let currentShape = "";
@@ -524,46 +803,41 @@ export function createStage(canvas) {
     const rect = canvas.getBoundingClientRect();
     const w = Math.max(2, rect.width);
     const h = Math.max(2, rect.height);
-    const pr = Math.min(window.devicePixelRatio || 1, 1.6);
-    renderer.setPixelRatio(pr);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
   }
-
   function useShape(shape) {
     if (carGroup) {
       scene.remove(carGroup);
       disposeCar(carGroup);
-      carGroup = null;
     }
     carGroup = buildCar(shape, mats);
     scene.add(carGroup);
     currentShape = shape;
   }
-
   function sync(car, show, frame) {
     const shape = (car && car.shape) || "juniper";
     if (shape !== currentShape) useShape(shape);
     const parts = carGroup.userData.parts;
-    const idle = show ? 0 : 0.28;
-
-    setGlow(parts.headL, show ? Math.max(chLevel(show, frame, ctrl(car, "outer"), 0), chLevel(show, frame, ctrl(car, "inner"), 0)) : idle);
-    setGlow(parts.headR, show ? Math.max(chLevel(show, frame, ctrl(car, "outer"), 1), chLevel(show, frame, ctrl(car, "inner"), 1)) : idle);
-    setGlow(parts.sigL, show ? chLevel(show, frame, ctrl(car, "signature"), 0) : (shape === "highland" ? 0 : idle * 0.6));
-    setGlow(parts.sigR, show ? chLevel(show, frame, ctrl(car, "signature"), 1) : (shape === "highland" ? 0 : idle * 0.6));
+    const idle = show ? 0 : 0.35;
+    setGlow(parts.headL, show ? Math.max(chLevel(show, frame, ctrl(car, "outer"), 0), chLevel(show, frame, ctrl(car, "inner"), 0)) : idle * 0.7);
+    setGlow(parts.headR, show ? Math.max(chLevel(show, frame, ctrl(car, "outer"), 1), chLevel(show, frame, ctrl(car, "inner"), 1)) : idle * 0.7);
+    setGlow(parts.sigL, show ? chLevel(show, frame, ctrl(car, "signature"), 0) : (shape === "highland" ? 0 : idle * 0.4));
+    setGlow(parts.sigR, show ? chLevel(show, frame, ctrl(car, "signature"), 1) : (shape === "highland" ? 0 : idle * 0.4));
     setGlow(parts.fogL, show ? chLevel(show, frame, ctrl(car, "fog"), 0) : 0);
     setGlow(parts.fogR, show ? chLevel(show, frame, ctrl(car, "fog"), 1) : 0);
     setGlow(parts.turnL, show ? chLevel(show, frame, ctrl(car, "turn"), 0) : 0);
     setGlow(parts.turnR, show ? chLevel(show, frame, ctrl(car, "turn"), 1) : 0);
     setGlow(parts.repL, show ? chLevel(show, frame, ctrl(car, "repeater"), 0) : 0);
     setGlow(parts.repR, show ? chLevel(show, frame, ctrl(car, "repeater"), 1) : 0);
-    setGlow(parts.tailL, show ? Math.max(chLevel(show, frame, ctrl(car, "tail"), 0), maxLevel(show, frame, ctrl(car, "brake")) * 0.85) : idle * 0.45);
-    setGlow(parts.tailR, show ? Math.max(chLevel(show, frame, ctrl(car, "tail"), 1), maxLevel(show, frame, ctrl(car, "brake")) * 0.85) : idle * 0.45);
+    setGlow(parts.tailL, show ? Math.max(chLevel(show, frame, ctrl(car, "tail"), 0), maxLevel(show, frame, ctrl(car, "brake"))) : idle * 0.35);
+    setGlow(parts.tailR, show ? Math.max(chLevel(show, frame, ctrl(car, "tail"), 1), maxLevel(show, frame, ctrl(car, "brake"))) : idle * 0.35);
     setGlow(parts.brake, show ? maxLevel(show, frame, ctrl(car, "brake")) : 0);
     setGlow(parts.turnRL, show ? chLevel(show, frame, ctrl(car, "rear-turn"), 0) : 0);
     setGlow(parts.turnRR, show ? chLevel(show, frame, ctrl(car, "rear-turn"), 1) : 0);
-    setGlow(parts.plateLamp, show ? maxLevel(show, frame, ctrl(car, "plate")) : 0);
+    setGlow(parts.plateLamp, show ? maxLevel(show, frame, ctrl(car, "plate")) : idle * 0.2);
     setGlow(parts.reverse, show ? maxLevel(show, frame, ctrl(car, "reverse")) : 0);
 
     const frontCtrl = ctrl(car, "front-bar");
@@ -577,82 +851,69 @@ export function createStage(canvas) {
     if (parts.frontBar) {
       const count = parts.frontBar.userData.count;
       let levels = barFromChannels(frontCtrl, show, frame, count);
-      const peak = levels.reduce((a, b) => Math.max(a, b), 0);
-      if (peak < 0.04) {
+      if (levels.reduce((a, b) => Math.max(a, b), 0) < 0.04) {
         const l = show ? Math.max(chLevel(show, frame, ctrl(car, "ch4-l"), 0), chLevel(show, frame, ctrl(car, "ch4"), 0), band) : idle;
         const r = show ? Math.max(chLevel(show, frame, ctrl(car, "ch4-r"), 0), chLevel(show, frame, ctrl(car, "ch4"), 1), band) : idle;
-        const c = show ? Math.max(chLevel(show, frame, ctrl(car, "ch6"), 0), maxLevel(show, frame, ctrl(car, "ch46")), band * 0.9) : idle;
-        levels = levels.map((_, i) => {
-          const t = i / (count - 1);
-          if (t < 0.28) return l;
-          if (t > 0.72) return r;
-          return c;
-        });
+        const c = show ? Math.max(chLevel(show, frame, ctrl(car, "ch6"), 0), maxLevel(show, frame, ctrl(car, "ch46")), band) : idle;
+        levels = levels.map((_, i) => (i / (count - 1) < 0.3 ? l : i / (count - 1) > 0.7 ? r : c));
       }
       paintBar(parts.frontBar, levels, "white");
-      if (parts.frontHalo) parts.frontHalo.material.opacity = (levels.reduce((a, b) => a + b, 0) / count) * 0.45;
     }
     if (parts.rearBar) {
       const count = parts.rearBar.userData.count;
       let levels = barFromChannels(ctrl(car, "rear-bar"), show, frame, count);
-      const peak = levels.reduce((a, b) => Math.max(a, b), 0);
-      const tail = show ? Math.max(maxLevel(show, frame, ctrl(car, "tail")), maxLevel(show, frame, ctrl(car, "brake"))) : idle * 0.5;
-      if (peak < 0.04) levels = levels.map(() => tail);
+      const tail = show ? Math.max(maxLevel(show, frame, ctrl(car, "tail")), maxLevel(show, frame, ctrl(car, "brake"))) : idle * 0.45;
+      if (levels.reduce((a, b) => Math.max(a, b), 0) < 0.04) levels = levels.map(() => tail);
       paintBar(parts.rearBar, levels, "red");
     }
-
     if (parts.cabin) {
       const rgb = ctrl(car, "rgb-display");
       if (show && rgb) {
-        const r = chLevel(show, frame, { channels: [rgb.channels[0]], kind: "rgb" }, 0);
-        const g = chLevel(show, frame, { channels: [rgb.channels[1]], kind: "rgb" }, 0);
-        const b = chLevel(show, frame, { channels: [rgb.channels[2]], kind: "rgb" }, 0);
-        color.setRGB(r, g, b);
+        color.setRGB(
+          chLevel(show, frame, { channels: [rgb.channels[0]], kind: "rgb" }, 0),
+          chLevel(show, frame, { channels: [rgb.channels[1]], kind: "rgb" }, 0),
+          chLevel(show, frame, { channels: [rgb.channels[2]], kind: "rgb" }, 0)
+        );
       } else color.setRGB(0, 0, 0);
       parts.cabin.material.color.copy(color);
     }
-
-    const drop = (mesh, pos) => {
+    const dropWin = (mesh, id) => {
       if (!mesh) return;
-      mesh.position.y = mesh.userData.baseY - pos * 0.22;
+      mesh.position.y = mesh.userData.baseY - (show ? closurePos(show, frame, id) : 0) * 0.2;
     };
-    drop(parts.winLF, show ? closurePos(show, frame, "win-lf") : 0);
-    drop(parts.winRF, show ? closurePos(show, frame, "win-rf") : 0);
-    drop(parts.winLR, show ? closurePos(show, frame, "win-lr") : 0);
-    drop(parts.winRR, show ? closurePos(show, frame, "win-rr") : 0);
-
-    if (parts.mirrorL) parts.mirrorL.rotation.y = (show ? closurePos(show, frame, "mirror-l") : 0) * 1.15;
-    if (parts.mirrorR) parts.mirrorR.rotation.y = -(show ? closurePos(show, frame, "mirror-r") : 0) * 1.15;
-    if (parts.lift && shape !== "cyber") parts.lift.rotation.x = -(show ? closurePos(show, frame, "lift") : 0) * 1.15;
-    if (parts.frunk) parts.frunk.rotation.x = -(show ? closurePos(show, frame, "lift") : 0) * 0.7;
-    if (parts.charge) parts.charge.rotation.y = (show ? closurePos(show, frame, "charge") : 0) * 1.4;
-    if (parts.falconL) parts.falconL.rotation.z = (show ? closurePos(show, frame, "falcon-l") : 0) * 1.15;
-    if (parts.falconR) parts.falconR.rotation.z = -(show ? closurePos(show, frame, "falcon-r") : 0) * 1.15;
-    if (parts.doorL) parts.doorL.rotation.y = (show ? closurePos(show, frame, "door-l") : 0) * 0.9;
-    if (parts.doorR) parts.doorR.rotation.y = -(show ? closurePos(show, frame, "door-r") : 0) * 0.9;
-    if (parts.handles) {
-      const ids = ["handle-lf", "handle-rf", "handle-lr", "handle-rr"];
-      parts.handles.forEach((h, i) => {
-        const p = show ? closurePos(show, frame, ids[i]) : 0;
-        h.position.x = h.userData.baseX + h.userData.side * p * 0.05;
+    dropWin(parts.winLF, "win-lf");
+    dropWin(parts.winRF, "win-rf");
+    dropWin(parts.winLR, "win-lr");
+    dropWin(parts.winRR, "win-rr");
+    if (parts.mirrorL) parts.mirrorL.rotation.y = (show ? closurePos(show, frame, "mirror-l") : 0) * 1.1;
+    if (parts.mirrorR) parts.mirrorR.rotation.y = -(show ? closurePos(show, frame, "mirror-r") : 0) * 1.1;
+    if (parts.lift && shape !== "cyber") parts.lift.rotation.x = -(show ? closurePos(show, frame, "lift") : 0) * 1.05;
+    if (parts.frunk) parts.frunk.rotation.x = -(show ? closurePos(show, frame, "lift") : 0) * 0.65;
+    if (parts.charge) parts.charge.rotation.y = (show ? closurePos(show, frame, "charge") : 0) * 1.3;
+    if (parts.falconL) parts.falconL.rotation.z = (show ? closurePos(show, frame, "falcon-l") : 0) * 1.05;
+    if (parts.falconR) parts.falconR.rotation.z = -(show ? closurePos(show, frame, "falcon-r") : 0) * 1.05;
+    if (parts.doorL) parts.doorL.rotation.y = (show ? closurePos(show, frame, "door-l") : 0) * 0.85;
+    if (parts.doorR) parts.doorR.rotation.y = -(show ? closurePos(show, frame, "door-r") : 0) * 0.85;
+    if (parts.handles && parts.handles.length) {
+      ["handle-lf", "handle-rf", "handle-lr", "handle-rr"].forEach((id, i) => {
+        const h = parts.handles[i];
+        if (!h) return;
+        const p = show ? closurePos(show, frame, id) : 0;
+        h.position.x = h.userData.baseX + h.userData.side * p * 0.04;
       });
     }
   }
-
   function reset() {
     camera.position.copy(homePos);
     controls.target.copy(homeTarget);
     controls.update();
   }
-
   function render() {
     controls.update();
     renderer.render(scene, camera);
   }
-
   useShape("juniper");
   resize();
   render();
-
   return { ok: true, resize, sync, render, reset };
 }

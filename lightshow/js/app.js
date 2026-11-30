@@ -206,6 +206,8 @@ function fit() {
 function paint() {
   const caption = $("view-caption");
   if (caption) caption.textContent = stage3d ? `${car().name} · dra för att vrida` : car().name;
+  const thumb = $("skirnir-thumb");
+  if (thumb) thumb.hidden = car().shape !== "juniper";
   if (stage3d) {
     stage3d.sync(car(), show, frame);
     stage3d.render();
