@@ -16,6 +16,7 @@ const fileInput = $("file");
 const playBtn = $("play");
 const audio = $("audio");
 const view = $("view");
+const view2d = $("view2d");
 const time = $("time");
 const validatorEl = $("validator");
 const downloadBtn = $("download");
@@ -43,7 +44,8 @@ let playUrl = null;
 let frame = 0;
 let timer = 0;
 
-const vctx = view.getContext("2d");
+let stage3d = null;
+let vctx = null;
 const tctx = time.getContext("2d");
 
 function car() { return carById(modelId); }
@@ -189,16 +191,27 @@ function renderGuide() {
 }
 
 function fit() {
-  const d = window.devicePixelRatio || 1;
-  for (const canvas of [view, time]) {
-    const r = canvas.getBoundingClientRect();
-    canvas.width = Math.max(10, Math.round(r.width * d));
-    canvas.height = Math.max(10, Math.round(r.height * d));
+  const d = Math.min(window.devicePixelRatio || 1, 1.6);
+  if (stage3d) stage3d.resize();
+  else if (view2d) {
+    const r = view2d.getBoundingClientRect();
+    view2d.width = Math.max(10, Math.round(r.width * d));
+    view2d.height = Math.max(10, Math.round(r.height * d));
   }
+  const tr = time.getBoundingClientRect();
+  time.width = Math.max(10, Math.round(tr.width * d));
+  time.height = Math.max(10, Math.round((tr.height || 52) * d));
 }
 
 function paint() {
-  drawPreview(vctx, view.width, view.height, car(), show, frame);
+  const caption = $("view-caption");
+  if (caption) caption.textContent = stage3d ? `${car().name} · dra för att vrida` : car().name;
+  if (stage3d) {
+    stage3d.sync(car(), show, frame);
+    stage3d.render();
+  } else if (vctx) {
+    drawPreview(vctx, view2d.width, view2d.height, car(), show, frame);
+  }
   drawTimeline(tctx, time.width, time.height, analysis && analysis.env, frame, show ? show.frames : 0);
 }
 
@@ -215,10 +228,15 @@ function frameAt(seconds) {
 }
 
 function loop() {
-  if (audio && !audio.paused) {
+  if (audio && !audio.paused && audio.src) {
     frame = frameAt(audio.currentTime);
     $("clock").textContent = `${clock(audio.currentTime)} / ${clock(audio.duration || 0)}`;
-    paint();
+    if (!stage3d && vctx) drawPreview(vctx, view2d.width, view2d.height, car(), show, frame);
+    drawTimeline(tctx, time.width, time.height, analysis && analysis.env, frame, show ? show.frames : 0);
+  }
+  if (stage3d && !document.hidden) {
+    stage3d.sync(car(), show, frame);
+    stage3d.render();
   }
   requestAnimationFrame(loop);
 }
@@ -430,6 +448,7 @@ time.addEventListener("click", (e) => {
   paint();
 });
 downloadBtn.addEventListener("click", download);
+$("reset-view").addEventListener("click", () => { if (stage3d) stage3d.reset(); });
 window.addEventListener("resize", () => { fit(); paint(); });
 document.addEventListener("keydown", (e) => {
   if (e.code === "Space" && e.target.tagName !== "INPUT" && e.target.tagName !== "TEXTAREA") {
@@ -441,11 +460,28 @@ window.addEventListener("scroll", () => {
   $("top").classList.toggle("scrolled", window.scrollY > 8);
 }, { passive: true });
 
-renderModels();
-renderStyles();
-renderToggles();
-renderGuide();
-fit();
-paint();
-showAudit();
-requestAnimationFrame(loop);
+async function boot() {
+  try {
+    const { createStage } = await import("./preview3d.js");
+    stage3d = createStage(view);
+  } catch (err) {
+    console.warn("3D-förhandsvisning kunde inte startas", err);
+    stage3d = null;
+  }
+  if (!stage3d) {
+    view.hidden = true;
+    view2d.hidden = false;
+    $("reset-view").hidden = true;
+    $("view-fallback").hidden = false;
+    vctx = view2d.getContext("2d");
+  }
+  renderModels();
+  renderStyles();
+  renderToggles();
+  renderGuide();
+  fit();
+  paint();
+  showAudit();
+  requestAnimationFrame(loop);
+}
+boot();
