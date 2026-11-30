@@ -19,6 +19,9 @@
     font-family:"Gotham SSm","Gotham","Helvetica Neue",Arial,system-ui,sans-serif;overflow:hidden}
   button{font:inherit;color:inherit}
   a{color:var(--acc2)}
+  a.home{display:inline-block;color:var(--dim);text-decoration:none;font-weight:500;font-size:clamp(11px,.75vw,14px);margin-bottom:.15em}
+  a.home:hover{color:var(--txt)}
+  .titles{min-width:0;display:flex;flex-direction:column}
   .app{display:grid;grid-template-rows:auto 1fr auto auto;height:100vh;padding:1.4vh 1.4vw;gap:1.3vh}
   @supports (height:100dvh){ .app{height:100dvh} }
   header{display:flex;align-items:center;justify-content:space-between;gap:1vw;min-width:0}
@@ -132,6 +135,7 @@
   /* ===== Mobil i liggande läge ===== */
   @media (orientation:landscape) and (max-height:540px){
     .app{padding:5px max(8px,env(safe-area-inset-right)) 4px max(8px,env(safe-area-inset-left));gap:5px}
+    a.home{font-size:10px;margin-bottom:0}
     h1{font-size:15px}
     .chips{gap:4px}
     .chip{font-size:10px;padding:3px 7px}
@@ -175,13 +179,14 @@
     #rotate{display:flex;position:fixed;inset:0;z-index:40;background:var(--bg);color:var(--txt);align-items:center;justify-content:center;
       flex-direction:column;gap:14px;text-align:center;padding:24px;font-size:18px}
     #rotate .ico{font-size:56px}
+    #rotate a{margin-top:8px;font-size:16px}
   }
 </style>
 </head>
 <body>
 <div class="app">
   <header>
-    <h1>Reseguide <span>· TeslaZanders</span></h1>
+    <div class="titles"><a class="home" href="../">Tillbaka till startsidan</a><h1>Reseguide <span>· TeslaZanders</span></h1></div>
     <div class="chips">
       <div class="chip demo" id="chipDemo" style="display:none">DEMO</div>
       <div class="chip"><span class="dot" id="dGps"></span><span id="tGps">GPS: av</span></div>
@@ -253,6 +258,7 @@
     </div>
     <div class="setrow" style="margin-top:2vh"><span>Berättarspråk</span><div class="seg" id="segLang2"><button data-v="sv">Svenska</button><button data-v="en">English</button></div></div>
     <p style="margin-top:1vh;color:var(--dim)">Ljud kräver ett tryck först i Teslans webbläsare – därför den stora knappen. Volymen styr du med bilens ratt.</p>
+    <p style="margin-top:1.2vh"><a class="home" href="../">Tillbaka till startsidan</a></p>
   </div>
 </div>
 
@@ -289,7 +295,7 @@
 </div>
 
 <div id="msg"></div>
-<div id="rotate"><div class="ico">📱↻</div><div>Vrid mobilen till liggande läge</div></div>
+<div id="rotate"><div class="ico">📱↻</div><div>Vrid mobilen till liggande läge</div><a class="home" href="../">Tillbaka till startsidan</a></div>
 
 <script src="routes.js"></script>
 <script src="app.js"></script>
