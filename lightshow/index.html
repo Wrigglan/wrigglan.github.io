@@ -67,12 +67,14 @@
         <label for="seed">Slumpfrö</label>
         <input id="seed" type="number" min="1" max="999999999" value="1">
         <button class="mini" id="reseed" type="button">Ny variant</button>
+        <button class="mini" id="testshow" type="button">Testshow</button>
       </div>
     </section>
 
     <section class="panel">
       <h2>Kanaler</h2>
       <p class="note">Avkryssade lampor skrivs inte. Rörelser är av tills du slår på dem, och håller sig inom Teslas gränser.</p>
+      <ol id="test-list" class="test-list" hidden></ol>
       <div id="toggles"></div>
     </section>
   </div>
