@@ -3,7 +3,18 @@
 import * as THREE from "three";
 import { OrbitControls } from "./vendor/three/OrbitControls.js";
 import { RoomEnvironment } from "./vendor/three/RoomEnvironment.js";
+import { GLTFLoader } from "./vendor/three/GLTFLoader.js";
+import { MeshoptDecoder } from "./vendor/three/meshopt_decoder.module.js";
 import { apparent } from "./preview.js";
+
+// CC BY 4.0 meshes. Model Y / Juniper and Model X have no redistributable
+// CC0 or CC BY file, so those three stay procedural (see the page credits).
+const GLB_URL = {
+  model3: "assets/models/model3-2018.glb",
+  highland: "assets/models/model3-highland.glb",
+  s: "assets/models/model-s.glb",
+  cyber: "assets/models/cybertruck.glb",
+};
 
 function ctrl(car, id) {
   return car && car.controls.find((c) => c.id === id);
@@ -43,36 +54,39 @@ function sampleStations(stations, zn, sharp) {
 // zNorm -1 rear … 1 front. Values: rocker, belt, roof, half-width in metres.
 const MODELS = {
   juniper: {
-    len: 4.62,
+    // 2025 Model Y: 4.80 m × 1.98 m × 1.62 m, wheelbase 2.89 m.
+    len: 4.8,
     stations: [
-      [-1, 0.34, 0.52, 0.58, 0.28],
-      [-0.9, 0.3, 0.9, 1.16, 0.78],
-      [-0.68, 0.28, 0.98, 1.46, 0.94],
-      [-0.28, 0.28, 1.02, 1.54, 0.97],
-      [0.08, 0.28, 1.0, 1.5, 0.97],
-      [0.32, 0.28, 0.9, 1.22, 0.95],
-      [0.52, 0.28, 0.72, 0.82, 0.92],
-      [0.72, 0.3, 0.58, 0.62, 0.9],
-      [0.9, 0.32, 0.5, 0.52, 0.84],
-      [1, 0.34, 0.48, 0.5, 0.8],
+      [-1, 0.32, 0.46, 0.52, 0.42],
+      [-0.9, 0.28, 0.82, 1.12, 0.9],
+      [-0.72, 0.26, 0.96, 1.5, 0.98],
+      [-0.42, 0.26, 1.02, 1.58, 0.99],
+      [0.02, 0.26, 1.02, 1.56, 0.99],
+      [0.28, 0.26, 0.92, 1.22, 0.98],
+      [0.48, 0.27, 0.72, 0.84, 0.97],
+      [0.68, 0.28, 0.58, 0.64, 0.96],
+      [0.84, 0.3, 0.52, 0.56, 0.94],
+      [0.94, 0.32, 0.46, 0.5, 0.82],
+      [1, 0.34, 0.42, 0.44, 0.5],
     ],
-    wheelsZ: [-1.46, 1.5], arch: 0.43, round: 2.15,
-    blackRoof: true, lightBar: true, wheel: "crossflow", plate: "SKIRNIR",
+    wheelsZ: [-1.5, 1.39], arch: 0.52, round: 2.35,
+    blackRoof: true, lightBar: true, wheel: "crossflow", plate: "SKIRNIR", handles: true,
   },
   y: {
-    len: 4.58,
+    len: 4.75,
     stations: [
-      [-1, 0.34, 0.55, 0.62, 0.3],
-      [-0.88, 0.3, 0.92, 1.18, 0.8],
-      [-0.6, 0.28, 1.0, 1.5, 0.95],
-      [-0.15, 0.28, 1.02, 1.56, 0.97],
-      [0.22, 0.28, 0.94, 1.28, 0.96],
-      [0.5, 0.28, 0.78, 0.9, 0.92],
-      [0.78, 0.3, 0.6, 0.66, 0.8],
-      [1, 0.36, 0.48, 0.5, 0.4],
+      [-1, 0.32, 0.5, 0.58, 0.36],
+      [-0.88, 0.28, 0.86, 1.16, 0.88],
+      [-0.66, 0.26, 0.98, 1.52, 0.97],
+      [-0.28, 0.26, 1.02, 1.58, 0.99],
+      [0.08, 0.26, 0.98, 1.42, 0.98],
+      [0.36, 0.26, 0.8, 0.98, 0.97],
+      [0.58, 0.27, 0.64, 0.74, 0.95],
+      [0.8, 0.3, 0.52, 0.58, 0.88],
+      [1, 0.34, 0.42, 0.46, 0.38],
     ],
-    wheelsZ: [-1.44, 1.48], arch: 0.42, round: 2.2,
-    lightBar: false, wheel: "spoke",
+    wheelsZ: [-1.48, 1.4], arch: 0.5, round: 2.25,
+    lightBar: false, wheel: "spoke", handles: true,
   },
   model3: {
     len: 4.48,
@@ -120,19 +134,21 @@ const MODELS = {
     wheel: "spoke", handles: true,
   },
   x: {
-    len: 5.02,
+    // Model X: 5.04 m × 2.00 m × 1.68 m, wheelbase 2.97 m.
+    len: 5.04,
     stations: [
-      [-1, 0.34, 0.58, 0.66, 0.3],
-      [-0.86, 0.3, 0.98, 1.28, 0.82],
-      [-0.55, 0.28, 1.08, 1.6, 0.98],
-      [-0.1, 0.28, 1.1, 1.66, 1.0],
-      [0.25, 0.28, 1.0, 1.4, 0.98],
-      [0.52, 0.28, 0.82, 0.96, 0.94],
-      [0.8, 0.3, 0.58, 0.64, 0.8],
-      [1, 0.34, 0.46, 0.48, 0.36],
+      [-1, 0.34, 0.52, 0.6, 0.4],
+      [-0.9, 0.3, 0.9, 1.2, 0.9],
+      [-0.7, 0.28, 1.05, 1.62, 0.99],
+      [-0.35, 0.28, 1.1, 1.66, 1.0],
+      [0.05, 0.28, 1.08, 1.6, 1.0],
+      [0.32, 0.28, 0.9, 1.15, 0.98],
+      [0.55, 0.29, 0.7, 0.82, 0.96],
+      [0.78, 0.32, 0.56, 0.62, 0.9],
+      [1, 0.36, 0.46, 0.5, 0.42],
     ],
-    wheelsZ: [-1.58, 1.55], arch: 0.42, round: 2.2,
-    falcon: true, wheel: "spoke",
+    wheelsZ: [-1.55, 1.42], arch: 0.52, round: 2.15,
+    falcon: true, wheel: "spoke", handles: true,
   },
   cyber: {
     len: 5.68,
@@ -155,12 +171,42 @@ function archScale(x, y, z, wheels, radius) {
   let s = 1;
   for (const w of wheels) {
     const d = Math.hypot(z - w.z, y - w.y);
-    if (d < radius && Math.abs(x) > 0.25) {
+    // Cut only the lower flank, so the fender above the tyre stays full width.
+    if (d < radius && y < w.y + radius * 0.55 && Math.abs(x) > 0.2) {
       const t = 1 - d / radius;
-      s *= 1 - 0.55 * t * t;
+      s *= 1 - 0.52 * t * t;
     }
   }
-  return Math.max(0.62, s);
+  return Math.max(0.46, s);
+}
+
+function sectionAt(model, zn) {
+  return sampleStations(model.stations, Math.max(-1, Math.min(1, zn)), model.sharp);
+}
+function widthAtY(sec, y) {
+  if (y >= sec.roof + 0.03 || y <= sec.rocker - 0.05) return 0;
+  if (y >= sec.belt) {
+    const t = Math.max(0, Math.min(1, (y - sec.belt) / ((sec.roof - sec.belt) || 1)));
+    return sec.halfW * (1 - 0.3 * t);
+  }
+  const t = Math.max(0, Math.min(1, (sec.belt - y) / ((sec.belt - sec.rocker) || 1)));
+  return sec.halfW * (1 - 0.06 * t);
+}
+function bodyX(model, z, y) {
+  const half = model.len / 2;
+  const sec = sectionAt(model, z / half);
+  const wheels = (model.wheelsZ || []).map((wz) => ({ z: wz, y: 0.345 }));
+  return widthAtY(sec, y) * archScale(1, y, z, wheels, model.arch || 0.5);
+}
+function faceZ(model, x, y, fromFront) {
+  const half = model.len / 2;
+  const steps = 280;
+  for (let i = 0; i <= steps; i++) {
+    const zn = fromFront ? 1 - (i / steps) * 2 : -1 + (i / steps) * 2;
+    const z = zn * half;
+    if (Math.abs(x) <= bodyX(model, z, y) + 0.006) return z;
+  }
+  return (fromFront ? 0.8 : -0.8) * half;
 }
 
 function loftGeometry(model, opts = {}) {
@@ -171,7 +217,7 @@ function loftGeometry(model, opts = {}) {
   const phi0 = opts.phi0 ?? 0;
   const phi1 = opts.phi1 ?? Math.PI * 2;
   const half = model.len / 2;
-  const wheels = (model.wheelsZ || []).map((z) => ({ z, y: 0.34 }));
+  const wheels = (model.wheelsZ || []).map((z) => ({ z, y: 0.345 }));
   const positions = [];
   const indices = [];
   const rows = nz + 1;
@@ -349,8 +395,18 @@ function lampMesh(w, h, d, color) {
 }
 function setGlow(mesh, level) {
   if (!mesh) return;
-  mesh.material.emissiveIntensity = Math.max(0, level) * 3.4;
-  if (mesh.userData.halo) mesh.userData.halo.material.opacity = Math.max(0, Math.min(0.65, level * 0.55));
+  if (Array.isArray(mesh)) {
+    for (const item of mesh) setGlow(item, level);
+    return;
+  }
+  const mats = [].concat(mesh.material || []);
+  const amount = Math.max(0, level) * 3.2;
+  for (const mat of mats) {
+    if (mat && "emissiveIntensity" in mat) mat.emissiveIntensity = amount;
+  }
+  if (mesh.userData && mesh.userData.halo) {
+    mesh.userData.halo.material.opacity = Math.max(0, Math.min(0.65, level * 0.55));
+  }
 }
 function makeBar(count, span, thickness, y, z, curve) {
   const geo = new THREE.BoxGeometry((span / count) * 0.86, thickness, 0.02);
@@ -414,238 +470,371 @@ function makeWheel(side, style, mats) {
   return g;
 }
 
+function offsetShell(geo, material, push) {
+  geo.computeVertexNormals();
+  const pos = geo.attributes.position;
+  const nrm = geo.attributes.normal;
+  for (let i = 0; i < pos.count; i++) {
+    pos.setXYZ(
+      i,
+      pos.getX(i) + nrm.getX(i) * push,
+      pos.getY(i) + nrm.getY(i) * push,
+      pos.getZ(i) + nrm.getZ(i) * push
+    );
+  }
+  pos.needsUpdate = true;
+  const mesh = new THREE.Mesh(geo, material);
+  mesh.castShadow = false;
+  return mesh;
+}
+
+function stickLamp(model, x, y, w, h, d, color, front) {
+  const zFace = faceZ(model, x, y, front);
+  const mat = new THREE.MeshStandardMaterial({
+    color: 0x0c0c0e,
+    emissive: new THREE.Color(color),
+    emissiveIntensity: 0,
+    roughness: 0.4,
+  });
+  mat.userData.owned = true;
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+  mesh.position.set(x, y, zFace + (front ? 0.008 : -0.008));
+  if (!front) mesh.rotation.y = Math.PI;
+  return mesh;
+}
+
+function makeFlushBar(model, count, y, front) {
+  const probe = sectionAt(model, front ? 0.82 : -0.86);
+  const span = Math.max(0.4, probe.halfW * 1.72);
+  const geo = new THREE.BoxGeometry((span / count) * 0.8, front ? 0.028 : 0.034, 0.01);
+  const mat = new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false });
+  mat.userData.owned = true;
+  const mesh = new THREE.InstancedMesh(geo, mat, count);
+  const dummy = new THREE.Object3D();
+  for (let i = 0; i < count; i++) {
+    const x = -span / 2 + (i + 0.5) * (span / count);
+    const zFace = faceZ(model, x, y, front);
+    dummy.position.set(x, y, zFace + (front ? -0.006 : 0.006));
+    dummy.rotation.set(0, front ? 0 : Math.PI, 0);
+    dummy.scale.set(1, 1, 1);
+    dummy.updateMatrix();
+    mesh.setMatrixAt(i, dummy.matrix);
+    mesh.setColorAt(i, new THREE.Color(0.02, 0.02, 0.02));
+  }
+  mesh.userData.count = count;
+  mesh.instanceMatrix.needsUpdate = true;
+  return mesh;
+}
+
 function buildCar(shape, mats) {
   const model = MODELS[shape] || MODELS.juniper;
   const root = new THREE.Group();
-  const body = new THREE.Mesh(loftGeometry(model), shape === "cyber" ? mats.steel : mats.pearl);
+  const paint = shape === "cyber" ? mats.steel : mats.pearl;
+  const body = new THREE.Mesh(loftGeometry(model), paint);
   body.castShadow = true;
   body.receiveShadow = true;
   root.add(body);
 
-  const glassGeo = loftGeometry(model, { z0: -0.72, z1: 0.42, phi0: -1.15, phi1: 1.15, nz: 28, nphi: 16, lift: 0.012, inset: 0.985, arch: false });
-  const glass = new THREE.Mesh(glassGeo, mats.glass);
-  root.add(glass);
-
-  if (model.blackRoof || model.falcon) {
-    const roofGeo = loftGeometry(model, { z0: -0.62, z1: 0.22, phi0: -0.42, phi1: 0.42, nz: 16, nphi: 8, lift: 0.02, inset: 0.97, arch: false });
-    if (model.falcon) {
-      roofGeo.translate(0, 0, 0);
-      const left = new THREE.Group();
-      const right = new THREE.Group();
-      const panelL = new THREE.Mesh(roofGeo, mats.blackRoof);
-      const panelR = new THREE.Mesh(roofGeo.clone(), mats.blackRoof);
-      left.add(panelL);
-      right.add(panelR);
-      left.position.set(0, 1.55, -0.15);
-      right.position.set(0, 1.55, -0.15);
-      panelL.position.y = -1.55;
-      panelL.position.z = 0.15;
-      panelR.position.y = -1.55;
-      panelR.position.z = 0.15;
-      root.add(left, right);
-      root.userData.falconL = left;
-      root.userData.falconR = right;
-    } else {
-      root.add(new THREE.Mesh(roofGeo, mats.blackRoof));
-    }
-  }
-
-  const nose = model.len / 2;
-  const tail = -model.len / 2;
+  const half = model.len / 2;
   const parts = { shape };
-  const yLamp = shape === "cyber" ? 0.62 : shape === "juniper" || shape === "y" || shape === "x" ? 0.58 : 0.52;
+  const fascia = sectionAt(model, 0.84);
+  const yLamp = fascia.belt - 0.02;
+  const yTail = sectionAt(model, -0.86).belt;
+
+  // Glass and mirrors stay out of the loft. A second shell pokes through the
+  // body and reads as floating black blocks. The licensed meshes carry those parts.
 
   if (model.lightBar || model.band) {
-    const span = shape === "cyber" ? 1.72 : 1.62;
-    parts.frontBar = makeBar(36, Math.min(span, 1.42), model.band ? 0.02 : 0.026, 0.56, nose - 0.08, 0.04);
+    parts.frontBar = makeFlushBar(model, 36, yLamp, true);
     root.add(parts.frontBar);
-  }
-  if (!model.lightBar) {
-    parts.headL = lampMesh(0.42, 0.07, 0.03, 0xfff6e2);
-    parts.headR = lampMesh(0.42, 0.07, 0.03, 0xfff6e2);
-    parts.headL.position.set(-0.48, yLamp + 0.06, nose - 0.04);
-    parts.headR.position.set(0.48, yLamp + 0.06, nose - 0.04);
-    root.add(parts.headL, parts.headR);
-    parts.sigL = lampMesh(0.36, 0.02, 0.02, 0xfff8ee);
-    parts.sigR = lampMesh(0.36, 0.02, 0.02, 0xfff8ee);
-    parts.sigL.position.set(-0.48, yLamp - 0.06, nose - 0.02);
-    parts.sigR.position.set(0.48, yLamp - 0.06, nose - 0.02);
-    if (shape !== "highland") root.add(parts.sigL, parts.sigR);
   } else {
-    parts.headL = lampMesh(0.16, 0.05, 0.02, 0xfff6e2);
-    parts.headR = lampMesh(0.16, 0.05, 0.02, 0xfff6e2);
-    parts.headL.position.set(-0.78, yLamp - 0.02, nose - 0.04);
-    parts.headR.position.set(0.78, yLamp - 0.02, nose - 0.04);
-    root.add(parts.headL, parts.headR);
+    const hx = fascia.halfW * 0.46;
+    parts.headL = stickLamp(model, -hx, yLamp, 0.38, 0.055, 0.012, 0xfff6e2, true);
+    parts.headR = stickLamp(model, hx, yLamp, 0.38, 0.055, 0.012, 0xfff6e2, true);
+    parts.sigL = stickLamp(model, -hx, yLamp - 0.07, 0.32, 0.018, 0.01, 0xfff8ee, true);
+    parts.sigR = stickLamp(model, hx, yLamp - 0.07, 0.32, 0.018, 0.01, 0xfff8ee, true);
+    root.add(parts.headL, parts.headR, parts.sigL, parts.sigR);
   }
 
-  parts.fogL = lampMesh(0.14, 0.05, 0.02, 0xffe6b0);
-  parts.fogR = lampMesh(0.14, 0.05, 0.02, 0xffe6b0);
-  parts.fogL.position.set(-0.55, 0.36, nose - 0.08);
-  parts.fogR.position.set(0.55, 0.36, nose - 0.08);
-  root.add(parts.fogL, parts.fogR);
-  parts.turnL = lampMesh(0.07, 0.045, 0.02, 0xffb020);
-  parts.turnR = lampMesh(0.07, 0.045, 0.02, 0xffb020);
-  parts.turnL.position.set(-0.82, yLamp, nose - 0.1);
-  parts.turnR.position.set(0.82, yLamp, nose - 0.1);
-  root.add(parts.turnL, parts.turnR);
-
-  parts.rearBar = makeBar(28, shape === "cyber" ? 1.5 : 1.35, 0.03, 0.7, tail + 0.1, 0.02);
-  parts.rearBar.userData.tint = "red";
+  parts.rearBar = makeFlushBar(model, 28, yTail + 0.06, false);
   root.add(parts.rearBar);
-  parts.tailL = lampMesh(0.34, 0.045, 0.02, 0xff2a2a);
-  parts.tailR = lampMesh(0.34, 0.045, 0.02, 0xff2a2a);
-  parts.tailL.position.set(-0.42, 0.7, tail + 0.02);
-  parts.tailR.position.set(0.42, 0.7, tail + 0.02);
-  parts.tailL.rotation.y = Math.PI;
-  parts.tailR.rotation.y = Math.PI;
-  if (!model.lightBar && shape !== "highland" && shape !== "juniper") root.add(parts.tailL, parts.tailR);
-  parts.brake = lampMesh(1.1, 0.03, 0.02, 0xff1a1a);
-  parts.brake.position.set(0, 0.9, tail + 0.02);
-  parts.brake.rotation.y = Math.PI;
-  root.add(parts.brake);
-  parts.turnRL = lampMesh(0.08, 0.04, 0.02, 0xffb020);
-  parts.turnRR = lampMesh(0.08, 0.04, 0.02, 0xffb020);
-  parts.turnRL.position.set(-0.72, 0.62, tail + 0.02);
-  parts.turnRR.position.set(0.72, 0.62, tail + 0.02);
-  parts.turnRL.rotation.y = Math.PI;
-  parts.turnRR.rotation.y = Math.PI;
-  root.add(parts.turnRL, parts.turnRR);
-  parts.plateLamp = lampMesh(0.28, 0.025, 0.015, 0xf7f7ff);
-  parts.plateLamp.position.set(0, 0.62, tail + 0.03);
-  parts.plateLamp.rotation.y = Math.PI;
+  parts.plateLamp = stickLamp(model, 0, yTail - 0.08, 0.22, 0.018, 0.008, 0xf7f7ff, false);
   root.add(parts.plateLamp);
-  parts.reverse = lampMesh(0.18, 0.04, 0.015, 0xf4f6ff);
-  parts.reverse.position.set(0, 0.32, tail + 0.02);
-  parts.reverse.rotation.y = Math.PI;
-  root.add(parts.reverse);
 
   const plateMat = model.plate ? mats.skirnirPlate : mats.plainPlate;
-  const frontPlate = new THREE.Mesh(new THREE.PlaneGeometry(0.52, 0.112), plateMat);
-  frontPlate.position.set(0, 0.42, nose - 0.08);
-  const rearPlate = new THREE.Mesh(new THREE.PlaneGeometry(0.52, 0.112), plateMat);
-  rearPlate.position.set(0, 0.58, tail + 0.02);
+  const plateY = sectionAt(model, 0.9).rocker + 0.14;
+  const frontPlate = new THREE.Mesh(new THREE.PlaneGeometry(0.52, 0.11), plateMat);
+  frontPlate.position.set(0, plateY, faceZ(model, 0, plateY, true) + 0.004);
+  const rearPlateY = sectionAt(model, -0.9).rocker + 0.16;
+  const rearPlate = new THREE.Mesh(new THREE.PlaneGeometry(0.52, 0.11), plateMat);
+  rearPlate.position.set(0, rearPlateY, faceZ(model, 0, rearPlateY, false) - 0.004);
   rearPlate.rotation.y = Math.PI;
-  root.add(frontPlate, rearPlate);
+  if (model.plate) root.add(frontPlate, rearPlate);
 
-  const rep = (side) => {
-    const m = lampMesh(0.035, 0.07, 0.1, 0xffb020);
-    m.rotation.y = side > 0 ? -Math.PI / 2 : Math.PI / 2;
-    m.position.set(side * 0.98, 0.85, 0.15);
-    return m;
+  parts.repL = null;
+  parts.repR = null;
+
+  parts.cabin = null;
+
+  body.updateMatrixWorld(true);
+  const wheelRay = new THREE.Raycaster();
+  const wheelHit = (y, z) => {
+    wheelRay.set(new THREE.Vector3(2.6, y, z), new THREE.Vector3(-1, 0, 0));
+    const hits = wheelRay.intersectObject(body, false);
+    return hits.length ? hits[0].point.x : null;
   };
-  parts.repL = rep(-1);
-  parts.repR = rep(1);
-  root.add(parts.repL, parts.repR);
-
-  const cabin = new THREE.Mesh(
-    new THREE.BoxGeometry(0.55, 0.05, 0.28),
-    new THREE.MeshBasicMaterial({ color: 0x000000, toneMapped: false })
-  );
-  cabin.material.userData.owned = true;
-  cabin.position.set(0, 1.05, 0.2);
-  root.add(cabin);
-  parts.cabin = cabin;
-
-  const wx = (model.stainless ? 0.86 : 0.8);
   for (const z of model.wheelsZ) {
+    const R = 0.345;
+    const lip = wheelHit(R + 0.22, z);
+    const well = wheelHit(R, z);
+    const cx = lip != null && well != null
+      ? Math.min(lip - 0.03, Math.max(well + 0.08, (well + lip) * 0.5))
+      : (lip != null ? lip - 0.08 : 0.72);
     const left = makeWheel(-1, model.wheel, mats);
     const right = makeWheel(1, model.wheel, mats);
-    left.position.set(-wx, left.userData.radius, z);
-    right.position.set(wx, right.userData.radius, z);
+    left.position.set(-cx, R, z);
+    right.position.set(cx, R, z);
     root.add(left, right);
   }
 
-  const mirror = (side) => {
-    const p = new THREE.Group();
-    p.position.set(side * 0.9, 1.02, nose * 0.28);
-    const head = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.07, 0.08), mats.trim);
-    head.position.x = side * 0.1;
-    p.add(head);
-    root.add(p);
-    return p;
-  };
-  parts.mirrorL = mirror(-1);
-  parts.mirrorR = mirror(1);
+  parts.mirrorL = null;
+  parts.mirrorR = null;
 
-  const sideGlass = (side, z, h) => {
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(0.55, 0.32), mats.glass);
-    m.position.set(side * 0.9, h, z);
-    m.rotation.y = side > 0 ? Math.PI / 2 : -Math.PI / 2;
-    m.userData.baseY = h;
-    root.add(m);
-    return m;
-  };
   if (!model.falcon) {
-    parts.winLF = sideGlass(-1, 0.35, 1.05);
-    parts.winRF = sideGlass(1, 0.35, 1.05);
-    parts.winLR = sideGlass(-1, -0.55, 1.08);
-    parts.winRR = sideGlass(1, -0.55, 1.08);
-  } else {
-    parts.falconL = root.userData.falconL;
-    parts.falconR = root.userData.falconR;
+    const win = (zn, side) => {
+      const z = zn * half;
+      const sec = sectionAt(model, zn);
+      const y = sec.belt + (sec.roof - sec.belt) * 0.42;
+      const x = bodyX(model, z, y);
+      const m = new THREE.Object3D();
+      m.position.set(side * x, y, z);
+      m.userData.baseY = y;
+      root.add(m);
+      return m;
+    };
+    parts.winLF = win(0.2, -1);
+    parts.winRF = win(0.2, 1);
+    parts.winLR = win(-0.28, -1);
+    parts.winRR = win(-0.28, 1);
   }
 
+  const hingeZn = -0.7;
+  const hingeY = sectionAt(model, hingeZn).roof * 0.92;
+  const hingeZ = hingeZn * half;
+  const cap = loftGeometry(model, {
+    z0: -1, z1: -0.7, phi0: -1.15, phi1: 1.15, nz: 10, nphi: 12, lift: 0.008, inset: 0.985, arch: false,
+  });
+  cap.translate(0, -hingeY, -hingeZ);
   const hatch = new THREE.Group();
-  hatch.position.set(0, 1.15, tail + 0.2);
-  const lid = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.42, 0.03), shape === "cyber" ? mats.steel : mats.pearl);
-  lid.position.set(0, -0.18, -0.02);
-  hatch.add(lid);
+  hatch.position.set(0, hingeY, hingeZ);
+  hatch.add(new THREE.Mesh(cap, paint));
   root.add(hatch);
   parts.lift = hatch;
-  if (shape === "cyber") {
-    const frunk = new THREE.Group();
-    frunk.position.set(0, 0.7, nose * 0.45);
-    const hood = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.04, 1.15), mats.steel);
-    hood.position.set(0, 0, 0.4);
-    frunk.add(hood);
-    root.add(frunk);
-    parts.frunk = frunk;
-  }
 
+  const portZ = -0.35;
+  const portY = sectionAt(model, portZ / half).belt * 0.72;
   const charge = new THREE.Group();
-  charge.position.set(-0.9, 0.75, -0.7);
-  const flap = new THREE.Mesh(new THREE.BoxGeometry(0.015, 0.1, 0.14), mats.trim);
-  const port = new THREE.Mesh(new THREE.CircleGeometry(0.03, 16), new THREE.MeshBasicMaterial({ color: 0x9ad7ff, toneMapped: false }));
+  charge.position.set(-bodyX(model, portZ, portY), portY, portZ);
+  const flap = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.09, 0.12), mats.trim);
+  const port = new THREE.Mesh(
+    new THREE.CircleGeometry(0.028, 16),
+    new THREE.MeshBasicMaterial({ color: 0x9ad7ff, toneMapped: false })
+  );
   port.material.userData.owned = true;
   port.rotation.y = -Math.PI / 2;
+  port.position.x = -0.01;
   charge.add(flap, port);
   root.add(charge);
   parts.charge = charge;
 
   parts.handles = [];
-  const handleZs = [0.55, -0.45];
-  for (const z of handleZs) {
-    for (const side of [-1, 1]) {
-      const h = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.025, 0.1), mats.trim);
-      h.position.set(side * 0.93, 0.92, z);
-      h.userData.baseX = h.position.x;
-      h.userData.side = side;
-      root.add(h);
-      if (model.handles) parts.handles.push(h);
-    }
-  }
-  if (model.handles) {
-    while (parts.handles.length < 4) parts.handles.push(parts.handles[0]);
-  }
-
-  if (shape === "x") {
-    const door = (side) => {
-      const p = new THREE.Group();
-      p.position.set(side * 0.95, 0.7, 0.4);
-      const panel = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.4, 0.75), mats.pearl);
-      p.add(panel);
-      root.add(p);
-      return p;
-    };
-    parts.doorL = door(-1);
-    parts.doorR = door(1);
-    parts.falconL = root.userData.falconL;
-    parts.falconR = root.userData.falconR;
-  }
 
   root.userData.parts = parts;
   return root;
+}
+
+function fitGlb(source, shape) {
+  source.position.set(0, 0, 0);
+  source.rotation.set(0, 0, 0);
+  source.scale.set(1, 1, 1);
+  const drop = [];
+  source.traverse((o) => {
+    const n = (o.name || "").toLowerCase();
+    if (/lod1|crack/.test(n)) drop.push(o);
+  });
+  for (const o of drop) o.removeFromParent();
+  const holder = new THREE.Group();
+  holder.add(source);
+  const measure = () => {
+    holder.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(holder);
+    return { box, size: box.getSize(new THREE.Vector3()) };
+  };
+  const worldX = new THREE.Vector3(1, 0, 0);
+  const worldY = new THREE.Vector3(0, 1, 0);
+  const worldZ = new THREE.Vector3(0, 0, 1);
+  let { size } = measure();
+  const up = ["x", "y", "z"].sort((a, b) => size[a] - size[b])[0];
+  if (up === "x") holder.rotateOnWorldAxis(worldZ, Math.PI / 2);
+  else if (up === "z") holder.rotateOnWorldAxis(worldX, -Math.PI / 2);
+  ({ size } = measure());
+  if (size.x > size.z) holder.rotateOnWorldAxis(worldY, Math.PI / 2);
+  holder.updateMatrixWorld(true);
+  let front = 0;
+  let rear = 0;
+  let fn = 0;
+  let rn = 0;
+  holder.traverse((o) => {
+    const n = (o.name || "").toLowerCase();
+    if (!n) return;
+    const p = new THREE.Vector3();
+    o.getWorldPosition(p);
+    if (/head|foglight|light_f|indicator/.test(n) && !/rear|back|boot|brake/.test(n)) {
+      front += p.z;
+      fn++;
+    } else if (/rear|tail|boot|back_chrome|breake|brake/.test(n)) {
+      rear += p.z;
+      rn++;
+    }
+  });
+  if (fn && rn && front / fn < rear / rn) holder.rotateOnWorldAxis(new THREE.Vector3(0, 1, 0), Math.PI);
+  // The simplified Highland file has no lamp names, and its nose points to -Z.
+  if (shape === "highland" && !(fn && rn)) holder.rotateOnWorldAxis(new THREE.Vector3(0, 1, 0), Math.PI);
+  holder.scale.setScalar(4.55 / measure().size.z);
+  holder.position.set(0, 0, 0);
+  const fitted = measure().box;
+  const center = fitted.getCenter(new THREE.Vector3());
+  holder.position.set(-center.x, -fitted.min.y, -center.z);
+  holder.updateMatrixWorld(true);
+  return holder;
+}
+
+function pushSide(parts, leftKey, rightKey, mesh) {
+  const p = new THREE.Vector3();
+  mesh.getWorldPosition(p);
+  const key = p.x < -0.05 ? leftKey : rightKey;
+  if (!Array.isArray(parts[key])) parts[key] = [];
+  parts[key].push(mesh);
+}
+
+function rayBar(root, front) {
+  const meshes = [];
+  root.updateMatrixWorld(true);
+  root.traverse((o) => {
+    if (o.isMesh && o.visible) meshes.push(o);
+  });
+  const ray = new THREE.Raycaster();
+  const count = 28;
+  const geo = new THREE.BoxGeometry(0.05, 0.022, 0.008);
+  const mat = new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false });
+  mat.userData.owned = true;
+  const inst = new THREE.InstancedMesh(geo, mat, count);
+  const dummy = new THREE.Object3D();
+  const y = front ? 0.62 : 0.7;
+  let placed = 0;
+  for (let i = 0; i < count; i++) {
+    const x = -0.78 + (i + 0.5) * (1.56 / count);
+    ray.set(new THREE.Vector3(x, y, front ? 5 : -5), new THREE.Vector3(0, 0, front ? -1 : 1));
+    const hits = ray.intersectObjects(meshes, false);
+    if (!hits.length || Math.abs(hits[0].point.y - y) > 0.15) continue;
+    if (front && hits[0].point.z < 1.35) continue;
+    if (!front && hits[0].point.z > -1.35) continue;
+    dummy.position.copy(hits[0].point);
+    dummy.position.z += front ? 0.012 : -0.012;
+    dummy.rotation.set(0, 0, 0);
+    dummy.scale.set(1, 1, 1);
+    dummy.updateMatrix();
+    inst.setMatrixAt(placed, dummy.matrix);
+    inst.setColorAt(placed, new THREE.Color(0.02, 0.02, 0.02));
+    placed++;
+  }
+  inst.count = Math.max(1, placed);
+  inst.userData.count = inst.count;
+  inst.instanceMatrix.needsUpdate = true;
+  root.add(inst);
+  return inst;
+}
+
+function prepareGlb(source, shape) {
+  const holder = fitGlb(source, shape);
+  const parts = { shape };
+  holder.traverse((o) => {
+    const n = (o.name || "").toLowerCase();
+    if (/lod1|(^|_)crack($|_)/.test(n)) o.visible = false;
+    if (!o.isMesh) return;
+    const mats = [].concat(o.material || []);
+    const matName = mats.map((m) => (m && m.name) || "").join(" ").toLowerCase();
+    const label = `${n} ${matName}`;
+    for (const m of mats) if (m) m.userData.owned = true;
+    const glassy = /glass|window|windscreen/.test(label) || mats.some((m) => m && m.transparent && m.opacity < 0.9);
+    if (glassy && !/light/.test(label)) {
+      for (const m of mats) {
+        if (!m) continue;
+        m.transparent = true;
+        m.opacity = Math.min(m.opacity == null ? 0.45 : m.opacity, 0.55);
+        m.color = new THREE.Color(0x071018);
+        m.metalness = 0.9;
+        m.roughness = 0.05;
+        m.envMapIntensity = 1.5;
+      }
+      return;
+    }
+    if (/tire|rubber/.test(label) && !/light/.test(label)) return;
+    if (/wheel|rim/.test(label) && !/light/.test(label)) return;
+    const lamp = /head|light_f|foglight|indicator|turn|rear_light|back_chrome|breake|brake|reverse|revlight|light_bar|tail/.test(label);
+    if (lamp) {
+      const color = /rear|tail|brake|breake|back_chrome/.test(label) ? 0xff2a2a : /turn|indicator/.test(label) ? 0xffb020 : 0xfff4d2;
+      for (const m of mats) {
+        if (!m || !("emissive" in m)) continue;
+        m.emissive = new THREE.Color(color);
+        m.emissiveIntensity = 0.2;
+      }
+      if (/fog/.test(label)) pushSide(parts, "fogL", "fogR", o);
+      else if (/turn|indicator/.test(label) && /rear|boot|rr|lr/.test(label)) pushSide(parts, "turnRL", "turnRR", o);
+      else if (/turn|indicator/.test(label)) pushSide(parts, "turnL", "turnR", o);
+      else if (/brake|breake/.test(label)) {
+        parts.brake = parts.brake || [];
+        parts.brake.push(o);
+      } else if (/reverse|revlight/.test(label)) {
+        parts.reverse = parts.reverse || [];
+        parts.reverse.push(o);
+      } else if (/rear|tail|back_chrome/.test(label)) pushSide(parts, "tailL", "tailR", o);
+      else pushSide(parts, "headL", "headR", o);
+      return;
+    }
+    const body = /pearl|paint|primary|putih|body_body|palette|chassis/.test(label)
+      || (shape === "cyber" && /body/.test(label));
+    if (!body) return;
+    for (const m of mats) {
+      if (!m || !m.color) continue;
+      if (shape === "cyber") {
+        m.map = null;
+        m.color.set(0xd8dce3);
+        m.metalness = 1;
+        m.roughness = 0.28;
+      } else {
+        if (shape === "highland") m.map = null;
+        m.color.set(0xf4f1ea);
+        m.metalness = Math.max(m.metalness || 0, 0.16);
+        m.roughness = Math.min(m.roughness == null ? 0.25 : m.roughness, 0.32);
+        if ("clearcoat" in m) {
+          m.clearcoat = 1;
+          m.clearcoatRoughness = 0.08;
+        }
+      }
+      m.envMapIntensity = 1.2;
+    }
+    if (o.geometry && o.geometry.boundingSphere === null) o.geometry.computeBoundingSphere();
+    const radius = o.geometry && o.geometry.boundingSphere ? o.geometry.boundingSphere.radius : 0;
+    if (radius > 0.25) o.castShadow = true;
+    const box = new THREE.Box3().setFromObject(o);
+    const stray = box.getSize(new THREE.Vector3());
+    if (box.max.y < 0.2 && stray.x < 0.45 && stray.y < 0.2 && stray.z < 0.45) o.visible = false;
+  });
+  if (shape === "highland" || shape === "s") parts.frontBar = rayBar(holder, true);
+  if (shape === "highland" || shape === "s") parts.rearBar = rayBar(holder, false);
+  holder.userData.parts = parts;
+  return holder;
 }
 
 function disposeCar(group) {
@@ -797,7 +986,10 @@ export function createStage(canvas) {
 
   let carGroup = null;
   let currentShape = "";
+  let loadToken = 0;
   const color = new THREE.Color();
+  const loader = new GLTFLoader();
+  loader.setMeshoptDecoder(MeshoptDecoder);
 
   function resize() {
     const rect = canvas.getBoundingClientRect();
@@ -808,18 +1000,41 @@ export function createStage(canvas) {
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
   }
-  function useShape(shape) {
+  function mount(group, shape) {
     if (carGroup) {
       scene.remove(carGroup);
       disposeCar(carGroup);
     }
-    carGroup = buildCar(shape, mats);
+    carGroup = group;
     scene.add(carGroup);
     currentShape = shape;
+    canvas.dataset.model = shape;
+    canvas.dataset.ready = "1";
+  }
+  function useShape(shape) {
+    const token = ++loadToken;
+    currentShape = shape;
+    canvas.dataset.model = shape;
+    if (!GLB_URL[shape]) {
+      mount(buildCar(shape, mats), shape);
+      return;
+    }
+    canvas.dataset.ready = "0";
+    loader.load(GLB_URL[shape], (gltf) => {
+      if (token !== loadToken) {
+        disposeCar(gltf.scene);
+        return;
+      }
+      mount(prepareGlb(gltf.scene, shape), shape);
+    }, undefined, () => {
+      if (token !== loadToken) return;
+      mount(buildCar(shape, mats), shape);
+    });
   }
   function sync(car, show, frame) {
     const shape = (car && car.shape) || "juniper";
     if (shape !== currentShape) useShape(shape);
+    if (!carGroup || !carGroup.userData.parts || carGroup.userData.parts.shape !== shape) return;
     const parts = carGroup.userData.parts;
     const idle = show ? 0 : 0.35;
     setGlow(parts.headL, show ? Math.max(chLevel(show, frame, ctrl(car, "outer"), 0), chLevel(show, frame, ctrl(car, "inner"), 0)) : idle * 0.7);
