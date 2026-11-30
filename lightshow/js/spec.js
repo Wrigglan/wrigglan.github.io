@@ -18,8 +18,8 @@ export const STYLES = {
   lugn: {
     id: "lugn",
     name: "Lugn",
-    hold: 30,
-    gap: 14,
+    hold: 35,
+    gap: 18,
     ramps: true,
     density: 0.5,
     alternate: false,
@@ -30,8 +30,8 @@ export const STYLES = {
   party: {
     id: "party",
     name: "Party",
-    hold: 8,
-    gap: 5,
+    hold: 25,
+    gap: 12,
     ramps: false,
     density: 0.88,
     alternate: true,
@@ -42,8 +42,8 @@ export const STYLES = {
   max: {
     id: "max",
     name: "Max",
-    hold: 5,
-    gap: 3,
+    hold: 15,
+    gap: 10,
     ramps: false,
     density: 1,
     alternate: true,
@@ -269,8 +269,8 @@ function juniperLights() {
       defaultOn: false,
       hint: "Hopslagen med kanal 4 och 6 på Model 3/Y. Av som standard så att listen hinner släckas.",
     }),
-    lamp("ch6", "Mittre ljuslist", CH.ch6l, "ramp", "bass", "front", {
-      hint: "Kanal 6 vänster. På testad Juniper styr den hela mittre listen. Höger kanal 6 lämnas av.",
+    lamp("ch6", "Mittre ljuslist", [10, 11], "ramp", "bass", "front", {
+      hint: "Kanal 11 och 12. På testad Juniper tänder endera hela mittre listen. Båda skrivs likadant.",
     }),
     lamp("turn", "Blinkers fram", CH.turn, "ramp", "mid", "front", { split: true, hint: "Yttre gula lampor." }),
     lamp("fog", "Dimljus fram", CH.fog, "bool", "bass", "front", { split: true }),

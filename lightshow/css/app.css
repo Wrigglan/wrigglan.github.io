@@ -218,6 +218,16 @@ a { color: inherit; }
   letter-spacing: 0.16em;
   text-transform: uppercase;
 }
+.test-list {
+  margin: 8px 0 0;
+  padding-left: 1.2em;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 300;
+  max-height: 220px;
+  overflow: auto;
+}
+.test-list li { margin: 2px 0; }
 .hint, .note {
   color: var(--muted);
   font-size: 13px;

@@ -1,4 +1,4 @@
-import { CHANNELS, CLOSE, DANCE, ON, OPEN, RAMP_ON_500, STEP_MS, STYLES } from "./spec.js";
+import { CHANNELS, CLOSE, DANCE, ON, OPEN, STEP_MS, STYLES } from "./spec.js";
 
 function mulberry32(seed) {
   let a = seed >>> 0;
@@ -86,8 +86,23 @@ function paintBar(show, a, control, style, seed, rear) {
         const beat = a.isBeat[i] || (style.useSub && a.isSub[i]) ? 0.45 : 0;
         level = Math.min(1, glow * (0.4 + 0.4 * (1 - Math.abs(x - 0.5))) + chase * 0.9 + beat);
       }
-      show.set(i, start + k, Math.max(0, Math.min(255, Math.round(level * 255))));
+      // Cars without per-LED brightness treat anything at or below 50% as off.
+      show.set(i, start + k, level >= 0.5 ? 255 : 0);
     }
+  }
+}
+
+function gatePixels(show, targets, sources) {
+  let driven = false;
+  for (let i = 0; i < show.n && !driven; i++) {
+    for (const ch of sources) if (show.get(i, ch) >= 128) driven = true;
+  }
+  if (!driven) return;
+  for (let i = 0; i < show.n; i++) {
+    let on = false;
+    for (const ch of sources) if (show.get(i, ch) >= 128) on = true;
+    const v = on ? 255 : 0;
+    for (const ch of targets) show.set(i, ch, v);
   }
 }
 
@@ -320,14 +335,18 @@ export function generateShow(analysis, car, styleId, enabled, seed) {
       if (control.phase != null && why === "beat" && (analysis.beatIndex[i] & 1) !== control.phase) continue;
 
       let channels = control.channels;
-      if (control.split && style.alternate && why === "beat" && channels.length > 1) {
+      const keepBoth = control.id === "outer" || control.id === "inner" || control.id === "fog" || control.id === "tail" || control.id === "ch6" || control.id === "ch4-l" || control.id === "ch4-r";
+      if (!keepBoth && control.split && style.alternate && why === "beat" && channels.length > 1) {
         const side = analysis.beatIndex[i] & 1;
         channels = channels.filter((_, idx) => idx % 2 === side);
       }
       if (channels.some((ch) => i < show.free[ch])) continue;
 
-      const hold = why === "drop" ? style.hold * 2 : why === "sub" ? Math.max(3, style.hold - 2) : style.hold;
-      const value = control.kind === "ramp" && style.ramps && hold >= 15 ? RAMP_ON_500 : ON;
+      const hold = Math.max(28, style.hold, why === "drop" ? style.hold + 15 : 0);
+      // 255 is "on, instant" for both ramping and boolean lamps.
+      // A ramp byte such as 178 is ignored by projector headlights, which only
+      // accept 0 and 255, and a hold shorter than the ramp never becomes visible.
+      const value = ON;
       for (const ch of channels) show.fill(ch, i, hold, value);
       const busy = hold + style.gap;
       for (const ch of channels) show.free[ch] = i + busy;
@@ -348,6 +367,13 @@ export function generateShow(analysis, car, styleId, enabled, seed) {
     }
   }
 
+  if (car.shape === "juniper" || car.shape === "highland" || car.shape === "y" || car.shape === "model3") {
+    const front = bars.find((b) => b.id === "front-bar");
+    if (front) gatePixels(show, front.channels, [6, 7, 10, 11]);
+    const rear = bars.find((b) => b.id === "rear-bar");
+    if (rear) gatePixels(show, rear.channels, [24, 25, 26]);
+  }
+
   const closureResult = placeClosures(show, analysis, closures, style, rng);
   return {
     data: show.data,
@@ -359,6 +385,73 @@ export function generateShow(analysis, car, styleId, enabled, seed) {
     bpm: analysis.bpm,
     fallback: analysis.fallback,
     truncated: analysis.truncated,
+  };
+}
+
+export function testStepsFor(car) {
+  const steps = [];
+  for (const control of car.controls) {
+    if (control.kind === "closure") continue;
+    if (control.role === "bar" || control.kind === "rgb") {
+      const nums = control.channels.map((ch) => ch + 1);
+      const span = nums.length > 2 ? `${nums[0]}–${nums[nums.length - 1]}` : nums.join(", ");
+      steps.push({
+        label: `${control.label} (kanal ${span})`,
+        channels: control.channels.slice(),
+        value: 255,
+      });
+      continue;
+    }
+    if (control.channels.length > 1) {
+      control.channels.forEach((ch, index) => {
+        const side = index % 2 === 0 ? "vänster" : "höger";
+        steps.push({
+          label: `${control.label}, ${side} (kanal ${ch + 1})`,
+          channels: [ch],
+          value: 255,
+        });
+      });
+    } else {
+      steps.push({
+        label: `${control.label} (kanal ${control.channels[0] + 1})`,
+        channels: control.channels.slice(),
+        value: 255,
+      });
+    }
+  }
+  return steps;
+}
+
+export function generateTestShow(frameCount, car) {
+  const n = Math.max(1, frameCount | 0);
+  const show = new Show(n);
+  const steps = testStepsFor(car);
+  const onFrames = 40;
+  const offFrames = 20;
+  const slot = onFrames + offFrames;
+  const schedule = [];
+  let cursor = 10;
+  let index = 0;
+  while (steps.length && cursor + onFrames <= n) {
+    const step = steps[index % steps.length];
+    for (const ch of step.channels) show.fill(ch, cursor, onFrames, step.value);
+    schedule.push({ label: step.label, start: cursor, frames: onFrames, channels: step.channels.slice() });
+    cursor += slot;
+    index++;
+  }
+  return {
+    data: show.data,
+    frames: n,
+    channels: CHANNELS,
+    stepMs: STEP_MS,
+    positions: {},
+    closureStats: [],
+    bpm: 0,
+    fallback: false,
+    truncated: false,
+    test: true,
+    steps,
+    schedule,
   };
 }
 

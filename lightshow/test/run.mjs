@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { CARS, STEP_MS, STYLES, defaultEnabled } from "../js/spec.js";
 import { analyze } from "../js/audio.js";
-import { generateShow, rulesFor } from "../js/show.js";
+import { generateShow, generateTestShow, rulesFor } from "../js/show.js";
 import { auditShow, encodeFseq, validateFseq } from "../js/fseq.js";
 import { encodeWav16, wavSampleRate, TESLA_RATE } from "../js/wav.js";
 
@@ -80,8 +80,40 @@ for (let i = 0; i < jShow.frames; i++) {
   for (let ch = 46; ch < 106; ch++) pixels = Math.max(pixels, jShow.data[i * 200 + ch]);
   band = Math.max(band, jShow.data[i * 200 + 6], jShow.data[i * 200 + 7], jShow.data[i * 200 + 10]);
 }
-check(pixels > 0, "Juniper writes the front light bar");
-check(band > 0, "Juniper also writes channel 4/6 for the light band");
+check(pixels === 255, "Juniper front light bar is full on, not a dim chase");
+check(band === 255, "Juniper writes 255 on channel 4/6 for the light band");
+let headHold = 0;
+{
+  let run = 0;
+  for (let i = 0; i < jShow.frames; i++) {
+    const v = jShow.data[i * 200];
+    check(v === 0 || v === 255, "Juniper headlight byte " + v);
+    run = v ? run + 1 : 0;
+    headHold = Math.max(headHold, run);
+  }
+}
+check(headHold >= 28, "Juniper headlight stays on at least 560 ms, got " + headHold);
+let midBar = 0;
+for (let i = 0; i < jShow.frames; i++) midBar = Math.max(midBar, jShow.data[i * 200 + 11]);
+check(midBar === 255, "Juniper writes channel 12, the other center-bar input");
+
+const testShow = generateTestShow(analysis.n, j);
+check(testShow.steps.length > 20, "test show lists each lamp, got " + testShow.steps.length);
+check(testShow.schedule.length > 0, "test show places at least one step");
+check(testShow.schedule[0].channels.length === 1, "first test step is a single headlight channel");
+let closureDirty = false;
+for (let i = 0; i < testShow.frames; i++) {
+  for (let ch = 30; ch <= 45; ch++) if (testShow.data[i * 200 + ch]) closureDirty = true;
+}
+check(!closureDirty, "test show leaves closures at zero");
+const testEnabled = new Set(j.controls.filter((c) => c.kind !== "closure").map((c) => c.id));
+const testFseq = encodeFseq(testShow.data, 200, STEP_MS, "lightshow.mp3");
+const testAudit = auditShow(testFseq, rulesFor(j, testEnabled));
+check(testAudit.ok, "test show audit " + (testAudit.errors || []).join("; "));
+const testPy = pythonValidate(testFseq);
+console.log("--- validator.py (Juniper test show) ---");
+console.log(testPy.out.trim());
+check(testPy.code === 0, "python validator on test show " + testPy.code);
 
 const h = CARS.find((c) => c.id === "model3-highland");
 const hOn = defaultEnabled(h);
@@ -106,7 +138,7 @@ console.log("--- validator.py (synthetic Juniper, closures on) ---");
 console.log(py.out.trim());
 check(py.code === 0, "python validator exit " + py.code);
 
-const mp3 = "/workspace/sounds/v12.mp3";
+const mp3 = "/workspace/motorljud/sounds/v12.mp3";
 const pcm = spawnSync("ffmpeg", ["-v", "error", "-i", mp3, "-ac", "1", "-ar", "44100", "-f", "f32le", "-"], { maxBuffer: 64 * 1024 * 1024 });
 check(pcm.status === 0, "ffmpeg decode v12.mp3");
 const raw = new Float32Array(pcm.stdout.buffer, pcm.stdout.byteOffset, pcm.stdout.byteLength / 4);

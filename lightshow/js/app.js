@@ -1,6 +1,6 @@
 import { CARS, GROUPS, STEP_MS, STYLES, carById, defaultEnabled } from "./spec.js";
 import { analyze, mp3SampleRate } from "./audio.js";
-import { generateShow, rulesFor } from "./show.js";
+import { generateShow, generateTestShow, rulesFor } from "./show.js";
 import { auditShow, encodeFseq, formatTimedelta } from "./fseq.js";
 import { TESLA_RATE, classifyAudio, encodeWav16, wavSampleRate } from "./wav.js";
 import { guideDocument, guidePlain } from "./guide.js";
@@ -32,6 +32,7 @@ const seedInput = $("seed");
 let modelId = localStorage.getItem("skirnir.model") || "modely-juniper";
 if (!CARS.some((c) => c.id === modelId)) modelId = "modely-juniper";
 let styleId = localStorage.getItem("skirnir.style") || "party";
+let testMode = false;
 if (!STYLES[styleId]) styleId = "party";
 let closuresOn = false;
 
@@ -315,8 +316,32 @@ function showAudit() {
 }
 
 function schedule() {
+  testMode = false;
   clearTimeout(timer);
   timer = setTimeout(rebuild, 60);
+}
+
+function renderTestList(current) {
+  const list = $("test-list");
+  const btn = $("testshow");
+  if (btn) btn.classList.toggle("on", !!(current && current.test));
+  if (!list) return;
+  if (!current || !current.test) {
+    list.hidden = true;
+    list.replaceChildren();
+    return;
+  }
+  const items = [];
+  for (const step of current.steps || []) {
+    const hit = current.schedule.find((row) => row.label === step.label);
+    const li = document.createElement("li");
+    li.textContent = hit
+      ? `${clock(hit.start * STEP_MS / 1000)} ${step.label}`
+      : `– ${step.label} (låten är för kort för det här steget)`;
+    items.push(li);
+  }
+  list.replaceChildren(...items);
+  list.hidden = items.length === 0;
 }
 
 function rebuild() {
@@ -325,20 +350,31 @@ function rebuild() {
     show = null;
     fseq = null;
     audit = null;
+    renderTestList(null);
     paint();
     showAudit();
     return;
   }
-  setStatus("Bygger ljusshowen…");
-  show = generateShow(analysis, car(), styleId, enabledSet(), seed());
+  setStatus(testMode ? "Bygger testshowen…" : "Bygger ljusshowen…");
+  const model = car();
+  const enabled = testMode
+    ? new Set(model.controls.filter((c) => c.kind !== "closure").map((c) => c.id))
+    : enabledSet();
+  show = testMode ? generateTestShow(analysis.n, model) : generateShow(analysis, model, styleId, enabled, seed());
   const name = audioName();
   fseq = encodeFseq(show.data, 200, STEP_MS, name);
-  audit = auditShow(fseq, rulesFor(car(), enabledSet()));
+  audit = auditShow(fseq, rulesFor(model, enabled));
   showAudit();
+  renderTestList(show);
   paint();
   const extra = [];
-  if (analysis.fallback) extra.push("Ingen tydlig takt hittades, så en lugn puls används.");
-  if (analysis.truncated) extra.push("Låten är längre än 4 timmar och klipptes där, som Tesla kräver.");
+  if (testMode) {
+    extra.push("Testshow: varje lampa tänds ensam i 0,8 sekunder, sedan 0,4 sekunder släckt. Inga fönster eller luckor. Ordningen står under kanalerna och upprepas om låten är längre.");
+  } else {
+    if (analysis.fallback) extra.push("Ingen tydlig takt hittades, så en lugn puls används.");
+    if (analysis.truncated) extra.push("Låten är längre än 4 timmar och klipptes där, som Tesla kräver.");
+    if (show.bpm && !analysis.fallback) extra.push(`Takt cirka ${Math.round(show.bpm)} slag i minuten.`);
+  }
   if (sourceKind === "mp3" || sourceKind === "wav") {
     extra.push(`${sourceKind === "mp3" ? "MP3" : "WAV"} läggs in oförändrad som ${name}.`);
     if (fileRate && fileRate !== TESLA_RATE) {
@@ -347,7 +383,6 @@ function rebuild() {
   } else if (sourceKind) {
     extra.push(`Ljudet görs om till ${name}, 16-bitars PCM, 44 100 Hz.`);
   }
-  if (show.bpm && !analysis.fallback) extra.push(`Takt cirka ${Math.round(show.bpm)} slag i minuten.`);
   setStatus(extra.join(" "));
 }
 
@@ -467,6 +502,15 @@ seedInput.addEventListener("change", schedule);
 $("reseed").addEventListener("click", () => {
   seedInput.value = String(1 + Math.floor(Math.random() * 999999));
   schedule();
+});
+$("testshow").addEventListener("click", () => {
+  if (!analysis) {
+    setStatus("Lägg in en ljudfil först. Testshowen måste vara lika lång som låten.");
+    return;
+  }
+  testMode = true;
+  clearTimeout(timer);
+  rebuild();
 });
 time.addEventListener("click", (e) => {
   if (!show || !audio.duration) return;
