@@ -5,6 +5,7 @@ import { auditShow, encodeFseq, formatTimedelta } from "./fseq.js";
 import { TESLA_RATE, classifyAudio, encodeWav16, wavSampleRate } from "./wav.js";
 import { guideDocument, guidePlain } from "./guide.js";
 import { drawPreview, drawTimeline } from "./preview.js";
+import { drawPhoto, isPhotoShape, syncLegend } from "./photo.js";
 
 const $ = (id) => document.getElementById(id);
 const modelsEl = $("models");
@@ -17,6 +18,10 @@ const playBtn = $("play");
 const audio = $("audio");
 const view = $("view");
 const view2d = $("view2d");
+const photoView = $("photo-view");
+const photoGlow = $("photo-glow");
+const rearLegend = $("rear-legend");
+const photoCtx = photoGlow ? photoGlow.getContext("2d") : null;
 const time = $("time");
 const validatorEl = $("validator");
 const downloadBtn = $("download");
@@ -204,11 +209,28 @@ function fit() {
 }
 
 function paint() {
+  const photo = isPhotoShape(car().shape);
   const caption = $("view-caption");
-  if (caption) caption.textContent = stage3d ? `${car().name} · dra för att vrida` : car().name;
+  if (photoView) photoView.hidden = !photo;
+  if (view) view.hidden = photo || !stage3d;
+  if (view2d) view2d.hidden = photo || !!stage3d;
+  const reset = $("reset-view");
+  if (reset) reset.hidden = photo || !stage3d;
+  const fallback = $("view-fallback");
+  if (fallback && photo) fallback.hidden = true;
+  if (caption) {
+    caption.textContent = photo
+      ? `${car().name} · foto av Skirnir`
+      : stage3d
+        ? `${car().name} · dra för att vrida`
+        : car().name;
+  }
   const thumb = $("skirnir-thumb");
-  if (thumb) thumb.hidden = car().shape !== "juniper";
-  if (stage3d) {
+  if (thumb) thumb.hidden = true;
+  if (photo && photoCtx) {
+    drawPhoto(photoCtx, car(), show, frame);
+    if (rearLegend) syncLegend(rearLegend, car(), show, frame);
+  } else if (stage3d) {
     stage3d.sync(car(), show, frame);
     stage3d.render();
   } else if (vctx) {
@@ -233,10 +255,15 @@ function loop() {
   if (audio && !audio.paused && audio.src) {
     frame = frameAt(audio.currentTime);
     $("clock").textContent = `${clock(audio.currentTime)} / ${clock(audio.duration || 0)}`;
-    if (!stage3d && vctx) drawPreview(vctx, view2d.width, view2d.height, car(), show, frame);
+    if (isPhotoShape(car().shape) && photoCtx) {
+      drawPhoto(photoCtx, car(), show, frame);
+      if (rearLegend) syncLegend(rearLegend, car(), show, frame);
+    } else if (!stage3d && vctx) {
+      drawPreview(vctx, view2d.width, view2d.height, car(), show, frame);
+    }
     drawTimeline(tctx, time.width, time.height, analysis && analysis.env, frame, show ? show.frames : 0);
   }
-  if (stage3d && !document.hidden) {
+  if (stage3d && !isPhotoShape(car().shape) && !document.hidden) {
     stage3d.sync(car(), show, frame);
     stage3d.render();
   }

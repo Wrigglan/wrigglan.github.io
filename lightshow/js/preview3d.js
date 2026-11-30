@@ -1015,6 +1015,10 @@ export function createStage(canvas) {
     const token = ++loadToken;
     currentShape = shape;
     canvas.dataset.model = shape;
+    if (shape === "juniper" || shape === "y" || shape === "x") {
+      canvas.dataset.ready = "1";
+      return;
+    }
     if (!GLB_URL[shape]) {
       mount(buildCar(shape, mats), shape);
       return;
