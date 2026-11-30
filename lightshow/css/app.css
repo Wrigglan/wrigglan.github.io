@@ -335,27 +335,32 @@ input[type="file"] { display: none; }
   box-shadow: var(--shadow);
 }
 .view-stage { position: relative; height: 460px; background: #070708; touch-action: none; }
-.view-stage canvas { width: 100%; height: 100%; display: block; }
+.view-stage canvas#view,
+.view-stage canvas#view2d { width: 100%; height: 100%; display: block; object-fit: fill; }
 .view-stage canvas[hidden] { display: none; }
+.view-stage:fullscreen,
+.view-stage:-webkit-full-screen {
+  width: 100%;
+  height: 100%;
+  background: #070708;
+  border-radius: 0;
+}
 .photo-view {
   position: absolute;
   inset: 0;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
   gap: 6px;
-  padding: 8px 10px 8px;
+  padding: 10px 12px 32px;
   box-sizing: border-box;
   background: #070708;
 }
 .photo-view[hidden] { display: none; }
 .photo-frame {
   position: relative;
-  aspect-ratio: 16 / 9;
-  width: min(100%, calc((100% - 0px)));
-  max-height: calc(100% - 34px);
-  height: auto;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
 }
 .photo-frame img,
 .photo-frame canvas {
@@ -363,6 +368,8 @@ input[type="file"] { display: none; }
   inset: 0;
   width: 100%;
   height: 100%;
+  object-fit: contain;
+  object-position: center center;
   display: block;
 }
 .photo-frame canvas { pointer-events: none; }
@@ -408,18 +415,19 @@ input[type="file"] { display: none; }
   font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: #f5f5f7;
 }
 .view-caption {
-  position: absolute; left: 14px; bottom: 12px; margin: 0;
+  position: absolute; left: 14px; bottom: 8px; margin: 0; z-index: 2;
   color: rgba(255,255,255,0.72); font-size: 12px; letter-spacing: 0.12em;
   text-transform: uppercase; pointer-events: none;
 }
 .reset-view {
-  position: absolute; right: 12px; top: 12px;
+  position: absolute; right: 12px; top: 46px;
   appearance: none; border: 1px solid var(--line); background: rgba(7,7,8,0.55);
   color: var(--text); border-radius: 999px; padding: 7px 12px; cursor: pointer;
   font-size: 12px; letter-spacing: 0.04em;
   transition: border-color 0.2s ease, background 0.2s ease;
 }
 .reset-view:hover { border-color: var(--red); }
+button.fullscreen-btn { top: 12px; }
 .view-fallback {
   position: absolute; left: 12px; right: 12px; top: 12px; margin: 0;
   color: var(--muted); font-size: 12px; font-weight: 300;

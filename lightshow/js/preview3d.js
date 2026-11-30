@@ -5,6 +5,10 @@ import { OrbitControls } from "./vendor/three/OrbitControls.js";
 import { RoomEnvironment } from "./vendor/three/RoomEnvironment.js";
 import { GLTFLoader } from "./vendor/three/GLTFLoader.js";
 import { MeshoptDecoder } from "./vendor/three/meshopt_decoder.module.js";
+import { EffectComposer } from "./vendor/three/postprocessing/EffectComposer.js";
+import { RenderPass } from "./vendor/three/postprocessing/RenderPass.js";
+import { UnrealBloomPass } from "./vendor/three/postprocessing/UnrealBloomPass.js";
+import { OutputPass } from "./vendor/three/postprocessing/OutputPass.js";
 import { apparent } from "./preview.js";
 
 // CC BY 4.0 meshes. Model Y / Juniper and Model X have no redistributable
@@ -393,19 +397,106 @@ function lampMesh(w, h, d, color) {
   mesh.userData.halo = halo;
   return mesh;
 }
+const LAMP_COLOR = {
+  white: new THREE.Color(1, 0.97, 0.88),
+  amber: new THREE.Color(1, 0.48, 0.05),
+  red: new THREE.Color(1, 0.04, 0.015),
+};
+let glowMap = null;
+function getGlowMap() {
+  if (glowMap) return glowMap;
+  const c = document.createElement("canvas");
+  c.width = 128;
+  c.height = 128;
+  const g = c.getContext("2d");
+  const grd = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  grd.addColorStop(0, "rgba(255,255,255,1)");
+  grd.addColorStop(0.22, "rgba(255,255,255,0.85)");
+  grd.addColorStop(0.5, "rgba(255,255,255,0.28)");
+  grd.addColorStop(1, "rgba(255,255,255,0)");
+  g.fillStyle = grd;
+  g.fillRect(0, 0, 128, 128);
+  glowMap = new THREE.CanvasTexture(c);
+  glowMap.colorSpace = THREE.SRGBColorSpace;
+  return glowMap;
+}
+function makeDecal(w, h, kind) {
+  const color = LAMP_COLOR[kind] || LAMP_COLOR.white;
+  const backing = new THREE.MeshBasicMaterial({
+    color: 0x05060a,
+    transparent: true,
+    opacity: 0,
+    depthWrite: false,
+    toneMapped: false,
+    side: THREE.DoubleSide,
+  });
+  backing.userData.owned = true;
+  const coreMat = new THREE.MeshBasicMaterial({
+    color: color.clone(),
+    transparent: true,
+    opacity: 0,
+    depthWrite: false,
+    toneMapped: false,
+    side: THREE.DoubleSide,
+  });
+  coreMat.userData.owned = true;
+  coreMat.userData.lamp = kind;
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), backing);
+  const core = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.78, h * 0.62), coreMat);
+  core.position.z = 0.002;
+  mesh.add(core);
+  const spriteMat = new THREE.SpriteMaterial({
+    map: getGlowMap(),
+    color: color.clone(),
+    transparent: true,
+    opacity: 0,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    toneMapped: false,
+  });
+  spriteMat.userData.owned = true;
+  spriteMat.userData.lamp = kind;
+  const sprite = new THREE.Sprite(spriteMat);
+  const span = Math.max(w, h);
+  sprite.scale.set(kind === "white" ? span * 0.9 : span * 1.6, kind === "white" ? span * 0.7 : span * 1.3, 1);
+  sprite.position.z = 0.03;
+  if (kind !== "white") mesh.add(sprite);
+  mesh.userData.core = core;
+  mesh.userData.halo = kind === "white" ? null : sprite;
+  mesh.userData.backing = backing;
+  return mesh;
+}
 function setGlow(mesh, level) {
   if (!mesh) return;
   if (Array.isArray(mesh)) {
     for (const item of mesh) setGlow(item, level);
     return;
   }
+  const a = Math.max(0, Math.min(1.4, level));
   const mats = [].concat(mesh.material || []);
-  const amount = Math.max(0, level) * 3.2;
   for (const mat of mats) {
-    if (mat && "emissiveIntensity" in mat) mat.emissiveIntensity = amount;
+    if (!mat) continue;
+    if ("emissiveIntensity" in mat) {
+      const gain = mat.userData && mat.userData.driven ? 18 : 2;
+      mat.emissiveIntensity = a * gain;
+    }
+  }
+  if (mesh.userData && mesh.userData.backing) {
+    mesh.userData.backing.opacity = a > 0.04 ? 1 : 0;
+  }
+  if (mesh.userData && mesh.userData.core) {
+    const core = mesh.userData.core;
+    const kind = core.material.userData.lamp || "white";
+    core.material.color.copy(LAMP_COLOR[kind]);
+    core.material.opacity = a > 0.03 ? Math.min(1, 0.35 + a) : 0;
   }
   if (mesh.userData && mesh.userData.halo) {
-    mesh.userData.halo.material.opacity = Math.max(0, Math.min(0.65, level * 0.55));
+    const halo = mesh.userData.halo;
+    if (halo.material && halo.material.userData && halo.material.userData.lamp) {
+      halo.material.opacity = Math.min(0.75, a * 0.55);
+    } else if (halo.material) {
+      halo.material.opacity = Math.max(0, Math.min(0.85, a * 0.7));
+    }
   }
 }
 function makeBar(count, span, thickness, y, z, curve) {
@@ -425,6 +516,16 @@ function makeBar(count, span, thickness, y, z, curve) {
   }
   mesh.userData.count = count;
   return mesh;
+}
+function paintLampBar(bar, levelsFn, tint) {
+  if (!bar) return;
+  if (bar.userData && bar.userData.segments) {
+    const segs = bar.userData.segments;
+    const levels = levelsFn();
+    segs.forEach((decal, i) => setGlow(decal, levels[i] || 0));
+    return;
+  }
+  paintBar(bar, levelsFn(), tint);
 }
 function paintBar(mesh, levels, tint) {
   if (!mesh) return;
@@ -784,10 +885,16 @@ function prepareGlb(source, shape) {
     const lamp = /head|light_f|foglight|indicator|turn|rear_light|back_chrome|breake|brake|reverse|revlight|light_bar|tail/.test(label);
     if (lamp) {
       const color = /rear|tail|brake|breake|back_chrome/.test(label) ? 0xff2a2a : /turn|indicator/.test(label) ? 0xffb020 : 0xfff4d2;
-      for (const m of mats) {
-        if (!m || !("emissive" in m)) continue;
-        m.emissive = new THREE.Color(color);
-        m.emissiveIntensity = 0.2;
+      if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
+      const small = !o.geometry.boundingSphere || o.geometry.boundingSphere.radius < 1.15;
+      if (small) {
+        for (const m of mats) {
+          if (!m || !("emissive" in m)) continue;
+          m.emissiveMap = null;
+          m.emissive = new THREE.Color(color);
+          m.emissiveIntensity = 0;
+          m.userData.driven = true;
+        }
       }
       if (/fog/.test(label)) pushSide(parts, "fogL", "fogR", o);
       else if (/turn|indicator/.test(label) && /rear|boot|rr|lr/.test(label)) pushSide(parts, "turnRL", "turnRR", o);
@@ -831,10 +938,109 @@ function prepareGlb(source, shape) {
     const stray = box.getSize(new THREE.Vector3());
     if (box.max.y < 0.2 && stray.x < 0.45 && stray.y < 0.2 && stray.z < 0.45) o.visible = false;
   });
-  if (shape === "highland" || shape === "s") parts.frontBar = rayBar(holder, true);
-  if (shape === "highland" || shape === "s") parts.rearBar = rayBar(holder, false);
-  holder.userData.parts = parts;
-  return holder;
+  const root = new THREE.Group();
+  root.add(holder);
+  const lamps = new THREE.Group();
+  root.add(lamps);
+  placeShowLamps(holder, lamps, shape, parts);
+  root.userData.parts = parts;
+  return root;
+}
+
+function placeShowLamps(holder, lamps, shape, parts) {
+  holder.updateMatrixWorld(true);
+  const meshes = [];
+  holder.traverse((o) => {
+    if (o.isMesh && o.visible) meshes.push(o);
+  });
+  const box = new THREE.Box3().setFromObject(holder);
+  const size = box.getSize(new THREE.Vector3());
+  const ray = new THREE.Raycaster();
+  function facing(origin, dir, accept) {
+    ray.set(origin, dir.clone().normalize());
+    const hits = ray.intersectObjects(meshes, false);
+    const ok = [];
+    for (const h of hits) {
+      if (!h.face) continue;
+      const n = h.face.normal.clone().transformDirection(h.object.matrixWorld);
+      if (accept(h, n)) ok.push(h);
+    }
+    return ok;
+  }
+  function front(x, yFrac) {
+    const y = box.min.y + size.y * yFrac;
+    const hits = facing(new THREE.Vector3(x, y, box.max.z + 1.2), new THREE.Vector3(0, 0, -1), (h, n) => n.z > 0.45 && h.point.z > box.max.z - size.z * 0.16);
+    hits.sort((a, b) => b.point.z - a.point.z);
+    return hits[0] || null;
+  }
+  function rear(x, yFrac) {
+    const y = box.min.y + size.y * yFrac;
+    const hits = facing(new THREE.Vector3(x, y, box.min.z - 1.2), new THREE.Vector3(0, 0, 1), (h, n) => n.z < -0.45 && h.point.z < box.min.z + size.z * 0.07 && h.point.y > box.min.y + size.y * 0.38);
+    hits.sort((a, b) => a.point.z - b.point.z);
+    return hits[0] || null;
+  }
+  function side(sign, zFrac, yFrac) {
+    const y = box.min.y + size.y * yFrac;
+    const z = box.min.z + size.z * zFrac;
+    const x = sign > 0 ? box.max.x + 0.8 : box.min.x - 0.8;
+    const hits = facing(new THREE.Vector3(x, y, z), new THREE.Vector3(-sign, 0, 0), (h, n) => n.x * sign > 0.45 && h.point.y > box.min.y + size.y * 0.4);
+    hits.sort((a, b) => Math.abs(b.point.x) - Math.abs(a.point.x));
+    return hits[0] || null;
+  }
+  function orient(decal, hit) {
+    const n = hit.face.normal.clone().transformDirection(hit.object.matrixWorld).normalize();
+    decal.position.copy(hit.point).add(n.clone().multiplyScalar(0.02));
+    decal.lookAt(decal.position.clone().sub(n));
+    lamps.add(decal);
+  }
+  function pushPart(key, decal) {
+    if (!parts[key]) parts[key] = [];
+    else if (!Array.isArray(parts[key])) parts[key] = [parts[key]];
+    parts[key].push(decal);
+  }
+  function add(hit, kind, w, h, key) {
+    if (!hit) return null;
+    const decal = makeDecal(w, h, kind);
+    orient(decal, hit);
+    if (key) pushPart(key, decal);
+    return decal;
+  }
+  const headY = shape === "cyber" ? 0.55 : 0.42;
+  const barY = shape === "cyber" ? 0.62 : shape === "highland" ? 0.36 : 0.4;
+  add(front(-size.x * 0.18, headY), "white", 0.46, 0.12, "headL");
+  add(front(size.x * 0.18, headY), "white", 0.46, 0.12, "headR");
+  add(front(-size.x * 0.34, 0.24), "white", 0.18, 0.055, "fogL");
+  add(front(size.x * 0.34, 0.24), "white", 0.18, 0.055, "fogR");
+  add(front(-size.x * 0.4, headY), "amber", 0.11, 0.05, "turnL");
+  add(front(size.x * 0.4, headY), "amber", 0.11, 0.05, "turnR");
+  add(side(-1, 0.62, 0.52), "amber", 0.09, 0.045, "repL");
+  add(side(1, 0.62, 0.52), "amber", 0.09, 0.045, "repR");
+  const tailY = 0.48;
+  add(rear(-size.x * 0.18, tailY), "red", 0.36, 0.08, "tailL");
+  add(rear(size.x * 0.18, tailY), "red", 0.36, 0.08, "tailR");
+  add(rear(0, tailY + 0.06), "red", 0.9, 0.045, "brake");
+  add(rear(-size.x * 0.38, tailY), "amber", 0.1, 0.05, "turnRL");
+  add(rear(size.x * 0.38, tailY), "amber", 0.1, 0.05, "turnRR");
+  add(rear(0, 0.3), "white", 0.2, 0.05, "reverse");
+  add(rear(0, 0.36), "white", 0.16, 0.035, "plateLamp");
+  if (shape !== "model3") {
+    const count = 16;
+    const segs = [];
+    for (let i = 0; i < count; i++) {
+      const x = ((i + 0.5) / count - 0.5) * size.x * 0.78;
+      const hit = front(x, barY) || front(x, headY);
+      const decal = add(hit, "white", (size.x * 0.78 / count) * 0.82, 0.04, null);
+      if (decal) segs.push(decal);
+    }
+    parts.frontBar = { userData: { segments: segs, count: segs.length } };
+    const rearSegs = [];
+    for (let i = 0; i < count; i++) {
+      const x = ((i + 0.5) / count - 0.5) * size.x * 0.72;
+      const decal = add(rear(x, tailY), "red", (size.x * 0.72 / count) * 0.78, 0.045, null);
+      if (decal) rearSegs.push(decal);
+    }
+    parts.rearBar = { userData: { segments: rearSegs, count: rearSegs.length } };
+  }
 }
 
 function disposeCar(group) {
@@ -864,7 +1070,7 @@ export function createStage(canvas) {
   renderer.setClearColor(0x070708, 1);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  renderer.toneMappingExposure = 0.82;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
@@ -898,7 +1104,7 @@ export function createStage(canvas) {
   controls.update();
 
   scene.add(new THREE.HemisphereLight(0xd5deea, 0x1a1a1c, 0.35));
-  const key = new THREE.DirectionalLight(0xfff7ee, 2.6);
+  const key = new THREE.DirectionalLight(0xfff7ee, 1.45);
   key.position.set(4.2, 7.2, 5.4);
   key.castShadow = true;
   key.shadow.mapSize.set(1024, 1024);
@@ -991,13 +1197,25 @@ export function createStage(canvas) {
   const loader = new GLTFLoader();
   loader.setMeshoptDecoder(MeshoptDecoder);
 
+  const composer = new EffectComposer(renderer);
+  composer.addPass(new RenderPass(scene, camera));
+  const bloomPass = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.22, 0.3, 1.6);
+  bloomPass.enabled = true;
+  composer.addPass(bloomPass);
+  composer.addPass(new OutputPass());
+  let bloomOk = true;
+
   function resize() {
-    const rect = canvas.getBoundingClientRect();
+    const host = canvas.parentElement || canvas;
+    const rect = host.getBoundingClientRect();
     const w = Math.max(2, rect.width);
     const h = Math.max(2, rect.height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    const pr = Math.min(window.devicePixelRatio || 1, 1.5);
+    renderer.setPixelRatio(pr);
     renderer.setSize(w, h, false);
-    camera.aspect = w / h;
+    composer.setPixelRatio(pr);
+    composer.setSize(w, h);
+    camera.aspect = w / Math.max(2, h);
     camera.updateProjectionMatrix();
   }
   function mount(group, shape) {
@@ -1067,7 +1285,7 @@ export function createStage(canvas) {
       chLevel(show, frame, ctrl(car, "ch6"), 0),
       maxLevel(show, frame, ctrl(car, "ch4"))
     );
-    if (parts.frontBar) {
+    paintLampBar(parts.frontBar, () => {
       const count = parts.frontBar.userData.count;
       let levels = barFromChannels(frontCtrl, show, frame, count);
       if (levels.reduce((a, b) => Math.max(a, b), 0) < 0.04) {
@@ -1076,15 +1294,15 @@ export function createStage(canvas) {
         const c = show ? Math.max(chLevel(show, frame, ctrl(car, "ch6"), 0), maxLevel(show, frame, ctrl(car, "ch46")), band) : idle;
         levels = levels.map((_, i) => (i / (count - 1) < 0.3 ? l : i / (count - 1) > 0.7 ? r : c));
       }
-      paintBar(parts.frontBar, levels, "white");
-    }
-    if (parts.rearBar) {
+      return levels;
+    }, "white");
+    paintLampBar(parts.rearBar, () => {
       const count = parts.rearBar.userData.count;
       let levels = barFromChannels(ctrl(car, "rear-bar"), show, frame, count);
       const tail = show ? Math.max(maxLevel(show, frame, ctrl(car, "tail")), maxLevel(show, frame, ctrl(car, "brake"))) : idle * 0.45;
       if (levels.reduce((a, b) => Math.max(a, b), 0) < 0.04) levels = levels.map(() => tail);
-      paintBar(parts.rearBar, levels, "red");
-    }
+      return levels;
+    }, "red");
     if (parts.cabin) {
       const rgb = ctrl(car, "rgb-display");
       if (show && rgb) {
@@ -1129,6 +1347,14 @@ export function createStage(canvas) {
   }
   function render() {
     controls.update();
+    if (bloomOk) {
+      try {
+        composer.render();
+        return;
+      } catch (err) {
+        bloomOk = false;
+      }
+    }
     renderer.render(scene, camera);
   }
   useShape("juniper");

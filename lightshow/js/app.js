@@ -479,6 +479,22 @@ time.addEventListener("click", (e) => {
 downloadBtn.addEventListener("click", download);
 $("reset-view").addEventListener("click", () => { if (stage3d) stage3d.reset(); });
 window.addEventListener("resize", () => { fit(); paint(); });
+document.addEventListener("fullscreenchange", () => {
+  const btn = $("fullscreen");
+  if (btn) btn.textContent = document.fullscreenElement ? "Stäng" : "Helskärm";
+  requestAnimationFrame(() => { fit(); paint(); });
+});
+const stageEl = document.querySelector(".view-stage");
+if (stageEl && "ResizeObserver" in window) {
+  new ResizeObserver(() => { fit(); }).observe(stageEl);
+}
+const fsBtn = $("fullscreen");
+if (fsBtn && stageEl) {
+  fsBtn.addEventListener("click", () => {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else stageEl.requestFullscreen();
+  });
+}
 document.addEventListener("keydown", (e) => {
   if (e.code === "Space" && e.target.tagName !== "INPUT" && e.target.tagName !== "TEXTAREA") {
     e.preventDefault();
