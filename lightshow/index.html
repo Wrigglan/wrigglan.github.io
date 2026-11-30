@@ -79,7 +79,24 @@
 
   <div class="stage">
     <div class="canvas-wrap">
-      <canvas id="view" width="900" height="520" aria-label="Förhandsvisning av ljusshowen"></canvas>
+      <div class="view-stage">
+        <canvas id="view" aria-label="Tredimensionell förhandsvisning av bilen"></canvas>
+        <canvas id="view2d" hidden aria-label="Enkel förhandsvisning av bilen"></canvas>
+        <div id="photo-view" class="photo-view" hidden>
+          <div class="photo-frame">
+            <img src="assets/skirnir.jpg" alt="Skirnir, pärlvit Model Y Juniper, snett framifrån med skylten SKIRNIR">
+            <canvas id="photo-glow" width="1280" height="720" aria-hidden="true"></canvas>
+          </div>
+          <ul id="rear-legend" class="rear-legend" aria-label="Bakljus"></ul>
+        </div>
+        <figure id="skirnir-thumb" class="skirnir-thumb" hidden>
+          <img src="assets/skirnir.jpg" alt="Skirnir, pärlvit Model Y Juniper">
+          <figcaption>Skirnir</figcaption>
+        </figure>
+        <p id="view-caption" class="view-caption"></p>
+        <button type="button" id="reset-view" class="reset-view">Återställ vy</button>
+        <p id="view-fallback" class="view-fallback" hidden>WebGL saknas, så en enklare ritning används.</p>
+      </div>
       <canvas id="time" width="900" height="52" aria-label="Tidslinje"></canvas>
     </div>
     <div class="transport">
@@ -105,12 +122,30 @@
   <div id="guide-body"></div>
 </section>
 
+<section class="guide" id="model-credits">
+  <header class="intro">
+    <p class="kicker">Källor</p>
+    <h2>3D-modeller</h2>
+    <p>Lack som går att peka ut är ommålat till pärlvitt. Cybertruck är borstat stål. Inget av det här är Teslas egna modeller.</p>
+  </header>
+  <ul class="credits">
+    <li><b>Model 3.</b> „Tesla 2018 Model 3” av <a href="https://sketchfab.com/uchiha.321abc">Ameer Studio</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. <a href="https://sketchfab.com/3d-models/tesla-2018-model-3-5ef9b845aaf44203b6d04e2c677e444f">Sketchfab</a>.</li>
+    <li><b>Model 3 Highland.</b> „2024 Tesla Model 3” av <a href="https://sketchfab.com/RBLXSupercars">RBLXSupercars</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. <a href="https://sketchfab.com/3d-models/2024-tesla-model-3-fd22be415215453693d67e33aa7812d0">Sketchfab</a>.</li>
+    <li><b>Model S.</b> „Tesla Model S Plaid 2021” av <a href="https://sketchfab.com/lachie.mullard">3D Hawk</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. <a href="https://sketchfab.com/3d-models/tesla-model-s-plaid-2021-481866a0b23143b18e8e4e7f642cee53">Sketchfab</a>.</li>
+    <li><b>Cybertruck.</b> „Tesla Cybertruck” av <a href="https://sketchfab.com/hashikemu">hashikemu</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. <a href="https://sketchfab.com/3d-models/tesla-cybertruck-657e71b3e2ad468196668e9c9df708fb">Sketchfab</a>. Det är konceptformen, inte produktionsbilen.</li>
+    <li><b>Model Y, Juniper och Model X.</b> Ingen CC0- eller CC BY-fil gick att hämta. Juniper-modellen som cirkulerar är CC BY-NC och används inte. De tre visas med fotot av Skirnir, och lamporna läggs ovanpå bildens egna ljus. Bakljus som inte syns framifrån visas som en rad under fotot.</li>
+  </ul>
+</section>
+
 <footer class="foot">
   <p>Skirnir Light Show Studio körs helt lokalt. Ingen spårning, ingen server, inget laddas upp.</p>
-  <p>Kanalerna kommer från <a href="https://github.com/teslamotors/light-show">teslamotors/light-show</a>. Tillbaka till <a href="../">motorljud</a>.</p>
+  <p>Kanalerna kommer från <a href="https://github.com/teslamotors/light-show">teslamotors/light-show</a>. 3D-förhandsvisningen använder <a href="https://threejs.org/">Three.js</a> (MIT) och modellerna under <a href="#model-credits">Källor</a>. Tillbaka till <a href="../">startsidan</a>.</p>
 </footer>
 
 <audio id="audio" preload="auto"></audio>
+<script type="importmap">
+{ "imports": { "three": "./js/vendor/three/three.module.js" } }
+</script>
 <script src="js/vendor/jszip.min.js"></script>
 <script type="module" src="js/app.js"></script>
 </body>
