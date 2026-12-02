@@ -41,6 +41,52 @@ function levelOf(show, frame, channels, kind) {
   return m;
 }
 
+export function stripBarLevels(car, show, frame, count) {
+  const levels = new Array(count).fill(0);
+  if (!car || !show || count < 1) return levels;
+  const at = (id, index) => side(show, frame, ctrl(car, id), index);
+  const peak = (id) => {
+    const control = ctrl(car, id);
+    if (!control) return 0;
+    let m = 0;
+    for (let i = 0; i < control.channels.length; i++) m = Math.max(m, at(id, i));
+    return m;
+  };
+  // Model 3, older Y and Highland OR channels 4–6 into one lamp.
+  const merged = peak("ch46");
+  if (merged > 0.04) {
+    levels.fill(merged);
+    return levels;
+  }
+  // Juniper: channel 7 and 8 are the outer strips, 11 and 12 the center bar.
+  const left = Math.max(at("ch4-l", 0), at("ch4", 0));
+  const right = Math.max(at("ch4-r", 0), at("ch4", 1));
+  const mid = Math.max(peak("ch6"), peak("ch5"));
+  if (Math.max(left, right, mid) > 0.04) {
+    for (let i = 0; i < count; i++) {
+      const t = count === 1 ? 0.5 : i / (count - 1);
+      if (left < 0.04 && right < 0.04) levels[i] = t > 0.18 && t < 0.82 ? mid : 0;
+      else if (t < 0.33) levels[i] = Math.max(left, t > 0.22 ? mid * 0.35 : 0);
+      else if (t > 0.67) levels[i] = Math.max(right, t < 0.78 ? mid * 0.35 : 0);
+      else levels[i] = Math.max(mid, left * 0.25, right * 0.25);
+    }
+    return levels;
+  }
+  const front = ctrl(car, "front-bar");
+  if (!front) return levels;
+  const n = front.channels.length;
+  for (let i = 0; i < count; i++) {
+    const a = Math.floor((i * n) / count);
+    const b = Math.max(a, Math.ceil(((i + 1) * n) / count) - 1);
+    let m = 0;
+    for (let k = a; k <= b && k < n; k++) {
+      m = Math.max(m, apparent(show.data, frame, front.channels[k], show.channels, show.stepMs, "level"));
+    }
+    levels[i] = m;
+  }
+  return levels;
+}
+
 function side(show, frame, control, index) {
   if (!control || !show) return 0;
   const ch = control.channels[Math.min(index, control.channels.length - 1)];
@@ -183,10 +229,8 @@ function drawLamps(ctx, car, show, frame, x, y, w, h) {
   const frontBar = C("front-bar");
   const rearBar = C("rear-bar");
 
-  if (frontBar && show) {
-    const vals = frontBar.channels.map((ch) => apparent(show.data, frame, ch, show.channels, show.stepMs, "level"));
-    const shown = vals.filter((_, i) => i % 2 === 0);
-    barRow(ctx, x + w * 0.12, y + h * 0.075, w * 0.76, h * 0.028, shown, white);
+  if (show && (frontBar || car.shape === "highland" || car.shape === "juniper" || car.shape === "cyber")) {
+    barRow(ctx, x + w * 0.12, y + h * 0.075, w * 0.76, h * 0.028, stripBarLevels(car, show, frame, 24), white);
   } else if (car.shape === "highland" || car.shape === "juniper") {
     lamp(ctx, x + w * 0.14, y + h * 0.08, w * 0.72, h * 0.026, Math.max(bandL, bandR, sigL, sigR), white);
   }
