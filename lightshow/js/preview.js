@@ -66,9 +66,9 @@ export function stripBarLevels(car, show, frame, count) {
     for (let i = 0; i < count; i++) {
       const t = count === 1 ? 0.5 : i / (count - 1);
       if (left < 0.04 && right < 0.04) levels[i] = t > 0.18 && t < 0.82 ? mid : 0;
-      else if (t < 0.33) levels[i] = Math.max(left, t > 0.22 ? mid * 0.35 : 0);
-      else if (t > 0.67) levels[i] = Math.max(right, t < 0.78 ? mid * 0.35 : 0);
-      else levels[i] = Math.max(mid, left * 0.25, right * 0.25);
+      else if (t < 0.33) levels[i] = left;
+      else if (t > 0.67) levels[i] = right;
+      else levels[i] = mid;
     }
     return levels;
   }

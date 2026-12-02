@@ -93,7 +93,21 @@ let headHold = 0;
     headHold = Math.max(headHold, run);
   }
 }
-check(headHold >= 28, "Juniper headlight stays on at least 560 ms, got " + headHold);
+check(headHold >= 20 && headHold <= 20, "Juniper headlights blink for 400 ms, got " + headHold);
+{
+  let together = true;
+  for (let i = 0; i < jShow.frames; i++) {
+    const left = jShow.data[i * 200];
+    const right = jShow.data[i * 200 + 1];
+    const innerL = jShow.data[i * 200 + 2];
+    if (left !== right || left !== innerL) together = false;
+    if (left !== 0 && left !== 255) together = false;
+  }
+  check(together, "both headlight beams flash the same 0/255 pattern");
+}
+let ch5 = 0;
+for (let i = 0; i < jShow.frames; i++) ch5 = Math.max(ch5, jShow.data[i * 200 + 8], jShow.data[i * 200 + 9]);
+check(ch5 === 255, "Juniper channel 5 blinks with the center bar instead of staying dark");
 let midBar = 0;
 for (let i = 0; i < jShow.frames; i++) midBar = Math.max(midBar, jShow.data[i * 200 + 11]);
 check(midBar === 255, "Juniper writes channel 12, the other center-bar input");
