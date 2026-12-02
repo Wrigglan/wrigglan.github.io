@@ -266,8 +266,7 @@ function juniperLights() {
       hint: "Kanal 4 höger. Oberoende av vänster på testad Juniper.",
     }),
     lamp("ch5", "Kanal 5", CH.ch5, "ramp", "bass", "front", {
-      defaultOn: false,
-      hint: "Hopslagen med kanal 4 och 6 på Model 3/Y. Av som standard så att listen hinner släckas.",
+      hint: "Kanal 9 och 10. Blinkar tillsammans med mittlisten så gruppen kan släckas mellan blinken.",
     }),
     lamp("ch6", "Mittre ljuslist", [10, 11], "ramp", "bass", "front", {
       hint: "Kanal 11 och 12. På testad Juniper tänder endera hela mittre listen. Båda skrivs likadant.",

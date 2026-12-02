@@ -92,6 +92,20 @@ function paintBar(show, a, control, style, seed, rear) {
   }
 }
 
+function flashOnBeats(show, analysis, channels) {
+  const unique = [...new Set(channels)];
+  if (!unique.length) return;
+  for (const ch of unique) show.fill(ch, 0, analysis.n, 0);
+  const onLen = 20;
+  const gap = 14;
+  let next = 0;
+  for (let i = 0; i < analysis.n; i++) {
+    if (!analysis.isBeat[i] || i < next || i + onLen > analysis.n) continue;
+    for (const ch of unique) show.fill(ch, i, onLen, ON);
+    next = i + onLen + gap;
+  }
+}
+
 function gatePixels(show, targets, sources) {
   let driven = false;
   for (let i = 0; i < show.n && !driven; i++) {
@@ -366,6 +380,19 @@ export function generateShow(analysis, car, styleId, enabled, seed) {
       }
     }
   }
+
+  // Main beams and, on Juniper, the front light bar must flash on the beat.
+  // A bass-only trigger leaves them dark on tracks whose beat sits in the mids,
+  // and a five-second gap reads as "the headlights never blink".
+  const beamIds = car.shape === "juniper"
+    ? ["outer", "inner", "ch4-l", "ch4-r", "ch5", "ch6"]
+    : ["outer", "inner"];
+  const beamChannels = [];
+  for (const id of beamIds) {
+    const control = active.find((c) => c.id === id);
+    if (control) beamChannels.push(...control.channels);
+  }
+  flashOnBeats(show, analysis, beamChannels);
 
   if (car.shape === "juniper" || car.shape === "highland" || car.shape === "y" || car.shape === "model3") {
     const front = bars.find((b) => b.id === "front-bar");

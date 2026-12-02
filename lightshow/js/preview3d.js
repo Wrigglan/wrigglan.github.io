@@ -9,7 +9,7 @@ import { EffectComposer } from "./vendor/three/postprocessing/EffectComposer.js"
 import { RenderPass } from "./vendor/three/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "./vendor/three/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "./vendor/three/postprocessing/OutputPass.js";
-import { apparent } from "./preview.js";
+import { apparent, stripBarLevels } from "./preview.js";
 
 // CC BY 4.0 meshes. Model Y / Juniper and Model X have no redistributable
 // CC0 or CC BY file, so those three stay procedural (see the page credits).
@@ -458,11 +458,12 @@ function makeDecal(w, h, kind) {
   spriteMat.userData.lamp = kind;
   const sprite = new THREE.Sprite(spriteMat);
   const span = Math.max(w, h);
-  sprite.scale.set(kind === "white" ? span * 0.9 : span * 1.6, kind === "white" ? span * 0.7 : span * 1.3, 1);
-  sprite.position.z = 0.03;
-  if (kind !== "white") mesh.add(sprite);
+  const haloScale = kind === "white" ? 1.45 : 1.7;
+  sprite.scale.set(span * haloScale, span * haloScale * 0.55, 1);
+  sprite.position.z = 0.035;
+  mesh.add(sprite);
   mesh.userData.core = core;
-  mesh.userData.halo = kind === "white" ? null : sprite;
+  mesh.userData.halo = sprite;
   mesh.userData.backing = backing;
   return mesh;
 }
@@ -487,13 +488,13 @@ function setGlow(mesh, level) {
   if (mesh.userData && mesh.userData.core) {
     const core = mesh.userData.core;
     const kind = core.material.userData.lamp || "white";
-    core.material.color.copy(LAMP_COLOR[kind]);
-    core.material.opacity = a > 0.03 ? Math.min(1, 0.35 + a) : 0;
+    core.material.color.copy(LAMP_COLOR[kind]).multiplyScalar(a > 0.03 ? 1.15 + a * 0.7 : 1);
+    core.material.opacity = a > 0.03 ? 1 : 0;
   }
   if (mesh.userData && mesh.userData.halo) {
     const halo = mesh.userData.halo;
     if (halo.material && halo.material.userData && halo.material.userData.lamp) {
-      halo.material.opacity = Math.min(0.75, a * 0.55);
+      halo.material.opacity = Math.min(0.7, a * 0.62);
     } else if (halo.material) {
       halo.material.opacity = Math.max(0, Math.min(0.85, a * 0.7));
     }
@@ -921,7 +922,7 @@ function prepareGlb(source, shape) {
         m.roughness = 0.28;
       } else {
         if (shape === "highland") m.map = null;
-        m.color.set(0xf4f1ea);
+        m.color.set(shape === "highland" ? 0xd4cfc4 : 0xf4f1ea);
         m.metalness = Math.max(m.metalness || 0, 0.16);
         m.roughness = Math.min(m.roughness == null ? 0.25 : m.roughness, 0.32);
         if ("clearcoat" in m) {
@@ -969,7 +970,9 @@ function placeShowLamps(holder, lamps, shape, parts) {
   }
   function front(x, yFrac) {
     const y = box.min.y + size.y * yFrac;
-    const hits = facing(new THREE.Vector3(x, y, box.max.z + 1.2), new THREE.Vector3(0, 0, -1), (h, n) => n.z > 0.45 && h.point.z > box.max.z - size.z * 0.16);
+    const nz = shape === "cyber" ? 0.78 : shape === "highland" ? 0.28 : 0.5;
+    const ny = shape === "cyber" ? 0.22 : 0.55;
+    const hits = facing(new THREE.Vector3(x, y, box.max.z + 1.2), new THREE.Vector3(0, 0, -1), (h, n) => n.z > nz && n.y < ny && h.point.z > box.max.z - size.z * 0.14);
     hits.sort((a, b) => b.point.z - a.point.z);
     return hits[0] || null;
   }
@@ -1005,10 +1008,11 @@ function placeShowLamps(holder, lamps, shape, parts) {
     if (key) pushPart(key, decal);
     return decal;
   }
-  const headY = shape === "cyber" ? 0.55 : 0.42;
-  const barY = shape === "cyber" ? 0.62 : shape === "highland" ? 0.36 : 0.4;
-  add(front(-size.x * 0.18, headY), "white", 0.46, 0.12, "headL");
-  add(front(size.x * 0.18, headY), "white", 0.46, 0.12, "headR");
+  const headY = shape === "cyber" ? 0.47 : 0.42;
+  const barY = shape === "cyber" ? 0.58 : shape === "highland" ? 0.38 : 0.4;
+  const headW = shape === "highland" ? 0.58 : 0.42;
+  add(front(-size.x * 0.18, headY), "white", headW, 0.11, "headL");
+  add(front(size.x * 0.18, headY), "white", headW, 0.11, "headR");
   add(front(-size.x * 0.34, 0.24), "white", 0.18, 0.055, "fogL");
   add(front(size.x * 0.34, 0.24), "white", 0.18, 0.055, "fogR");
   add(front(-size.x * 0.4, headY), "amber", 0.11, 0.05, "turnL");
@@ -1199,7 +1203,7 @@ export function createStage(canvas) {
 
   const composer = new EffectComposer(renderer);
   composer.addPass(new RenderPass(scene, camera));
-  const bloomPass = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.22, 0.3, 1.6);
+  const bloomPass = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.28, 0.32, 1.25);
   bloomPass.enabled = true;
   composer.addPass(bloomPass);
   composer.addPass(new OutputPass());
@@ -1278,23 +1282,12 @@ export function createStage(canvas) {
     setGlow(parts.reverse, show ? maxLevel(show, frame, ctrl(car, "reverse")) : 0);
 
     const frontCtrl = ctrl(car, "front-bar");
-    const band = Math.max(
-      maxLevel(show, frame, ctrl(car, "ch46")),
-      chLevel(show, frame, ctrl(car, "ch4-l"), 0),
-      chLevel(show, frame, ctrl(car, "ch4-r"), 0),
-      chLevel(show, frame, ctrl(car, "ch6"), 0),
-      maxLevel(show, frame, ctrl(car, "ch4"))
-    );
     paintLampBar(parts.frontBar, () => {
       const count = parts.frontBar.userData.count;
-      let levels = barFromChannels(frontCtrl, show, frame, count);
-      if (levels.reduce((a, b) => Math.max(a, b), 0) < 0.04) {
-        const l = show ? Math.max(chLevel(show, frame, ctrl(car, "ch4-l"), 0), chLevel(show, frame, ctrl(car, "ch4"), 0), band) : idle;
-        const r = show ? Math.max(chLevel(show, frame, ctrl(car, "ch4-r"), 0), chLevel(show, frame, ctrl(car, "ch4"), 1), band) : idle;
-        const c = show ? Math.max(chLevel(show, frame, ctrl(car, "ch6"), 0), maxLevel(show, frame, ctrl(car, "ch46")), band) : idle;
-        levels = levels.map((_, i) => (i / (count - 1) < 0.3 ? l : i / (count - 1) > 0.7 ? r : c));
-      }
-      return levels;
+      if (!show) return new Array(count).fill(idle * 0.8);
+      const strips = stripBarLevels(car, show, frame, count);
+      if (strips.some((v) => v > 0.04)) return strips;
+      return barFromChannels(frontCtrl, show, frame, count);
     }, "white");
     paintLampBar(parts.rearBar, () => {
       const count = parts.rearBar.userData.count;

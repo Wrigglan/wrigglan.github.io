@@ -3,6 +3,7 @@ import { readFileSync, writeFileSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { CARS, STEP_MS, STYLES, defaultEnabled } from "../js/spec.js";
+import { stripBarLevels } from "../js/preview.js";
 import { analyze } from "../js/audio.js";
 import { generateShow, generateTestShow, rulesFor } from "../js/show.js";
 import { auditShow, encodeFseq, validateFseq } from "../js/fseq.js";
@@ -92,10 +93,40 @@ let headHold = 0;
     headHold = Math.max(headHold, run);
   }
 }
-check(headHold >= 28, "Juniper headlight stays on at least 560 ms, got " + headHold);
+check(headHold >= 20 && headHold <= 20, "Juniper headlights blink for 400 ms, got " + headHold);
+{
+  let together = true;
+  for (let i = 0; i < jShow.frames; i++) {
+    const left = jShow.data[i * 200];
+    const right = jShow.data[i * 200 + 1];
+    const innerL = jShow.data[i * 200 + 2];
+    if (left !== right || left !== innerL) together = false;
+    if (left !== 0 && left !== 255) together = false;
+  }
+  check(together, "both headlight beams flash the same 0/255 pattern");
+}
+let ch5 = 0;
+for (let i = 0; i < jShow.frames; i++) ch5 = Math.max(ch5, jShow.data[i * 200 + 8], jShow.data[i * 200 + 9]);
+check(ch5 === 255, "Juniper channel 5 blinks with the center bar instead of staying dark");
 let midBar = 0;
 for (let i = 0; i < jShow.frames; i++) midBar = Math.max(midBar, jShow.data[i * 200 + 11]);
 check(midBar === 255, "Juniper writes channel 12, the other center-bar input");
+{
+  const n = 40;
+  const data = new Uint8Array(n * 200);
+  const fake = { data, channels: 200, stepMs: 20 };
+  for (let i = 0; i < n; i++) data[i * 200 + 6] = 255;
+  const left = stripBarLevels(j, fake, 5, 12);
+  check(left[0] === 1 && left[11] === 0, "preview bar channel 7 is the left strip");
+  data.fill(0);
+  for (let i = 0; i < n; i++) data[i * 200 + 10] = 255;
+  const mid = stripBarLevels(j, fake, 5, 12);
+  check(mid[0] === 0 && mid[6] === 1 && mid[11] === 0, "preview bar channel 11 is the center");
+  data.fill(0);
+  for (let i = 0; i < n; i++) data[i * 200 + 46] = 255;
+  const pixels = stripBarLevels(j, fake, 5, 12);
+  check(pixels[0] === 1 && pixels[11] === 0, "pixel channels still light the bar when 7/8/11/12 are off");
+}
 
 const testShow = generateTestShow(analysis.n, j);
 check(testShow.steps.length > 20, "test show lists each lamp, got " + testShow.steps.length);
