@@ -24,14 +24,18 @@ function sideLevel(show, frame, car, id, index) {
   return chLevel(show, frame, ctrl(car, id), index);
 }
 
-// Centerline of the dark full-width slit, measured on skirnir.jpg.
+// Light-bar slit, measured on skirnir.jpg (1280×720).
+// The photo is a front-left view: the right side of the picture is the
+// car's left (driver side, the near lamp). Points run from the far tip
+// (car's right) to the near tip (car's left).
 const BAR = [
-  [560, 419],
-  [640, 427],
-  [720, 429],
-  [780, 422],
-  [820, 416],
-  [848, 403],
+  [545, 418],
+  [580, 425],
+  [620, 429],
+  [680, 426],
+  [740, 422],
+  [800, 412],
+  [840, 405],
 ];
 
 function along(points, t) {
@@ -78,40 +82,43 @@ export function drawPhoto(ctx, car, show, frame) {
   const h = ctx.canvas.height;
   ctx.clearRect(0, 0, w, h);
   const idle = show ? 0 : 0.72;
-  const count = 32;
+  const count = 28;
   const levels = stripBarLevels(car, show, frame, count);
-  if (!show) levels.fill(0.9);
+  if (!show) levels.fill(0.85);
+  // stripBarLevels t=0 is the car's left. The polyline starts at the far
+  // (car's right) tip, so the photo walks the line backwards.
   for (let i = 0; i < count; i++) {
-    const [x, y] = along(BAR, i / (count - 1));
-    glow(ctx, x, y, 34, 11, -0.08, "255, 248, 220", levels[i]);
-    glow(ctx, x, y, 14, 4, -0.08, "255, 255, 245", levels[i]);
+    const [x, y] = along(BAR, 1 - i / (count - 1));
+    glow(ctx, x, y, 16, 5, -0.12, "255, 248, 220", levels[i]);
   }
   const sigL = show ? sideLevel(show, frame, car, "signature", 0) : 0;
   const sigR = show ? sideLevel(show, frame, car, "signature", 1) : 0;
   for (let i = 0; i < count; i++) {
     const t = i / (count - 1);
-    const [x, y] = along(BAR, t);
-    glow(ctx, x, y, 20, 7, -0.08, "255, 250, 230", t < 0.5 ? sigL : sigR);
+    const [x, y] = along(BAR, 1 - t);
+    glow(ctx, x, y, 14, 4, -0.12, "255, 250, 230", t < 0.5 ? sigL : sigR);
   }
 
-  // Near lamp is the car's left headlight, the larger slit in this photo.
+  // Lower bumper housings, under the light bar. Index 0 is the car's left,
+  // the large near lamp on the right of this picture.
   const near = headLevel(show, frame, car, 0, idle);
-  const far = headLevel(show, frame, car, 1, idle * 0.85);
-  glow(ctx, 782, 471, 78, 20, -0.1, "255, 244, 210", near);
-  glow(ctx, 610, 424, 40, 13, -0.02, "255, 244, 210", far);
+  const far = headLevel(show, frame, car, 1, idle * 0.7);
+  glow(ctx, 808, 471, 46, 12, -0.08, "255, 244, 210", near);
+  glow(ctx, 590, 452, 22, 8, -0.02, "255, 244, 210", far);
 
   const fogN = show ? sideLevel(show, frame, car, "fog", 0) : 0;
   const fogF = show ? sideLevel(show, frame, car, "fog", 1) : 0;
-  glow(ctx, 800, 548, 48, 14, 0, "255, 220, 150", fogN);
-  glow(ctx, 630, 538, 36, 14, 0, "255, 220, 150", fogF);
+  glow(ctx, 800, 484, 28, 8, -0.06, "255, 214, 140", fogN);
+  glow(ctx, 600, 458, 16, 6, 0, "255, 214, 140", fogF);
 
   const turnN = show ? sideLevel(show, frame, car, "turn", 0) : 0;
   const turnF = show ? sideLevel(show, frame, car, "turn", 1) : 0;
-  glow(ctx, 836, 468, 26, 12, -0.15, "255, 140, 20", turnN);
-  glow(ctx, 575, 420, 18, 9, 0, "255, 140, 20", turnF);
+  glow(ctx, 820, 466, 14, 8, -0.15, "255, 140, 20", turnN);
+  glow(ctx, 548, 436, 12, 6, 0.1, "255, 140, 20", turnF);
 
-  const rep = show ? Math.max(sideLevel(show, frame, car, "repeater", 0), sideLevel(show, frame, car, "repeater", 1)) : 0;
-  glow(ctx, 938, 402, 14, 8, -0.5, "255, 170, 56", rep);
+  // Only the near repeater, the camera on the front fender, is in the photo.
+  const repL = show ? sideLevel(show, frame, car, "repeater", 0) : 0;
+  glow(ctx, 966, 388, 11, 8, -0.5, "255, 160, 40", repL);
 
   const rgb = ctrl(car, "rgb-display");
   if (show && rgb && rgb.channels.length >= 3) {
@@ -119,7 +126,7 @@ export function drawPhoto(ctx, car, show, frame) {
     const g = chLevel(show, frame, { channels: [rgb.channels[1]], kind: "rgb" }, 0);
     const b = chLevel(show, frame, { channels: [rgb.channels[2]], kind: "rgb" }, 0);
     const a = Math.max(r, g, b);
-    if (a > 0.04) glow(ctx, 1048, 328, 70, 36, -0.15, `${Math.round(r * 255)}, ${Math.round(g * 255)}, ${Math.round(b * 255)}`, a * 0.85);
+    if (a > 0.04) glow(ctx, 860, 325, 46, 22, -0.2, `${Math.round(r * 255)}, ${Math.round(g * 255)}, ${Math.round(b * 255)}`, a * 0.7);
   }
 }
 
