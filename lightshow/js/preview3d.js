@@ -1009,44 +1009,73 @@ function placeShowLamps(holder, lamps, shape, parts) {
     return decal;
   }
   const named = (key) => Array.isArray(parts[key]) && parts[key].length > 0;
-  const headY = shape === "cyber" ? 0.58 : shape === "highland" ? 0.36 : shape === "s" ? 0.34 : 0.36;
-  const barY = shape === "cyber" ? 0.58 : shape === "highland" ? 0.42 : shape === "s" ? 0.4 : 0.42;
+  const headY = shape === "cyber" ? 0.58 : shape === "highland" ? 0.355 : shape === "s" ? 0.34 : 0.36;
+  const barY = shape === "cyber" ? 0.58 : shape === "s" ? 0.4 : 0.42;
   const fogY = shape === "cyber" ? 0.4 : 0.27;
-  const headW = shape === "highland" ? 0.5 : 0.36;
-  const headX = shape === "cyber" ? 0.12 : 0.2;
-  if (!named("headL")) add(front(-size.x * headX, headY), "white", headW, 0.08, "headL");
-  if (!named("headR")) add(front(size.x * headX, headY), "white", headW, 0.08, "headR");
+  const headW = shape === "highland" ? 0.16 : 0.32;
+  const headX = shape === "cyber" ? 0.1 : shape === "highland" ? 0.13 : 0.2;
+  if (!named("headL")) add(front(-size.x * headX, headY), "white", headW, shape === "highland" ? 0.035 : 0.08, "headL");
+  if (!named("headR")) add(front(size.x * headX, headY), "white", headW, shape === "highland" ? 0.035 : 0.08, "headR");
   if (!named("fogL")) add(front(-size.x * 0.32, fogY), "white", 0.16, 0.045, "fogL");
   if (!named("fogR")) add(front(size.x * 0.32, fogY), "white", 0.16, 0.045, "fogR");
   if (!named("turnL")) add(front(-size.x * 0.4, headY), "amber", 0.1, 0.045, "turnL");
   if (!named("turnR")) add(front(size.x * 0.4, headY), "amber", 0.1, 0.045, "turnR");
   add(side(-1, 0.62, 0.52), "amber", 0.09, 0.045, "repL");
   add(side(1, 0.62, 0.52), "amber", 0.09, 0.045, "repR");
-  const tailY = shape === "s" ? 0.55 : shape === "cyber" ? 0.58 : 0.5;
-  if (!named("tailL")) add(rear(-size.x * 0.28, tailY), "red", 0.28, 0.07, "tailL");
-  if (!named("tailR")) add(rear(size.x * 0.28, tailY), "red", 0.28, 0.07, "tailR");
-  if (!named("brake")) add(rear(0, tailY + 0.04), "red", 0.7, 0.04, "brake");
-  if (!named("turnRL")) add(rear(-size.x * 0.4, tailY), "amber", 0.09, 0.045, "turnRL");
-  if (!named("turnRR")) add(rear(size.x * 0.4, tailY), "amber", 0.09, 0.045, "turnRR");
-  if (!named("reverse")) add(rear(0, tailY - 0.08), "white", 0.16, 0.04, "reverse");
-  if (!named("plateLamp")) add(rear(0, 0.34), "white", 0.14, 0.03, "plateLamp");
-  if (shape !== "model3") {
-    const count = 16;
-    const segs = [];
-    for (let i = 0; i < count; i++) {
-      const x = ((i + 0.5) / count - 0.5) * size.x * 0.78;
-      const hit = front(x, barY) || front(x, headY);
-      const decal = add(hit, "white", (size.x * 0.78 / count) * 0.82, 0.04, null);
-      if (decal) segs.push(decal);
+  const tailY = shape === "cyber" ? 0.72 : shape === "highland" ? 0.64 : shape === "s" ? 0.55 : 0.5;
+  if (shape === "highland") {
+    const onRear = (x) => {
+      const hit = rear(x, tailY);
+      if (!hit) return null;
+      if (hit.point.z > box.min.z + size.z * 0.06) return null;
+      if (Math.abs(hit.point.x) > size.x * 0.46) return null;
+      return hit;
+    };
+    for (const sign of [-1, 1]) {
+      let hit = null;
+      for (const frac of [0.24, 0.2, 0.28]) {
+        hit = onRear(sign * size.x * frac);
+        if (hit) break;
+      }
+      add(hit, "red", 0.07, 0.04, sign < 0 ? "tailL" : "tailR");
     }
-    parts.frontBar = { userData: { segments: segs, count: segs.length } };
-    const rearSegs = [];
-    for (let i = 0; i < count; i++) {
-      const x = ((i + 0.5) / count - 0.5) * size.x * 0.56;
-      const decal = add(rear(x, tailY), "red", (size.x * 0.72 / count) * 0.78, 0.045, null);
-      if (decal) rearSegs.push(decal);
+  } else if (shape !== "cyber") {
+    if (!named("tailL")) add(rear(-size.x * 0.28, tailY), "red", 0.22, 0.06, "tailL");
+    if (!named("tailR")) add(rear(size.x * 0.28, tailY), "red", 0.22, 0.06, "tailR");
+    if (!named("brake")) add(rear(0, tailY + 0.04), "red", 0.55, 0.035, "brake");
+  }
+  if (!named("turnRL")) add(rear(-size.x * 0.38, tailY), "amber", 0.08, 0.04, "turnRL");
+  if (!named("turnRR")) add(rear(size.x * 0.38, tailY), "amber", 0.08, 0.04, "turnRR");
+  if (!named("reverse")) add(rear(0, shape === "cyber" ? 0.42 : tailY - 0.08), "white", 0.14, 0.035, "reverse");
+  if (!named("plateLamp")) add(rear(0, 0.34), "white", 0.12, 0.028, "plateLamp");
+  const wantFrontBar = shape === "cyber" || shape === "s";
+  const wantRearBar = shape === "cyber" || shape === "s";
+  if (wantFrontBar || wantRearBar) {
+    const count = 18;
+    if (wantFrontBar) {
+      const span = size.x * (shape === "cyber" ? 0.55 : 0.62);
+      const segs = [];
+      for (let i = 0; i < count; i++) {
+        const x = ((i + 0.5) / count - 0.5) * span;
+        const hit = front(x, barY);
+        if (!hit || Math.abs(hit.point.x) > span * 0.52) continue;
+        const decal = add(hit, "white", (span / count) * 0.9, 0.03, null);
+        if (decal) segs.push(decal);
+      }
+      parts.frontBar = { userData: { segments: segs, count: segs.length } };
     }
-    parts.rearBar = { userData: { segments: rearSegs, count: rearSegs.length } };
+    if (wantRearBar) {
+      const span = size.x * (shape === "cyber" ? 0.5 : 0.48);
+      const rearSegs = [];
+      for (let i = 0; i < count; i++) {
+        const x = ((i + 0.5) / count - 0.5) * span;
+        const hit = rear(x, tailY);
+        if (!hit || hit.point.z > box.min.z + size.z * 0.04 || Math.abs(hit.point.x) > span * 0.52) continue;
+        const decal = add(hit, "red", (span / count) * 0.88, 0.028, null);
+        if (decal) rearSegs.push(decal);
+      }
+      parts.rearBar = { userData: { segments: rearSegs, count: rearSegs.length } };
+    }
   }
 }
 
@@ -1266,8 +1295,9 @@ export function createStage(canvas) {
     if (!carGroup || !carGroup.userData.parts || carGroup.userData.parts.shape !== shape) return;
     const parts = carGroup.userData.parts;
     const idle = show ? 0 : 0.35;
-    setGlow(parts.headL, show ? Math.max(chLevel(show, frame, ctrl(car, "outer"), 0), chLevel(show, frame, ctrl(car, "inner"), 0)) : idle * 0.7);
-    setGlow(parts.headR, show ? Math.max(chLevel(show, frame, ctrl(car, "outer"), 1), chLevel(show, frame, ctrl(car, "inner"), 1)) : idle * 0.7);
+    const band = shape === "highland" ? maxLevel(show, frame, ctrl(car, "ch46")) : 0;
+    setGlow(parts.headL, show ? Math.max(chLevel(show, frame, ctrl(car, "outer"), 0), chLevel(show, frame, ctrl(car, "inner"), 0), band) : idle * 0.7);
+    setGlow(parts.headR, show ? Math.max(chLevel(show, frame, ctrl(car, "outer"), 1), chLevel(show, frame, ctrl(car, "inner"), 1), band) : idle * 0.7);
     setGlow(parts.sigL, show ? chLevel(show, frame, ctrl(car, "signature"), 0) : (shape === "highland" ? 0 : idle * 0.4));
     setGlow(parts.sigR, show ? chLevel(show, frame, ctrl(car, "signature"), 1) : (shape === "highland" ? 0 : idle * 0.4));
     setGlow(parts.fogL, show ? chLevel(show, frame, ctrl(car, "fog"), 0) : 0);

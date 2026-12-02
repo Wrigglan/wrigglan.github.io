@@ -113,7 +113,7 @@ export function drawPhoto(ctx, car, show, frame) {
 
   const turnN = show ? sideLevel(show, frame, car, "turn", 0) : 0;
   const turnF = show ? sideLevel(show, frame, car, "turn", 1) : 0;
-  glow(ctx, 842, 466, 14, 8, -0.2, "255, 140, 20", turnN);
+  glow(ctx, 820, 466, 14, 8, -0.15, "255, 140, 20", turnN);
   glow(ctx, 548, 436, 12, 6, 0.1, "255, 140, 20", turnF);
 
   // Only the near repeater, the camera on the front fender, is in the photo.
