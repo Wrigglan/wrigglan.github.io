@@ -342,7 +342,7 @@ function drawClosures(ctx, car, show, frame, x, y, w, h) {
   }
 }
 
-export function drawTimeline(ctx, w, h, env, frame, frames) {
+export function drawTimeline(ctx, w, h, env, frame, frames, beats) {
   ctx.clearRect(0, 0, w, h);
   ctx.fillStyle = "#101114";
   ctx.fillRect(0, 0, w, h);
@@ -354,6 +354,16 @@ export function drawTimeline(ctx, w, h, env, frame, frames) {
     const v = env[i];
     const bh = Math.max(1, v * (h - 4));
     ctx.fillRect(x, h - bh, 1, bh);
+  }
+  if (beats && frames > 0) {
+    ctx.fillStyle = "rgba(227, 25, 55, 0.85)";
+    let last = -10;
+    for (let i = 0; i < beats.length; i++) {
+      const x = (beats[i] / frames) * w;
+      if (x - last < 3) continue;
+      last = x;
+      ctx.fillRect(x, 0, 1, 5);
+    }
   }
   if (frames > 0) {
     const x = (frame / frames) * w;

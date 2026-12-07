@@ -6,6 +6,9 @@ import { TESLA_RATE, classifyAudio, encodeWav16, wavSampleRate } from "./wav.js"
 import { guideDocument, guidePlain } from "./guide.js";
 import { drawPreview, drawTimeline } from "./preview.js";
 import { drawPhoto, isPhotoShape, syncLegend } from "./photo.js";
+import { beatSpans, withTempo } from "./tempo.js";
+import { applyManualEdits, countEdits, cycleClosure, editorRows, emptyEdits, paintLight } from "./edit.js";
+import { mountGrid } from "./grid.js";
 
 const $ = (id) => document.getElementById(id);
 const modelsEl = $("models");
@@ -42,8 +45,23 @@ let sourceKind = null;
 let decodedRate = 44100;
 let fileRate = null;
 let channels = null;
+let rawAnalysis = null;
+let bpmOverride = null;
+let intensity = 1;
 let analysis = null;
 let show = null;
+let baseShow = null;
+let edits = emptyEdits();
+let undoStack = [];
+let redoStack = [];
+let gridMode = "paint";
+let symmetry = true;
+let cellSize = 24;
+const collapsed = new Set();
+let grid = null;
+let gestureBefore = null;
+let publishQueued = false;
+let tempoNote = "";
 let fseq = null;
 let audit = null;
 let playUrl = null;
@@ -73,6 +91,9 @@ function renderModels() {
     b.onclick = () => {
       modelId = c.id;
       localStorage.setItem("skirnir.model", modelId);
+      edits = emptyEdits();
+      undoStack = [];
+      redoStack = [];
       renderModels();
       renderToggles();
       renderGuide();
@@ -209,6 +230,123 @@ function fit() {
   time.height = Math.max(10, Math.round((tr.height || 52) * d));
 }
 
+function workingAnalysis() {
+  if (!rawAnalysis) return null;
+  if (bpmOverride == null) return rawAnalysis;
+  return withTempo(rawAnalysis, bpmOverride);
+}
+
+function beatList() {
+  return beatSpans(analysis).map((span) => span.start);
+}
+
+function tuneReadout() {
+  const bpm = $("bpm-read");
+  const gain = $("gain-read");
+  const auto = $("bpm-auto");
+  if (gain) gain.textContent = Math.round(intensity * 100) + " %";
+  if (auto) auto.classList.toggle("on", bpmOverride == null && !!rawAnalysis);
+  if (!analysis) {
+    if (bpm) bpm.textContent = "—";
+    return;
+  }
+  const shown = Math.round(analysis.bpm || 0);
+  if (bpm) bpm.textContent = bpmOverride == null ? `Automatisk · ${shown}` : String(shown);
+}
+
+function gridState() {
+  const narrow = window.matchMedia("(max-width: 980px)").matches;
+  return {
+    label: narrow ? 118 : 176,
+    cell: cellSize,
+    mode: gridMode,
+    spans: beatSpans(analysis),
+    rows: analysis ? editorRows(car(), enabledSet()) : [],
+    collapsed,
+    show,
+    edits,
+    analysis,
+    frame,
+  };
+}
+
+function gridNote(extra) {
+  const el = $("grid-note");
+  if (!el) return;
+  el.classList.toggle("warn", !!extra);
+  if (!analysis) {
+    el.textContent = "Lägg in en ljudfil så kan du måla slag för slag.";
+    return;
+  }
+  if (testMode) {
+    el.textContent = "Testshowen går inte att måla i. Välj en stil om du vill tillbaka till den vanliga showen.";
+    return;
+  }
+  const spans = beatSpans(analysis);
+  const bits = [`${spans.length} slag`, clock(analysis.n * STEP_MS / 1000)];
+  const changed = countEdits(edits);
+  if (changed) bits.push(changed + (changed === 1 ? " ändring" : " ändringar"));
+  if (extra) bits.push(extra);
+  el.textContent = bits.join(" · ");
+}
+
+function beginGesture() {
+  gestureBefore = JSON.stringify(edits);
+}
+
+function endGesture() {
+  if (gestureBefore != null && gestureBefore !== JSON.stringify(edits)) {
+    undoStack.push(gestureBefore);
+    if (undoStack.length > 40) undoStack.shift();
+    redoStack = [];
+  }
+  gestureBefore = null;
+}
+
+function undo() {
+  if (!undoStack.length) return;
+  redoStack.push(JSON.stringify(edits));
+  edits = JSON.parse(undoStack.pop());
+  publish();
+}
+
+function redo() {
+  if (!redoStack.length) return;
+  undoStack.push(JSON.stringify(edits));
+  edits = JSON.parse(redoStack.pop());
+  publish();
+}
+
+function onPaint(row, beat, value) {
+  if (testMode || !baseShow) return;
+  paintLight(edits, row, beat, value, editorRows(car(), enabledSet()), symmetry);
+  queuePublish();
+}
+
+function onClosure(row, beat) {
+  if (testMode || !show) return;
+  beginGesture();
+  const result = cycleClosure(edits, show, row.control, beat, beatSpans(analysis), editorRows(car(), enabledSet()), symmetry);
+  edits = result.edits;
+  endGesture();
+  publish();
+  if (result.error) gridNote(result.error);
+}
+
+function toggleGroup(id) {
+  if (collapsed.has(id)) collapsed.delete(id);
+  else collapsed.add(id);
+  if (grid) grid.draw();
+}
+
+function seekFrame(frameIndex) {
+  if (!show || !audio.src) return;
+  audio.currentTime = Math.max(0, frameIndex * STEP_MS / 1000);
+  frame = frameAt(audio.currentTime);
+  paint();
+  if (grid) grid.draw();
+}
+
 function paint() {
   const photo = isPhotoShape(car().shape);
   const caption = $("view-caption");
@@ -237,7 +375,7 @@ function paint() {
   } else if (vctx) {
     drawPreview(vctx, view2d.width, view2d.height, car(), show, frame);
   }
-  drawTimeline(tctx, time.width, time.height, analysis && analysis.env, frame, show ? show.frames : 0);
+  drawTimeline(tctx, time.width, time.height, analysis && analysis.env, frame, show ? show.frames : 0, analysis ? beatList() : null);
 }
 
 function clock(t) {
@@ -262,7 +400,11 @@ function loop() {
     } else if (!stage3d && vctx) {
       drawPreview(vctx, view2d.width, view2d.height, car(), show, frame);
     }
-    drawTimeline(tctx, time.width, time.height, analysis && analysis.env, frame, show ? show.frames : 0);
+    drawTimeline(tctx, time.width, time.height, analysis && analysis.env, frame, show ? show.frames : 0, analysis ? beatList() : null);
+    if (grid) {
+      grid.reveal(frame);
+      grid.draw();
+    }
   }
   if (stage3d && !isPhotoShape(car().shape) && !document.hidden) {
     stage3d.sync(car(), show, frame);
@@ -344,15 +486,55 @@ function renderTestList(current) {
   list.hidden = items.length === 0;
 }
 
+function queuePublish() {
+  if (publishQueued) return;
+  publishQueued = true;
+  requestAnimationFrame(() => {
+    publishQueued = false;
+    publish();
+  });
+}
+
+function publish() {
+  const model = car();
+  const enabled = testMode
+    ? new Set(model.controls.filter((c) => c.kind !== "closure").map((c) => c.id))
+    : enabledSet();
+  if (!baseShow) {
+    show = null;
+    fseq = null;
+    audit = null;
+    showAudit();
+    paint();
+    gridNote();
+    if (grid) grid.draw();
+    return;
+  }
+  show = testMode ? baseShow : applyManualEdits(baseShow, analysis, model, edits, editorRows(model, enabled), beatSpans(analysis));
+  const name = audioName();
+  fseq = encodeFseq(show.data, 200, STEP_MS, name);
+  audit = auditShow(fseq, rulesFor(model, enabled));
+  showAudit();
+  renderTestList(show);
+  paint();
+  gridNote();
+  if (grid) grid.draw();
+}
+
 function rebuild() {
   renderGuide();
+  analysis = workingAnalysis();
+  tuneReadout();
   if (!analysis) {
     show = null;
+    baseShow = null;
     fseq = null;
     audit = null;
     renderTestList(null);
     paint();
     showAudit();
+    gridNote();
+    if (grid) grid.draw();
     return;
   }
   setStatus(testMode ? "Bygger testshowen…" : "Bygger ljusshowen…");
@@ -360,13 +542,9 @@ function rebuild() {
   const enabled = testMode
     ? new Set(model.controls.filter((c) => c.kind !== "closure").map((c) => c.id))
     : enabledSet();
-  show = testMode ? generateTestShow(analysis.n, model) : generateShow(analysis, model, styleId, enabled, seed());
+  baseShow = testMode ? generateTestShow(analysis.n, model) : generateShow(analysis, model, styleId, enabled, seed(), intensity);
+  publish();
   const name = audioName();
-  fseq = encodeFseq(show.data, 200, STEP_MS, name);
-  audit = auditShow(fseq, rulesFor(model, enabled));
-  showAudit();
-  renderTestList(show);
-  paint();
   const extra = [];
   if (testMode) {
     extra.push("Testshow: varje lampa tänds ensam i 0,8 sekunder, sedan 0,4 sekunder släckt. Inga fönster eller luckor. Ordningen står under kanalerna och upprepas om låten är längre.");
@@ -374,6 +552,8 @@ function rebuild() {
     if (analysis.fallback) extra.push("Ingen tydlig takt hittades, så en lugn puls används.");
     if (analysis.truncated) extra.push("Låten är längre än 4 timmar och klipptes där, som Tesla kräver.");
     if (show.bpm && !analysis.fallback) extra.push(`Takt cirka ${Math.round(show.bpm)} slag i minuten.`);
+    if (intensity < 0.999) extra.push(`Styrka ${Math.round(intensity * 100)} %.`);
+    if (tempoNote) extra.push(tempoNote);
   }
   if (sourceKind === "mp3" || sourceKind === "wav") {
     extra.push(`${sourceKind === "mp3" ? "MP3" : "WAV"} läggs in oförändrad som ${name}.`);
@@ -384,6 +564,8 @@ function rebuild() {
     extra.push(`Ljudet görs om till ${name}, 16-bitars PCM, 44 100 Hz.`);
   }
   setStatus(extra.join(" "));
+  tempoNote = "";
+  if (grid) requestAnimationFrame(() => grid.resize());
 }
 
 async function useFile(file) {
@@ -428,23 +610,41 @@ async function useFile(file) {
     audio.volume = Number($("vol").value) / 100;
 
     fileStatus.textContent = "Hittar takten…";
-    analysis = await analyze(mono, decodedRate, STEP_MS, (p) => {
+    rawAnalysis = await analyze(mono, decodedRate, STEP_MS, (p) => {
       fileStatus.textContent = "Hittar takten… " + Math.round(p * 100) + " %";
     });
+    bpmOverride = null;
+    edits = emptyEdits();
+    undoStack = [];
+    redoStack = [];
+    const bpm = $("bpm");
+    if (bpm) {
+      bpm.disabled = false;
+      bpm.value = String(Math.max(60, Math.min(200, Math.round(rawAnalysis.bpm || 120))));
+    }
+    analysis = rawAnalysis;
     const dur = (analysis.n * STEP_MS / 1000);
     const kindLabel = sourceKind === "mp3" ? "MP3, oförändrad" : sourceKind === "wav" ? "WAV, oförändrad" : "görs om till WAV";
     fileStatus.textContent = `${file.name} · ${clock(dur)} · ${kindLabel}`;
     playBtn.disabled = false;
     rebuild();
   } catch (err) {
+    rawAnalysis = null;
+    bpmOverride = null;
     analysis = null;
     show = null;
+    baseShow = null;
+    edits = emptyEdits();
     fseq = null;
     audit = null;
+    const bpm = $("bpm");
+    if (bpm) bpm.disabled = true;
     fileStatus.textContent = err.message || String(err);
     playBtn.disabled = true;
     showAudit();
+    gridNote();
     paint();
+    if (grid) grid.draw();
   }
 }
 
@@ -498,6 +698,60 @@ playBtn.addEventListener("click", async () => {
 audio.addEventListener("ended", () => { playBtn.textContent = "Spela"; });
 audio.addEventListener("pause", () => { if (audio.ended || audio.paused) playBtn.textContent = "Spela"; });
 $("vol").addEventListener("input", () => { audio.volume = Number($("vol").value) / 100; });
+function setTempo(next) {
+  const before = analysis && analysis.beatPeriod;
+  bpmOverride = next;
+  const upcoming = workingAnalysis();
+  tempoNote = "";
+  if (before != null && upcoming && upcoming.beatPeriod !== before && countEdits(edits)) {
+    edits = emptyEdits();
+    undoStack = [];
+    redoStack = [];
+    tempoNote = "Ny takt. Ritade ändringar togs bort, eftersom slagen flyttade sig.";
+  }
+  schedule();
+}
+$("bpm").addEventListener("input", () => setTempo(Number($("bpm").value)));
+$("bpm-auto").addEventListener("click", () => {
+  if (rawAnalysis) {
+    $("bpm").value = String(Math.max(60, Math.min(200, Math.round(rawAnalysis.bpm || 120))));
+  }
+  setTempo(null);
+});
+$("gain").addEventListener("input", () => {
+  intensity = Number($("gain").value) / 100;
+  $("gain-read").textContent = $("gain").value + " %";
+  schedule();
+});
+$("mode-paint").addEventListener("click", () => {
+  gridMode = "paint";
+  $("mode-paint").classList.add("on");
+  $("mode-erase").classList.remove("on");
+});
+$("mode-erase").addEventListener("click", () => {
+  gridMode = "erase";
+  $("mode-erase").classList.add("on");
+  $("mode-paint").classList.remove("on");
+});
+$("mode-symmetry").addEventListener("click", () => {
+  symmetry = !symmetry;
+  $("mode-symmetry").classList.toggle("on", symmetry);
+});
+$("grid-undo").addEventListener("click", undo);
+$("grid-redo").addEventListener("click", redo);
+$("grid-clear").addEventListener("click", () => {
+  if (!countEdits(edits)) return;
+  undoStack.push(JSON.stringify(edits));
+  redoStack = [];
+  edits = emptyEdits();
+  publish();
+});
+$("grid-prev").addEventListener("click", () => { if (grid) grid.page(-1); });
+$("grid-next").addEventListener("click", () => { if (grid) grid.page(1); });
+$("grid-zoom").addEventListener("input", () => {
+  cellSize = Number($("grid-zoom").value);
+  if (grid) grid.resize();
+});
 seedInput.addEventListener("change", schedule);
 $("reseed").addEventListener("click", () => {
   seedInput.value = String(1 + Math.floor(Math.random() * 999999));
@@ -540,7 +794,14 @@ if (fsBtn && stageEl) {
   });
 }
 document.addEventListener("keydown", (e) => {
-  if (e.code === "Space" && e.target.tagName !== "INPUT" && e.target.tagName !== "TEXTAREA") {
+  const tag = e.target.tagName;
+  if ((e.ctrlKey || e.metaKey) && e.code === "KeyZ" && tag !== "INPUT" && tag !== "TEXTAREA") {
+    e.preventDefault();
+    if (e.shiftKey) redo();
+    else undo();
+    return;
+  }
+  if (e.code === "Space" && tag !== "INPUT" && tag !== "TEXTAREA" && tag !== "BUTTON") {
     e.preventDefault();
     playBtn.click();
   }
@@ -568,6 +829,21 @@ async function boot() {
   renderStyles();
   renderToggles();
   renderGuide();
+  grid = mountGrid({
+    canvas: $("grid"),
+    scrollX: $("grid-xs"),
+    scrollY: $("grid-ys"),
+    sizerX: $("grid-x-sizer"),
+    sizerY: $("grid-y-sizer"),
+  }, {
+    get: gridState,
+    begin: beginGesture,
+    end: endGesture,
+    paint: onPaint,
+    closure: onClosure,
+    toggle: toggleGroup,
+    seek: seekFrame,
+  });
   fit();
   paint();
   showAudit();

@@ -13,7 +13,8 @@ export function guideDocument(opts = {}) {
       blocks: [
         "Välj bil. Skirnir är en Model Y Juniper, och den är förvald.",
         "Välj ljud. MP3, WAV, FLAC, OGG och M4A/AAC fungerar. Tesla spelar bara MP3 eller WAV: MP3 och WAV läggs in oförändrade, övriga format görs om till 16-bitars WAV i 44,1 kHz.",
-        "Välj stil: Lugn, Party eller Max. Kryssa i lamporna som ska vara med. Rörelser är av tills du själv slår på dem.",
+        "Välj stil: Lugn, Party eller Max. Takt och styrka går att dra i. Kryssa i lamporna som ska vara med. Rörelser är av tills du själv slår på dem.",
+        "I rutnätet kan du tända eller släcka enskilda slag, och byta kommando på rörelser. Symmetri speglar vänster och höger.",
         "Kontrollera att rutan säger att filen är godkänd mot Teslas validator. Ladda sedan ner ZIP-filen.",
         `Den här exporten är gjord för ${model}. Ljudfilen i paketet heter ${audioName}.`,
       ],

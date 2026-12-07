@@ -140,7 +140,7 @@ function paintRgb(show, a, controls, style, seed) {
   }
 }
 
-function simulateClosure(n, events, openMs, closeMs, stepMs) {
+export function simulateClosure(n, events, openMs, closeMs, stepMs) {
   const pos = new Uint8Array(n);
   const openFrames = Math.max(1, Math.round(openMs / stepMs));
   const closeFrames = Math.max(1, Math.round(closeMs / stepMs));
@@ -317,8 +317,10 @@ function placeClosures(show, a, controls, style, rng) {
   return { stats, positions };
 }
 
-export function generateShow(analysis, car, styleId, enabled, seed) {
+export function generateShow(analysis, car, styleId, enabled, seed, intensity = 1) {
   const style = STYLES[styleId] || STYLES.party;
+  const rawGain = intensity == null ? 1 : Number(intensity);
+  const gain = Math.max(0.1, Math.min(1, Number.isFinite(rawGain) ? rawGain : 1));
   const rng = mulberry32(seed >>> 0);
   const show = new Show(analysis.n);
   const on = (id) => enabled.has(id);
@@ -345,7 +347,7 @@ export function generateShow(analysis, car, styleId, enabled, seed) {
     for (const control of lamps) {
       const why = trigger(analysis, i, control.role, style);
       if (!why) continue;
-      if (why !== "drop" && rng() > style.density) continue;
+      if (why !== "drop" && rng() > style.density * gain) continue;
       if (control.phase != null && why === "beat" && (analysis.beatIndex[i] & 1) !== control.phase) continue;
 
       let channels = control.channels;
@@ -392,7 +394,7 @@ export function generateShow(analysis, car, styleId, enabled, seed) {
     const control = active.find((c) => c.id === id);
     if (control) beamChannels.push(...control.channels);
   }
-  flashOnBeats(show, analysis, beamChannels);
+  if (gain >= 0.999) flashOnBeats(show, analysis, beamChannels);
 
   if (car.shape === "juniper" || car.shape === "highland" || car.shape === "y" || car.shape === "model3") {
     const front = bars.find((b) => b.id === "front-bar");
