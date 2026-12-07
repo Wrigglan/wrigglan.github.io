@@ -8,6 +8,8 @@ import { analyze } from "../js/audio.js";
 import { generateShow, generateTestShow, rulesFor } from "../js/show.js";
 import { auditShow, encodeFseq, validateFseq } from "../js/fseq.js";
 import { encodeWav16, wavSampleRate, TESLA_RATE } from "../js/wav.js";
+import { beatSpans, withTempo } from "../js/tempo.js";
+import { applyManualEdits, cycleClosure, editorRows, emptyEdits, paintLight } from "../js/edit.js";
 
 const validator = process.env.VALIDATOR || "/tmp/light-show/validator.py";
 let failed = 0;
@@ -183,6 +185,83 @@ console.log("--- validator.py (sounds/v12.mp3, Model Y Juniper, Party) ---");
 console.log(py2.out.trim());
 check(py2.code === 0, "python validator on v12 " + py2.code);
 writeFileSync("/tmp/lightshow-v12.fseq", realFseq);
+
+const same = generateShow(analysis, j, "party", defaultEnabled(j), 3, 1);
+check(same.data.every((value, index) => value === jShow.data[index]), "full intensity matches the previous generator");
+const thin = generateShow(analysis, j, "party", defaultEnabled(j), 3, 0.15);
+let litFull = 0;
+let litThin = 0;
+for (let i = 0; i < jShow.data.length; i++) {
+  if (jShow.data[i]) litFull++;
+  if (thin.data[i]) litThin++;
+}
+check(litThin < litFull, "lower intensity lights fewer bytes");
+
+const detectedBeats = analysis.isBeat.reduce((sum, value) => sum + value, 0);
+const timed = withTempo(analysis, 120);
+check(analysis.isBeat.reduce((sum, value) => sum + value, 0) === detectedBeats, "tempo override leaves the detected beats alone");
+const spans = beatSpans(timed);
+check(spans.length > 8, "120 bpm grid has beats");
+const lag = spans[1].start - spans[0].start;
+check(lag === Math.round(60 / 120 / (STEP_MS / 1000)), "120 bpm is one beat every " + lag + " frames");
+
+const enabled = defaultEnabled(j);
+const base = generateShow(timed, j, "party", enabled, 9);
+const rows = editorRows(j, enabled);
+const manual = emptyEdits();
+const left = rows.find((row) => row.id === "outer:0");
+const right = rows.find((row) => row.id === "outer:1");
+paintLight(manual, left, 0, 1, rows, true);
+paintLight(manual, left, 1, 0, rows, true);
+check(manual.lights["outer:0"][0] === 1 && manual.lights["outer:1"][0] === 1, "symmetry paints the other headlight");
+check(manual.lights["outer:1"][1] === 0, "symmetry also erases the other side");
+for (const id of ["ch4-l:*", "ch4-r:*", "ch6:*"]) {
+  const row = rows.find((item) => item.id === id);
+  paintLight(manual, row, 1, 0, rows, false);
+}
+const edited = applyManualEdits(base, timed, j, manual, rows, spans);
+const beat0 = spans[0];
+const beat1 = spans[1];
+check(edited.data[beat0.start * 200] === 255, "byte 0, xLights channel 1, is the left outer beam");
+check(edited.data[beat0.start * 200 + 1] === 255, "symmetry wrote the right outer beam");
+let cleared = true;
+for (let frame = beat1.start; frame < beat1.end; frame++) {
+  if (edited.data[frame * 200] !== 0 || edited.data[frame * 200 + 1] !== 0) cleared = false;
+  if (edited.data[frame * 200 + 46] !== 0) cleared = false;
+}
+check(cleared, "an erased beat is off, including the Juniper light bar");
+const editedFseq = encodeFseq(edited.data, 200, STEP_MS, "lightshow.mp3");
+check(String.fromCharCode(...editedFseq.slice(0, 4)) === "PSEQ", "edited file is FSEQ");
+const editedView = new DataView(editedFseq.buffer, editedFseq.byteOffset, editedFseq.byteLength);
+check(editedView.getUint32(10, true) === 200, "edited file has 200 channels");
+check(editedFseq[18] === 20 && editedFseq[20] === 0, "edited file is 20 ms and uncompressed");
+check(editedView.getUint32(14, true) === edited.frames, "edited show length still matches the audio");
+const editedAudit = auditShow(editedFseq, rulesFor(j, enabled));
+check(editedAudit.ok, "edited audit " + (editedAudit.errors || []).join("; "));
+const editedPy = pythonValidate(editedFseq);
+check(editedPy.code === 0, "python validator on edited show " + editedPy.code);
+
+const closuresOn = new Set(enabled);
+const charge = j.controls.find((control) => control.id === "charge");
+for (const control of j.controls) if (control.kind === "closure") closuresOn.add(control.id);
+const closureRows = editorRows(j, closuresOn);
+const closureBase = generateShow(timed, j, "party", closuresOn, 4);
+let closureEdits = emptyEdits();
+const chargeRow = closureRows.find((row) => row.id === "charge");
+for (let beat = 0; beat < 12; beat += 3) {
+  const next = cycleClosure(closureEdits, closureBase, charge, beat, spans, closureRows, false);
+  if (!next.error && next.edits.closures.charge && next.edits.closures.charge.beats[beat] === "open") {
+    closureEdits = next.edits;
+  }
+}
+let opens = 0;
+for (const type of Object.values(closureEdits.closures.charge.beats)) if (type === "open") opens++;
+check(opens <= charge.limit, "charge port stays within its command limit, got " + opens);
+const closureShow = applyManualEdits(closureBase, timed, j, closureEdits, closureRows, spans);
+const closureFseq = encodeFseq(closureShow.data, 200, STEP_MS, "lightshow.wav");
+const closureAudit = auditShow(closureFseq, rulesFor(j, closuresOn));
+check(closureAudit.ok, "hand-placed closures " + (closureAudit.errors || []).join("; "));
+check(closureShow.frames === closureBase.frames, "closure edits keep the audio length");
 
 if (failed) {
   console.error(failed + " checks failed");

@@ -20,6 +20,7 @@
   </a>
   <nav>
     <a href="#studio">Studion</a>
+    <a href="#editor">Rutnät</a>
     <a href="#guide">Så gör du</a>
   </nav>
 </header>
@@ -63,6 +64,16 @@
     <section class="panel">
       <h2>Stil</h2>
       <div class="styles" id="styles"></div>
+      <label class="slider" for="bpm">
+        <span>Takt <b id="bpm-read">—</b></span>
+        <input id="bpm" type="range" min="60" max="200" value="120" disabled>
+      </label>
+      <button class="mini" id="bpm-auto" type="button">Automatisk takt</button>
+      <label class="slider" for="gain">
+        <span>Styrka <b id="gain-read">100 %</b></span>
+        <input id="gain" type="range" min="10" max="100" value="100">
+      </label>
+      <p class="note" id="tune-note">Automatisk takt följer låten. Drar du i reglaget blir slagen jämna. Styrka 100 % behåller stilens täthet, lägre styrka tänder färre slag.</p>
       <div class="row" style="margin-top:14px">
         <label for="seed">Slumpfrö</label>
         <input id="seed" type="number" min="1" max="999999999" value="1">
@@ -115,6 +126,39 @@
     <p class="status" id="status"></p>
   </div>
 </main>
+
+<section class="editor" id="editor">
+  <header class="intro">
+    <p class="kicker">Slag för slag</p>
+    <h2>Rutnät</h2>
+    <p>Varje ruta är ett slag. Måla tänder lampan under det slaget, radera släcker den. Symmetri gör samma sak på andra sidan, även för rörelser. Ett klick på en rörelse byter kommando: öppna, stäng, dans och stopp. Rörelser syns när du kryssat i dem under Kanaler.</p>
+  </header>
+  <div class="editor-bar">
+    <div class="modes">
+      <button type="button" id="mode-paint" class="on">Måla</button>
+      <button type="button" id="mode-erase">Radera</button>
+      <button type="button" id="mode-symmetry" class="on">Symmetri</button>
+    </div>
+    <div class="modes">
+      <button type="button" class="mini" id="grid-undo">Ångra</button>
+      <button type="button" class="mini" id="grid-redo">Gör om</button>
+      <button type="button" class="mini" id="grid-clear">Rensa ändringar</button>
+    </div>
+    <div class="modes">
+      <button type="button" class="mini" id="grid-prev">Föregående</button>
+      <button type="button" class="mini" id="grid-next">Nästa</button>
+    </div>
+    <label class="vol">Rutstorlek <input id="grid-zoom" type="range" min="16" max="44" value="24"></label>
+  </div>
+  <p class="note" id="grid-note"></p>
+  <div class="grid-frame" id="grid-frame">
+    <canvas id="grid" aria-label="Rutnät för lampor och rörelser"></canvas>
+    <div class="grid-xs" id="grid-xs"><div id="grid-x-sizer"></div></div>
+    <div class="grid-ys" id="grid-ys"><div id="grid-y-sizer"></div></div>
+    <div class="grid-corner"></div>
+  </div>
+  <p class="formats">Ö är öppna, S är stäng, D är dans och fyrkanten är stopp. Ett rött streck betyder att rutan är ändrad för hand. Öppna, stäng och dans räknas mot gränsen för den delen. Stopp räknas inte. Dra i slagnumren för att flytta dig, eller klicka ett nummer för att hoppa dit.</p>
+</section>
 
 <section class="guide" id="guide">
   <header class="intro">
