@@ -1,5 +1,7 @@
-// Browser-side audio packaging. Tesla plays lightshow.mp3 or lightshow.wav only.
-// MP3 and WAV are kept as uploaded. Everything else becomes 16-bit PCM WAV at 44.1 kHz.
+// Browser-side audio packaging. Tesla plays lightshow.mp3 or lightshow.wav only,
+// and the show stays in time only at 44.1 kHz. An MP3 or WAV whose known rate is
+// exactly 44.1 kHz is kept byte for byte. Every other file, and any file whose
+// rate is unknown, becomes 16-bit PCM WAV at 44.1 kHz named lightshow.wav.
 
 export const TESLA_RATE = 44100;
 
@@ -80,4 +82,21 @@ export function encodeWav16(channels, sampleRate, targetRate = TESLA_RATE) {
     }
   }
   return new Uint8Array(buffer);
+}
+
+export function packageTeslaAudio({ kind, fileRate, decodedRate, sourceBytes, channels } = {}) {
+  const known = fileRate || decodedRate || 0;
+  if ((kind === "mp3" || kind === "wav") && known === TESLA_RATE && sourceBytes) {
+    return {
+      name: kind === "mp3" ? "lightshow.mp3" : "lightshow.wav",
+      bytes: sourceBytes,
+      converted: false,
+    };
+  }
+  const from = decodedRate || fileRate || TESLA_RATE;
+  return {
+    name: "lightshow.wav",
+    bytes: channels && channels.length ? encodeWav16(channels, from, TESLA_RATE) : null,
+    converted: true,
+  };
 }

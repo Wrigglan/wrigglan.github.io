@@ -4,12 +4,15 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { CARS, STEP_MS, STYLES, defaultEnabled } from "../js/spec.js";
 import { stripBarLevels } from "../js/preview.js";
-import { analyze } from "../js/audio.js";
+import { channelAnchor } from "../js/photo.js";
+import { analyze, mp3SampleRate } from "../js/audio.js";
 import { generateShow, generateTestShow, rulesFor } from "../js/show.js";
 import { auditShow, encodeFseq, validateFseq } from "../js/fseq.js";
-import { encodeWav16, wavSampleRate, TESLA_RATE } from "../js/wav.js";
+import { encodeWav16, packageTeslaAudio, wavSampleRate, TESLA_RATE } from "../js/wav.js";
+import { guidePlain } from "../js/guide.js";
 import { beatSpans, withTempo } from "../js/tempo.js";
 import { applyManualEdits, cycleClosure, editorRows, emptyEdits, paintLight } from "../js/edit.js";
+import { carsForRun, fleetInstruction, generateFleet, layoutCars, triangleIndex } from "../js/fleet.js";
 
 const validator = process.env.VALIDATOR || "/tmp/light-show/validator.py";
 let failed = 0;
@@ -130,7 +133,30 @@ check(midBar === 255, "Juniper writes channel 12, the other center-bar input");
   check(pixels[0] === 1 && pixels[11] === 0, "pixel channels still light the bar when 7/8/11/12 are off");
 }
 
+{
+  const leftBar = channelAnchor("front", 6);
+  const rightBar = channelAnchor("front", 7);
+  const leftBeam = channelAnchor("front", 0);
+  const rightBeam = channelAnchor("front", 1);
+  check(leftBar && rightBar && leftBar.x > rightBar.x, "front light bar: car left is the near side of the picture");
+  check(leftBeam && leftBeam.x > 650, "left headlight sits on the near lamp");
+  check(rightBeam === null, "right headlight is hidden on the front three-quarter");
+  const nearTail = channelAnchor("rear", 25);
+  const farTail = channelAnchor("rear", 26);
+  check(nearTail && farTail && nearTail.x > farTail.x, "rear bar: car left is the near tail lamp");
+  check(channelAnchor("rear", 29) && channelAnchor("rear", 29).y > 500, "plate lamp sits low, by the plate");
+  check(channelAnchor("front", 46).x > channelAnchor("front", 105).x, "front pixel 47 is the car's left end");
+  check(channelAnchor("rear", 110).x > channelAnchor("rear", 161).x, "rear pixel 111 is the car's left end");
+  check(channelAnchor("front", 20) && channelAnchor("front", 21) === null, "only the near repeater is in the front photo");
+}
+
 const testShow = generateTestShow(analysis.n, j);
+{
+  const seen = new Set();
+  for (const step of testShow.steps) for (const ch of step.channels) seen.add(ch);
+  check(seen.has(0) && seen.has(46) && seen.has(105) && seen.has(110) && seen.has(161) && seen.has(29), "test show visits both light-bar ends and the plate");
+  check(testShow.steps.every((step) => step.channels.length === 1), "test show turns one channel on at a time");
+}
 check(testShow.steps.length > 20, "test show lists each lamp, got " + testShow.steps.length);
 check(testShow.schedule.length > 0, "test show places at least one step");
 check(testShow.schedule[0].channels.length === 1, "first test step is a single headlight channel");
@@ -156,6 +182,62 @@ check(hOn.has("ch46"), "Highland light band defaults on");
 const wav = encodeWav16([kicks(1), kicks(1)], 48000, TESLA_RATE);
 check(wavSampleRate(wav) === 44100, "converted wav is 44.1 kHz");
 check(String.fromCharCode(...wav.slice(0, 4)) === "RIFF", "wav magic");
+
+{
+  const tone48 = kicks(1, 48000);
+  const wav48 = encodeWav16([tone48], 48000, 48000);
+  check(wavSampleRate(wav48) === 48000, "single-car fixture wav is 48 kHz");
+  const packed48 = packageTeslaAudio({
+    kind: "wav",
+    fileRate: 48000,
+    decodedRate: 48000,
+    sourceBytes: wav48,
+    channels: [tone48],
+  });
+  check(packed48.name === "lightshow.wav" && packed48.converted, "48 kHz wav single-car is renamed lightshow.wav");
+  check(wavSampleRate(packed48.bytes) === 44100, "48 kHz wav single-car is delivered at 44.1 kHz");
+  check(packed48.bytes !== wav48, "48 kHz wav is re-encoded");
+
+  const mp3_32 = readFileSync(new URL("../../motorljud/sounds/v12.mp3", import.meta.url));
+  check(mp3SampleRate(mp3_32) === 32000, "single-car fixture mp3 is 32 kHz");
+  const packed32 = packageTeslaAudio({
+    kind: "mp3",
+    fileRate: mp3SampleRate(mp3_32),
+    decodedRate: 32000,
+    sourceBytes: mp3_32,
+    channels: [kicks(1, 32000)],
+  });
+  check(packed32.name === "lightshow.wav" && packed32.converted, "32 kHz mp3 single-car becomes lightshow.wav");
+  check(wavSampleRate(packed32.bytes) === 44100, "32 kHz mp3 single-car is delivered at 44.1 kHz");
+  check(String.fromCharCode(...packed32.bytes.slice(0, 4)) === "RIFF", "32 kHz mp3 is no longer passed through");
+
+  const frame = 417;
+  const mp3_44 = new Uint8Array(frame * 2);
+  mp3_44.set([0xff, 0xfb, 0x90, 0x00], 0);
+  mp3_44.set([0xff, 0xfb, 0x90, 0x00], frame);
+  check(mp3SampleRate(mp3_44) === 44100, "single-car fixture mp3 is 44.1 kHz");
+  const packed44 = packageTeslaAudio({
+    kind: "mp3",
+    fileRate: mp3SampleRate(mp3_44),
+    decodedRate: 44100,
+    sourceBytes: mp3_44,
+    channels: [kicks(1)],
+  });
+  check(packed44.name === "lightshow.mp3" && packed44.bytes === mp3_44 && !packed44.converted, "44.1 kHz mp3 is kept as lightshow.mp3 unchanged");
+
+  const unknown = packageTeslaAudio({
+    kind: "mp3",
+    fileRate: null,
+    decodedRate: null,
+    sourceBytes: mp3_44,
+    channels: [kicks(1)],
+  });
+  check(unknown.name === "lightshow.wav" && wavSampleRate(unknown.bytes) === 44100, "unknown sample rate is converted to 44.1 kHz wav");
+
+  const note = guidePlain({ audioName: packed32.name, modelName: "Model Y Juniper" });
+  check(note.includes("Ljudfil i mappen LightShow: lightshow.wav"), "zip instructions name lightshow.wav");
+  check(note.includes("44 100 Hz") && !note.includes("läggs in oförändrade"), "zip instructions say other rates become 44 100 Hz wav");
+}
 
 const official = validateFseq(readFileSync("/tmp/light-show/ex/lightshow_example_1_elevator_music/lightshow.fseq"));
 check(official.officialOk && official.frameCount === 2247 && official.stepTime === 20, "official example " + official.message);
@@ -262,6 +344,92 @@ const closureFseq = encodeFseq(closureShow.data, 200, STEP_MS, "lightshow.wav");
 const closureAudit = auditShow(closureFseq, rulesFor(j, closuresOn));
 check(closureAudit.ok, "hand-placed closures " + (closureAudit.errors || []).join("; "));
 check(closureShow.frames === closureBase.frames, "closure edits keep the audio length");
+
+function firstOn(data, n, ch) {
+  for (let i = 0; i < n; i++) if (data[i * 200 + ch] >= 128) return i;
+  return -1;
+}
+function shortestOn(data, n, ch) {
+  let best = Infinity;
+  let run = 0;
+  for (let i = 0; i <= n; i++) {
+    const on = i < n && data[i * 200 + ch] >= 128;
+    if (on) run++;
+    else if (run) {
+      best = Math.min(best, run);
+      run = 0;
+    }
+  }
+  return best;
+}
+
+check(triangleIndex(0, 4) === 0 && triangleIndex(3, 4) === 3 && triangleIndex(4, 4) === 2, "wave index goes out and back");
+const v12 = readFileSync(new URL("../../motorljud/sounds/v12.mp3", import.meta.url));
+check(mp3SampleRate(v12) === 32000, "an mp3 reports its real sample rate, got " + mp3SampleRate(v12));
+const line = layoutCars(4, "line");
+check(line[0].facing === "front" && line[3].x > line[0].x, "a line faces the audience, left to right");
+const vee = layoutCars(4, "v");
+check(vee.every((car) => car.x >= 0.16 && car.x <= 0.84), "a V stays inside the stage");
+check(vee[0].y < vee[1].y && vee[3].y < vee[2].y, "a V opens toward the audience");
+const rowLayout = layoutCars(4, "rows");
+check(rowLayout.some((car) => car.facing === "front") && rowLayout.some((car) => car.facing === "rear"), "two rows face each other");
+check(carsForRun("wave", 0, line, { strength: 0, seed: 1 }, null, 0).join() === "0", "wave beat 0 is the first car");
+check(carsForRun("wave", 1, line, { strength: 0, seed: 1 }, null, 0).join() === "1", "wave beat 1 is the second car");
+check(carsForRun("call", 0, line, { strength: 0, seed: 1 }, null, 0).join() === "0,1", "call lights the left half");
+check(carsForRun("call", 1, line, { strength: 0, seed: 1 }, null, 0).join() === "2,3", "response lights the right half");
+
+{
+  const enabled = defaultEnabled(j);
+  const wave = generateFleet(analysis, j, "party", enabled, 3, {
+    count: 4, formation: "line", pattern: "wave", density: 1, strength: 0, closures: false,
+  });
+  check(wave.cars.length === 4, "fleet builds four cars");
+  check(wave.cars.every((car) => car.stepMs === 20 && car.frames === analysis.n), "every car shares the 20 ms clock");
+  const n = analysis.n;
+  const a0 = firstOn(wave.cars[0].data, n, 0);
+  const a1 = firstOn(wave.cars[1].data, n, 0);
+  check(a0 >= 0 && a1 > a0, "the wave reaches car 2 after car 1, got " + a0 + " then " + a1);
+  check(wave.cars[1].data[a0 * 200] === 0 && wave.cars[2].data[a0 * 200] === 0, "only car 1 is lit on the first beat");
+  check(wave.cars[0].data[(a1 + 2) * 200] === 0, "car 1 is dark when the wave has moved on");
+  check(wave.cars[0].data[a0 * 200 + 10] === wave.cars[0].data[a0 * 200 + 11], "Juniper channel 11 matches channel 12");
+  if (wave.cars[0].data[a0 * 200 + 10] >= 128 || wave.cars[0].data[a0 * 200 + 6] >= 128) {
+    check(wave.cars[0].data[a0 * 200 + 46] === 255, "the front light bar follows channels 4 and 6");
+  }
+  for (const slot of wave.cars) {
+    for (const ch of [0, 6, 10, 25]) {
+      const len = shortestOn(slot.data, n, ch);
+      check(len === Infinity || len >= 5, "car " + slot.number + " channel " + (ch + 1) + " stays on at least 100 ms, got " + len);
+    }
+    const bytes = encodeFseq(slot.data, 200, STEP_MS, "lightshow.mp3");
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    const start = view.getUint16(4, true);
+    let same = true;
+    for (let i = 0; i < slot.data.length; i++) if (bytes[start + i] !== slot.data[i]) same = false;
+    check(same, "car " + slot.number + " preview data is the exported fseq");
+    const audit = auditShow(bytes, rulesFor(j, enabled));
+    check(audit.ok, "car " + slot.number + " wave audit " + (audit.errors || []).join("; "));
+  }
+  const sweep = generateFleet(analysis, j, "party", enabled, 3, {
+    count: 3, formation: "line", pattern: "barsweep", density: 1, strength: 0, closures: false,
+  });
+  const s0 = firstOn(sweep.cars[0].data, n, 6);
+  const s1 = firstOn(sweep.cars[0].data, n, 10);
+  const s2 = firstOn(sweep.cars[1].data, n, 6);
+  check(s0 >= 0 && s1 > s0 && s2 > s0, "light bar sweep moves from the left third to the center, then the next car");
+  check(sweep.cars[0].data[s0 * 200 + 10] === 0 && sweep.cars[1].data[s0 * 200 + 6] === 0, "the sweep starts on one segment");
+  const withMove = generateFleet(analysis, j, "party", enabled, 5, {
+    count: 3, formation: "line", pattern: "wave", density: 1, strength: 0, closures: true,
+  });
+  for (const slot of withMove.cars) {
+    const bytes = encodeFseq(slot.data, 200, STEP_MS, "lightshow.wav");
+    const closureEnabled = new Set(enabled);
+    for (const id of withMove.closureIds) closureEnabled.add(id);
+    const audit = auditShow(bytes, rulesFor(j, closureEnabled));
+    check(audit.ok, "car " + slot.number + " closures " + (audit.errors || []).join("; "));
+  }
+  const card = fleetInstruction({ number: 2, total: 4, formation: "v", pattern: "pingpong", facing: "rear" });
+  check(card.includes("Bil 2 av 4") && card.includes("Schemalägg show") && card.includes("44,1 kHz"), "instruction card names the car, the clock and the sample rate");
+}
 
 if (failed) {
   console.error(failed + " checks failed");
