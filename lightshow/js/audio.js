@@ -227,14 +227,44 @@ export function mp3SampleRate(buffer) {
     2: [22050, 24000, 16000],
     0: [11025, 12000, 8000],
   };
-  const end = Math.min(u.length - 4, 400000);
-  for (let i = 0; i < end; i++) {
-    if (u[i] !== 0xff || (u[i + 1] & 0xe0) !== 0xe0) continue;
+  const bitrates = {
+    3: {
+      1: [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320],
+      2: [0, 32, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320, 384],
+      3: [0, 32, 64, 96, 128, 160, 192, 224, 256, 288, 320, 352, 384, 416, 448],
+    },
+    2: {
+      1: [0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160],
+      2: [0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160],
+      3: [0, 32, 48, 56, 64, 80, 96, 112, 128, 144, 160, 176, 192, 224, 256],
+    },
+  };
+  bitrates[0] = bitrates[2];
+  function frameAt(i) {
+    if (i < 0 || i + 4 > u.length) return null;
+    if (u[i] !== 0xff || (u[i + 1] & 0xe0) !== 0xe0) return null;
     const ver = (u[i + 1] >> 3) & 3;
     const layer = (u[i + 1] >> 1) & 3;
+    const brIdx = (u[i + 2] >> 4) & 15;
     const srIdx = (u[i + 2] >> 2) & 3;
-    if (layer === 1 || srIdx === 3 || !rates[ver]) continue;
-    return rates[ver][srIdx];
+    const table = bitrates[ver] && bitrates[ver][layer];
+    if (!table || !rates[ver] || layer === 0 || srIdx === 3 || brIdx === 0 || brIdx === 15) return null;
+    const rate = rates[ver][srIdx];
+    const bitrate = table[brIdx] * 1000;
+    const padding = (u[i + 2] >> 1) & 1;
+    let size;
+    if (layer === 3) size = Math.floor((12 * bitrate / rate + padding) * 4);
+    else if (ver !== 3 && layer === 1) size = Math.floor(72 * bitrate / rate) + padding;
+    else size = Math.floor(144 * bitrate / rate) + padding;
+    if (size < 24) return null;
+    return { rate, size };
+  }
+  const end = Math.min(u.length - 4, 400000);
+  for (let i = 0; i < end; i++) {
+    const frame = frameAt(i);
+    if (!frame) continue;
+    const next = frameAt(i + frame.size);
+    if (next && next.rate === frame.rate) return frame.rate;
   }
   return null;
 }

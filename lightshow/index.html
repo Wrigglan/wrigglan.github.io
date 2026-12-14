@@ -82,6 +82,24 @@
       </div>
     </section>
 
+    <section class="panel" id="fleet-panel">
+      <h2>Flera bilar</h2>
+      <label class="toggle"><input id="fleet-on" type="checkbox"><span>Samma show i flera bilar, med gemensam starttid</span></label>
+      <div id="fleet-body" hidden>
+        <label class="slider" for="fleet-count"><span>Antal bilar <b id="fleet-count-read">4</b></span><input id="fleet-count" type="range" min="2" max="12" value="4"></label>
+        <p class="note">Formation</p>
+        <div class="styles" id="fleet-formations"></div>
+        <p class="note">Mönster</p>
+        <div class="styles" id="fleet-patterns"></div>
+        <label class="slider" for="fleet-density"><span>Täthet <b id="fleet-density-read">100 %</b></span><input id="fleet-density" type="range" min="10" max="100" value="100"></label>
+        <label class="slider" for="fleet-width"><span>Bredd <b id="fleet-width-read">0 %</b></span><input id="fleet-width" type="range" min="0" max="100" value="0"></label>
+        <p class="note">Taktreglaget ovan gäller alla bilar. Bredd 0 tänder bara bilen som har slaget. Högre bredd tar med grannarna. I fri placering kan du dra bilarna. Ett kort tryck vänder bilen.</p>
+        <label class="toggle"><input id="fleet-closures" type="checkbox"><span>Rörelser i våg: speglar, fönster och baklucka, inom Teslas gräns</span></label>
+        <div class="styles" id="fleet-facing"></div>
+        <div class="fleet-card" id="fleet-card"></div>
+      </div>
+    </section>
+
     <section class="panel">
       <h2>Kanaler</h2>
       <p class="note">Avkryssade lampor skrivs inte. Rörelser är av tills du slår på dem, och håller sig inom Teslas gränser.</p>
@@ -116,6 +134,7 @@
         <p id="view-caption" class="view-caption"></p>
         <button type="button" id="fullscreen" class="reset-view fullscreen-btn">Helskärm</button>
         <button type="button" id="reset-view" class="reset-view">Återställ vy</button>
+        <canvas id="fleet-view" hidden aria-label="Formation med flera bilar"></canvas>
         <p id="view-fallback" class="view-fallback" hidden>WebGL saknas, så en enklare ritning används.</p>
       </div>
       <canvas id="time" width="900" height="52" aria-label="Tidslinje"></canvas>

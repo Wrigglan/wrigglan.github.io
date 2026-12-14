@@ -6,6 +6,8 @@ import { TESLA_RATE, classifyAudio, encodeWav16, wavSampleRate } from "./wav.js"
 import { guideDocument, guidePlain } from "./guide.js";
 import { drawPreview, drawTimeline } from "./preview.js";
 import { drawPhoto, isPhotoShape, viewLevel } from "./photo.js";
+import { FORMATIONS, PATTERNS, fleetInstruction, generateFleet, layoutCars } from "./fleet.js";
+import { drawFleet, hitCar } from "./fleetview.js";
 import { beatSpans, withTempo } from "./tempo.js";
 import { applyManualEdits, countEdits, cycleClosure, editorRows, emptyEdits, paintLight } from "./edit.js";
 import { mountGrid } from "./grid.js";
@@ -26,6 +28,8 @@ const frontGlow = $("photo-glow-front");
 const rearGlow = $("photo-glow-rear");
 const frontCtx = frontGlow ? frontGlow.getContext("2d") : null;
 const rearCtx = rearGlow ? rearGlow.getContext("2d") : null;
+const fleetCanvas = $("fleet-view");
+const fleetCtx = fleetCanvas ? fleetCanvas.getContext("2d") : null;
 let photoSide = localStorage.getItem("skirnir.photo") === "rear" ? "rear" : "front";
 const time = $("time");
 const validatorEl = $("validator");
@@ -66,6 +70,16 @@ let publishQueued = false;
 let tempoNote = "";
 let fseq = null;
 let audit = null;
+let fleetOn = false;
+let fleetCount = 4;
+let fleetFormation = "line";
+let fleetPattern = "wave";
+let fleetDensity = 1;
+let fleetStrength = 0;
+let fleetClosures = false;
+let fleetPlacements = [];
+let fleetResult = null;
+let fleetDrag = null;
 let playUrl = null;
 let frame = 0;
 let timer = 0;
@@ -227,6 +241,11 @@ function fit() {
     view2d.width = Math.max(10, Math.round(r.width * d));
     view2d.height = Math.max(10, Math.round(r.height * d));
   }
+  if (fleetCanvas && fleetOn) {
+    const r = fleetCanvas.getBoundingClientRect();
+    fleetCanvas.width = Math.max(10, Math.round(r.width * d));
+    fleetCanvas.height = Math.max(10, Math.round(r.height * d));
+  }
   const tr = time.getBoundingClientRect();
   time.width = Math.max(10, Math.round(tr.width * d));
   time.height = Math.max(10, Math.round((tr.height || 52) * d));
@@ -366,6 +385,115 @@ function applyPhotoSide() {
   }
 }
 
+function fleetPlacementsNow() {
+  const layout = layoutCars(fleetCount, fleetFormation, fleetPlacements);
+  return layout.map((car, i) => ({
+    x: fleetPlacements[i] && fleetFormation === "free" ? fleetPlacements[i].x : car.x,
+    y: fleetPlacements[i] && fleetFormation === "free" ? fleetPlacements[i].y : car.y,
+    facing: fleetPlacements[i] && fleetPlacements[i].facing ? fleetPlacements[i].facing : car.facing,
+    rot: car.rot,
+  }));
+}
+
+function renderFleetControls() {
+  const formations = $("fleet-formations");
+  const patterns = $("fleet-patterns");
+  const facing = $("fleet-facing");
+  if (!formations || !patterns) return;
+  formations.replaceChildren();
+  for (const item of FORMATIONS) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = item.name;
+    b.classList.toggle("on", item.id === fleetFormation);
+    b.addEventListener("click", () => {
+      fleetFormation = item.id;
+      renderFleetControls();
+      schedule();
+    });
+    formations.appendChild(b);
+  }
+  patterns.replaceChildren();
+  for (const item of PATTERNS) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = item.name;
+    b.classList.toggle("on", item.id === fleetPattern);
+    b.addEventListener("click", () => {
+      fleetPattern = item.id;
+      renderFleetControls();
+      schedule();
+    });
+    patterns.appendChild(b);
+  }
+  if (!facing) return;
+  facing.replaceChildren();
+  const layout = layoutCars(fleetCount, fleetFormation, fleetPlacementsNow());
+  for (const car of layout) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = `Bil ${car.number}: ${car.facing === "rear" ? "från publiken" : "mot publiken"}`;
+    b.addEventListener("click", () => {
+      const next = car.facing === "rear" ? "front" : "rear";
+      fleetPlacements[car.index] = {
+        ...(fleetPlacements[car.index] || {}),
+        x: car.x,
+        y: car.y,
+        facing: next,
+      };
+      renderFleetControls();
+      schedule();
+    });
+    facing.appendChild(b);
+  }
+}
+
+function renderFleetCard() {
+  const card = $("fleet-card");
+  if (!card) return;
+  const sample = (fleetResult && fleetResult.cars[0]) || { number: 1, facing: "front" };
+  card.textContent = fleetInstruction({
+    number: sample.number,
+    total: fleetCount,
+    formation: fleetFormation,
+    pattern: fleetPattern,
+    facing: sample.facing,
+  });
+}
+
+function fleetPreview() {
+  const layout = layoutCars(fleetCount, fleetFormation, fleetPlacementsNow());
+  if (!fleetResult) return { cars: layout };
+  return {
+    cars: fleetResult.cars.map((slot, i) => ({
+      ...slot,
+      x: layout[i].x,
+      y: layout[i].y,
+      facing: layout[i].facing,
+      rot: layout[i].rot,
+    })),
+  };
+}
+
+function paintFleet() {
+  if (!fleetCtx || !fleetCanvas) return;
+  const rect = fleetCanvas.getBoundingClientRect();
+  if (rect.width > 20 && rect.height > 20) {
+    const d = Math.min(window.devicePixelRatio || 1, 1.6);
+    const nextW = Math.max(10, Math.round(rect.width * d));
+    const nextH = Math.max(10, Math.round(rect.height * d));
+    if (fleetCanvas.width !== nextW || fleetCanvas.height !== nextH) {
+      fleetCanvas.width = nextW;
+      fleetCanvas.height = nextH;
+    }
+  }
+  const images = {
+    front: document.querySelector("#frame-front img"),
+    rear: document.querySelector("#frame-rear img"),
+  };
+  drawFleet(fleetCtx, fleetCanvas.width, fleetCanvas.height, images, fleetPreview(), car(), frame);
+}
+
 function paintPhoto() {
   const ctx = photoSide === "rear" ? rearCtx : frontCtx;
   if (ctx) drawPhoto(ctx, car(), show, frame, photoSide);
@@ -377,6 +505,23 @@ function paintPhoto() {
 function paint() {
   const photo = isPhotoShape(car().shape);
   const caption = $("view-caption");
+  if (fleetCanvas) fleetCanvas.hidden = !fleetOn;
+  if (fleetOn) {
+    if (photoView) photoView.hidden = true;
+    if (view) view.hidden = true;
+    if (view2d) view2d.hidden = true;
+    const reset = $("reset-view");
+    if (reset) reset.hidden = true;
+    const fallback = $("view-fallback");
+    if (fallback) fallback.hidden = true;
+    if (caption) {
+      const formation = FORMATIONS.find((item) => item.id === fleetFormation);
+      caption.textContent = `Flera bilar · ${formation ? formation.name : ""}`;
+    }
+    paintFleet();
+    drawTimeline(tctx, time.width, time.height, analysis && analysis.env, frame, show ? show.frames : 0, analysis ? beatList() : null);
+    return;
+  }
   if (photoView) photoView.hidden = !photo;
   if (view) view.hidden = photo || !stage3d;
   if (view2d) view2d.hidden = photo || !!stage3d;
@@ -421,7 +566,9 @@ function loop() {
   if (audio && !audio.paused && audio.src) {
     frame = frameAt(audio.currentTime);
     $("clock").textContent = `${clock(audio.currentTime)} / ${clock(audio.duration || 0)}`;
-    if (isPhotoShape(car().shape)) {
+    if (fleetOn) {
+      paintFleet();
+    } else if (isPhotoShape(car().shape)) {
       paintPhoto();
     } else if (!stage3d && vctx) {
       drawPreview(vctx, view2d.width, view2d.height, car(), show, frame);
@@ -432,7 +579,7 @@ function loop() {
       grid.draw();
     }
   }
-  if (stage3d && !isPhotoShape(car().shape) && !document.hidden) {
+  if (stage3d && !fleetOn && !isPhotoShape(car().shape) && !document.hidden) {
     stage3d.sync(car(), show, frame);
     stage3d.render();
   }
@@ -481,6 +628,7 @@ function showAudit() {
   }
   validatorEl.replaceChildren(...bits);
   downloadBtn.disabled = !(audit && audit.ok && fseq);
+  downloadBtn.textContent = fleetOn ? "Ladda ner alla bilar" : "Ladda ner ZIP";
 }
 
 function schedule() {
@@ -521,7 +669,73 @@ function queuePublish() {
   });
 }
 
+function fleetEnabledSet(model, enabled) {
+  const set = new Set(enabled);
+  for (const control of model.controls) if (control.kind === "closure") set.delete(control.id);
+  if (fleetClosures) {
+    for (const id of ["mirror-l", "mirror-r", "win-lf", "win-rf", "win-lr", "win-rr", "lift"]) {
+      if (model.controls.some((control) => control.id === id)) set.add(id);
+    }
+  }
+  return set;
+}
+
+function fleetAudioPack() {
+  const known = fileRate || decodedRate;
+  if ((sourceKind === "mp3" || sourceKind === "wav") && known === TESLA_RATE && sourceBytes) {
+    return { name: audioName(), bytes: sourceBytes };
+  }
+  if (channels) return { name: "lightshow.wav", bytes: encodeWav16(channels, decodedRate, TESLA_RATE) };
+  return { name: audioName(), bytes: sourceBytes };
+}
+
+function publishFleet() {
+  const model = car();
+  const enabled = fleetEnabledSet(model, enabledSet());
+  fleetResult = generateFleet(analysis, model, styleId, enabledSet(), seed(), {
+    count: fleetCount,
+    formation: fleetFormation,
+    pattern: fleetPattern,
+    density: fleetDensity,
+    strength: fleetStrength,
+    closures: fleetClosures,
+    placements: fleetPlacementsNow(),
+  });
+  const pack = fleetAudioPack();
+  const audits = fleetResult.cars.map((slot) => auditShow(encodeFseq(slot.data, 200, STEP_MS, pack.name), rulesFor(model, enabled)));
+  const errors = [];
+  for (let i = 0; i < audits.length; i++) {
+    for (const error of audits[i].errors || []) errors.push(`Bil ${i + 1}: ${error}`);
+  }
+  const first = audits[0];
+  audit = {
+    ok: audits.every((item) => item.ok),
+    officialOk: audits.every((item) => item.officialOk),
+    frameCount: first ? first.frameCount : 0,
+    stepTime: first ? first.stepTime : STEP_MS,
+    durationS: first ? first.durationS : 0,
+    message: audits.every((item) => item.ok)
+      ? `${audits.length} bilar godkända, ${first.frameCount} bildrutor, 20 ms, 44,1 kHz.`
+      : "Någon bil klarade inte kontrollen.",
+    errors,
+    warnings: [],
+    counts: [],
+  };
+  show = fleetResult.cars[0];
+  fseq = encodeFseq(show.data, 200, STEP_MS, pack.name);
+  showAudit();
+  renderFleetCard();
+  renderFleetControls();
+  paint();
+  gridNote();
+}
+
 function publish() {
+  if (fleetOn && !testMode) {
+    if (!analysis) return;
+    publishFleet();
+    return;
+  }
   const model = car();
   const enabled = testMode
     ? new Set(model.controls.filter((c) => c.kind !== "closure").map((c) => c.id))
@@ -563,7 +777,7 @@ function rebuild() {
     if (grid) grid.draw();
     return;
   }
-  setStatus(testMode ? "Bygger testshowen…" : "Bygger ljusshowen…");
+  setStatus(testMode ? "Bygger testshowen…" : fleetOn ? "Bygger showen för alla bilar…" : "Bygger ljusshowen…");
   const model = car();
   const enabled = testMode
     ? new Set(model.controls.filter((c) => c.kind !== "closure").map((c) => c.id))
@@ -579,12 +793,18 @@ function rebuild() {
     if (analysis.truncated) extra.push("Låten är längre än 4 timmar och klipptes där, som Tesla kräver.");
     if (show.bpm && !analysis.fallback) extra.push(`Takt cirka ${Math.round(show.bpm)} slag i minuten.`);
     if (intensity < 0.999) extra.push(`Styrka ${Math.round(intensity * 100)} %.`);
+    if (fleetOn && fleetResult) extra.push(`${fleetResult.cars.length} bilar, samma ljud och samma starttid. Ljudet är 44,1 kHz.`);
     if (tempoNote) extra.push(tempoNote);
   }
   if (sourceKind === "mp3" || sourceKind === "wav") {
-    extra.push(`${sourceKind === "mp3" ? "MP3" : "WAV"} läggs in oförändrad som ${name}.`);
-    if (fileRate && fileRate !== TESLA_RATE) {
-      extra.push(`Filen är ${fileRate} Hz. Tesla vill ha 44 100 Hz, annars kan ljudet hamna ur takt.`);
+    const known = fileRate || decodedRate;
+    if (fleetOn && known !== TESLA_RATE) {
+      extra.push(`Filen är ${known || "okänd"} Hz och görs om till lightshow.wav, 44 100 Hz, så bilarna håller samma takt.`);
+    } else {
+      extra.push(`${sourceKind === "mp3" ? "MP3" : "WAV"} läggs in oförändrad som ${name}.`);
+      if (fileRate && fileRate !== TESLA_RATE) {
+        extra.push(`Filen är ${fileRate} Hz. Tesla vill ha 44 100 Hz, annars kan ljudet hamna ur takt.`);
+      }
     }
   } else if (sourceKind) {
     extra.push(`Ljudet görs om till ${name}, 16-bitars PCM, 44 100 Hz.`);
@@ -674,7 +894,60 @@ async function useFile(file) {
   }
 }
 
+async function oneCarZip(slot, pack, total) {
+  const zip = new JSZip();
+  const folder = zip.folder("LightShow");
+  const fseqBytes = encodeFseq(slot.data, 200, STEP_MS, pack.name);
+  folder.file("lightshow.fseq", fseqBytes);
+  folder.file(pack.name, pack.bytes);
+  zip.file("LASMIG.txt", "\uFEFF" + fleetInstruction({
+    number: slot.number,
+    total,
+    formation: fleetFormation,
+    pattern: fleetPattern,
+    facing: slot.facing,
+  }));
+  return zip.generateAsync({ type: "uint8array" });
+}
+
+function saveBlob(bytes, filename, type) {
+  const blob = bytes instanceof Blob ? bytes : new Blob([bytes], { type: type || "application/zip" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+
+async function downloadFleet() {
+  if (!audit || !audit.ok || !fleetResult || !sourceBytes) return;
+  setStatus("Packar en ZIP per bil…");
+  const pack = fleetAudioPack();
+  const master = new JSZip();
+  master.file("LAS-ALLA.txt", "\uFEFF" + fleetInstruction({
+    number: 1,
+    total: fleetResult.cars.length,
+    formation: fleetFormation,
+    pattern: fleetPattern,
+    facing: "front",
+  }));
+  for (const slot of fleetResult.cars) {
+    const bytes = await oneCarZip(slot, pack, fleetResult.cars.length);
+    master.file(`Bil ${slot.number}.zip`, bytes);
+  }
+  const blob = await master.generateAsync({ type: "blob" });
+  saveBlob(blob, "Skirnir-flerbilar.zip");
+  setStatus(`ZIP med ${fleetResult.cars.length} bilar nedladdad. Varje Bil N.zip läggs på sitt eget USB-minne. Schemalägg samma tid i alla bilar. Ljudet är 44,1 kHz.`);
+}
+
 async function download() {
+  if (fleetOn && fleetResult) {
+    await downloadFleet();
+    return;
+  }
   if (!audit || !audit.ok || !fseq || !sourceBytes) return;
   setStatus("Packar ZIP…");
   const name = audioName();
@@ -793,6 +1066,90 @@ const frontPhotoBtn = $("photo-front");
 const rearPhotoBtn = $("photo-rear");
 if (frontPhotoBtn) frontPhotoBtn.addEventListener("click", () => choosePhoto("front"));
 if (rearPhotoBtn) rearPhotoBtn.addEventListener("click", () => choosePhoto("rear"));
+const fleetOnInput = $("fleet-on");
+if (fleetOnInput) {
+  fleetOnInput.addEventListener("change", () => {
+    fleetOn = fleetOnInput.checked;
+    const body = $("fleet-body");
+    if (body) body.hidden = !fleetOn;
+    renderFleetControls();
+    renderFleetCard();
+    schedule();
+    requestAnimationFrame(() => { fit(); paint(); });
+  });
+}
+const fleetCountInput = $("fleet-count");
+if (fleetCountInput) {
+  fleetCountInput.addEventListener("input", () => {
+    fleetCount = Number(fleetCountInput.value);
+    $("fleet-count-read").textContent = String(fleetCount);
+    renderFleetControls();
+    schedule();
+  });
+}
+const fleetDensityInput = $("fleet-density");
+if (fleetDensityInput) {
+  fleetDensityInput.addEventListener("input", () => {
+    fleetDensity = Number(fleetDensityInput.value) / 100;
+    $("fleet-density-read").textContent = fleetDensityInput.value + " %";
+    schedule();
+  });
+}
+const fleetWidthInput = $("fleet-width");
+if (fleetWidthInput) {
+  fleetWidthInput.addEventListener("input", () => {
+    fleetStrength = Number(fleetWidthInput.value) / 100;
+    $("fleet-width-read").textContent = fleetWidthInput.value + " %";
+    schedule();
+  });
+}
+const fleetClosureInput = $("fleet-closures");
+if (fleetClosureInput) {
+  fleetClosureInput.addEventListener("change", () => {
+    fleetClosures = fleetClosureInput.checked;
+    schedule();
+  });
+}
+if (fleetCanvas) {
+  fleetCanvas.addEventListener("pointerdown", (event) => {
+    if (!fleetOn || fleetFormation !== "free") return;
+    const rect = fleetCanvas.getBoundingClientRect();
+    const x = (event.clientX - rect.left) * fleetCanvas.width / rect.width;
+    const y = (event.clientY - rect.top) * fleetCanvas.height / rect.height;
+    const index = hitCar(x, y);
+    if (index < 0) return;
+    fleetDrag = { index, x: event.clientX, y: event.clientY, moved: false };
+    fleetCanvas.setPointerCapture(event.pointerId);
+  });
+  fleetCanvas.addEventListener("pointermove", (event) => {
+    if (!fleetDrag) return;
+    const dx = event.clientX - fleetDrag.x;
+    const dy = event.clientY - fleetDrag.y;
+    if (Math.hypot(dx, dy) > 4) fleetDrag.moved = true;
+    const rect = fleetCanvas.getBoundingClientRect();
+    const current = fleetPlacements[fleetDrag.index] || layoutCars(fleetCount, "free", fleetPlacements)[fleetDrag.index];
+    fleetPlacements[fleetDrag.index] = {
+      ...current,
+      x: Math.max(0.16, Math.min(0.84, (event.clientX - rect.left) / rect.width)),
+      y: Math.max(0.14, Math.min(0.78, (event.clientY - rect.top) / rect.height)),
+    };
+    paintFleet();
+  });
+  fleetCanvas.addEventListener("pointerup", () => {
+    if (!fleetDrag) return;
+    const drag = fleetDrag;
+    fleetDrag = null;
+    if (!drag.moved) {
+      const current = fleetPlacements[drag.index] || layoutCars(fleetCount, "free", fleetPlacements)[drag.index];
+      fleetPlacements[drag.index] = {
+        ...current,
+        facing: current.facing === "rear" ? "front" : "rear",
+      };
+      renderFleetControls();
+    }
+    schedule();
+  });
+}
 $("testshow").addEventListener("click", () => {
   if (!analysis) {
     setStatus("Lägg in en ljudfil först. Testshowen måste vara lika lång som låten.");
@@ -820,7 +1177,7 @@ document.addEventListener("fullscreenchange", () => {
 });
 const stageEl = document.querySelector(".view-stage");
 if (stageEl && "ResizeObserver" in window) {
-  new ResizeObserver(() => { fit(); }).observe(stageEl);
+  new ResizeObserver(() => { fit(); paint(); }).observe(stageEl);
 }
 const fsBtn = $("fullscreen");
 if (fsBtn && stageEl) {
@@ -865,6 +1222,8 @@ async function boot() {
   renderStyles();
   renderToggles();
   renderGuide();
+  renderFleetControls();
+  renderFleetCard();
   grid = mountGrid({
     canvas: $("grid"),
     scrollX: $("grid-xs"),
