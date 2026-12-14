@@ -2,7 +2,7 @@ import { CARS, GROUPS, STEP_MS, STYLES, carById, defaultEnabled } from "./spec.j
 import { analyze, mp3SampleRate } from "./audio.js";
 import { generateShow, generateTestShow, rulesFor } from "./show.js";
 import { auditShow, encodeFseq, formatTimedelta } from "./fseq.js";
-import { TESLA_RATE, classifyAudio, encodeWav16, wavSampleRate } from "./wav.js";
+import { TESLA_RATE, classifyAudio, encodeWav16, packageTeslaAudio, wavSampleRate } from "./wav.js";
 import { guideDocument, guidePlain } from "./guide.js";
 import { drawPreview, drawTimeline } from "./preview.js";
 import { drawPhoto, isPhotoShape, viewLevel } from "./photo.js";
@@ -90,9 +90,18 @@ const tctx = time.getContext("2d");
 
 function car() { return carById(modelId); }
 function seed() { return (Number(seedInput.value) || 1) >>> 0; }
+function showAudioPack() {
+  return packageTeslaAudio({
+    kind: sourceKind,
+    fileRate,
+    decodedRate,
+    sourceBytes,
+    channels,
+  });
+}
+
 function audioName() {
-  if (sourceKind === "mp3") return "lightshow.mp3";
-  return "lightshow.wav";
+  return showAudioPack().name;
 }
 
 function setStatus(text) { statusEl.textContent = text || ""; }
@@ -681,12 +690,7 @@ function fleetEnabledSet(model, enabled) {
 }
 
 function fleetAudioPack() {
-  const known = fileRate || decodedRate;
-  if ((sourceKind === "mp3" || sourceKind === "wav") && known === TESLA_RATE && sourceBytes) {
-    return { name: audioName(), bytes: sourceBytes };
-  }
-  if (channels) return { name: "lightshow.wav", bytes: encodeWav16(channels, decodedRate, TESLA_RATE) };
-  return { name: audioName(), bytes: sourceBytes };
+  return showAudioPack();
 }
 
 function publishFleet() {
@@ -798,16 +802,16 @@ function rebuild() {
   }
   if (sourceKind === "mp3" || sourceKind === "wav") {
     const known = fileRate || decodedRate;
-    if (fleetOn && known !== TESLA_RATE) {
-      extra.push(`Filen är ${known || "okänd"} Hz och görs om till lightshow.wav, 44 100 Hz, så bilarna håller samma takt.`);
+    if (showAudioPack().converted) {
+      const rate = known ? `${known} Hz` : "okänd samplingsfrekvens";
+      extra.push(fleetOn
+        ? `Filen är ${rate} och görs om till lightshow.wav, 44 100 Hz, så bilarna håller samma takt.`
+        : `Filen är ${rate} och görs om till lightshow.wav, 44 100 Hz.`);
     } else {
       extra.push(`${sourceKind === "mp3" ? "MP3" : "WAV"} läggs in oförändrad som ${name}.`);
-      if (fileRate && fileRate !== TESLA_RATE) {
-        extra.push(`Filen är ${fileRate} Hz. Tesla vill ha 44 100 Hz, annars kan ljudet hamna ur takt.`);
-      }
     }
   } else if (sourceKind) {
-    extra.push(`Ljudet görs om till ${name}, 16-bitars PCM, 44 100 Hz.`);
+    extra.push("Ljudet görs om till lightshow.wav, 16-bitars PCM, 44 100 Hz.");
   }
   setStatus(extra.join(" "));
   tempoNote = "";
@@ -870,7 +874,9 @@ async function useFile(file) {
     }
     analysis = rawAnalysis;
     const dur = (analysis.n * STEP_MS / 1000);
-    const kindLabel = sourceKind === "mp3" ? "MP3, oförändrad" : sourceKind === "wav" ? "WAV, oförändrad" : "görs om till WAV";
+    const kindLabel = showAudioPack().converted
+      ? "görs om till lightshow.wav, 44 100 Hz"
+      : (sourceKind === "mp3" ? "MP3, oförändrad" : "WAV, oförändrad");
     fileStatus.textContent = `${file.name} · ${clock(dur)} · ${kindLabel}`;
     playBtn.disabled = false;
     rebuild();
@@ -950,16 +956,13 @@ async function download() {
   }
   if (!audit || !audit.ok || !fseq || !sourceBytes) return;
   setStatus("Packar ZIP…");
-  const name = audioName();
-  let audioBytes = sourceBytes;
-  if (sourceKind !== "mp3" && sourceKind !== "wav") {
-    audioBytes = encodeWav16(channels, decodedRate, TESLA_RATE);
-  }
+  const pack = showAudioPack();
+  if (!pack.bytes) return;
   const zip = new JSZip();
   const folder = zip.folder("LightShow");
   folder.file("lightshow.fseq", fseq);
-  folder.file(name, audioBytes);
-  const text = "\uFEFF" + guidePlain({ audioName: name, modelName: car().name });
+  folder.file(pack.name, pack.bytes);
+  const text = "\uFEFF" + guidePlain({ audioName: pack.name, modelName: car().name });
   zip.file("LASMIG.txt", text);
   const blob = await zip.generateAsync({ type: "blob" });
   const url = URL.createObjectURL(blob);

@@ -8,7 +8,8 @@ import { channelAnchor } from "../js/photo.js";
 import { analyze, mp3SampleRate } from "../js/audio.js";
 import { generateShow, generateTestShow, rulesFor } from "../js/show.js";
 import { auditShow, encodeFseq, validateFseq } from "../js/fseq.js";
-import { encodeWav16, wavSampleRate, TESLA_RATE } from "../js/wav.js";
+import { encodeWav16, packageTeslaAudio, wavSampleRate, TESLA_RATE } from "../js/wav.js";
+import { guidePlain } from "../js/guide.js";
 import { beatSpans, withTempo } from "../js/tempo.js";
 import { applyManualEdits, cycleClosure, editorRows, emptyEdits, paintLight } from "../js/edit.js";
 import { carsForRun, fleetInstruction, generateFleet, layoutCars, triangleIndex } from "../js/fleet.js";
@@ -181,6 +182,62 @@ check(hOn.has("ch46"), "Highland light band defaults on");
 const wav = encodeWav16([kicks(1), kicks(1)], 48000, TESLA_RATE);
 check(wavSampleRate(wav) === 44100, "converted wav is 44.1 kHz");
 check(String.fromCharCode(...wav.slice(0, 4)) === "RIFF", "wav magic");
+
+{
+  const tone48 = kicks(1, 48000);
+  const wav48 = encodeWav16([tone48], 48000, 48000);
+  check(wavSampleRate(wav48) === 48000, "single-car fixture wav is 48 kHz");
+  const packed48 = packageTeslaAudio({
+    kind: "wav",
+    fileRate: 48000,
+    decodedRate: 48000,
+    sourceBytes: wav48,
+    channels: [tone48],
+  });
+  check(packed48.name === "lightshow.wav" && packed48.converted, "48 kHz wav single-car is renamed lightshow.wav");
+  check(wavSampleRate(packed48.bytes) === 44100, "48 kHz wav single-car is delivered at 44.1 kHz");
+  check(packed48.bytes !== wav48, "48 kHz wav is re-encoded");
+
+  const mp3_32 = readFileSync(new URL("../../motorljud/sounds/v12.mp3", import.meta.url));
+  check(mp3SampleRate(mp3_32) === 32000, "single-car fixture mp3 is 32 kHz");
+  const packed32 = packageTeslaAudio({
+    kind: "mp3",
+    fileRate: mp3SampleRate(mp3_32),
+    decodedRate: 32000,
+    sourceBytes: mp3_32,
+    channels: [kicks(1, 32000)],
+  });
+  check(packed32.name === "lightshow.wav" && packed32.converted, "32 kHz mp3 single-car becomes lightshow.wav");
+  check(wavSampleRate(packed32.bytes) === 44100, "32 kHz mp3 single-car is delivered at 44.1 kHz");
+  check(String.fromCharCode(...packed32.bytes.slice(0, 4)) === "RIFF", "32 kHz mp3 is no longer passed through");
+
+  const frame = 417;
+  const mp3_44 = new Uint8Array(frame * 2);
+  mp3_44.set([0xff, 0xfb, 0x90, 0x00], 0);
+  mp3_44.set([0xff, 0xfb, 0x90, 0x00], frame);
+  check(mp3SampleRate(mp3_44) === 44100, "single-car fixture mp3 is 44.1 kHz");
+  const packed44 = packageTeslaAudio({
+    kind: "mp3",
+    fileRate: mp3SampleRate(mp3_44),
+    decodedRate: 44100,
+    sourceBytes: mp3_44,
+    channels: [kicks(1)],
+  });
+  check(packed44.name === "lightshow.mp3" && packed44.bytes === mp3_44 && !packed44.converted, "44.1 kHz mp3 is kept as lightshow.mp3 unchanged");
+
+  const unknown = packageTeslaAudio({
+    kind: "mp3",
+    fileRate: null,
+    decodedRate: null,
+    sourceBytes: mp3_44,
+    channels: [kicks(1)],
+  });
+  check(unknown.name === "lightshow.wav" && wavSampleRate(unknown.bytes) === 44100, "unknown sample rate is converted to 44.1 kHz wav");
+
+  const note = guidePlain({ audioName: packed32.name, modelName: "Model Y Juniper" });
+  check(note.includes("Ljudfil i mappen LightShow: lightshow.wav"), "zip instructions name lightshow.wav");
+  check(note.includes("44 100 Hz") && !note.includes("läggs in oförändrade"), "zip instructions say other rates become 44 100 Hz wav");
+}
 
 const official = validateFseq(readFileSync("/tmp/light-show/ex/lightshow_example_1_elevator_music/lightshow.fseq"));
 check(official.officialOk && official.frameCount === 2247 && official.stepTime === 20, "official example " + official.message);

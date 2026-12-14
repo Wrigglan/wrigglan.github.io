@@ -12,7 +12,7 @@ export function guideDocument(opts = {}) {
       lead: "Allt sker här i webbläsaren. Filen lämnar aldrig datorn.",
       blocks: [
         "Välj bil. Skirnir är en Model Y Juniper, och den är förvald.",
-        "Välj ljud. MP3, WAV, FLAC, OGG och M4A/AAC fungerar. Tesla spelar bara MP3 eller WAV: MP3 och WAV läggs in oförändrade, övriga format görs om till 16-bitars WAV i 44,1 kHz.",
+        "Välj ljud. MP3, WAV, FLAC, OGG och M4A/AAC fungerar. Tesla spelar bara MP3 eller WAV i 44,1 kHz. En fil som redan är 44,1 kHz läggs in oförändrad som lightshow.mp3 eller lightshow.wav. Allt annat, även om takten är okänd, görs om till lightshow.wav, 16-bitars PCM i 44 100 Hz.",
         "Välj stil: Lugn, Party eller Max. Takt och styrka går att dra i. Kryssa i lamporna som ska vara med. Rörelser är av tills du själv slår på dem.",
         "I rutnätet kan du tända eller släcka enskilda slag, och byta kommando på rörelser. Symmetri speglar vänster och höger.",
         "Kontrollera att rutan säger att filen är godkänd mot Teslas validator. Ladda sedan ner ZIP-filen.",
@@ -83,7 +83,7 @@ export function guideDocument(opts = {}) {
       blocks: [
         "Showen syns inte i listan: kontrollera att mappen heter LightShow, att filerna heter lightshow.fseq och lightshow.mp3 eller lightshow.wav, att minnet är exFAT eller FAT32 och inte NTFS, att TeslaCam inte ligger i roten, och att det inte finns kart- eller mjukvarufiler. Rubriken Light Show i stället för Custom Light Show betyder att bilen inte godkänner minnet.",
         "Bilen klagar på sekvensfilen: kör kontrollen här igen. Filen ska vara okomprimerad FSEQ v2, 200 kanaler, 20 millisekunder per bildruta, högst 4 timmar.",
-        "Ljudet spelas inte eller hamnar ur takt: Tesla spelar bara MP3 eller WAV, och vill ha 44,1 kHz. 48 kHz tappar takten. Filnamnet måste matcha fseq-filen. Ljudet kommer bara ur kupén, så kontrollera volymen. MP3 och WAV följer med som de är. FLAC, OGG och M4A/AAC görs om till lightshow.wav.",
+        "Ljudet spelas inte eller hamnar ur takt: Tesla spelar bara MP3 eller WAV i 44,1 kHz. Filnamnet måste matcha fseq-filen. Ljudet kommer bara ur kupén, så kontrollera volymen. En fil som redan är 44,1 kHz följer med som den är. Annat ljud görs om till lightshow.wav i 44 100 Hz.",
       ],
     },
   ];
