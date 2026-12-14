@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#070708">
+<meta name="description" content="Jämför elbilar för svenska köpare. Välj två till fyra bilar, beskriv din situation och se specifikationer, skillnader och en öppen matchpoäng.">
+<title>Elbilar – jämför</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23111'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23e31937'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/app.css">
+<script>
+(function () {
+  try {
+    var saved = localStorage.getItem("elbilar-theme");
+    var theme = saved || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+    document.documentElement.dataset.theme = theme;
+  } catch (e) {
+    document.documentElement.dataset.theme = "dark";
+  }
+})();
+</script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../">
+    <img class="logo" src="../lightshow/assets/skirnir-logo.jpg" alt="">
+    <div>
+      <b>Skirnir</b>
+      <span>Elbilar</span>
+    </div>
+  </a>
+  <div class="top-actions">
+    <button type="button" class="small ghost" id="theme">Ljust läge</button>
+    <button type="button" class="small primary" id="share">Kopiera länk</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="kicker">Jämförelse</p>
+    <h1>Vilken elbil passar?</h1>
+    <p class="lede">Välj två till fyra bilar och beskriv din situation. Tabellen visar specifikationer från den inbyggda databasen, skillnaderna skrivs ut i klartext, och matchpoängen räknas öppet i webbläsaren.</p>
+  </section>
+
+  <section class="panel" aria-labelledby="bilar-rubrik">
+    <h2 id="bilar-rubrik">Bilar</h2>
+    <p class="hint">Varje ruta är en bil. Sök eller gå via märke, modell och variant. En årsmodell som inte finns i listan finns inte i databasen.</p>
+    <div class="slots" id="slots"></div>
+    <div class="row-actions" style="margin-top:12px">
+      <button type="button" id="add-slot">Lägg till bil</button>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="profil-rubrik">
+    <h2 id="profil-rubrik">Din situation</h2>
+    <p class="hint">Uppgifterna ändrar vikterna i matchpoängen. De står under varje bil, så du ser vad som räknas.</p>
+    <form id="profile" class="grid-2">
+      <div class="field">
+        <span id="lab-hushall">Hushåll</span>
+        <div class="segs" role="group" aria-labelledby="lab-hushall" data-key="household">
+          <button type="button" data-value="ensam">Ensam</button>
+          <button type="button" data-value="par">Par</button>
+          <button type="button" data-value="smabarn">Småbarn</button>
+          <button type="button" data-value="tonaringar">Tonåringar</button>
+          <button type="button" data-value="hund">Hund</button>
+        </div>
+      </div>
+      <div class="field">
+        <span id="lab-roll">Bilens roll</span>
+        <div class="segs" role="group" aria-labelledby="lab-roll" data-key="role">
+          <button type="button" data-value="huvud">Huvudbil</button>
+          <button type="button" data-value="andra">Andrabil</button>
+        </div>
+      </div>
+      <label class="field" for="mil">Mil per år
+        <input id="mil" inputmode="numeric" min="0" max="20000" step="100" value="1500">
+      </label>
+      <label class="field" for="trips">Långresor per år
+        <input id="trips" inputmode="numeric" min="0" max="80" step="1" value="4">
+      </label>
+      <div class="field">
+        <span id="lab-ladd">Laddning hemma</span>
+        <div class="segs" role="group" aria-labelledby="lab-ladd" data-key="charging">
+          <button type="button" data-value="box">Egen laddbox</button>
+          <button type="button" data-value="shared">Gemensam</button>
+          <button type="button" data-value="none">Ingen</button>
+        </div>
+      </div>
+      <label class="field" for="tow">Dragbehov, kg
+        <input id="tow" inputmode="numeric" min="0" max="4000" step="50" value="0">
+      </label>
+      <div class="field">
+        <span id="lab-klimat">Klimat</span>
+        <div class="segs" role="group" aria-labelledby="lab-klimat" data-key="climate">
+          <button type="button" data-value="soder">Söder</button>
+          <button type="button" data-value="norr">Norr</button>
+        </div>
+      </div>
+      <label class="field" for="budget">Budget, kronor
+        <input id="budget" inputmode="numeric" min="0" step="10000" placeholder="Valfritt. Används bara om nypris finns.">
+      </label>
+      <div class="field" style="grid-column: 1 / -1">
+        <span id="lab-prio">Prioriteringar, flera går bra</span>
+        <div class="chips" role="group" aria-labelledby="lab-prio" data-key="priorities">
+          <button type="button" data-value="rackvidd">Räckvidd</button>
+          <button type="button" data-value="pris">Pris</button>
+          <button type="button" data-value="plats">Plats</button>
+          <button type="button" data-value="komfort">Komfort</button>
+          <button type="button" data-value="prestanda">Prestanda</button>
+          <button type="button" data-value="teknik">Teknik / CarPlay</button>
+          <button type="button" data-value="andrahand">Andrahandsvärde</button>
+        </div>
+      </div>
+    </form>
+  </section>
+
+  <section class="panel" id="resultat" aria-live="polite">
+    <h2>Jämförelsen</h2>
+    <div id="results"></div>
+  </section>
+
+  <section class="panel caveat" aria-labelledby="forbehall">
+    <h2 id="forbehall">Förbehåll</h2>
+    <ul>
+      <li>WLTP är ett laboratorievärde. Det är inte räckvidd en vintermorgon, inte motorväg i motvind, och inte samma sak som EV Databases verkliga räckvidd.</li>
+      <li>Raden «Verklig räckvidd» och «Kyla −10 °C» är EV Databases uppskattningar: kyla betyder omkring −10 °C med värme, motorväg antas i 110 km/h. De är inte ett test av just din bil.</li>
+      <li>En asterisk vid batteriet betyder att EV Database själva markerat användbar kapacitet som uppskattning.</li>
+      <li>Begagnat: batterihälsa, hur bilen laddats och vilken utrustning som satt i just det exemplaret finns inte här. Ett årsintervall kan rymma flera batteripaket. Tesla har i vissa perioder levererat olika paket i samma variant, och källsidan säger till när det är känt.</li>
+      <li>Värmepump kan stå som tillval eller «varierar mellan länder». Då vet databasen inte hur den svenska bilen var specad.</li>
+      <li>WLTP-förbrukningen är källans märkta värde och inkluderar laddförluster. När både TEL och TEH finns visas spannet, från tyngsta till lättaste testvikt.</li>
+      <li>Matchpoängen är en öppen viktning av de här fälten, inte ett omdöme från en provkörning. Komfort, restvärde och försäkring har inga egna siffror.</li>
+      <li>Saknas en siffra står det «uppgift saknas». Den fylls inte i.</li>
+    </ul>
+  </section>
+
+  <section class="panel sources" id="kallor" aria-labelledby="kallor-rubrik">
+    <h2 id="kallor-rubrik">Källor och datum</h2>
+    <p id="kalla-meta"></p>
+    <ul>
+      <li>Specifikationerna är avskrivna från EV Database den 14 december 2026. Varje bil länkar till sin sida.</li>
+      <li>Nypris i kronor saknas. Källan har rekommenderade priser i andra valutor, och de räknas inte om.</li>
+      <li>Markfrigång, CarPlay och Android Auto står inte på källsidorna, så de fälten är tomma.</li>
+      <li>Urvalet är personbilar och personversioner av transportbilar från märken som sålts i Sverige, modellår ungefär 2018–2026, i de varianter EV Database har. En bil som inte kommer upp i sökningen finns inte med.</li>
+      <li>En andra hämtning stoppades av källan. Bilar som fortfarande saknar slutår i listan kom därför inte med, bland annat Kia EV9, Fiat 500e halvkombi, Peugeot e-3008 och e-5008, Hyundai IONIQ 9 och BYD Sealion 7. Äldre generationer av de flesta andra modeller finns. Sökningen säger till när en modell saknas.</li>
+    </ul>
+    <ul id="kalla-bilar"></ul>
+  </section>
+
+  <footer class="foot">
+    <span>Skirnir</span>
+    <span>Allt räknas i webbläsaren.</span>
+  </footer>
+</main>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
