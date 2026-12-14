@@ -421,13 +421,26 @@ export function testStepsFor(car) {
   const steps = [];
   for (const control of car.controls) {
     if (control.kind === "closure") continue;
-    if (control.role === "bar" || control.kind === "rgb") {
-      const nums = control.channels.map((ch) => ch + 1);
-      const span = nums.length > 2 ? `${nums[0]}–${nums[nums.length - 1]}` : nums.join(", ");
-      steps.push({
-        label: `${control.label} (kanal ${span})`,
-        channels: control.channels.slice(),
-        value: 255,
+    if (control.role === "bar") {
+      const n = control.channels.length;
+      control.channels.forEach((ch, index) => {
+        const place = index < n / 3 ? "vänster" : index >= (n * 2) / 3 ? "höger" : "mitten";
+        steps.push({
+          label: `${control.label}, ${place}, diod ${index + 1} (kanal ${ch + 1})`,
+          channels: [ch],
+          value: 255,
+        });
+      });
+      continue;
+    }
+    if (control.kind === "rgb") {
+      const names = ["röd", "grön", "blå"];
+      control.channels.forEach((ch, index) => {
+        steps.push({
+          label: `${control.label}, ${names[index] || "färg"} (kanal ${ch + 1})`,
+          channels: [ch],
+          value: 255,
+        });
       });
       continue;
     }

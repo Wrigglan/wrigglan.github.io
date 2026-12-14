@@ -5,7 +5,7 @@ import { auditShow, encodeFseq, formatTimedelta } from "./fseq.js";
 import { TESLA_RATE, classifyAudio, encodeWav16, wavSampleRate } from "./wav.js";
 import { guideDocument, guidePlain } from "./guide.js";
 import { drawPreview, drawTimeline } from "./preview.js";
-import { drawPhoto, isPhotoShape, syncLegend } from "./photo.js";
+import { drawPhoto, isPhotoShape, viewLevel } from "./photo.js";
 import { beatSpans, withTempo } from "./tempo.js";
 import { applyManualEdits, countEdits, cycleClosure, editorRows, emptyEdits, paintLight } from "./edit.js";
 import { mountGrid } from "./grid.js";
@@ -22,9 +22,11 @@ const audio = $("audio");
 const view = $("view");
 const view2d = $("view2d");
 const photoView = $("photo-view");
-const photoGlow = $("photo-glow");
-const rearLegend = $("rear-legend");
-const photoCtx = photoGlow ? photoGlow.getContext("2d") : null;
+const frontGlow = $("photo-glow-front");
+const rearGlow = $("photo-glow-rear");
+const frontCtx = frontGlow ? frontGlow.getContext("2d") : null;
+const rearCtx = rearGlow ? rearGlow.getContext("2d") : null;
+let photoSide = localStorage.getItem("skirnir.photo") === "rear" ? "rear" : "front";
 const time = $("time");
 const validatorEl = $("validator");
 const downloadBtn = $("download");
@@ -347,6 +349,31 @@ function seekFrame(frameIndex) {
   if (grid) grid.draw();
 }
 
+function applyPhotoSide() {
+  const frontFrame = $("frame-front");
+  const rearFrame = $("frame-rear");
+  const frontBtn = $("photo-front");
+  const rearBtn = $("photo-rear");
+  if (frontFrame) frontFrame.hidden = photoSide !== "front";
+  if (rearFrame) rearFrame.hidden = photoSide !== "rear";
+  if (frontBtn) {
+    frontBtn.classList.toggle("on", photoSide === "front");
+    frontBtn.setAttribute("aria-selected", photoSide === "front" ? "true" : "false");
+  }
+  if (rearBtn) {
+    rearBtn.classList.toggle("on", photoSide === "rear");
+    rearBtn.setAttribute("aria-selected", photoSide === "rear" ? "true" : "false");
+  }
+}
+
+function paintPhoto() {
+  const ctx = photoSide === "rear" ? rearCtx : frontCtx;
+  if (ctx) drawPhoto(ctx, car(), show, frame, photoSide);
+  const other = photoSide === "front" ? "rear" : "front";
+  const btn = $(other === "rear" ? "photo-rear" : "photo-front");
+  if (btn) btn.classList.toggle("hot", !!(show && viewLevel(car(), show, frame, other) > 0.04));
+}
+
 function paint() {
   const photo = isPhotoShape(car().shape);
   const caption = $("view-caption");
@@ -359,16 +386,16 @@ function paint() {
   if (fallback && photo) fallback.hidden = true;
   if (caption) {
     caption.textContent = photo
-      ? `${car().name} · foto av Skirnir`
+      ? `${car().name} · ${photoSide === "rear" ? "bak" : "fram"}`
       : stage3d
         ? `${car().name} · dra för att vrida`
         : car().name;
   }
   const thumb = $("skirnir-thumb");
   if (thumb) thumb.hidden = true;
-  if (photo && photoCtx) {
-    drawPhoto(photoCtx, car(), show, frame);
-    if (rearLegend) syncLegend(rearLegend, car(), show, frame);
+  if (photo) {
+    applyPhotoSide();
+    paintPhoto();
   } else if (stage3d) {
     stage3d.sync(car(), show, frame);
     stage3d.render();
@@ -394,9 +421,8 @@ function loop() {
   if (audio && !audio.paused && audio.src) {
     frame = frameAt(audio.currentTime);
     $("clock").textContent = `${clock(audio.currentTime)} / ${clock(audio.duration || 0)}`;
-    if (isPhotoShape(car().shape) && photoCtx) {
-      drawPhoto(photoCtx, car(), show, frame);
-      if (rearLegend) syncLegend(rearLegend, car(), show, frame);
+    if (isPhotoShape(car().shape)) {
+      paintPhoto();
     } else if (!stage3d && vctx) {
       drawPreview(vctx, view2d.width, view2d.height, car(), show, frame);
     }
@@ -547,7 +573,7 @@ function rebuild() {
   const name = audioName();
   const extra = [];
   if (testMode) {
-    extra.push("Testshow: varje lampa tänds ensam i 0,8 sekunder, sedan 0,4 sekunder släckt. Inga fönster eller luckor. Ordningen står under kanalerna och upprepas om låten är längre.");
+    extra.push("Testshow: varje kanal tänds ensam i 0,8 sekunder, sedan 0,4 sekunder släckt. Inga fönster eller luckor. Ordningen står under kanalerna och upprepas om låten är längre.");
   } else {
     if (analysis.fallback) extra.push("Ingen tydlig takt hittades, så en lugn puls används.");
     if (analysis.truncated) extra.push("Låten är längre än 4 timmar och klipptes där, som Tesla kräver.");
@@ -757,6 +783,16 @@ $("reseed").addEventListener("click", () => {
   seedInput.value = String(1 + Math.floor(Math.random() * 999999));
   schedule();
 });
+function choosePhoto(side) {
+  photoSide = side === "rear" ? "rear" : "front";
+  localStorage.setItem("skirnir.photo", photoSide);
+  applyPhotoSide();
+  paint();
+}
+const frontPhotoBtn = $("photo-front");
+const rearPhotoBtn = $("photo-rear");
+if (frontPhotoBtn) frontPhotoBtn.addEventListener("click", () => choosePhoto("front"));
+if (rearPhotoBtn) rearPhotoBtn.addEventListener("click", () => choosePhoto("rear"));
 $("testshow").addEventListener("click", () => {
   if (!analysis) {
     setStatus("Lägg in en ljudfil först. Testshowen måste vara lika lång som låten.");

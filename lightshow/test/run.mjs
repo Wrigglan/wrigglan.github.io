@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { CARS, STEP_MS, STYLES, defaultEnabled } from "../js/spec.js";
 import { stripBarLevels } from "../js/preview.js";
+import { channelAnchor } from "../js/photo.js";
 import { analyze } from "../js/audio.js";
 import { generateShow, generateTestShow, rulesFor } from "../js/show.js";
 import { auditShow, encodeFseq, validateFseq } from "../js/fseq.js";
@@ -130,7 +131,30 @@ check(midBar === 255, "Juniper writes channel 12, the other center-bar input");
   check(pixels[0] === 1 && pixels[11] === 0, "pixel channels still light the bar when 7/8/11/12 are off");
 }
 
+{
+  const leftBar = channelAnchor("front", 6);
+  const rightBar = channelAnchor("front", 7);
+  const leftBeam = channelAnchor("front", 0);
+  const rightBeam = channelAnchor("front", 1);
+  check(leftBar && rightBar && leftBar.x > rightBar.x, "front light bar: car left is the near side of the picture");
+  check(leftBeam && leftBeam.x > 650, "left headlight sits on the near lamp");
+  check(rightBeam === null, "right headlight is hidden on the front three-quarter");
+  const nearTail = channelAnchor("rear", 25);
+  const farTail = channelAnchor("rear", 26);
+  check(nearTail && farTail && nearTail.x > farTail.x, "rear bar: car left is the near tail lamp");
+  check(channelAnchor("rear", 29) && channelAnchor("rear", 29).y > 500, "plate lamp sits low, by the plate");
+  check(channelAnchor("front", 46).x > channelAnchor("front", 105).x, "front pixel 47 is the car's left end");
+  check(channelAnchor("rear", 110).x > channelAnchor("rear", 161).x, "rear pixel 111 is the car's left end");
+  check(channelAnchor("front", 20) && channelAnchor("front", 21) === null, "only the near repeater is in the front photo");
+}
+
 const testShow = generateTestShow(analysis.n, j);
+{
+  const seen = new Set();
+  for (const step of testShow.steps) for (const ch of step.channels) seen.add(ch);
+  check(seen.has(0) && seen.has(46) && seen.has(105) && seen.has(110) && seen.has(161) && seen.has(29), "test show visits both light-bar ends and the plate");
+  check(testShow.steps.every((step) => step.channels.length === 1), "test show turns one channel on at a time");
+}
 check(testShow.steps.length > 20, "test show lists each lamp, got " + testShow.steps.length);
 check(testShow.schedule.length > 0, "test show places at least one step");
 check(testShow.schedule[0].channels.length === 1, "first test step is a single headlight channel");
