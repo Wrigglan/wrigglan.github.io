@@ -1,0 +1,17 @@
+{
+  "bild": "assets/textures/karta-ostersjon.jpg",
+  "projektion": "equirectangular",
+  "lonMin": 10.55,
+  "lonMax": 21.55,
+  "latMin": 53.45,
+  "latMax": 58.95,
+  "bredd": 1800,
+  "hojd": 1680,
+  "marginal": {
+    "vanster": 78,
+    "hoger": 78,
+    "topp": 118,
+    "botten": 92
+  },
+  "kalla": "Natural Earth 1:10m Admin 0 – Countries, Lakes och Rivers (public domain), https://www.naturalearthdata.com/"
+}
