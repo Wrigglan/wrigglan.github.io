@@ -1,0 +1,346 @@
+{
+ "titel": "Lägesbild för svensk pilot – Krigsfall Öst",
+ "spelvarldsdatum": "1987-01-01",
+ "beredskapsniva": "Normal incidentberedskap",
+ "aktiv_karta": "Germany Cold War (GermanyCW)",
+ "avstandsenhet": "svenska mil (1 mil = 10 km)",
+ "beskrivning": "Endast den svenska bilden: egna förband exakt, fienden enbart enligt underrättelser med osäkerhet och källa.",
+ "sammanfattning": "Lugnt men vaksamt läge. Normal incidentberedskap. Ökad örlogsaktivitet öster om Bornholm och en bekräftad grundstött sovjetisk ubåt i Gåsefjärden; marinen och UD hanterar ärendet, E 1 håller avstånd och rapporterar. Tät civil trafik.",
+ "antal": 34,
+ "poster": [
+  {
+   "id": "SV-1ADIV",
+   "namn": "1. attackdivisionen (SKÅNSKA GRIPEN), F 10 / Södra beredskapsgruppen",
+   "typ": "attackdivision AJS 37",
+   "sida": "Sverige (egen)",
+   "lat": 55.651825,
+   "lon": 13.617155,
+   "notering": "Bas 90 Sjöbo: 12 klargjorda AJS 37 och incidentroten (Adam Ett 37042, Adam Två 37058). Start från banan. 2 flygplan (37039, 37051) på verkstad på hemmabasen F 10 / Malmö-Sturup. Inga förluster.",
+   "dcs_germanycw_xz": [
+    130440.91,
+    -428684.05
+   ]
+  },
+  {
+   "id": "SV-2ADIV",
+   "namn": "2. attackdivisionen, E 1",
+   "typ": "attackdivision AJ 37",
+   "sida": "Sverige (egen)",
+   "lat": 58.426,
+   "lon": 12.714,
+   "notering": "Fredsgruppering på hemmaflottilj (antagen F 7 Såtenäs)."
+  },
+  {
+   "id": "SV-3ADIV",
+   "namn": "3. attackdivisionen, E 1",
+   "typ": "attackdivision AJ 37",
+   "sida": "Sverige (egen)",
+   "lat": 58.514,
+   "lon": 14.507,
+   "notering": "Fredsgruppering på hemmaflottilj (antagen F 6 Karlsborg)."
+  },
+  {
+   "id": "SV-BAS-SJOBO",
+   "namn": "Bas 90 Sjöbo",
+   "typ": "krigsbas i drift",
+   "sida": "Sverige (egen)",
+   "lat": 55.651825,
+   "lon": 13.617155,
+   "notering": "I drift med spridd utgruppering enligt Bas 90: basbataljon, klargöringstrupp, vägbas och framskjutet vapenlager. Begränsad framgruppering; allmän spridning är inte beordrad.",
+   "dcs_germanycw_xz": [
+    130440.91,
+    -428684.05
+   ]
+  },
+  {
+   "id": "SV-LOG-SJOBO",
+   "namn": "Framskjutet vapenlager, Bas 90 Sjöbo",
+   "typ": "vapenlager",
+   "sida": "Sverige (egen)",
+   "lat": 55.655965,
+   "lon": 13.605277,
+   "notering": "RB 04E 12, RB 15F 8, RB 75 10, rakkapslar m/70 18, RB 24J 24, RB 74 16."
+  },
+  {
+   "id": "SV-BAS-REVINGE",
+   "namn": "Bas 90 Revinge",
+   "typ": "oaktiverad krigsbas",
+   "sida": "Sverige (egen)",
+   "lat": 55.715,
+   "lon": 13.52,
+   "notering": "Oaktiverad krigsbas; kan intas vid allmän spridning. Närmaste möjliga fält för nödlandning."
+  },
+  {
+   "id": "SV-BAS-STURUP",
+   "namn": "F 10 / Malmö-Sturup",
+   "typ": "fredsbas / civil flygplats",
+   "sida": "Sverige (egen)",
+   "lat": 55.547905,
+   "lon": 13.374425,
+   "notering": "Fredsbas och flottiljens hemmabas med verkstad, 37039 och 37051, huvudlager och basfunktioner. Första reservbas för landning. Normal civil trafik."
+  },
+  {
+   "id": "SV-F10-JAKT",
+   "namn": "Jakt F 10 Ängelholm",
+   "typ": "jakt J 35F Draken",
+   "sida": "Sverige (egen)",
+   "lat": 56.296,
+   "lon": 12.847,
+   "notering": "Incidentberedskap sektor S. Första reservbas för 1. attackdivisionen."
+  },
+  {
+   "id": "SV-F17",
+   "namn": "F 17 Kallinge",
+   "typ": "jakt JA 37",
+   "sida": "Sverige (egen)",
+   "lat": 56.266,
+   "lon": 15.265,
+   "notering": "Jaktförsvar Blekinge. Andra reservbas för 1. attackdivisionen, främst österut."
+  },
+  {
+   "id": "SV-STRIL-ROMELE",
+   "namn": "STRIL 60 PS-65 Romeleåsen",
+   "typ": "spaningsradar",
+   "sida": "Sverige (egen)",
+   "lat": 55.605,
+   "lon": 13.428,
+   "notering": "I drift."
+  },
+  {
+   "id": "SV-STRIL-KASEBERGA",
+   "namn": "STRIL 60 PS-15 Kåseberga",
+   "typ": "spaningsradar",
+   "sida": "Sverige (egen)",
+   "lat": 55.388,
+   "lon": 14.06,
+   "notering": "I drift."
+  },
+  {
+   "id": "SV-STRIL-STENSHUVUD",
+   "namn": "STRIL 60 PS-15 Stenshuvud",
+   "typ": "spaningsradar",
+   "sida": "Sverige (egen)",
+   "lat": 55.663,
+   "lon": 14.265,
+   "notering": "I drift."
+  },
+  {
+   "id": "SV-STRIL-TRELLEBORG",
+   "namn": "STRIL 60 PS-15 Trelleborg",
+   "typ": "spaningsradar",
+   "sida": "Sverige (egen)",
+   "lat": 55.35,
+   "lon": 13.358,
+   "notering": "I drift."
+  },
+  {
+   "id": "SV-LV-MALMO",
+   "namn": "Luftvärn Malmö/Barsebäck",
+   "typ": "RB 77 (Hawk) + RB 70",
+   "sida": "Sverige (egen)",
+   "lat": 55.733,
+   "lon": 12.917,
+   "notering": "I drift."
+  },
+  {
+   "id": "SV-LV-YSTAD",
+   "namn": "Luftvärn Ystad/sydkusten (Lv 4)",
+   "typ": "RB 77 (Hawk) + 40 mm lvakan",
+   "sida": "Sverige (egen)",
+   "lat": 55.433,
+   "lon": 13.817,
+   "notering": "I drift."
+  },
+  {
+   "id": "SV-KA2-OSTERLEN",
+   "namn": "KA 2 framskjutet batteri och kustradar Österlen",
+   "typ": "kustartilleri",
+   "sida": "Sverige (egen)",
+   "lat": 55.588,
+   "lon": 14.24,
+   "notering": "Normal bevakning."
+  },
+  {
+   "id": "SV-P7",
+   "namn": "P 7 Södra skånska regementet",
+   "typ": "pansarregemente",
+   "sida": "Sverige (egen)",
+   "lat": 55.71,
+   "lon": 13.483,
+   "notering": "Garnison Revingehed."
+  },
+  {
+   "id": "SV-11RBDIV",
+   "namn": "11. robotbåtsdivisionen (HMS Norrköping, HMS Ystad)",
+   "typ": "robotbåtar",
+   "sida": "Sverige (egen)",
+   "lat": 55.3,
+   "lon": 14.05,
+   "notering": "Söder om Ystad, sjöövervakning. Rörlig."
+  },
+  {
+   "id": "SV-SJOORMEN",
+   "namn": "HMS Sjöormen",
+   "typ": "ubåt",
+   "sida": "Sverige (egen)",
+   "lat": 55.36,
+   "lon": 14.35,
+   "notering": "Patrull söder om Simrishamn. Rörlig."
+  },
+  {
+   "id": "SV-MILOS",
+   "namn": "Milo S, milostab Syd",
+   "typ": "militärområdesstab",
+   "sida": "Sverige (egen)",
+   "lat": 56.029,
+   "lon": 14.156,
+   "notering": "Kristianstad."
+  },
+  {
+   "id": "SV-BARSEBACK",
+   "namn": "Barsebäcks kärnkraftverk",
+   "typ": "skyddsobjekt",
+   "sida": "Sverige (egen)",
+   "lat": 55.744,
+   "lon": 12.921,
+   "notering": "Normal bevakning."
+  },
+  {
+   "id": "SV-GASEFJARDEN-SV",
+   "namn": "Marinens avspärrning Gåsefjärden",
+   "typ": "örlogsbevakning",
+   "sida": "Sverige (egen)",
+   "lat": 56.12,
+   "lon": 15.45,
+   "notering": "Marinens avspärrning ca 1 mil radie kring den grundstötta sovjetiska ubåten. Marinen och UD hanterar ärendet; E 1 håller avstånd och rapporterar."
+  },
+  {
+   "id": "FI-BORNHOLM-OST",
+   "namn": "Örlogsfartyg ur Warszawapaktens mariner öster/sydost om Bornholm",
+   "typ": "örlogsfartyg, antal och klass ej fastställt",
+   "sida": "Fientlig/okänd (underrättelse)",
+   "lat": 54.9,
+   "lon": 15.6,
+   "notering": "Ökad aktivitet under julveckan; några fartyg har legat stilla längre tid. 3–6 mil från svenska kusten. Rörligt läge.",
+   "osakerhet": "medel",
+   "kalla": "handelsfartyg, fiskare, danska sjöfartsmyndigheter, press"
+  },
+  {
+   "id": "FI-GASEFJARDEN-UB",
+   "namn": "Grundstött sovjetisk ubåt, Gåsefjärden",
+   "typ": "ubåt, Whiskey-klass enligt pressen",
+   "sida": "Sovjetunionen (underrättelse)",
+   "lat": 56.12,
+   "lon": 15.45,
+   "notering": "Bekräftad grundstött sovjetisk ubåt sedan juldagsmorgonen, bevakad av svenska marinen. Marinen och UD hanterar ärendet. E 1 håller avstånd och rapporterar; ubåten är inget mål.",
+   "osakerhet": "låg om position, hög om uppdrag",
+   "kalla": "bekräftat genom egna marina observationer och underrättelse, press"
+  },
+  {
+   "id": "FI-SIMRISHAMN-EKO",
+   "namn": "Oidentifierat jetbuller och radarekon sydost om Simrishamn",
+   "typ": "flyg, oidentifierat",
+   "sida": "Okänd (underrättelse)",
+   "lat": 55.4,
+   "lon": 14.75,
+   "notering": "Julaftonens eftermiddag, ca 3,5 mil sydost om Simrishamn.",
+   "osakerhet": "hög",
+   "kalla": "fiskare, radar"
+  },
+  {
+   "id": "FI-ARKONA",
+   "namn": "DDR kustradar Kap Arkona, Rügen",
+   "typ": "radarstation",
+   "sida": "DDR (känd anläggning)",
+   "lat": 54.676,
+   "lon": 13.437,
+   "notering": "Bedöms operativ.",
+   "osakerhet": "låg",
+   "kalla": "fredstida underrättelse"
+  },
+  {
+   "id": "FI-PUDAGLA",
+   "namn": "DDR radar Pudagla, Usedom",
+   "typ": "radarstation",
+   "sida": "DDR (känd anläggning)",
+   "lat": 53.967,
+   "lon": 14.067,
+   "notering": "Bedöms operativ.",
+   "osakerhet": "låg",
+   "kalla": "fredstida underrättelse"
+  },
+  {
+   "id": "FI-PRANGENDORF",
+   "namn": "DDR luftvärn Prangendorf/Rostock",
+   "typ": "SA-5 + SA-3",
+   "sida": "DDR (känd anläggning)",
+   "lat": 54.0,
+   "lon": 12.25,
+   "notering": "Bedöms operativ.",
+   "osakerhet": "medel",
+   "kalla": "fredstida underrättelse"
+  },
+  {
+   "id": "FI-HINRICHSHAGEN",
+   "namn": "DDR luftvärn Hinrichshagen/Rügen",
+   "typ": "SA-2/SA-3",
+   "sida": "DDR (känd anläggning)",
+   "lat": 54.383,
+   "lon": 13.417,
+   "notering": "Bedöms operativ.",
+   "osakerhet": "medel",
+   "kalla": "fredstida underrättelse"
+  },
+  {
+   "id": "FI-SWINOUJSCIE",
+   "namn": "Polsk kustradar Świnoujście",
+   "typ": "radarstation",
+   "sida": "Polen (känd anläggning)",
+   "lat": 53.908,
+   "lon": 14.25,
+   "notering": "Bedöms operativ.",
+   "osakerhet": "låg",
+   "kalla": "fredstida underrättelse"
+  },
+  {
+   "id": "FI-MRZEZYNO",
+   "namn": "Polskt luftvärn Mrzeżyno/Kołobrzeg",
+   "typ": "SA-5 + SA-3",
+   "sida": "Polen (känd anläggning)",
+   "lat": 54.133,
+   "lon": 15.283,
+   "notering": "Bedöms operativ.",
+   "osakerhet": "medel",
+   "kalla": "fredstida underrättelse"
+  },
+  {
+   "id": "FI-KALININGRAD",
+   "namn": "Sovjetiskt marinflyg, Kaliningradområdet",
+   "typ": "marinflyg: robotbärande bombflyg (Tu-16, Tu-22M), spaning/ubåtsjakt (Il-38, Be-12), helikoptrar",
+   "sida": "Sovjetunionen (känd i stort)",
+   "lat": 54.77,
+   "lon": 20.6,
+   "notering": "Sammansättning enligt MUST 1987-01-01; delvis baserat i Kaliningradområdet. Exakt gruppering obekräftad. Utanför DCS-kartan.",
+   "osakerhet": "medel",
+   "kalla": "MUST (kryptotelex)"
+  },
+  {
+   "id": "CIV-TRELLEBORG",
+   "namn": "Trelleborgs hamn och färjeläge",
+   "typ": "civil hamn",
+   "sida": "Civil",
+   "lat": 55.375,
+   "lon": 13.154,
+   "notering": "Tät färjetrafik; förseningar p.g.a. dimma."
+  },
+  {
+   "id": "CIV-YSTAD",
+   "namn": "Ystads hamn och färjeläge",
+   "typ": "civil hamn",
+   "sida": "Civil",
+   "lat": 55.435,
+   "lon": 13.825,
+   "notering": "Tät färje- och handelstrafik."
+  }
+ ]
+}

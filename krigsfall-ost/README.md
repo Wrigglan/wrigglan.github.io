@@ -1,0 +1,69 @@
+# Krigsfall Öst – pilotlogement Bas 90 Sjöbo
+
+Fristående 3D-sajt för den turbaserade DCS-kampanjen **Krigsfall Öst**. Allt innehåll ligger i den här mappen och fungerar som statiska filer på GitHub Pages.
+
+Live: `https://wrigglan.github.io/krigsfall-ost/`
+
+## Lägg till ett dokument
+
+1. Lägg filen under `data/`, till exempel `data/order/obu-002.md`.
+2. Lägg till en rad i `data/manifest.json` i listan `poster`.
+
+Ingen kodändring behövs. Läsvyn sorterar nyast överst inom varje kategori.
+
+### Fält i varje post
+
+| Fält | Krävs | Betydelse |
+| --- | --- | --- |
+| `id` | ja | Unikt id. Används för lässtatus i webbläsaren. |
+| `kategori` | ja | `order`, `efterflygning`, `must`, `tidning`, `brev` eller `telefon`. |
+| `titel` | ja | Rubrik i högen och i dagboken. |
+| `spelvarldsdatum` | ja | Datum i kampanjen, `ÅÅÅÅ-MM-DD`. Styr sorteringen. |
+| `publicerad` | nej | Verkligt datum då posten lades in. |
+| `typ` | ja | `markdown`, `html`, `pdf` eller `bild`. |
+| `fil` | ja | Sökväg relativt `krigsfall-ost/`, till exempel `data/order/obu-002.md`. |
+| `sidor` | nej | Lista med sidbilder för tidningar. Om fältet saknas bläddras PDF:en med den inbyggda läsaren. |
+
+Exempel:
+
+```json
+{
+  "id": "order-obu-002",
+  "kategori": "order",
+  "titel": "Divisionsorder OP-002",
+  "spelvarldsdatum": "1987-01-08",
+  "publicerad": "2026-12-30",
+  "typ": "pdf",
+  "fil": "data/order/obu-002.pdf"
+}
+```
+
+Tidningar ska kunna bläddras sida för sida och PDF:en ska gå att visa och ladda ned. Ange `fil` som PDF. Lägg gärna till `sidor` om sidorna redan finns som bilder. Startnumret Kvällsposten 1986-12-25 har tre sidor i den levererade PDF:en, och läsvyn bläddrar det antal sidor som finns.
+
+## Kartbordet
+
+Kartnålarna läses från `data/lagesbild_sv.json`. Varje post behöver `lat` och `lon`. Svenska förband ritas i blått, kända eller misstänkta fientliga eller okända i rött, civila i gult. Spelvärldsdatum och beredskapsnivå tas från samma fil och står på lappen på kartbordet.
+
+Kartbilden `assets/textures/karta-ostersjon.jpg` är ritad från Natural Earth 1:10m (public domain): Admin 0 – Countries, Lakes och Rivers. Källa: https://www.naturalearthdata.com/. Projektionen och kartans hörn står i `data/karta.json`.
+
+## Foto i skåpet
+
+Om `assets/madeleine.jpg` finns visas fotot på insidan av skåpdörren, som fotopapper med tejp i hörnen. Saknas filen visas en tom ram med texten `foto saknas`. Byt foto genom att lägga en ny fil på samma sökväg.
+
+## Lokalt
+
+Öppna mappen via en enkel webbserver, eftersom sidan läser JSON och dokument med `fetch`:
+
+```bash
+cd krigsfall-ost
+python3 -m http.server 8080
+```
+
+Gå sedan till `http://localhost:8080/`.
+
+## Styrning
+
+- Dra för att se dig om. Nyp eller skrolla för att zooma.
+- Klicka på föremål på skrivbordet, kartbordet eller skåpet.
+- **2D-vy** visar samma innehåll utan WebGL. Svaga enheter och webbläsare utan WebGL får 2D-vyn automatiskt.
+- Olästa poster markeras med rött gem. Lässtatus sparas i `localStorage`.

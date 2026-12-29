@@ -1,0 +1,39 @@
+{
+  "titel": "Krigsfall Öst",
+  "spelvarldsdatum": "1987-01-01",
+  "beredskap": "Normal incidentberedskap",
+  "poster": [
+    {
+      "id": "brev-las-detta-forst",
+      "kategori": "brev",
+      "titel": "Läs detta först",
+      "spelvarldsdatum": "1987-01-01",
+      "publicerad": "2026-12-29",
+      "typ": "markdown",
+      "fil": "data/brev/las-detta-forst.md"
+    },
+    {
+      "id": "order-op-001-delges",
+      "kategori": "order",
+      "titel": "Order för OP-001 delges senast fredag",
+      "spelvarldsdatum": "1987-01-01",
+      "publicerad": "2026-12-29",
+      "typ": "markdown",
+      "fil": "data/order/op-001-delges.md"
+    },
+    {
+      "id": "tidning-kvallsposten-1986-12-25",
+      "kategori": "tidning",
+      "titel": "Kvällsposten 1986-12-25",
+      "spelvarldsdatum": "1986-12-25",
+      "publicerad": "2026-12-29",
+      "typ": "pdf",
+      "fil": "data/tidning/kvallsposten-1986-12-25.pdf",
+      "sidor": [
+        "assets/tidning/kvallsposten-1986-12-25-sida-1.jpg",
+        "assets/tidning/kvallsposten-1986-12-25-sida-2.jpg",
+        "assets/tidning/kvallsposten-1986-12-25-sida-3.jpg"
+      ]
+    }
+  ]
+}
