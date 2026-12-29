@@ -63,7 +63,7 @@ async function init() {
   if (fokus && state.scene && state.mode === "3d") {
     if (fokus === "locker") {
       state.scene.lockerOpen = true;
-      if (state.scene.doorPivot) state.scene.doorPivot.rotation.y = 1.45;
+      if (state.scene.doorPivot) state.scene.doorPivot.rotation.y = state.scene.doorOpenAngle;
       state.scene.focus("lockerOpen");
     } else state.scene.focus(fokus);
   }
