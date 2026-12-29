@@ -1,14 +1,18 @@
 import * as THREE from "three";
 import { OrbitControls } from "./vendor/OrbitControls.js";
+import { EffectComposer } from "./vendor/postprocessing/EffectComposer.js";
+import { RenderPass } from "./vendor/postprocessing/RenderPass.js";
+import { SSAOPass } from "./vendor/postprocessing/SSAOPass.js";
+import { OutputPass } from "./vendor/postprocessing/OutputPass.js";
 
-const DOOR_OPEN = -1.85;
+const DOOR_OPEN = -1.88;
 
 const FOCUS = {
   room: { pos: [-0.15, 1.5, 2.35], target: [-0.15, 1.08, -0.45] },
   desk: { pos: [-0.95, 1.32, 1.05], target: [-2.05, 0.86, 0.12] },
   map: { pos: [0.42, 1.48, -0.22], target: [0.45, 0.92, -1.58] },
   locker: { pos: [1.45, 1.38, 1.2], target: [2.7, 1.1, 0.05] },
-  lockerOpen: { pos: [1.72, 1.32, 0.42], target: [2.35, 1.22, -0.05] },
+  lockerOpen: { pos: [2.57, 1.26, 1.0], target: [2.76, 1.23, 0.41] },
 };
 
 export function webglAvailable() {
@@ -83,38 +87,51 @@ export class BarracksScene {
   }
 
   build() {
-    this.scene.add(new THREE.AmbientLight(0xffe6cc, 0.38));
-    this.scene.add(new THREE.HemisphereLight(0xb7c8da, 0x6a5844, 0.62));
+    this.scene.add(new THREE.AmbientLight(0xffe2c4, 0.26));
+    this.scene.add(new THREE.HemisphereLight(0x8eabc8, 0x3a3028, 0.4));
 
-    const fluoro = new THREE.PointLight(0xe4edd4, 0.72, 8, 1.5);
-    fluoro.position.set(-0.1, 2.38, 0.05);
+    const fluoro = new THREE.PointLight(0xd5e4f2, 0.38, 7, 1.6);
+    fluoro.position.set(-0.1, 2.36, 0.05);
+    fluoro.castShadow = !this.mobile;
+    fluoro.shadow.mapSize.set(512, 512);
+    fluoro.shadow.bias = -0.002;
     this.scene.add(fluoro);
 
-    this.lamp = new THREE.SpotLight(0xffc078, 4.6, 5.2, 0.62, 0.48, 1.15);
-    this.lamp.position.set(-2.42, 1.28, 0.42);
-    this.lamp.target.position.set(-2.05, 0.8, 0.08);
+    this.lamp = new THREE.SpotLight(0xffb15a, 8.5, 4.6, 0.58, 0.42, 1.05);
+    this.lamp.position.set(-2.38, 1.22, 0.4);
+    this.lamp.target.position.set(-2.02, 0.78, 0.1);
     this.lamp.castShadow = true;
     const shadowSize = this.mobile ? 512 : 1024;
     this.lamp.shadow.mapSize.set(shadowSize, shadowSize);
-    this.lamp.shadow.camera.near = 0.2;
+    this.lamp.shadow.camera.near = 0.15;
     this.lamp.shadow.camera.far = 5;
-    this.lamp.shadow.bias = -0.0015;
-    this.lamp.shadow.radius = 3;
+    this.lamp.shadow.bias = -0.0012;
+    this.lamp.shadow.radius = 4;
     this.scene.add(this.lamp, this.lamp.target);
 
-    const evening = new THREE.DirectionalLight(0x8eadd4, 0.85);
-    evening.position.set(0.7, 2.1, -4.2);
-    evening.castShadow = !this.mobile;
-    evening.shadow.mapSize.set(512, 512);
+    const bulb = new THREE.PointLight(0xffc078, 1.4, 2.4, 1.4);
+    bulb.position.set(-2.32, 1.12, 0.4);
+    this.scene.add(bulb);
+
+    const evening = new THREE.DirectionalLight(0x7ea4d4, 1.15);
+    evening.position.set(0.55, 1.9, -4.4);
+    evening.castShadow = true;
+    evening.shadow.mapSize.set(this.mobile ? 512 : 1024, this.mobile ? 512 : 1024);
     evening.shadow.camera.near = 0.5;
-    evening.shadow.camera.far = 10;
-    evening.shadow.camera.left = -3;
-    evening.shadow.camera.right = 3;
+    evening.shadow.camera.far = 12;
+    evening.shadow.camera.left = -3.2;
+    evening.shadow.camera.right = 3.2;
     evening.shadow.camera.top = 3;
-    evening.shadow.camera.bottom = -1;
-    evening.shadow.bias = -0.001;
+    evening.shadow.camera.bottom = -1.2;
+    evening.shadow.bias = -0.0008;
+    evening.shadow.radius = 3;
     this.scene.add(evening);
 
+    this.radioGlow = new THREE.PointLight(0xffd27a, 0.35, 0.8, 1.8);
+    this.radioGlow.position.set(-1.58, 0.86, 0.46);
+    this.scene.add(this.radioGlow);
+
+    this.initMaterials();
     this.addRoom();
     this.addWindowWorld();
     this.addDesk();
@@ -123,22 +140,25 @@ export class BarracksScene {
     this.addLocker();
     this.addBed();
     this.addWallDetails();
+    this.addClutter();
+    this.loadPbr();
+    this.setupComposer();
   }
 
   addRoom() {
     const floor = new THREE.Mesh(
       new THREE.PlaneGeometry(7.2, 5.4),
-      new THREE.MeshLambertMaterial({ map: linoleumTexture() })
+      this.floorMat
     );
     floor.rotation.x = -Math.PI / 2;
     floor.receiveShadow = true;
     this.scene.add(floor);
 
-    const wallMat = new THREE.MeshLambertMaterial({ map: wallTexture() });
-    const woodMat = new THREE.MeshLambertMaterial({ map: woodTexture() });
+    const wallMat = this.wallMat;
+    const woodMat = this.woodMat;
     const ceil = new THREE.Mesh(
       new THREE.PlaneGeometry(7.2, 5.4),
-      new THREE.MeshLambertMaterial({ color: 0xe4dfd2 })
+      new THREE.MeshStandardMaterial({ color: 0xe8e2d4, roughness: 0.9 })
     );
     ceil.rotation.x = Math.PI / 2;
     ceil.position.y = 2.58;
@@ -183,13 +203,13 @@ export class BarracksScene {
       this.scene.add(dado);
       const rail = new THREE.Mesh(
         new THREE.BoxGeometry(ry === 0 || ry === Math.PI ? w : 0.04, 0.035, ry === 0 || ry === Math.PI ? 0.04 : w),
-        new THREE.MeshLambertMaterial({ color: 0x6d5336 })
+        this.woodMat
       );
       rail.position.set(x, 0.88, z);
       this.scene.add(rail);
     }
 
-    const housing = roundedMesh(1.28, 0.07, 0.18, 0.015, new THREE.MeshLambertMaterial({ color: 0xc5c2b6 }));
+    const housing = roundedMesh(1.28, 0.07, 0.18, 0.015, new THREE.MeshStandardMaterial({ color: 0xc5c2b6, roughness: 0.45, metalness: 0.2 }));
     housing.position.set(-0.1, 2.5, 0.05);
     this.scene.add(housing);
     for (const z of [-0.035, 0.035]) {
@@ -232,8 +252,10 @@ export class BarracksScene {
     glass.position.set(0.55, 1.48, -2.61);
     this.scene.add(glass);
 
-    const curtainMat = new THREE.MeshLambertMaterial({
+    const curtainMat = new THREE.MeshStandardMaterial({
       map: curtainTexture(),
+      color: 0xd8ccb0,
+      roughness: 0.9,
       side: THREE.DoubleSide,
     });
     for (const x of [-0.52, 1.62]) {
@@ -251,11 +273,11 @@ export class BarracksScene {
     this.scene.add(sky);
 
     const snow = new THREE.Mesh(
-      new THREE.PlaneGeometry(10, 6),
+      new THREE.PlaneGeometry(10, 3.2),
       new THREE.MeshBasicMaterial({ color: 0xd5dee6 })
     );
     snow.rotation.x = -Math.PI / 2;
-    snow.position.set(0.4, 0.42, -5.1);
+    snow.position.set(0.4, 0.42, -5.0);
     this.scene.add(snow);
 
     const viggen = makeViggen();
@@ -264,9 +286,19 @@ export class BarracksScene {
     viggen.scale.setScalar(1.85);
     this.scene.add(viggen);
 
-    const barrack = roundedMesh(1.7, 0.72, 0.7, 0.02, new THREE.MeshLambertMaterial({ color: 0x3c342c }));
-    barrack.position.set(-1.45, 0.78, -5.15);
+    const barrack = roundedMesh(2.4, 0.95, 1.1, 0.02, new THREE.MeshStandardMaterial({ color: 0x3a342c, roughness: 0.8 }));
+    barrack.position.set(-1.55, 0.9, -5.35);
     this.scene.add(barrack);
+    const hangarLight = new THREE.Mesh(
+      new THREE.BoxGeometry(0.18, 0.12, 0.02),
+      new THREE.MeshBasicMaterial({ color: 0xffd9a0 })
+    );
+    hangarLight.position.set(-1.2, 0.95, -4.78);
+    this.scene.add(hangarLight);
+    const hangarGlow = new THREE.PointLight(0xffc888, 0.6, 3, 1.6);
+    hangarGlow.position.set(-1.2, 0.95, -4.6);
+    this.scene.add(hangarGlow);
+    this.addSnowfall();
     const roof = new THREE.Mesh(
       new THREE.ConeGeometry(1.15, 0.28, 4),
       new THREE.MeshLambertMaterial({ color: 0xd8dee4 })
@@ -379,7 +411,13 @@ export class BarracksScene {
     stem.rotation.z = -0.35;
     const shade = new THREE.Mesh(
       new THREE.ConeGeometry(0.11, 0.1, 12, 1, true),
-      new THREE.MeshLambertMaterial({ color: 0xd7b56a, side: THREE.DoubleSide })
+      new THREE.MeshStandardMaterial({
+        color: 0xf0d090,
+        emissive: 0xffb45a,
+        emissiveIntensity: 0.85,
+        roughness: 0.55,
+        side: THREE.DoubleSide,
+      })
     );
     shade.position.set(x + 0.12, y + 0.34, z);
     shade.rotation.z = 0.5;
@@ -501,7 +539,7 @@ export class BarracksScene {
 
     const hit = new THREE.Mesh(
       new THREE.BoxGeometry(1.88, 0.18, 1.16),
-      new THREE.MeshBasicMaterial({ visible: false })
+      new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
     );
     hit.position.set(0.45, 0.84, -1.55);
     hit.userData.action = "map";
@@ -524,7 +562,7 @@ export class BarracksScene {
       mesh.position.set(x, 0.825, z);
       const hit = new THREE.Mesh(
         new THREE.SphereGeometry(0.042, 6, 6),
-        new THREE.MeshBasicMaterial({ visible: false })
+        new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
       );
       hit.position.copy(mesh.position);
       hit.userData.pin = pin;
@@ -540,7 +578,7 @@ export class BarracksScene {
     this.locker = new THREE.Group();
     this.locker.position.set(2.78, 0, 0.05);
 
-    const steel = new THREE.MeshLambertMaterial({ map: metalTexture(), color: 0xd5d8ce });
+    const steel = this.metalMat;
     const innerMat = new THREE.MeshLambertMaterial({ color: 0x8d9186 });
     const panels = [
       [0.03, 1.9, 0.5, 0.27, 0.95, 0, steel],
@@ -574,19 +612,17 @@ export class BarracksScene {
     shoe.position.y = 0.16;
     this.locker.add(shoe);
 
-    const uniform = hangingCloth(0x3a4630, 0.78, 0.26);
-    uniform.position.set(0.02, 1.12, -0.08);
+    const uniform = makeGarment(0x3d4a34, 0.72);
+    uniform.position.set(0.0, 1.18, -0.09);
+    uniform.rotation.y = Math.PI / 2;
     this.locker.add(uniform);
-    const gsuit = hangingCloth(0x6d6a48, 0.7, 0.24);
-    gsuit.position.set(0.02, 1.08, 0.1);
+    const gsuit = makeGarment(0x6a6848, 0.66);
+    gsuit.position.set(0.0, 1.14, 0.1);
+    gsuit.rotation.y = Math.PI / 2;
     this.locker.add(gsuit);
 
-    const helmet = new THREE.Mesh(
-      new THREE.SphereGeometry(0.12, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.62),
-      new THREE.MeshLambertMaterial({ color: 0x4a5144 })
-    );
-    helmet.position.set(0.02, 1.68, 0);
-    helmet.castShadow = true;
+    const helmet = makeHelmet();
+    helmet.position.set(0.02, 1.64, 0.02);
     this.locker.add(helmet);
 
     this.doorPivot = new THREE.Group();
@@ -614,7 +650,7 @@ export class BarracksScene {
 
     const hit = new THREE.Mesh(
       new THREE.BoxGeometry(0.7, 2.0, 0.7),
-      new THREE.MeshBasicMaterial({ visible: false })
+      new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
     );
     hit.position.set(0.02, 0.98, 0);
     hit.userData.action = "locker";
@@ -694,36 +730,36 @@ export class BarracksScene {
   }
 
   addBed() {
-    const metal = new THREE.MeshLambertMaterial({ color: 0x6a655c });
-    const frame = roundedMesh(1.92, 0.08, 0.86, 0.015, metal);
-    frame.position.set(-2.15, 0.28, -1.82);
+    const metal = new THREE.MeshStandardMaterial({ color: 0x5c5850, roughness: 0.45, metalness: 0.35 });
+    const frame = roundedMesh(0.86, 0.08, 1.92, 0.015, metal);
+    frame.position.set(-3.05, 0.28, -1.15);
     frame.castShadow = true;
     this.scene.add(frame);
-    for (const [x, z] of [[-3.02, -2.18], [-1.28, -2.18], [-3.02, -1.46], [-1.28, -1.46]]) {
+    for (const [x, z] of [[-3.4, -2.02], [-2.7, -2.02], [-3.4, -0.28], [-2.7, -0.28]]) {
       const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.26, 6), metal);
       leg.position.set(x, 0.13, z);
       this.scene.add(leg);
     }
-    const head = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.42, 0.86), metal);
-    head.position.set(-3.08, 0.48, -1.82);
+    const head = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.42, 0.04), metal);
+    head.position.set(-3.05, 0.48, -2.08);
     this.scene.add(head);
 
-    const mattress = roundedMesh(1.82, 0.1, 0.78, 0.02, new THREE.MeshLambertMaterial({ color: 0xe4ddd0 }));
-    mattress.position.set(-2.15, 0.37, -1.82);
+    const mattress = roundedMesh(0.78, 0.1, 1.82, 0.02, new THREE.MeshStandardMaterial({ color: 0x8d8678, roughness: 0.9 }));
+    mattress.position.set(-3.05, 0.37, -1.15);
     mattress.receiveShadow = true;
     this.scene.add(mattress);
 
-    const blanket = roundedMesh(1.55, 0.045, 0.74, 0.015, new THREE.MeshLambertMaterial({ map: blanketTexture() }));
-    blanket.position.set(-2.02, 0.44, -1.82);
+    const blanket = roundedMesh(0.74, 0.05, 1.45, 0.015, this.clothMat);
+    blanket.position.set(-3.05, 0.45, -1.02);
     blanket.castShadow = true;
     this.scene.add(blanket);
 
-    const fold = roundedMesh(0.42, 0.05, 0.7, 0.012, new THREE.MeshLambertMaterial({ map: blanketTexture() }));
-    fold.position.set(-1.42, 0.47, -1.82);
+    const fold = roundedMesh(0.7, 0.045, 0.38, 0.012, this.clothMat);
+    fold.position.set(-3.05, 0.49, -0.48);
     this.scene.add(fold);
 
-    const pillow = roundedMesh(0.4, 0.08, 0.3, 0.03, new THREE.MeshLambertMaterial({ color: 0xf0ebe2 }));
-    pillow.position.set(-2.88, 0.46, -1.82);
+    const pillow = roundedMesh(0.42, 0.08, 0.28, 0.03, new THREE.MeshStandardMaterial({ color: 0xe7e0d4, roughness: 0.85 }));
+    pillow.position.set(-3.05, 0.46, -1.88);
     pillow.castShadow = true;
     this.scene.add(pillow);
   }
@@ -769,12 +805,179 @@ export class BarracksScene {
     this.scene.add(mesh);
     const hit = new THREE.Mesh(
       new THREE.BoxGeometry(...hitSize),
-      new THREE.MeshBasicMaterial({ visible: false })
+      new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
     );
     hit.position.set(pos[0], pos[1] + 0.03, pos[2]);
     hit.userData.action = action;
     this.scene.add(hit);
     this.clickables.push(mesh, hit);
+  }
+
+  initMaterials() {
+    this.floorMat = new THREE.MeshStandardMaterial({
+      map: linoleumTexture(),
+      roughness: 0.72,
+      metalness: 0.02,
+    });
+    this.wallMat = new THREE.MeshStandardMaterial({
+      map: wallTexture(),
+      color: 0xe7e1c8,
+      roughness: 0.88,
+      metalness: 0,
+    });
+    this.woodMat = new THREE.MeshStandardMaterial({
+      map: woodTexture(),
+      color: 0xc4a070,
+      roughness: 0.58,
+      metalness: 0.02,
+    });
+    this.metalMat = new THREE.MeshStandardMaterial({
+      map: metalTexture(),
+      color: 0xb7bdb2,
+      roughness: 0.48,
+      metalness: 0.42,
+    });
+    this.clothMat = new THREE.MeshStandardMaterial({
+      map: blanketTexture(),
+      color: 0x8a9478,
+      roughness: 0.92,
+      metalness: 0,
+    });
+  }
+
+  setupComposer() {
+    this.composer = null;
+    if (this.mobile) return;
+    try {
+      const composer = new EffectComposer(this.renderer);
+      composer.addPass(new RenderPass(this.scene, this.camera));
+      const ssao = new SSAOPass(this.scene, this.camera, window.innerWidth, window.innerHeight);
+      ssao.kernelRadius = 0.18;
+      ssao.minDistance = 0.002;
+      ssao.maxDistance = 0.12;
+      composer.addPass(ssao);
+      composer.addPass(new OutputPass());
+      this.composer = composer;
+      this.ssao = ssao;
+    } catch (err) {
+      console.warn("SSAO kunde inte startas", err);
+      this.composer = null;
+    }
+  }
+
+  loadPbr() {
+    const loader = new THREE.TextureLoader();
+    const apply = (url, repeat, onLoad) => {
+      loader.load(url, (tex) => {
+        tex.colorSpace = url.includes("normal") || url.includes("rough") ? THREE.NoColorSpace : THREE.SRGBColorSpace;
+        tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(repeat, repeat);
+        tex.anisotropy = this.mobile ? 1 : 4;
+        onLoad(tex);
+      });
+    };
+    apply("assets/textures/pbr/linoleum.jpg", 5, (tex) => {
+      this.floorMat.map = tex;
+      this.floorMat.needsUpdate = true;
+    });
+    apply("assets/textures/pbr/vagg.jpg", 3, (tex) => {
+      this.wallMat.map = tex;
+      this.wallMat.needsUpdate = true;
+    });
+    apply("assets/textures/pbr/vagg-normal.jpg", 3, (tex) => {
+      this.wallMat.normalMap = tex;
+      this.wallMat.normalScale = new THREE.Vector2(0.35, 0.35);
+      this.wallMat.needsUpdate = true;
+    });
+    apply("assets/textures/pbr/tra.jpg", 2, (tex) => {
+      this.woodMat.map = tex;
+      this.woodMat.needsUpdate = true;
+    });
+    apply("assets/textures/pbr/tra-normal.jpg", 2, (tex) => {
+      this.woodMat.normalMap = tex;
+      this.woodMat.needsUpdate = true;
+    });
+    apply("assets/textures/pbr/tyg.jpg", 2, (tex) => {
+      this.clothMat.map = tex;
+      this.clothMat.needsUpdate = true;
+    });
+  }
+
+  addSnowfall() {
+    const count = this.mobile ? 80 : 180;
+    const positions = new Float32Array(count * 3);
+    for (let i = 0; i < count; i++) {
+      positions[i * 3] = -1.2 + Math.random() * 3.4;
+      positions[i * 3 + 1] = 0.3 + Math.random() * 2.2;
+      positions[i * 3 + 2] = -5.6 + Math.random() * 2.4;
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+    this.snow = new THREE.Points(
+      geo,
+      new THREE.PointsMaterial({ color: 0xf4f7fb, size: 0.035, transparent: true, opacity: 0.85 })
+    );
+    this.scene.add(this.snow);
+  }
+
+  addClutter() {
+    const plastic = new THREE.MeshStandardMaterial({ color: 0xe8e2d4, roughness: 0.55 });
+    const dark = new THREE.MeshStandardMaterial({ color: 0x2a2a28, roughness: 0.6 });
+
+    const outlet = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 0.015), plastic);
+    outlet.position.set(-3.57, 0.32, 0.7);
+    this.scene.add(outlet);
+    const outlet2 = outlet.clone();
+    outlet2.position.set(1.7, 0.32, -2.66);
+    this.scene.add(outlet2);
+
+    const sw = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.1, 0.02), plastic);
+    sw.position.set(-3.57, 1.25, 1.6);
+    this.scene.add(sw);
+
+    const bin = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.13, 0.11, 0.28, 10),
+      new THREE.MeshStandardMaterial({ color: 0x4a5248, roughness: 0.7 })
+    );
+    bin.position.set(-1.15, 0.14, 0.85);
+    bin.castShadow = true;
+    this.scene.add(bin);
+
+    const ash = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.045, 0.04, 0.025, 10),
+      new THREE.MeshStandardMaterial({ color: 0x6a3a28, roughness: 0.45 })
+    );
+    ash.position.set(-1.95, 0.8, 0.38);
+    this.scene.add(ash);
+
+    for (let i = 0; i < 3; i++) {
+      const paper = new THREE.Mesh(
+        new THREE.BoxGeometry(0.16, 0.002, 0.22),
+        new THREE.MeshStandardMaterial({ color: 0xf3ead2, roughness: 0.9 })
+      );
+      paper.position.set(-2.35 + i * 0.05, 0.792 + i * 0.003, 0.02);
+      paper.rotation.y = -0.2 + i * 0.15;
+      this.scene.add(paper);
+    }
+
+    const door = new THREE.Mesh(
+      new THREE.BoxGeometry(0.9, 2.05, 0.05),
+      this.woodMat || new THREE.MeshStandardMaterial({ color: 0x8a6840, roughness: 0.6 })
+    );
+    door.position.set(-2.3, 1.05, 2.66);
+    door.castShadow = true;
+    this.scene.add(door);
+    const handle = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.025, 0.03), dark);
+    handle.position.set(-1.98, 1.02, 2.62);
+    this.scene.add(handle);
+
+    const hook2 = new THREE.Mesh(
+      new THREE.TorusGeometry(0.03, 0.007, 6, 10, Math.PI),
+      dark
+    );
+    hook2.position.set(-3.55, 1.55, -0.4);
+    hook2.rotation.y = Math.PI / 2;
+    this.scene.add(hook2);
   }
 
   bind() {
@@ -840,6 +1043,8 @@ export class BarracksScene {
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(w, h, false);
+    this.composer?.setSize(w, h);
+    this.ssao?.setSize(w, h);
   }
 
   tick() {
@@ -856,7 +1061,17 @@ export class BarracksScene {
       this.doorPivot.rotation.y += (doorTarget - this.doorPivot.rotation.y) * Math.min(1, dt * 6);
     }
     this.controls.update();
-    this.renderer.render(this.scene, this.camera);
+    if (this.snow) {
+      const pos = this.snow.geometry.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        let y = pos.getY(i) - 0.012;
+        if (y < 0.2) y = 2.4;
+        pos.setY(i, y);
+      }
+      pos.needsUpdate = true;
+    }
+    if (this.composer) this.composer.render();
+    else this.renderer.render(this.scene, this.camera);
   }
 
   setActive(on) {
@@ -1019,6 +1234,53 @@ function phoneMesh() {
   return g;
 }
 
+function makeGarment(color, height) {
+  const g = new THREE.Group();
+    const mat = new THREE.MeshStandardMaterial({ color: new THREE.Color(color).offsetHSL(0, 0, 0.08), roughness: 0.86, metalness: 0.02 });
+  const hanger = new THREE.Mesh(
+    new THREE.TorusGeometry(0.07, 0.006, 6, 12, Math.PI),
+    new THREE.MeshStandardMaterial({ color: 0x8a8a82, metalness: 0.6, roughness: 0.35 })
+  );
+  hanger.rotation.z = Math.PI;
+  hanger.position.y = height * 0.52;
+  const shoulders = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.08, 0.12), mat);
+  shoulders.position.y = height * 0.38;
+  const torso = new THREE.Mesh(new THREE.BoxGeometry(0.28, height * 0.42, 0.1), mat);
+  torso.position.y = height * 0.12;
+  const sleeveL = new THREE.Mesh(new THREE.BoxGeometry(0.08, height * 0.38, 0.08), mat);
+  sleeveL.position.set(-0.18, height * 0.16, 0.01);
+  sleeveL.rotation.z = 0.18;
+  const sleeveR = sleeveL.clone();
+  sleeveR.position.x = 0.18;
+  sleeveR.rotation.z = -0.18;
+  const fold = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.04, 0.11), mat);
+  fold.position.y = -height * 0.05;
+  g.add(hanger, shoulders, torso, sleeveL, sleeveR, fold);
+  g.traverse((child) => {
+    if (child.isMesh) child.castShadow = true;
+  });
+  return g;
+}
+
+function makeHelmet() {
+  const g = new THREE.Group();
+  const shell = new THREE.Mesh(
+    new THREE.SphereGeometry(0.11, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.62),
+    new THREE.MeshStandardMaterial({ color: 0x6a7264, roughness: 0.4, metalness: 0.15 })
+  );
+  const visor = new THREE.Mesh(
+    new THREE.SphereGeometry(0.09, 10, 8, 0, Math.PI, 0, Math.PI * 0.45),
+    new THREE.MeshStandardMaterial({ color: 0x1c2420, roughness: 0.2, metalness: 0.3 })
+  );
+  visor.position.set(0, -0.01, 0.04);
+  visor.rotation.x = 0.4;
+  g.add(shell, visor);
+  g.traverse((child) => {
+    if (child.isMesh) child.castShadow = true;
+  });
+  return g;
+}
+
 function hangingCloth(color, h, w) {
   const mesh = new THREE.Mesh(
     new THREE.BoxGeometry(w, h, 0.07),
@@ -1164,7 +1426,17 @@ function curtainTexture() {
 function frostTexture() {
   return canvasTex(256, 256, (ctx, w, h) => {
     ctx.clearRect(0, 0, w, h);
-    ctx.fillStyle = "rgba(198,216,226,0.16)";
+    ctx.fillStyle = "rgba(198,216,226,0.12)";
+    ctx.fillRect(0, 0, w, h);
+    const frost = ctx.createRadialGradient(0, 0, 10, 0, 0, 120);
+    frost.addColorStop(0, "rgba(236,244,250,0.72)");
+    frost.addColorStop(1, "rgba(236,244,250,0)");
+    ctx.fillStyle = frost;
+    ctx.fillRect(0, 0, w, h);
+    const frost2 = ctx.createRadialGradient(w, h, 10, w, h, 130);
+    frost2.addColorStop(0, "rgba(236,244,250,0.7)");
+    frost2.addColorStop(1, "rgba(236,244,250,0)");
+    ctx.fillStyle = frost2;
     ctx.fillRect(0, 0, w, h);
     ctx.strokeStyle = "rgba(236,244,248,0.5)";
     for (let i = 0; i < 46; i++) {

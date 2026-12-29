@@ -46,6 +46,8 @@ Kartnålarna läses från `data/lagesbild_sv.json`. Varje post behöver `lat` oc
 
 Kartbilden `assets/textures/karta-ostersjon.jpg` är ritad från Natural Earth 1:10m (public domain): Admin 0 – Countries, Lakes och Rivers. Källa: https://www.naturalearthdata.com/. Projektionen och kartans hörn står i `data/karta.json`.
 
+Ytmaterial i 3D-rummet använder nedskalade CC0-texturer: linoleum från Poly Haven (`linoleum_brown`) samt trä, puts och tyg från ambientCG (`WoodFloor043`, `Plaster001`, `Fabric030`). Plåt, filt och frost är procedurellt ritade. Källor: https://polyhaven.com/ och https://ambientcg.com/.
+
 ## Foto i skåpet
 
 Om `assets/madeleine.jpg` finns visas fotot på insidan av skåpdörren, som fotopapper med tejp i hörnen. Saknas filen visas en tom ram med texten `foto saknas`. Byt foto genom att lägga en ny fil på samma sökväg.
