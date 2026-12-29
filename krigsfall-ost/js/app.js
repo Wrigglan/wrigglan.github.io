@@ -46,6 +46,8 @@ async function init() {
         onCategory: (key) => openCategory(key),
         onPin: (pin) => showPin(pin),
         onMapReady: () => state.scene.setPins(lage.poster || [], karta),
+        onProgress: (value) => setLoadProgress(value),
+        onReady: () => finishLoad(),
       });
       setMode("3d");
     } catch (err) {
@@ -57,13 +59,15 @@ async function init() {
   }
 
   refreshUnread();
-  document.getElementById("loader").classList.add("done");
+  if (state.mode === "2d" || !state.scene) finishLoad();
+  else setTimeout(finishLoad, 8000);
 
   const fokus = new URLSearchParams(location.search).get("fokus");
   if (fokus && state.scene && state.mode === "3d") {
     if (fokus === "locker") {
       state.scene.lockerOpen = true;
-      if (state.scene.doorPivot) state.scene.doorPivot.rotation.y = 1.45;
+      if (state.scene.doorPivot) state.scene.doorPivot.rotation.y = state.scene.doorOpenAngle;
+      if (state.scene.doorPivotB) state.scene.doorPivotB.rotation.y = -state.scene.doorOpenAngle;
       state.scene.focus("lockerOpen");
     } else state.scene.focus(fokus);
   }
@@ -84,9 +88,18 @@ function bindHud() {
         return;
       }
       if (focus === "locker") state.scene.toggleLocker();
-      else state.scene.focus(focus);
+      else state.scene.focus(focus === "bed" ? "bed" : focus);
     });
   });
+}
+
+function setLoadProgress(value) {
+  const bar = document.getElementById("loader-bar");
+  if (bar) bar.style.width = `${Math.round(Math.min(1, value) * 100)}%`;
+}
+
+function finishLoad() {
+  document.getElementById("loader")?.classList.add("done");
 }
 
 function setMode(mode) {

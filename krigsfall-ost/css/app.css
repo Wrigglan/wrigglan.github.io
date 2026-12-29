@@ -36,6 +36,22 @@ button, input { font: inherit; }
 button { cursor: pointer; }
 
 #app { height: 100%; position: relative; overflow: hidden; }
+#app::before,
+#app::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+#app::before {
+  background: radial-gradient(ellipse at center, transparent 52%, rgba(8, 7, 5, 0.42) 100%);
+}
+#app::after {
+  opacity: 0.11;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
+}
 #scene-canvas {
   position: absolute;
   inset: 0;
@@ -310,10 +326,23 @@ iframe.doc-frame {
   inset: 0;
   display: grid;
   place-items: center;
-  background: #161810;
+  background:
+    repeating-linear-gradient(0deg, rgba(255,255,255,.015) 0 1px, transparent 1px 3px),
+    #161810;
   z-index: 8;
   letter-spacing: .08em;
 }
+.loader-card {
+  width: min(320px, calc(100% - 40px));
+  border: 1px solid #8d7a4e;
+  background: #24281c;
+  padding: 18px 16px 14px;
+  color: #f4ecd6;
+}
+.loader-card strong { display: block; font-size: 15px; }
+.loader-card span { display: block; margin: 6px 0 12px; color: #d9c89a; font-size: 12px; }
+.loader-track { height: 8px; background: #12140f; border: 1px solid #6d6244; }
+#loader-bar { height: 100%; width: 8%; background: #c4a15a; }
 #loader.done { display: none; }
 
 .photo-missing {

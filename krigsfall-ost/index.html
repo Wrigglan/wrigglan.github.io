@@ -24,6 +24,7 @@
           <button type="button" data-focus="desk">Skrivbord</button>
           <button type="button" data-focus="map">Kartbord</button>
           <button type="button" data-focus="locker">Skåp</button>
+          <button type="button" data-focus="bed">Säng</button>
           <button type="button" id="btn-view" aria-pressed="false">2D-vy</button>
         </div>
       </div>
@@ -45,7 +46,13 @@
       </div>
     </div>
 
-    <div id="loader">Laddar logementet…</div>
+    <div id="loader">
+      <div class="loader-card">
+        <strong>BAS 90 SJÖBO</strong>
+        <span>Logementet laddas</span>
+        <div class="loader-track"><div id="loader-bar"></div></div>
+      </div>
+    </div>
   </div>
 
   <script src="js/vendor/pdf.min.js"></script>
