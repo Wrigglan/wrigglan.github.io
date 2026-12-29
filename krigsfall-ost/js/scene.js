@@ -671,6 +671,10 @@ export class BarracksScene {
 
     const placePhoto = (tex) => {
       tex.colorSpace = THREE.SRGBColorSpace;
+      // Kameran ser planets baksida. Spegla U så texten står rättvänd.
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.repeat.x = -1;
+      tex.offset.x = 1;
         const photo = new THREE.Mesh(
           new THREE.PlaneGeometry(0.24, 0.42),
           new THREE.MeshBasicMaterial({
@@ -781,7 +785,12 @@ export class BarracksScene {
     this.scene.add(hook);
 
     const suit = makeFlightSuit();
-    suit.position.set(1.85, 1.05, -2.52);
+    suit.position.set(1.72, 1.08, -2.42);
+    suit.rotation.y = 0.35;
+    suit.scale.setScalar(1.15);
+    const suitLight = new THREE.PointLight(0xffe2b8, 0.7, 1.6, 1.5);
+    suitLight.position.set(1.45, 1.35, -2.15);
+    this.scene.add(suitLight);
     suit.castShadow = true;
     this.scene.add(suit);
   }
@@ -1291,22 +1300,38 @@ function hangingCloth(color, h, w) {
 
 function makeFlightSuit() {
   const g = new THREE.Group();
-    const mat = new THREE.MeshLambertMaterial({ color: 0x5a6844 });
-  const torso = roundedMesh(0.34, 0.42, 0.1, 0.02, mat);
-  torso.position.y = 0.28;
-  const sleeveL = roundedMesh(0.1, 0.36, 0.08, 0.02, mat);
-  sleeveL.position.set(-0.2, 0.22, 0);
-  sleeveL.rotation.z = 0.18;
+  const mat = new THREE.MeshStandardMaterial({ color: 0x93a06e, roughness: 0.84, metalness: 0.02 });
+  const seam = new THREE.MeshStandardMaterial({ color: 0x2f3826, roughness: 0.8 });
+  const hanger = new THREE.Mesh(
+    new THREE.TorusGeometry(0.08, 0.007, 6, 12, Math.PI),
+    new THREE.MeshStandardMaterial({ color: 0x8d8a80, metalness: 0.55, roughness: 0.4 })
+  );
+  hanger.rotation.z = Math.PI;
+  hanger.position.y = 0.62;
+  const shoulders = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.1, 0.12), mat);
+  shoulders.position.y = 0.46;
+  const torso = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.38, 0.11), mat);
+  torso.position.y = 0.24;
+  const sleeveL = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.4, 0.09), mat);
+  sleeveL.position.set(-0.22, 0.22, 0.01);
+  sleeveL.rotation.z = 0.22;
   const sleeveR = sleeveL.clone();
-  sleeveR.position.x = 0.2;
-  sleeveR.rotation.z = -0.18;
-  const legL = roundedMesh(0.12, 0.42, 0.08, 0.015, mat);
-  legL.position.set(-0.08, -0.12, 0);
+  sleeveR.position.x = 0.22;
+  sleeveR.rotation.z = -0.22;
+  const legL = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.46, 0.09), mat);
+  legL.position.set(-0.08, -0.16, 0);
   const legR = legL.clone();
   legR.position.x = 0.08;
-  const collar = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.05, 0.08), mat);
-  collar.position.set(0, 0.5, 0);
-  g.add(torso, sleeveL, sleeveR, legL, legR, collar);
+  const collar = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.06, 0.1), mat);
+  collar.position.set(0, 0.52, 0.01);
+  const zip = new THREE.Mesh(new THREE.BoxGeometry(0.015, 0.34, 0.02), seam);
+  zip.position.set(0, 0.26, 0.06);
+  const pocket = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.07, 0.02), seam);
+  pocket.position.set(-0.08, 0.28, 0.06);
+  g.add(hanger, shoulders, torso, sleeveL, sleeveR, legL, legR, collar, zip, pocket);
+  g.traverse((child) => {
+    if (child.isMesh) child.castShadow = true;
+  });
   return g;
 }
 
