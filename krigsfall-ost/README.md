@@ -46,7 +46,7 @@ Kartnålarna läses från `data/lagesbild_sv.json`. Varje post behöver `lat` oc
 
 Kartbilden `assets/textures/karta-ostersjon.jpg` är ritad från Natural Earth 1:10m (public domain): Admin 0 – Countries, Lakes och Rivers. Källa: https://www.naturalearthdata.com/. Projektionen och kartans hörn står i `data/karta.json`.
 
-Ytmaterial i 3D-rummet använder nedskalade CC0-texturer: linoleum från Poly Haven (`linoleum_brown`) samt trä, puts och tyg från ambientCG (`WoodFloor043`, `Plaster001`, `Fabric030`). Plåt, filt och frost är procedurellt ritade. Källor: https://polyhaven.com/ och https://ambientcg.com/.
+Ytmaterial i 3D-rummet använder CC0-texturer från Poly Haven, nedskalade till 1K och levererade som WebP: `painted_plaster_wall`, `concrete_floor_01`, `painted_metal_shutter`, `wood_table_worn`, `wool_boucle` och normalen från `fabric_pattern_07`. Papper kommer från ambientCG `Paper001`. Kvällsljuset använder HDRI `evening_road_01_puresky` från Poly Haven. Rutigt överkast, frost och enklare reservtexturer är procedurellt ritade. Källor: https://polyhaven.com/ och https://ambientcg.com/.
 
 ## Foto i skåpet
 
@@ -65,7 +65,7 @@ Gå sedan till `http://localhost:8080/`.
 
 ## Styrning
 
-- Dra för att se dig om. Nyp eller skrolla för att zooma.
+- Dra för att se dig om. Nyp eller skrolla för att zooma. Knapparna tar dig till skrivbord, kartbord, skåp och säng. `?fokus=bed` öppnar sänghörnan.
 - Klicka på föremål på skrivbordet, kartbordet eller skåpet.
 - **2D-vy** visar samma innehåll utan WebGL. Svaga enheter och webbläsare utan WebGL får 2D-vyn automatiskt.
 - Olästa poster markeras med rött gem. Lässtatus sparas i `localStorage`.
