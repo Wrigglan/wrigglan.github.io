@@ -46,7 +46,9 @@ Kartnålarna läses från `data/lagesbild_sv.json`. Varje post behöver `lat` oc
 
 Kartbilden `assets/textures/karta-ostersjon.jpg` är ritad från Natural Earth 1:10m (public domain): Admin 0 – Countries, Lakes och Rivers. Källa: https://www.naturalearthdata.com/. Projektionen och kartans hörn står i `data/karta.json`.
 
-Ytmaterial i 3D-rummet använder CC0-texturer från Poly Haven, nedskalade till 1K och levererade som WebP: `painted_plaster_wall`, `concrete_floor_01`, `painted_metal_shutter`, `wood_table_worn`, `wool_boucle` och normalen från `fabric_pattern_07`. Papper kommer från ambientCG `Paper001`. Kvällsljuset använder HDRI `evening_road_01_puresky` från Poly Haven. Rutigt överkast, frost och enklare reservtexturer är procedurellt ritade. Källor: https://polyhaven.com/ och https://ambientcg.com/.
+Ytmaterial i 3D-rummet använder CC0-texturer från Poly Haven, nedskalade till 1K och levererade som KTX2 med WebP som reserv: `painted_plaster_wall`, `concrete_floor_01`, `wood_table_worn`, `wool_boucle` och normalen från `fabric_pattern_07`. Papper kommer från ambientCG `Paper001`. Kvällsljuset använder HDRI `evening_road_01_puresky` från Poly Haven. Golv, tak och väggar har lightmaps bakade i Blender Cycles. Skrivbordslampan `industrial_pipe_lamp` och stolen `SchoolChair_01` är CC0-modeller från Poly Haven. Rutigt överkast, frost och enklare reservtexturer är procedurellt ritade. Källor: https://polyhaven.com/ och https://ambientcg.com/.
+
+Flygdräkt m/87, isolerdräkt m/87 och flyghjälm 113A är modellerade efter museifoton som förlaga. Fotona ligger inte i sajten. Förlagor: Flygvapenmuseum FVM.135412, FVM.158113, FVM.123449 och FVM.123444 samt Marinmuseum MM 23573, alla CC BY via DigitaltMuseum.
 
 ## Foto i skåpet
 
