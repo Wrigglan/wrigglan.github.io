@@ -73,7 +73,7 @@ function bind() {
   document.querySelector("[data-stang]").addEventListener("click", stang);
   document.addEventListener("keydown", (ev) => {
     if (ev.key === "Escape" && state.oppen) stang();
-    if (!state.oppen || state.oppen.typ !== "tidning") return;
+    if (!state.oppen || !Array.isArray(state.oppen.sidor) || !state.oppen.sidor.length) return;
     if (ev.key === "ArrowRight") bladdraTidning(1);
     if (ev.key === "ArrowLeft") bladdraTidning(-1);
   });
@@ -235,6 +235,7 @@ function kort(lapp, nyast, arkiv = false) {
     lapp.typ === "väderprognos" ? "vaderblankett" : "",
     lapp.typ === "flygplansstatus" ? "verkstadskort" : "",
     lapp.typ === "sambandsschema" ? "samband" : "",
+    lapp.typ === "divisionsorder" ? "divisionsorder" : "",
     lapp.typ === "spaningsfoto" ? "spaning" : "",
     arkiv || lapp.status === "utförd" ? "utford" : "",
   ].filter(Boolean).join(" ");
@@ -507,13 +508,17 @@ async function innehall(post) {
     return `<iframe class="pdf" src="${escapeHtml(post.fil)}" title="${escapeHtml(post.rubrik)}"></iframe>
       <p><a href="${escapeHtml(post.fil)}" download>Ladda ned PDF</a></p>`;
   }
-  if (post.typ === "tidning" && Array.isArray(post.sidor) && post.sidor.length) {
-    return tidningssidor(post);
+  if (Array.isArray(post.sidor) && post.sidor.length) {
+    return dokumentSidor(post);
   }
   if (post.typ === "spaningsfoto") {
     const bild = post.fil ? `<figure class="spaningsfoto"><img src="${escapeHtml(post.fil)}" alt="${escapeHtml(post.rubrik)}"><span class="horn nv"></span><span class="horn no"></span><span class="horn sv"></span><span class="horn so"></span></figure>` : "";
     const caption = post.text || (post.textfil ? await fetchText(post.textfil) : "");
     return `${bild}<div class="pappersark">${caption ? renderMarkdown(caption) : ""}</div>`;
+  }
+  if (post.fil && /\.(webp|png|jpe?g)$/i.test(post.fil) && post.typ !== "spaningsfoto" && post.typ !== "bild") {
+    const pdf = post.pdf ? `<p><a href="${escapeHtml(post.pdf)}" download>Ladda ned PDF</a></p>` : "";
+    return `<img class="stor-bild" src="${escapeHtml(post.fil)}" alt="${escapeHtml(post.rubrik)}">${pdf}`;
   }
   const text = post.text || (post.fil ? await fetchText(post.fil) : "");
   if (post.typ === "fjärrskrift" || post.typ === "fra-utdrag") {
@@ -534,6 +539,13 @@ async function innehall(post) {
   return `${stamp}<div class="${klass}">${renderMarkdown(text)}</div>`;
 }
 
+function dokumentSidor(post) {
+  const stamp = post.typ === "divisionsorder" || post.stämpel === "HEMLIG" || post.stämpel === "HEMLIGT"
+    ? '<p class="stampel stor">HEMLIG</p>' : "";
+  const pdf = post.pdf ? `<p><a href="${escapeHtml(post.pdf)}" download>Ladda ned PDF</a></p>` : "";
+  return `${stamp}${tidningssidor(post)}${pdf}`;
+}
+
 function tidningssidor(post) {
   const sidor = post.sidor;
   const i = Math.max(0, Math.min(state.tidningSida, sidor.length - 1));
@@ -550,12 +562,12 @@ function tidningssidor(post) {
 
 function bladdraTidning(steg) {
   const post = state.oppen;
-  if (!post || post.typ !== "tidning" || !Array.isArray(post.sidor) || !post.sidor.length) return;
+  if (!post || !Array.isArray(post.sidor) || !post.sidor.length) return;
   const nasta = state.tidningSida + steg;
   if (nasta < 0 || nasta >= post.sidor.length) return;
   state.tidningSida = nasta;
   const kropp = document.getElementById("lasare-kropp");
-  kropp.innerHTML = tidningssidor(post);
+  kropp.innerHTML = dokumentSidor(post);
   bindTidning();
 }
 

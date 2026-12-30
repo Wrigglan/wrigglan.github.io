@@ -1,6 +1,6 @@
 # Sambandsschema
 
-**Bas 90 Sjöbo · 1986-12-30 · HEMLIG**
+**Bas 90 Revinge · 1986-12-30 · HEMLIG**
 
 | Nät | Anrop | Kanal | Anmärkning |
 | --- | --- | --- | --- |

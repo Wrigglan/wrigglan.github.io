@@ -22,13 +22,14 @@ Ingen kodändring behövs. Andra agenter kan göra båda stegen via GitHub-API:t
 | `klockslag` | nej | `TT:MM`. Sorterar flera poster samma dag. Senare klockslag syns först. |
 | `ordning` | nej | Heltal. Används när datum och klockslag är lika. Högre tal syns först. |
 | `rubrik` | ja | Text på lappen. |
-| `typ` | ja | `text`, `bild`, `pdf`, `personlig`, `hemlig`, `fjärrskrift`, `tjänstgöringslista`, `permissionslista`, `väderprognos`, `flygplansstatus`, `sambandsschema`, `spaningsfoto`, `fra-utdrag`, `video`, `radio` eller `tidning`. |
+| `typ` | ja | `text`, `bild`, `pdf`, `personlig`, `hemlig`, `fjärrskrift`, `divisionsorder`, `tjänstgöringslista`, `permissionslista`, `väderprognos`, `flygplansstatus`, `sambandsschema`, `spaningsfoto`, `fra-utdrag`, `video`, `radio` eller `tidning`. |
 | `fil` | nej | Sökväg relativt `krigsfall-ost/`. |
 | `text` | nej | Innehåll direkt i JSON, om ingen fil används. |
 | `textfil` | nej | Extra markdown, till exempel bildtext till `spaningsfoto`. |
 | `status` | nej | `aktiv` eller `utförd`. Utförda lappar får stämpeln UTFÖRT och hamnar i arkivet. |
 | `stämpel` | nej | Till exempel `ORDER`, `HEMLIGT` eller `UTFÖRT`. |
-| `sidor` | nej | Bara för tidning. Lista med WebP-sidor, en bild per sida. |
+| `sidor` | nej | WebP-sidor, en bild per sida, med bläddring. Används för tidning och inskannade order. |
+| `pdf` | nej | Original-PDF. Visas som nedladdningslänk under sidorna. |
 | `exempel` | nej | `true` märker en exempellapp i data. Ordet exempel syns inte på tavlan. |
 
 `typ: personlig` ger en egen lappton. `typ: hemlig` visas som kuvert stämplat HEMLIGT. Kuvertet är bara inramning och ska aldrig innehålla något som är hemligt för Stefan själv. `typ: fjärrskrift` och `typ: fra-utdrag` visas som telexremsa i versaler. Poster med datum efter `läge.datum` syns inte.
@@ -37,7 +38,8 @@ Ingen kodändring behövs. Andra agenter kan göra båda stegen via GitHub-API:t
 
 | `typ` | Utseende |
 | --- | --- |
-| `tjänstgöringslista` | Lila stencil med tabell. Markdown-tabeller med `|` stöds. |
+| `divisionsorder` | Order med röd kant och stämpeln HEMLIG. Skannade sidor läggs i `sidor`. |
+| `tjänstgöringslista` | Lila stencil med tabell. Markdown-tabeller med `|` stöds. Skannade sidor läggs i `sidor`. |
 | `permissionslista` | Ljus permissionslapp, gärna med tabell. |
 | `väderprognos` | Grön flygväderblankett. |
 | `flygplansstatus` | Verkstadskort med individnummer. |
@@ -89,7 +91,7 @@ Sortering inom samma dag: först `klockslag`, sedan `ordning`, sedan ORDER-stäm
 
 ### Sektionen `karta`
 
-Kartan visar bara uppdrag med `spelat: true` och datum på eller före `läge.datum`. Varje uppdrag har `id`, `rubrik`, `datum`, `lat` och `lon`. `klockslag` och `ordning` får användas här också. Projektionen står i samma sektion. I startläget 1986-12-30 sitter nålar bara på Bas 90 Sjöbo och OP000.
+Kartan visar bara uppdrag med `spelat: true` och datum på eller före `läge.datum`. Varje uppdrag har `id`, `rubrik`, `datum`, `lat` och `lon`. `klockslag` och `ordning` får användas här också. Projektionen står i samma sektion. I startläget 1986-12-30 sitter nålar på Bas 90 Revinge och OP000. I grundberedskap utgår divisionen från Revinge. Från LYSTRING omgrupperas den till Bas 90 Sjöbo.
 
 ### TV, radio och tidningar
 
