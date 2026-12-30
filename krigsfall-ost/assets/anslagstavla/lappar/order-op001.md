@@ -3,4 +3,4 @@
 **F 10 / 1. attackdivisionen (SKÅNSKA GRIPEN)**  
 Bas 90 Sjöbo
 
-Order för OP-001 delges senast fredag 1987-01-02 kl. 12.00 – Div C
+ORDER OP-001 delges 31/12, start 1/1 07.00 LT – Div C

@@ -16,10 +16,29 @@ export function renderMarkdown(src) {
       .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
       .replace(/\*([^*]+)\*/g, "<em>$1</em>");
 
-  for (const raw of lines) {
+  for (let i = 0; i < lines.length; i++) {
+    const raw = lines[i];
     const line = raw.trimEnd();
     if (!line.trim()) {
       closeList();
+      continue;
+    }
+    if (line.trim().startsWith("|") && i + 1 < lines.length && /^\s*\|?\s*:?-{3,}/.test(lines[i + 1])) {
+      closeList();
+      const rows = [];
+      while (i < lines.length && lines[i].trim().startsWith("|")) {
+        rows.push(lines[i].trim());
+        i += 1;
+      }
+      i -= 1;
+      const cells = (rad) => rad.replace(/^\|/, "").replace(/\|$/, "").split("|").map((c) => c.trim());
+      const huvud = cells(rows[0]);
+      const kropp = rows.slice(2).map(cells);
+      out.push("<table><thead><tr>" + huvud.map((c) => `<th>${inline(c)}</th>`).join("") + "</tr></thead><tbody>");
+      for (const rad of kropp) {
+        out.push("<tr>" + rad.map((c) => `<td>${inline(c)}</td>`).join("") + "</tr>");
+      }
+      out.push("</tbody></table>");
       continue;
     }
     const heading = /^(#{1,3})\s+(.*)$/.exec(line);
