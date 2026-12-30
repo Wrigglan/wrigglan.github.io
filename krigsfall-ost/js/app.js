@@ -48,6 +48,8 @@ async function init() {
         onMapReady: () => state.scene.setPins(lage.poster || [], karta),
         onProgress: (value) => setLoadProgress(value),
         onReady: () => finishLoad(),
+        onHover: (tip, x, y) => showTip(tip, x, y),
+        tips: Object.fromEntries((manifest.foremal || []).map((item) => [item.id, item.text])),
       });
       setMode("3d");
     } catch (err) {
@@ -75,7 +77,50 @@ async function init() {
   if (oppna) openCategory(oppna);
 }
 
+function showTip(tip, x, y) {
+  const el = document.getElementById("tip");
+  const text = tip && state.scene?.hooks?.tips?.[tip];
+  if (!text) {
+    el.classList.remove("open");
+    return;
+  }
+  el.textContent = text;
+  el.style.left = `${Math.min(window.innerWidth - 250, x + 14)}px`;
+  el.style.top = `${Math.min(window.innerHeight - 48, y + 14)}px`;
+  el.classList.add("open");
+}
+
+function bindStick() {
+  const stick = document.getElementById("stick");
+  const knob = document.getElementById("stick-knob");
+  if (!stick) return;
+  const set = (ev) => {
+    const rect = stick.getBoundingClientRect();
+    const x = Math.max(-1, Math.min(1, (ev.clientX - rect.left - rect.width / 2) / 40));
+    const y = Math.max(-1, Math.min(1, (ev.clientY - rect.top - rect.height / 2) / 40));
+    knob.style.transform = `translate(${x * 22}px, ${y * 22}px)`;
+    if (state.scene) state.scene.moveAxis = { x, y };
+  };
+  stick.addEventListener("pointerdown", (ev) => {
+    stick.setPointerCapture(ev.pointerId);
+    set(ev);
+  });
+  stick.addEventListener("pointermove", (ev) => {
+    if (ev.buttons) set(ev);
+  });
+  const clear = () => {
+    knob.style.transform = "";
+    if (state.scene) state.scene.moveAxis = { x: 0, y: 0 };
+  };
+  stick.addEventListener("pointerup", clear);
+  stick.addEventListener("pointercancel", clear);
+}
+
 function bindHud() {
+  bindStick();
+  document.addEventListener("pointerlockchange", () => {
+    document.getElementById("crosshair")?.classList.toggle("on", document.pointerLockElement === document.getElementById("scene-canvas"));
+  });
   document.getElementById("btn-view").addEventListener("click", () => {
     setMode(state.mode === "3d" ? "2d" : "3d");
   });
@@ -158,7 +203,7 @@ function buildFallback() {
   const root = document.getElementById("fallback");
   const posts = state.manifest.poster || [];
   const buttons = [
-    ["order", "Ordermapp HEMLIG"],
+    ["order", "Ordermapp ORDER"],
     ["efterflygning", "Efter flygning"],
     ["must", "MUST-kuvert"],
     ["tidning", "Kvällsposten"],

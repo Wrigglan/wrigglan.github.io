@@ -42,7 +42,7 @@ const FILM_SHADER = {
 };
 
 const FOCUS = {
-  room: { pos: [-0.55, 1.65, 2.38], target: [0.15, 1.12, -0.55] },
+  room: { pos: [0.35, 1.65, 1.95], target: [-1.35, 1.28, -0.55] },
   desk: { pos: [-0.92, 1.48, 1.12], target: [-2.08, 0.84, 0.08] },
   map: { pos: [0.38, 1.52, -0.18], target: [0.46, 0.9, -1.58] },
   locker: { pos: [1.55, 1.55, 1.35], target: [3.05, 1.05, 0.15] },
@@ -106,15 +106,14 @@ export class BarracksScene {
 
     this.controls = new OrbitControls(this.camera, canvas);
     this.controls.target.set(...FOCUS.room.target);
-    this.controls.enableDamping = true;
-    this.controls.dampingFactor = 0.08;
-    this.controls.minDistance = 0.65;
-    this.controls.maxDistance = 4.3;
-    this.controls.maxPolarAngle = Math.PI * 0.49;
-    this.controls.minPolarAngle = 0.32;
-    this.controls.enablePan = false;
-    this.controls.rotateSpeed = this.mobile ? 0.7 : 0.55;
-    this.controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
+    this.controls.enabled = false;
+    this.yaw = 0;
+    this.pitch = 0;
+    this.keys = new Set();
+    this.moveAxis = { x: 0, y: 0 };
+    this.lookDrag = null;
+    this.eye = 1.65;
+    this.lookAtPoint(FOCUS.room.target);
 
     this.build();
     this.bind();
@@ -419,10 +418,10 @@ export class BarracksScene {
     this.makeRadio(-1.58, 0.82, 0.4);
     this.makeCup(-1.86, 0.8, 0.32);
 
-    this.addClickProp(folderMesh(0x8d9188, "HEMLIG"), [-2.58, 0.81, 0.2], "order", [0.4, 0.1, 0.3]);
+    this.addClickProp(folderMesh(0x8d9188, "ORDER"), [-2.72, 0.81, 0.4], "order", [0.4, 0.12, 0.3]);
     this.addClickProp(folderMesh(0x6a7858, "EFTER"), [-2.16, 0.81, 0.22], "efterflygning", [0.38, 0.1, 0.28]);
     this.addClickProp(envelopeMesh(), [-1.74, 0.8, 0.18], "must", [0.32, 0.08, 0.24]);
-    this.addClickProp(paperStack(0xd7c48c, 6), [-2.55, 0.8, -0.12], "tidning", [0.36, 0.12, 0.28]);
+    this.addClickProp(newspaperMesh(), [-2.42, 0.8, 0.34], "tidning", [0.36, 0.16, 0.32]);
     this.addClickProp(paperStack(0xe8dcc0, 4), [-2.1, 0.8, -0.14], "brev", [0.32, 0.1, 0.24]);
     this.addClickProp(notebookMesh(), [-1.68, 0.8, -0.1], "dagbok", [0.26, 0.08, 0.3]);
     this.addClickProp(phoneMesh(), [-1.48, 0.86, 0.06], "telefon", [0.26, 0.18, 0.22]);
@@ -640,6 +639,7 @@ export class BarracksScene {
       map.position.set(0.45, 0.8, -1.55);
       map.receiveShadow = true;
       map.userData.action = "map";
+      map.userData.tip = "karta";
       this.scene.add(map);
       this.clickables.push(map);
       this.hooks.onMapReady?.(map);
@@ -660,6 +660,7 @@ export class BarracksScene {
     );
     hit.position.set(0.45, 0.84, -1.55);
     hit.userData.action = "map";
+    hit.userData.tip = "karta";
     this.scene.add(hit);
     this.clickables.push(hit);
   }
@@ -738,15 +739,21 @@ export class BarracksScene {
     const helmet = makeHelmet();
     helmet.position.set(-0.08, 1.8, -0.22);
     helmet.rotation.y = 0;
+    helmet.userData.tip = "hjalm";
     this.locker.add(helmet);
+    this.clickables.push(helmet);
     const shirt = makeFlightSuitM87(this.fabricMat);
     shirt.position.set(-0.02, 1.22, -0.22);
     shirt.rotation.y = Math.PI / 2;
+    shirt.userData.tip = "flygdrakt";
     this.locker.add(shirt);
+    this.clickables.push(shirt);
     const insulated = makeIsolerdraktM87(this.fabricMat);
     insulated.position.set(-0.02, 1.18, 0.22);
     insulated.rotation.y = Math.PI / 2;
+    insulated.userData.tip = "isolerdrakt";
     this.locker.add(insulated);
+    this.clickables.push(insulated);
 
     this.doorPivot = this.makeLockerDoor(-1, steel, dark);
     this.doorPivotB = this.makeLockerDoor(1, steel, dark);
@@ -759,7 +766,7 @@ export class BarracksScene {
     hasp.position.set(-0.27, 0.95, 0);
     this.locker.add(hasp);
 
-    const innerLight = new THREE.PointLight(0xf2f0e6, 1.6, 2.6, 1.3);
+    const innerLight = new THREE.PointLight(0xfff4e4, 2.2, 3.0, 1.2);
     innerLight.position.set(-0.05, 1.4, 0);
     this.locker.add(innerLight);
 
@@ -769,6 +776,7 @@ export class BarracksScene {
     );
     hit.position.set(-0.05, 0.98, 0);
     hit.userData.action = "locker";
+    hit.userData.tip = "skap";
     this.locker.add(hit);
     this.clickables.push(hit);
 
@@ -793,41 +801,47 @@ export class BarracksScene {
     plate.position.set(-0.014, 0.66, -side * 0.215);
     pivot.add(plate);
 
-    const braceMat = new THREE.MeshStandardMaterial({ color: 0xc5c8c0, roughness: 0.5, metalness: 0.3 });
-    const inner = 0.016;
+    const braceMat = new THREE.MeshStandardMaterial({ color: 0xb7bbb4, roughness: 0.48, metalness: 0.28 });
     const zc = -side * 0.215;
-    for (const rot of [0.62, -0.62]) {
-      const brace = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.62, 0.022), braceMat);
-      brace.position.set(inner, 0.34, zc);
-      brace.rotation.x = rot;
-      pivot.add(brace);
+    const face = 0.013;
+    const zL = zc - 0.175;
+    const zR = zc + 0.175;
+    doorBar(pivot, braceMat, face, 0.86, zL, 0.08, zR);
+    doorBar(pivot, braceMat, face, 0.86, zR, 0.08, zL);
+    doorBar(pivot, braceMat, face, 0.86, zc, -0.86, zc, 0.014);
+    doorBar(pivot, braceMat, face, -0.58, zc, -0.86, zL);
+    doorBar(pivot, braceMat, face, -0.58, zc, -0.86, zR);
+    for (const [y, z] of [[0.86, zL], [0.86, zR], [0.86, zc], [0.08, zL], [0.08, zR], [-0.86, zL], [-0.86, zR], [-0.86, zc]]) {
+      const pad = new THREE.Mesh(new THREE.BoxGeometry(0.006, 0.028, 0.028), braceMat);
+      pad.position.set(face, y, z);
+      pivot.add(pad);
     }
-    const rib = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.7, 0.016), braceMat);
-    rib.position.set(inner, 0.34, zc);
-    pivot.add(rib);
 
-    const trayBack = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.4, 0.3), steel);
-    trayBack.position.set(0.014, -0.28, zc);
+    const trayZ = 0.3;
+    const trayBack = new THREE.Mesh(new THREE.BoxGeometry(0.006, 0.4, trayZ), steel);
+    trayBack.position.set(0.012, -0.28, zc);
     pivot.add(trayBack);
-    for (const dz of [-0.15, 0.15]) {
-      const wall = new THREE.Mesh(new THREE.BoxGeometry(0.046, 0.4, 0.01), steel);
+    for (const dz of [-0.148, 0.148]) {
+      const wall = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.4, 0.008), steel);
       wall.position.set(0.036, -0.28, zc + dz);
       pivot.add(wall);
     }
     for (let i = 0; i < 4; i++) {
-      const pocket = new THREE.Mesh(new THREE.BoxGeometry(0.042, 0.01, 0.29), braceMat);
-      pocket.position.set(0.034, -0.46 + i * 0.095, zc);
-      pocket.rotation.z = -0.18;
-      pivot.add(pocket);
-      const lip = new THREE.Mesh(new THREE.BoxGeometry(0.01, 0.028, 0.29), braceMat);
-      lip.position.set(0.054, -0.445 + i * 0.095, zc);
+      const shelf = new THREE.Mesh(new THREE.BoxGeometry(0.046, 0.008, 0.29), braceMat);
+      shelf.position.set(0.034, -0.46 + i * 0.1, zc);
+      shelf.rotation.z = -0.22;
+      pivot.add(shelf);
+      const lip = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.026, 0.29), braceMat);
+      lip.position.set(0.056, -0.448 + i * 0.1, zc);
       pivot.add(lip);
     }
 
     if (side > 0) {
       this.photoGroup = new THREE.Group();
       this.photoGroup.position.set(0.022, 0.62, zc);
+      this.photoGroup.userData.tip = "foto";
       pivot.add(this.photoGroup);
+      this.clickables.push(this.photoGroup);
     }
     return pivot;
   }
@@ -982,7 +996,9 @@ export class BarracksScene {
     const jacket = makeFieldJacket(this.fabricMat);
     jacket.position.set(-2.5, 0.78, z1 + 0.04);
     jacket.rotation.y = Math.PI / 2;
+    jacket.userData.tip = "jacka";
     this.scene.add(jacket);
+    this.clickables.push(jacket);
     const jacketLight = new THREE.PointLight(0xffe6c8, 0.55, 1.8, 1.5);
     jacketLight.position.set(-2.2, 1.15, -0.05);
     this.scene.add(jacketLight);
@@ -1518,24 +1534,117 @@ export class BarracksScene {
 
   bind() {
     window.addEventListener("resize", () => this.resize());
+    window.addEventListener("keydown", (ev) => {
+      if (ev.target && ["INPUT", "TEXTAREA"].includes(ev.target.tagName)) return;
+      this.keys.add(ev.code);
+    });
+    window.addEventListener("keyup", (ev) => this.keys.delete(ev.code));
+    document.addEventListener("mousemove", (ev) => {
+      if (document.pointerLockElement !== this.canvas) return;
+      this.yaw -= ev.movementX * 0.0022;
+      this.pitch -= ev.movementY * 0.0022;
+      this.pitch = Math.max(-1.2, Math.min(1.2, this.pitch));
+    });
     this.canvas.addEventListener("pointerdown", (ev) => {
       this.down = { x: ev.clientX, y: ev.clientY, t: Date.now() };
+      if (this.mobile) this.lookDrag = { x: ev.clientX, y: ev.clientY };
+    });
+    this.canvas.addEventListener("pointermove", (ev) => {
+      if (this.mobile && this.lookDrag && ev.clientX > window.innerWidth * 0.42) {
+        this.yaw -= (ev.clientX - this.lookDrag.x) * 0.005;
+        this.pitch -= (ev.clientY - this.lookDrag.y) * 0.005;
+        this.pitch = Math.max(-1.2, Math.min(1.2, this.pitch));
+        this.lookDrag = { x: ev.clientX, y: ev.clientY };
+      }
+      if (!this.mobile && document.pointerLockElement !== this.canvas) this.hover(ev);
     });
     this.canvas.addEventListener("pointerup", (ev) => {
+      this.lookDrag = null;
       if (!this.down) return;
       const dx = ev.clientX - this.down.x;
       const dy = ev.clientY - this.down.y;
       const dt = Date.now() - this.down.t;
       this.down = null;
       if (Math.hypot(dx, dy) > 10 || dt > 700) return;
+      if (!this.mobile && document.pointerLockElement !== this.canvas) {
+        this.canvas.requestPointerLock?.();
+      }
       this.pick(ev);
     });
+  }
+
+  lookAtPoint(target) {
+    const dx = target[0] - this.camera.position.x;
+    const dy = target[1] - this.camera.position.y;
+    const dz = target[2] - this.camera.position.z;
+    this.yaw = Math.atan2(-dx, -dz);
+    this.pitch = Math.atan2(dy, Math.hypot(dx, dz));
+  }
+
+  blocked(x, z) {
+    const r = 0.26;
+    if (x < -3.32 + r || x > 3.32 - r || z < -2.42 + r || z > 2.42 - r) return true;
+    const boxes = [
+      [-3.5, -2.5, -2.22, -0.08],
+      [2.82, 3.55, -0.52, 0.58],
+      [-3.08, -1.18, -0.3, 0.6],
+      [-0.58, 1.48, -2.22, -0.9],
+      [-2.32, -1.78, 0.52, 1.08],
+    ];
+    return boxes.some(([x0, x1, z0, z1]) => x > x0 - r && x < x1 + r && z > z0 - r && z < z1 + r);
+  }
+
+  walk(dt) {
+    let ix = 0;
+    let iz = 0;
+    if (this.keys.has("KeyW") || this.keys.has("ArrowUp")) iz -= 1;
+    if (this.keys.has("KeyS") || this.keys.has("ArrowDown")) iz += 1;
+    if (this.keys.has("KeyA") || this.keys.has("ArrowLeft")) ix -= 1;
+    if (this.keys.has("KeyD") || this.keys.has("ArrowRight")) ix += 1;
+    ix += this.moveAxis.x;
+    iz += this.moveAxis.y;
+    if (!ix && !iz) return;
+    const len = Math.hypot(ix, iz) || 1;
+    ix /= len;
+    iz /= len;
+    const speed = 1.55 * dt;
+    const sin = Math.sin(this.yaw);
+    const cos = Math.cos(this.yaw);
+    const dx = (ix * cos + iz * sin) * speed;
+    const dz = (-ix * sin + iz * cos) * speed;
+    const x = this.camera.position.x;
+    const z = this.camera.position.z;
+    if (!this.blocked(x + dx, z)) this.camera.position.x = x + dx;
+    if (!this.blocked(this.camera.position.x, z + dz)) this.camera.position.z = z + dz;
+    this.camera.position.y = this.eye;
+  }
+
+  hover(ev) {
+    const rect = this.canvas.getBoundingClientRect();
+    this.pointer.x = ((ev.clientX - rect.left) / rect.width) * 2 - 1;
+    this.pointer.y = -((ev.clientY - rect.top) / rect.height) * 2 + 1;
+    this.raycaster.setFromCamera(this.pointer, this.camera);
+    const tip = this.tipFromHits(this.raycaster.intersectObjects(this.clickables, true));
+    this.hooks.onHover?.(tip, ev.clientX, ev.clientY);
+  }
+
+  tipFromHits(hits) {
+    for (const hit of hits) {
+      let obj = hit.object;
+      while (obj && !obj.userData.tip && !obj.userData.action) obj = obj.parent;
+      if (obj?.userData.tip) return obj.userData.tip;
+      if (obj?.userData.action) return obj.userData.action;
+    }
+    return null;
   }
 
   pick(ev) {
     const rect = this.canvas.getBoundingClientRect();
     this.pointer.x = ((ev.clientX - rect.left) / rect.width) * 2 - 1;
     this.pointer.y = -((ev.clientY - rect.top) / rect.height) * 2 + 1;
+    if (document.pointerLockElement === this.canvas || this.mobile) {
+      this.pointer.set(0, 0);
+    }
     this.raycaster.setFromCamera(this.pointer, this.camera);
     const hits = this.raycaster.intersectObjects(this.clickables, true);
     if (!hits.length) return;
@@ -1576,6 +1685,7 @@ export class BarracksScene {
       fromTarget: this.controls.target.clone(),
       toTarget: new THREE.Vector3(...view.target),
     };
+    this.controls.target.set(...view.target);
   }
 
   resize() {
@@ -1597,7 +1707,20 @@ export class BarracksScene {
       const k = 1 - Math.pow(1 - this.anim.t, 3);
       this.camera.position.lerpVectors(this.anim.fromPos, this.anim.toPos, k);
       this.controls.target.lerpVectors(this.anim.fromTarget, this.anim.toTarget, k);
-      if (this.anim.t >= 1) this.anim = null;
+      this.camera.lookAt(this.controls.target);
+      if (this.anim.t >= 1) {
+        this.anim = null;
+        this.lookAtPoint([this.controls.target.x, this.controls.target.y, this.controls.target.z]);
+      }
+    } else {
+      this.camera.rotation.set(this.pitch, this.yaw, 0, "YXZ");
+      this.walk(Math.min(dt, 0.05));
+      if (document.pointerLockElement === this.canvas || this.mobile) {
+        this.pointer.set(0, 0);
+        this.raycaster.setFromCamera(this.pointer, this.camera);
+        const tip = this.tipFromHits(this.raycaster.intersectObjects(this.clickables, true));
+        this.hooks.onHover?.(tip, window.innerWidth / 2, window.innerHeight / 2);
+      }
     }
     const doorTarget = this.lockerOpen ? DOOR_OPEN : 0;
     if (this.doorPivot) {
@@ -1607,7 +1730,6 @@ export class BarracksScene {
       const other = this.lockerOpen ? -DOOR_OPEN : 0;
       this.doorPivotB.rotation.y += (other - this.doorPivotB.rotation.y) * Math.min(1, dt * 6);
     }
-    this.controls.update();
     if (this.snow) {
       const pos = this.snow.geometry.attributes.position;
       for (let i = 0; i < pos.count; i++) {
@@ -1633,7 +1755,7 @@ export class BarracksScene {
 
   setActive(on) {
     this.canvas.classList.toggle("hidden", !on);
-    this.controls.enabled = on;
+    this.controls.enabled = false;
     if (on) this.resize();
   }
 
@@ -1724,11 +1846,16 @@ function folderMesh(color, label) {
   const g = new THREE.Group();
   g.add(roundedMesh(0.34, 0.028, 0.26, 0.006, new THREE.MeshLambertMaterial({ color })));
   const stamp = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.14, 0.04),
-    new THREE.MeshBasicMaterial({ map: labelTexture(label, label === "HEMLIG" ? "#9e1b1b" : "#243024"), transparent: true })
+    new THREE.PlaneGeometry(label === "ORDER" ? 0.3 : 0.14, label === "ORDER" ? 0.1 : 0.04),
+    new THREE.MeshBasicMaterial({ map: labelTexture(label, label === "ORDER" ? "#9e1b1b" : "#243024"), transparent: true })
   );
-  stamp.rotation.x = -Math.PI / 2;
-  stamp.position.y = 0.016;
+  if (label === "ORDER") {
+    stamp.position.set(0, 0.045, 0.135);
+    stamp.rotation.x = -0.15;
+  } else {
+    stamp.rotation.x = -Math.PI / 2;
+    stamp.position.y = 0.016;
+  }
   g.add(stamp);
   return g;
 }
@@ -1743,6 +1870,34 @@ function envelopeMesh() {
   seal.rotation.x = -Math.PI / 2;
   seal.position.y = 0.012;
   g.add(seal);
+  return g;
+}
+
+function doorBar(pivot, mat, x, y1, z1, y2, z2, thick = 0.016) {
+  const dy = y2 - y1;
+  const dz = z2 - z1;
+  const len = Math.hypot(dy, dz);
+  const bar = new THREE.Mesh(new THREE.BoxGeometry(0.007, len, thick), mat);
+  bar.position.set(x, (y1 + y2) / 2, (z1 + z2) / 2);
+  bar.rotation.x = Math.atan2(dz, dy);
+  pivot.add(bar);
+  return bar;
+}
+
+function newspaperMesh() {
+  const g = paperStack(0xe7e0cc, 3);
+  const front = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.3, 0.4),
+    new THREE.MeshStandardMaterial({ color: 0xf4f0e4, roughness: 0.85 })
+  );
+  front.rotation.x = -1.05;
+  front.position.set(0, 0.16, 0.02);
+  g.add(front);
+  new THREE.TextureLoader().load("assets/tidning/kvallsposten-1986-12-25-sida-1.jpg", (tex) => {
+    tex.colorSpace = THREE.SRGBColorSpace;
+    front.material.map = tex;
+    front.material.needsUpdate = true;
+  });
   return g;
 }
 
@@ -1998,7 +2153,7 @@ function patchTexture(kind) {
 function makeFlightSuitM87(baseMat) {
   const g = new THREE.Group();
   const cloth = baseMat.clone();
-  cloth.color = new THREE.Color(0x8a9668);
+  cloth.color = new THREE.Color(0xb7c094);
   const canvas = cloth.clone();
   canvas.color = new THREE.Color(0x7d8a62);
   const leather = new THREE.MeshStandardMaterial({ color: 0x6a4328, roughness: 0.62 });
@@ -2087,7 +2242,7 @@ function makeFlightSuitM87(baseMat) {
 function makeIsolerdraktM87(baseMat) {
   const g = new THREE.Group();
   const cloth = baseMat.clone();
-  cloth.color = new THREE.Color(0x748056);
+  cloth.color = new THREE.Color(0xa8b486);
   const rubber = new THREE.MeshStandardMaterial({ color: 0x2c3328, roughness: 0.45 });
   const zipMat = new THREE.MeshStandardMaterial({ color: 0x1c1e1a, metalness: 0.35, roughness: 0.4 });
   const bootMat = new THREE.MeshStandardMaterial({ color: 0x4a5538, roughness: 0.7 });
@@ -2161,7 +2316,16 @@ function makeFieldJacket(mat) {
   const sleeveR = hangingSleeve(cloth, 1, 0.42);
   sleeveL.position.y = -0.02;
   sleeveR.position.y = -0.02;
-  g.add(back, shoulders, collar, hem, sleeveL, sleeveR);
+  const pocketL = thickCloth(0.1, 0.11, 0.02, 4, 4, cloth, 0.003);
+  pocketL.position.set(-0.09, -0.16, 0.055);
+  const pocketR = pocketL.clone();
+  pocketR.position.x = 0.09;
+  const zip = new THREE.Mesh(
+    new THREE.BoxGeometry(0.012, 0.42, 0.01),
+    new THREE.MeshStandardMaterial({ color: 0x2a2e28, roughness: 0.45 })
+  );
+  zip.position.set(0, -0.06, 0.055);
+  g.add(back, shoulders, collar, hem, sleeveL, sleeveR, pocketL, pocketR, zip);
   g.traverse((child) => {
     if (child.isMesh) child.castShadow = true;
   });
@@ -2477,7 +2641,7 @@ function labelTexture(text, color) {
     ctx.fillStyle = "rgba(243,234,210,0.94)";
     ctx.fillRect(0, 0, w, h);
     ctx.fillStyle = color;
-    ctx.font = "bold 22px Courier New";
+    ctx.font = text === "ORDER" ? "bold 36px Courier New" : "bold 22px Courier New";
     ctx.textAlign = "center";
     ctx.fillText(text, w / 2, 40);
   });

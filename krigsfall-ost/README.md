@@ -67,6 +67,10 @@ Gå sedan till `http://localhost:8080/`.
 
 ## Styrning
 
+- WASD eller piltangenter för att gå. Klicka i rummet för att titta med musen.
+- På mobil: styrplattan nere till vänster för att gå, dra på höger sida för att titta.
+- Peka på skåp, hjälm, dräkter, jacka, karta eller foto för en kort text. Texterna står i `foremal` i `data/manifest.json`.
+
 - Dra för att se dig om. Nyp eller skrolla för att zooma. Knapparna tar dig till skrivbord, kartbord, skåp och säng. `?fokus=bed` öppnar sänghörnan.
 - Klicka på föremål på skrivbordet, kartbordet eller skåpet.
 - **2D-vy** visar samma innehåll utan WebGL. Svaga enheter och webbläsare utan WebGL får 2D-vyn automatiskt.
