@@ -51,6 +51,10 @@ const FOCUS = {
   doorLower: { pos: [2.08, 0.78, -0.02], target: [2.52, 0.52, -0.4] },
   doorSide: { pos: [2.35, 1.32, 0.95], target: [2.7, 1.2, 0.48] },
   doorPhoto: { pos: [1.95, 1.48, 0.72], target: [2.58, 1.42, 0.46] },
+  plagg: { pos: [1.95, 1.38, 0.08], target: [3.02, 1.12, 0.0] },
+  jacka: { pos: [-1.72, 1.08, -0.02], target: [-2.5, 0.68, -0.18] },
+  tidning: { pos: [-2.42, 1.08, 0.92], target: [-2.42, 0.96, 0.36] },
+  order: { pos: [-2.42, 1.02, 0.95], target: [-2.5, 0.84, 0.44] },
   bed: { pos: [-1.2, 1.48, 0.72], target: [-2.95, 0.95, -1.05] },
 };
 
@@ -422,6 +426,7 @@ export class BarracksScene {
     this.makeCup(-1.86, 0.8, 0.32);
 
     this.addClickProp(folderMesh(0x8d9188, "ORDER"), [-2.72, 0.81, 0.4], "order", [0.4, 0.12, 0.3]);
+    this.addClickProp(orderEnvelopeMesh(), [-2.28, 0.8, 0.46], "order", [0.32, 0.08, 0.22]);
     this.addClickProp(folderMesh(0x6a7858, "EFTER"), [-2.16, 0.81, 0.22], "efterflygning", [0.38, 0.1, 0.28]);
     this.addClickProp(envelopeMesh(), [-1.74, 0.8, 0.18], "must", [0.32, 0.08, 0.24]);
     this.addClickProp(newspaperMesh(), [-2.42, 0.8, 0.34], "tidning", [0.36, 0.16, 0.32]);
@@ -752,13 +757,13 @@ export class BarracksScene {
     this.clickables.push(helmet);
     const shirt = makeFlightSuitM87(this.fabricMat);
     shirt.position.set(-0.02, 1.22, -0.16);
-    shirt.rotation.y = Math.PI / 2;
+    shirt.rotation.y = -Math.PI / 2;
     shirt.userData.tip = "flygdrakt";
     this.locker.add(shirt);
     this.clickables.push(shirt);
     const insulated = makeIsolerdraktM87(this.fabricMat);
     insulated.position.set(-0.02, 1.18, 0.16);
-    insulated.rotation.y = Math.PI / 2;
+    insulated.rotation.y = -Math.PI / 2;
     insulated.userData.tip = "isolerdrakt";
     this.locker.add(insulated);
     this.clickables.push(insulated);
@@ -774,7 +779,7 @@ export class BarracksScene {
     hasp.position.set(-0.27, 0.95, 0);
     this.locker.add(hasp);
 
-    const innerLight = new THREE.PointLight(0xfff4e4, 2.2, 3.0, 1.2);
+    const innerLight = new THREE.PointLight(0xfff6ea, 3.4, 3.4, 1.1);
     innerLight.position.set(-0.05, 1.4, 0);
     this.locker.add(innerLight);
 
@@ -1011,7 +1016,7 @@ export class BarracksScene {
     }
 
     const jacket = makeFieldJacket(this.fabricMat);
-    jacket.position.set(-2.5, 0.78, z1 + 0.04);
+    jacket.position.set(-2.42, 0.86, z1 + 0.1);
     jacket.rotation.y = Math.PI / 2;
     jacket.userData.tip = "jacka";
     this.scene.add(jacket);
@@ -1887,6 +1892,19 @@ function folderMesh(color, label) {
   return g;
 }
 
+function orderEnvelopeMesh() {
+  const g = new THREE.Group();
+  g.add(roundedMesh(0.3, 0.016, 0.2, 0.004, new THREE.MeshLambertMaterial({ color: 0xc4b48a })));
+  const stamp = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.26, 0.09),
+    new THREE.MeshBasicMaterial({ map: labelTexture("ORDER", "#9e1b1b"), transparent: true })
+  );
+  stamp.rotation.x = -Math.PI / 2;
+  stamp.position.y = 0.012;
+  g.add(stamp);
+  return g;
+}
+
 function envelopeMesh() {
   const g = new THREE.Group();
   g.add(roundedMesh(0.28, 0.018, 0.18, 0.004, new THREE.MeshLambertMaterial({ color: 0x8a5a32 })));
@@ -1920,11 +1938,11 @@ function doorBar(pivot, mat, x, y1, z1, y2, z2, thick = 0.016) {
 function newspaperMesh() {
   const g = paperStack(0xe7e0cc, 3);
   const front = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.3, 0.4),
+    new THREE.PlaneGeometry(0.34, 0.46),
     new THREE.MeshStandardMaterial({ color: 0xf4f0e4, roughness: 0.85 })
   );
-  front.rotation.x = -1.05;
-  front.position.set(0, 0.16, 0.02);
+  front.rotation.x = -0.72;
+  front.position.set(0, 0.18, 0.04);
   g.add(front);
   new THREE.TextureLoader().load("assets/tidning/kvallsposten-1986-12-25-sida-1.jpg", (tex) => {
     tex.colorSpace = THREE.SRGBColorSpace;
@@ -2186,7 +2204,7 @@ function patchTexture(kind) {
 function makeFlightSuitM87(baseMat) {
   const g = new THREE.Group();
   const cloth = baseMat.clone();
-  cloth.color = new THREE.Color(0xb7c094);
+  cloth.color = new THREE.Color(0xe4e8cc);
   const canvas = cloth.clone();
   canvas.color = new THREE.Color(0x7d8a62);
   const leather = new THREE.MeshStandardMaterial({ color: 0x6a4328, roughness: 0.62 });
@@ -2200,8 +2218,10 @@ function makeFlightSuitM87(baseMat) {
   hanger.rotation.z = Math.PI;
   hanger.position.y = 0.58;
 
-  const torso = thickCloth(0.32, 0.42, 0.12, 14, 14, cloth, 0.012);
+  const torso = thickCloth(0.3, 0.44, 0.14, 16, 16, cloth, 0.016);
   torso.position.y = 0.22;
+  const chestPocket = thickCloth(0.08, 0.09, 0.016, 4, 4, cloth, 0.003);
+  chestPocket.position.set(0.08, 0.28, 0.072);
   const shoulders = thickCloth(0.4, 0.08, 0.13, 10, 3, cloth, 0.006);
   shoulders.position.y = 0.42;
   const collar = thickCloth(0.13, 0.06, 0.07, 8, 2, cloth, 0.004);
@@ -2264,7 +2284,7 @@ function makeFlightSuitM87(baseMat) {
   unit.position.set(0.16, 0.44, 0.05);
   unit.rotation.y = 0.4;
 
-  g.add(hanger, torso, shoulders, collar, zip, chest, waist, leg(-1), leg(1), innerZip(-1), innerZip(1), flyg, unit);
+  g.add(hanger, torso, shoulders, collar, zip, chest, chestPocket, waist, leg(-1), leg(1), innerZip(-1), innerZip(1), flyg, unit);
   for (const side of [-1, 1]) g.add(...knee(side), ...sleeve(side));
   g.traverse((child) => {
     if (child.isMesh) child.castShadow = true;
@@ -2275,7 +2295,7 @@ function makeFlightSuitM87(baseMat) {
 function makeIsolerdraktM87(baseMat) {
   const g = new THREE.Group();
   const cloth = baseMat.clone();
-  cloth.color = new THREE.Color(0xa8b486);
+  cloth.color = new THREE.Color(0xd5dbb4);
   const rubber = new THREE.MeshStandardMaterial({ color: 0x2c3328, roughness: 0.45 });
   const zipMat = new THREE.MeshStandardMaterial({ color: 0x1c1e1a, metalness: 0.35, roughness: 0.4 });
   const bootMat = new THREE.MeshStandardMaterial({ color: 0x4a5538, roughness: 0.7 });
@@ -2335,7 +2355,10 @@ function makeIsolerdraktM87(baseMat) {
 
 function makeFieldJacket(mat) {
   const g = new THREE.Group();
-  const cloth = mat;
+  const cloth = mat.clone();
+  cloth.color = new THREE.Color(0xb7be90);
+  const pocketMat = cloth.clone();
+  pocketMat.color = new THREE.Color(0x8f986c);
   const back = thickCloth(0.36, 0.52, 0.1, 14, 16, cloth, 0.014);
   back.position.y = -0.08;
   const shoulders = thickCloth(0.42, 0.09, 0.12, 10, 3, cloth, 0.006);
@@ -2349,7 +2372,7 @@ function makeFieldJacket(mat) {
   const sleeveR = hangingSleeve(cloth, 1, 0.42);
   sleeveL.position.y = -0.02;
   sleeveR.position.y = -0.02;
-  const pocketL = thickCloth(0.1, 0.11, 0.02, 4, 4, cloth, 0.003);
+  const pocketL = thickCloth(0.1, 0.11, 0.02, 4, 4, pocketMat, 0.003);
   pocketL.position.set(-0.09, -0.16, 0.055);
   const pocketR = pocketL.clone();
   pocketR.position.x = 0.09;
@@ -2358,7 +2381,20 @@ function makeFieldJacket(mat) {
     new THREE.MeshStandardMaterial({ color: 0x2a2e28, roughness: 0.45 })
   );
   zip.position.set(0, -0.06, 0.055);
-  g.add(back, shoulders, collar, hem, sleeveL, sleeveR, pocketL, pocketR, zip);
+  const chestL = thickCloth(0.09, 0.08, 0.018, 4, 3, pocketMat, 0.003);
+  chestL.position.set(-0.08, 0.02, 0.055);
+  const chestR = chestL.clone();
+  chestR.position.x = 0.08;
+  const belt = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.03, 0.12), cloth);
+  belt.position.set(0, -0.08, 0.01);
+  const buttonMat = new THREE.MeshStandardMaterial({ color: 0x3a3d34, roughness: 0.5 });
+  for (const y of [0.08, -0.02, -0.14]) {
+    const button = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.006, 8), buttonMat);
+    button.rotation.x = Math.PI / 2;
+    button.position.set(0.03, y, 0.06);
+    g.add(button);
+  }
+  g.add(back, shoulders, collar, hem, sleeveL, sleeveR, pocketL, pocketR, zip, chestL, chestR, belt);
   g.traverse((child) => {
     if (child.isMesh) child.castShadow = true;
   });
@@ -2529,7 +2565,7 @@ function scratchedMetalTexture() {
 
 function flightClothTexture() {
   return canvasTex(128, 128, (ctx, w, h) => {
-    ctx.fillStyle = "#7d8664";
+    ctx.fillStyle = "#c5cba8";
     ctx.fillRect(0, 0, w, h);
     for (let i = 0; i < 700; i++) {
       const n = 110 + Math.random() * 36;
