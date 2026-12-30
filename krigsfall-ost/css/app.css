@@ -665,6 +665,138 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
   background-color: #e7d3a1;
   border-top: 10px solid #8a6230;
 }
+.lapp.individkort {
+  min-height: 92px;
+  background-image:
+    repeating-linear-gradient(0deg, transparent 0 15px, rgba(90, 60, 24, .08) 15px 16px),
+    linear-gradient(180deg, #f3e2b4, #e4cf96);
+}
+.lapp.individkort .lapp-rubrik {
+  font-family: "Courier Prime", "Courier New", monospace;
+  font-size: 18px;
+  letter-spacing: .04em;
+  line-height: 1.05;
+}
+.individ-status {
+  font-family: "Courier Prime", "Courier New", monospace;
+  font-size: 11px;
+  letter-spacing: .08em;
+  color: #1d4a28;
+  line-height: 1.1;
+}
+.individ-rad {
+  font-size: 11px;
+  line-height: 1.15;
+  color: #3d2c18;
+}
+.scen-duk .lapp.individkort,
+.scen-duk .lapp.forradskort {
+  height: auto;
+  min-height: 96px;
+  overflow: visible;
+  padding: 14px 7px 6px;
+  align-content: start;
+}
+.lapp.forradskort {
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.28), transparent 36%),
+    #f3d5dc;
+  color: #3a2040;
+  box-shadow:
+    0 12px 16px rgba(30, 16, 8, .28),
+    inset 0 0 0 1px rgba(90, 40, 60, .18);
+}
+.forrad-kopia {
+  font-size: 10px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: #6a3a68;
+}
+.lasare.materiel-lasvy .ark {
+  width: min(96vw, 1120px);
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+}
+.lasare.materiel-lasvy .ark-kropp {
+  overflow: auto;
+  min-height: 0;
+}
+.historikkort, .forradblankett {
+  position: relative;
+  padding: 18px 18px 22px;
+  background: #f7f1de;
+  color: #241c14;
+  font-family: "Courier Prime", "Courier New", monospace;
+  box-shadow: inset 0 0 0 1px rgba(80, 50, 20, .12);
+}
+.forradblankett {
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.35), transparent 28%),
+    #f6dce3;
+  color: #3a2040;
+}
+.historik-huvud, .historik-rubrik { margin: 0 0 8px; letter-spacing: .04em; }
+.historikkort h3, .forradblankett h3 { margin: 0 0 8px; font-size: 22px; }
+.historik-stampel {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  margin: 0;
+  padding: 2px 8px;
+  border: 2px solid #1d4a28;
+  color: #1d4a28;
+  transform: rotate(-8deg);
+  letter-spacing: .08em;
+}
+.historik-data {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 16px;
+  margin: 12px 0;
+}
+.historik-data div { display: grid; grid-template-columns: 9.5em 1fr; gap: 6px; }
+.historik-data dt { margin: 0; }
+.historik-data dd { margin: 0; }
+.historik-lista, .historik-anm { margin: 0 0 12px; padding-left: 1.2em; }
+.historik-lista li { margin: 0 0 8px; }
+.historik-datum { display: inline-block; min-width: 6.5em; }
+.historik-signatur {
+  margin: 18px 0 0;
+  font-family: "Caveat", "Segoe Script", cursive;
+  font-size: 28px;
+  color: #1c2c55;
+}
+.forradblankett table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.forradblankett th, .forradblankett td {
+  border-bottom: 1px solid rgba(80, 40, 70, .25);
+  padding: 4px 6px;
+  text-align: left;
+  vertical-align: top;
+}
+.forradblankett td:last-child, .forradblankett th:last-child { width: 34%; }
+.forradblankett td:nth-child(2), .forradblankett td:nth-child(3),
+.forradblankett th:nth-child(2), .forradblankett th:nth-child(3) { white-space: nowrap; }
+.forrad-struken { text-decoration: line-through; opacity: .7; }
+.forrad-hand {
+  font-family: "Caveat", "Segoe Script", cursive;
+  font-size: 20px;
+  color: #1c2c55;
+}
+.forrad-brist {
+  color: #b4231c;
+  font-family: "Caveat", "Segoe Script", cursive;
+  font-size: 18px;
+  letter-spacing: .04em;
+}
+.forrad-fot { margin: 10px 0 0; font-size: 13px; }
+@media (max-width: 700px) {
+  .historik-data { grid-template-columns: 1fr; }
+  .forradblankett { overflow-x: auto; }
+  .forradblankett table { min-width: 0; font-size: 12px; }
+  .forradblankett td:nth-child(2), .forradblankett td:nth-child(3),
+  .forradblankett th:nth-child(2), .forradblankett th:nth-child(3) { white-space: normal; }
+}
 .lapp.samband {
   background-color: #f6ead0;
   box-shadow:
