@@ -164,7 +164,7 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
 }
 .skena {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--nivaer, 6), minmax(0, 1fr));
   gap: 8px;
 }
 .lampa { display: grid; justify-items: center; gap: 5px; }
@@ -175,24 +175,43 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
   border: 2px solid #8d8474;
   box-shadow: inset 0 2px 3px rgba(255,255,255,.25), inset 0 -3px 4px rgba(0,0,0,.45);
 }
-.lampa.gron .glas { background: radial-gradient(circle at 35% 30%, #7d9a78, #1d4a28 70%); }
-.lampa.gul .glas { background: radial-gradient(circle at 35% 30%, #c2b56a, #6a5a18 70%); }
-.lampa.orange .glas { background: radial-gradient(circle at 35% 30%, #c48958, #7a3a12 70%); }
-.lampa.rod .glas { background: radial-gradient(circle at 35% 30%, #b56a62, #6a1814 70%); }
+.lampa.fred .glas { background: radial-gradient(circle at 35% 30%, #6f9a72, #1a4a28 70%); }
+.lampa.grund .glas { background: radial-gradient(circle at 35% 30%, #6aa8a4, #0e4548 70%); }
+.lampa.lystring .glas { background: radial-gradient(circle at 35% 30%, #c2b56a, #6a5a18 70%); }
+.lampa.givakt .glas { background: radial-gradient(circle at 35% 30%, #c48958, #7a3a12 70%); }
+.lampa.partiell .glas { background: radial-gradient(circle at 35% 30%, #b56a62, #6a1814 70%); }
+.lampa.allman .glas { background: radial-gradient(circle at 35% 30%, #8a403c, #3a0c0c 70%); }
 .lampa.tand .glas {
   box-shadow:
     inset 0 2px 3px rgba(255,255,255,.55),
     0 0 10px 3px currentColor,
     0 10px 18px currentColor;
 }
-.lampa.gron.tand { color: #3dcc62; }
-.lampa.gul.tand { color: #f0d24a; }
-.lampa.orange.tand { color: #ff9a3a; }
-.lampa.rod.tand { color: #ff4a3a; }
-.lampa.gron.tand .glas { background: radial-gradient(circle at 35% 28%, #f4ffe8, #3dcc62 42%, #146028 78%); }
-.lampa.gul.tand .glas { background: radial-gradient(circle at 35% 28%, #fff8d0, #f0d24a 42%, #8a7010 78%); }
-.lampa.orange.tand .glas { background: radial-gradient(circle at 35% 28%, #ffe6c8, #ff9a3a 42%, #8a3e08 78%); }
-.lampa.rod.tand .glas { background: radial-gradient(circle at 35% 28%, #ffd2cc, #ff4a3a 42%, #7a100c 78%); }
+.lampa.fred.tand { color: #3dcc62; }
+.lampa.grund.tand { color: #3ec8c0; }
+.lampa.lystring.tand { color: #f0d24a; }
+.lampa.givakt.tand { color: #ff9a3a; }
+.lampa.partiell.tand { color: #ff4a3a; }
+.lampa.allman.tand { color: #c42828; }
+.lampa.fred.tand .glas { background: radial-gradient(circle at 35% 28%, #f4ffe8, #3dcc62 42%, #146028 78%); }
+.lampa.grund.tand .glas { background: radial-gradient(circle at 35% 28%, #e7fffd, #3ec8c0 42%, #0d5554 78%); }
+.lampa.lystring.tand .glas { background: radial-gradient(circle at 35% 28%, #fff8d0, #f0d24a 42%, #8a7010 78%); }
+.lampa.givakt.tand .glas { background: radial-gradient(circle at 35% 28%, #ffe6c8, #ff9a3a 42%, #8a3e08 78%); }
+.lampa.partiell.tand .glas { background: radial-gradient(circle at 35% 28%, #ffd2cc, #ff4a3a 42%, #7a100c 78%); }
+.lampa.allman.tand .glas { background: radial-gradient(circle at 35% 28%, #f0c4c0, #a32020 42%, #3a0808 78%); }
+.beredskapsbricka {
+  display: inline-block;
+  padding: 1px 6px;
+  border: 1px solid rgba(36, 28, 20, .35);
+  font-weight: 700;
+  letter-spacing: .03em;
+}
+.beredskapsbricka.fred { background: #1f7a38; color: #f4ffe8; }
+.beredskapsbricka.grund { background: #0f5c5a; color: #e7fffd; }
+.beredskapsbricka.lystring { background: #f0d24a; color: #241c14; }
+.beredskapsbricka.givakt { background: #d06a12; color: #fff6ea; }
+.beredskapsbricka.partiell { background: #b4231c; color: #fff4f2; }
+.beredskapsbricka.allman { background: #5c0c0c; color: #ffe8e4; }
 .lampa.blink .glas { animation: blinka 1s steps(2, end) infinite; }
 @keyframes blinka {
   50% { filter: brightness(.35); }
@@ -219,10 +238,12 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
 }
 .startskylt span { display: block; font-size: 9px; letter-spacing: .08em; }
 .startskylt strong { display: block; font-size: 13px; }
-.ram:has(.armatur[data-glod="gron"]) .kork { box-shadow: inset 0 28px 36px rgba(61, 204, 98, .18), inset 0 0 0 1px rgba(60, 32, 16, .45), inset 0 18px 28px rgba(40, 18, 8, .28), inset 0 -24px 36px rgba(20, 8, 4, .28); }
-.ram:has(.armatur[data-glod="gul"]) .kork { box-shadow: inset 0 28px 36px rgba(240, 210, 74, .18), inset 0 0 0 1px rgba(60, 32, 16, .45), inset 0 18px 28px rgba(40, 18, 8, .28), inset 0 -24px 36px rgba(20, 8, 4, .28); }
-.ram:has(.armatur[data-glod="orange"]) .kork { box-shadow: inset 0 28px 36px rgba(255, 154, 58, .18), inset 0 0 0 1px rgba(60, 32, 16, .45), inset 0 18px 28px rgba(40, 18, 8, .28), inset 0 -24px 36px rgba(20, 8, 4, .28); }
-.ram:has(.armatur[data-glod="rod"]) .kork { box-shadow: inset 0 28px 36px rgba(255, 74, 58, .18), inset 0 0 0 1px rgba(60, 32, 16, .45), inset 0 18px 28px rgba(40, 18, 8, .28), inset 0 -24px 36px rgba(20, 8, 4, .28); }
+.ram:has(.armatur[data-glod="fred"]) .kork { box-shadow: inset 0 28px 36px rgba(61, 204, 98, .18), inset 0 0 0 1px rgba(60, 32, 16, .45), inset 0 18px 28px rgba(40, 18, 8, .28), inset 0 -24px 36px rgba(20, 8, 4, .28); }
+.ram:has(.armatur[data-glod="grund"]) .kork { box-shadow: inset 0 28px 36px rgba(62, 200, 192, .2), inset 0 0 0 1px rgba(60, 32, 16, .45), inset 0 18px 28px rgba(40, 18, 8, .28), inset 0 -24px 36px rgba(20, 8, 4, .28); }
+.ram:has(.armatur[data-glod="lystring"]) .kork { box-shadow: inset 0 28px 36px rgba(240, 210, 74, .18), inset 0 0 0 1px rgba(60, 32, 16, .45), inset 0 18px 28px rgba(40, 18, 8, .28), inset 0 -24px 36px rgba(20, 8, 4, .28); }
+.ram:has(.armatur[data-glod="givakt"]) .kork { box-shadow: inset 0 28px 36px rgba(255, 154, 58, .18), inset 0 0 0 1px rgba(60, 32, 16, .45), inset 0 18px 28px rgba(40, 18, 8, .28), inset 0 -24px 36px rgba(20, 8, 4, .28); }
+.ram:has(.armatur[data-glod="partiell"]) .kork { box-shadow: inset 0 28px 36px rgba(255, 74, 58, .18), inset 0 0 0 1px rgba(60, 32, 16, .45), inset 0 18px 28px rgba(40, 18, 8, .28), inset 0 -24px 36px rgba(20, 8, 4, .28); }
+.ram:has(.armatur[data-glod="allman"]) .kork { box-shadow: inset 0 28px 36px rgba(140, 24, 24, .28), inset 0 0 0 1px rgba(60, 32, 16, .45), inset 0 18px 28px rgba(40, 18, 8, .28), inset 0 -24px 36px rgba(20, 8, 4, .28); }
 .verktyg {
   display: grid;
   grid-template-columns: 1.3fr 168px 150px;
@@ -851,6 +872,12 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
   background: #d23a2e;
   box-shadow: 0 1px 2px rgba(0,0,0,.4);
 }
+.kartnal.fred { background: #1f7a38; }
+.kartnal.grund { background: #0f6e6c; }
+.kartnal.lystring { background: #d4b42a; }
+.kartnal.givakt { background: #d06a12; }
+.kartnal.partiell { background: #b4231c; }
+.kartnal.allman { background: #5c0c0c; }
 .karta-mini figcaption { font-size: 11px; color: #241c14; padding-top: 4px; }
 .arkiv { margin-top: 14px; }
 .arkiv h2 { margin: 0 0 8px; font-size: 16px; color: #f4ead4; }
@@ -1432,7 +1459,8 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
   .kork { min-height: 0; }
   .armatur { grid-template-columns: 1fr; gap: 6px; padding: 8px; }
   .glas { width: 18px; height: 18px; }
-  .dymo { font-size: 7px; padding: 1px 2px; }
+  .skena { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 4px; }
+  .dymo { font-size: 8px; padding: 1px 3px; letter-spacing: 0; }
   .startskylt { min-width: 0; }
   .verktyg { grid-template-columns: 1fr 150px; }
   .almanacka { grid-column: 1 / -1; }

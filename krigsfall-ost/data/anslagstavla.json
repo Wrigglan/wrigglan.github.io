@@ -15,6 +15,14 @@
       "divisionTid": "60 MIN",
       "incident": "upprätthålls"
     },
+    "beredskapsnivaer": [
+      { "id": "FRED", "etikett": "FRED", "farg": "fred" },
+      { "id": "GRUNDBEREDSKAP", "etikett": "GRUNDBEREDSKAP", "farg": "grund" },
+      { "id": "LYSTRING", "etikett": "LYSTRING", "farg": "lystring" },
+      { "id": "GIVAKT", "etikett": "GIVAKT", "farg": "givakt" },
+      { "id": "PARTIELL MOBILISERING", "etikett": "PARTIELL MOB", "farg": "partiell" },
+      { "id": "ALLMÄN MOBILISERING", "etikett": "ALLMÄN MOB", "farg": "allman", "blink": true }
+    ],
     "väder": "Västsydväst 5 m/s, sikt över 10 km, lokal morgondimma",
     "viggen": 12,
     "senasteUppdrag": "OP000"
@@ -41,6 +49,8 @@
         "klockslag": "08:00",
         "lat": 55.7283,
         "lon": 13.4267,
+        "typ": "bas",
+        "beredskap": "GRUNDBEREDSKAP",
         "spelat": true
       },
       {
