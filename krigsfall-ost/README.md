@@ -137,9 +137,12 @@ Radioposter ligger i sektionen `radio` och har `typ: radio`. Ljudfilen läggs un
   "ordning": 10,
   "rubrik": "Morgonsändning",
   "typ": "radio",
+  "kanal": "Radio Malmöhus",
   "fil": "assets/anslagstavla/radio/1987-01-01-morgon.mp3"
 }
 ```
+
+`kanal` är valfritt. Saknas fältet gäller `radiokanaler.standard`, alltså Radio Malmöhus. Bara inslag som uttryckligen anger `P1`, `P2` eller `P3` ställs in på de kanalerna. Frekvens, sändare och förvalsknapp står i `radiokanaler.kanaler`. Nya kanaler läggs till där. När ett inslag väljs glider visaren till kanalens frekvens på skalan 88–108 och rätt förvalsknapp trycks ned: P1 på 1, P2 på 2, P3 på 3 och Radio Malmöhus på 5. Knapp 4 är ledig.
 
 Tom lista visar `Inga sändningar än`. Texten `Nytt inslag har kommit` visas bara när ett TV- eller radioinslag daterat samma dag som kampanjdagen är oläst.
 

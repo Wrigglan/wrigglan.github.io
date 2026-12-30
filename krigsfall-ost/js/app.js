@@ -1038,11 +1038,32 @@ async function startaRadio(id, franKlick = false, franArkiv = false) {
   stallRadioLage();
 }
 
-function radioFrekvens(id) {
-  const text = String(id || "");
-  let summa = 0;
-  for (let i = 0; i < text.length; i++) summa = (summa + text.charCodeAt(i) * (i + 3)) % 21;
-  return 88 + summa;
+let radioMalFrekvens = 88;
+let radioInstalldTimer = null;
+
+function hittaRadiokanal(namn) {
+  const kanaler = state.data?.radiokanaler?.kanaler || {};
+  const nyckel = String(namn || "").trim().toLowerCase();
+  if (!nyckel) return null;
+  for (const [id, kanal] of Object.entries(kanaler)) {
+    const namnLista = [id, kanal?.namn, ...(kanal?.alias || [])].map((varde) => String(varde || "").trim().toLowerCase());
+    if (namnLista.includes(nyckel)) return { id, ...kanal };
+  }
+  return null;
+}
+
+function radioKanalForPost(post) {
+  const standard = state.data?.radiokanaler?.standard || "Radio Malmöhus";
+  const vald = String(post?.kanal || "").trim();
+  return hittaRadiokanal(vald || standard) || hittaRadiokanal(standard);
+}
+
+function radioVisareLage(frekvens) {
+  const skala = state.data?.radiokanaler?.skala || {};
+  const min = Number(skala.min) || 88;
+  const max = Number(skala.max) || 108;
+  const varde = Math.min(max, Math.max(min, Number(frekvens) || min));
+  return `calc(8px + (100% - 16px) * ${(varde - min) / (max - min)})`;
 }
 
 function stallRadioLage() {
@@ -1053,12 +1074,34 @@ function stallRadioLage() {
   const spelar = !ljud.paused && !ljud.ended && Boolean(state.radioId || state.radioArkivId);
   apparat.classList.toggle("spelar", spelar);
   const id = state.radioArkivId || state.radioId;
-  const frekvens = spelar && id ? radioFrekvens(id) : 88;
-  visare.style.left = `calc(8px + (100% - 16px) * ${(frekvens - 88) / 20})`;
-  const forval = spelar && id ? String((radioFrekvens(id) % 5) + 1) : "";
+  const post = id ? (state.data.radio || []).find((rad) => rad.id === id) : null;
+  const kanal = post ? radioKanalForPost(post) : null;
+  const frekvens = kanal && Number.isFinite(Number(kanal.frekvens)) ? Number(kanal.frekvens) : 88;
+  const bytt = frekvens !== radioMalFrekvens;
+  radioMalFrekvens = frekvens;
+  visare.style.left = radioVisareLage(frekvens);
+  visare.dataset.frekvens = String(frekvens);
+  const forval = kanal?.forval ? String(kanal.forval) : "";
   apparat.querySelectorAll("[data-forval]").forEach((knapp) => {
     knapp.classList.toggle("ned", knapp.dataset.forval === forval);
   });
+  if (!kanal) {
+    clearTimeout(radioInstalldTimer);
+    apparat.classList.remove("staller", "installd");
+    return;
+  }
+  if (!bytt) {
+    if (!apparat.classList.contains("staller")) apparat.classList.add("installd");
+    return;
+  }
+  apparat.classList.add("staller");
+  apparat.classList.remove("installd");
+  spelaRadioBrus();
+  clearTimeout(radioInstalldTimer);
+  radioInstalldTimer = setTimeout(() => {
+    apparat.classList.remove("staller");
+    apparat.classList.add("installd");
+  }, 1000);
 }
 
 function stallTvLage() {
@@ -1630,6 +1673,27 @@ function spelaSignal() {
     setTimeout(() => ton(660, 0.2, "sine", 0.04), 320);
   } catch {
     signalVantar = true;
+  }
+}
+
+function spelaRadioBrus() {
+  if (!state.radio) return;
+  const ctx = hamtaLjudCtx();
+  if (!ctx || ctx.state !== "running") return;
+  try {
+    const langd = Math.floor(ctx.sampleRate * 1);
+    const buffer = ctx.createBuffer(1, langd, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < langd; i++) data[i] = (Math.random() * 2 - 1) * 0.18;
+    const brus = ctx.createBufferSource();
+    const gain = ctx.createGain();
+    brus.buffer = buffer;
+    gain.gain.setValueAtTime(0.05, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 1);
+    brus.connect(gain).connect(ctx.destination);
+    brus.start();
+  } catch {
+    /* brus är frivilligt */
   }
 }
 

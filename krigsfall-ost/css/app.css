@@ -1544,9 +1544,10 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
   bottom: 2px;
   left: 8px;
   width: 2px;
+  margin-left: -1px;
   background: #e07a18;
   box-shadow: 0 0 0 1px rgba(120, 50, 0, .25);
-  transition: left .45s ease;
+  transition: left 1s ease;
 }
 .radio-lampa {
   position: absolute;
@@ -1557,8 +1558,8 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
 }
 .radio-lampa.stereo { left: 4px; }
 .radio-lampa.tuning { right: 4px; }
-.radio-apparat.spelar .radio-lampa.tuning,
-.radio-apparat.spelar .radio-lampa.stereo { color: #1d7a32; text-shadow: 0 0 4px rgba(40, 180, 70, .7); }
+.radio-apparat.installd .radio-lampa.tuning,
+.radio-apparat.installd .radio-lampa.stereo { color: #1d7a32; text-shadow: 0 0 4px rgba(40, 180, 70, .7); }
 .radio-reglage {
   display: grid;
   grid-template-columns: auto 1fr 1fr;

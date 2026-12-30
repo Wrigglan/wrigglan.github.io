@@ -468,6 +468,23 @@
       "fil": "assets/anslagstavla/tv/1986-12-30-julgransflygningen.mp4"
     }
   ],
+  "radiokanaler": {
+    "standard": "Radio Malmöhus",
+    "skala": { "min": 88, "max": 108 },
+    "kanaler": {
+      "P1": { "namn": "P1", "frekvens": 88.8, "forval": 1, "sandare": "Hörby", "alias": ["SR P1"] },
+      "P2": { "namn": "P2", "frekvens": 92.4, "forval": 2, "sandare": "Hörby", "alias": ["SR P2"] },
+      "P3": { "namn": "P3", "frekvens": 97.0, "forval": 3, "sandare": "Hörby", "alias": ["SR P3"] },
+      "Radio Malmöhus": {
+        "namn": "Radio Malmöhus",
+        "frekvens": 102.0,
+        "forval": 5,
+        "sandare": "Malmö",
+        "alias": ["Malmöhus", "P4", "P4 Malmöhus"],
+        "sandarfrekvenser": { "Malmö": 102.0, "Hörby": 89.5, "Ystad": 103.0 }
+      }
+    }
+  },
   "radio": [],
   "tidningar": [
     {
