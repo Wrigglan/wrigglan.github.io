@@ -156,7 +156,7 @@ Saknas `sidor` visas markdown från `fil` eller `text`. Lägg bara in nummer med
 
 ## Ljud
 
-Radion är av som standard. Signalen är syntetiserad i webbläsaren.
+Ljudet är på som standard för besökare utan sparat val. Ett sparat val i `localStorage` under nyckeln `krigsfall-ost-ljud` gäller fortfarande, både på och av. Signalen är syntetiserad i webbläsaren och spelas efter första klick eller tryck om webbläsaren kräver en användargest.
 
 ## Foto
 
