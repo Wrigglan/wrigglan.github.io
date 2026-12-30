@@ -1873,7 +1873,11 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
   position: sticky;
   top: 0;
 }
-.ark h2 { margin: 0; font-size: 22px; }
+.ark h2 { margin: 0; font-size: 22px; min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 600px) {
+  .ark header { flex-wrap: wrap; }
+  .ark h2 { flex: 1 1 100%; font-size: 18px; }
+}
 .meta { margin: 0 0 4px; font-size: 13px; }
 .lasare-atgarder { display: flex; gap: 8px; align-items: start; }
 .lasare-arkiv {
@@ -2111,4 +2115,114 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
   .lapp, .vykort-inre, .ark, .arkiv-hog-blad, .vhs-band { transition: none; animation: none; }
   .vhs-band:hover, .vhs-band:focus-visible, .kassett:hover, .kassett:focus-visible { transform: none; }
   .lampa.blink .glas { animation: none; }
+}
+
+/* Konsekvenser – samlad statuslapp */
+.konsekvenser {
+  grid-column: 1 / -1;
+  position: relative;
+  min-width: 0;
+  padding: 18px 14px 10px;
+  color: var(--ink);
+  background-color: #f5e9c9;
+  background-image: linear-gradient(165deg, rgba(255,255,255,.3), transparent 40%, rgba(168,132,72,.12)), url("../assets/anslagstavla/texturer/papper.webp");
+  background-size: auto, 280px;
+  border-top: 5px solid var(--red);
+  box-shadow: 2px 5px 12px rgba(30,16,8,.32);
+  transform: rotate(-.2deg);
+}
+.konsekvenser h3 {
+  margin: 0 0 6px;
+  font-size: 16px;
+  letter-spacing: .06em;
+  color: var(--red);
+  border-bottom: 1px solid rgba(90,60,24,.3);
+  padding-bottom: 4px;
+}
+.konsekvenser-rader { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 6px; }
+.konsekvens {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  margin: 0;
+  padding: 4px 6px;
+  border: 0;
+  border-left: 1px dotted rgba(90,60,24,.35);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.3;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+button.konsekvens { cursor: pointer; }
+.konsekvens strong { font-size: 12px; letter-spacing: .04em; color: #8f211b; }
+.konsekvens:hover { background: rgba(255,255,255,.3); }
+.konsekvens:focus-visible { outline: 2px solid #6a4630; outline-offset: 1px; }
+
+@media (min-width: 1024px) and (orientation: landscape) and (not (pointer: coarse)) {
+  .scen-duk .kork { grid-auto-rows: minmax(62px, 1fr); overflow-y: auto; }
+  .scen-duk .konsekvenser.konsekvenser-lage {
+    position: absolute;
+    z-index: 2;
+    top: 8px;
+    right: 10px;
+    bottom: 8px;
+    left: 59%;
+    display: flex;
+    flex-direction: column;
+    padding: 7px 8px 5px;
+    border-top-width: 3px;
+    transform: rotate(.6deg);
+    overflow: auto;
+  }
+  .scen-duk .konsekvenser-lage .nal { display: none; }
+  .scen-duk .konsekvenser-lage h3 { font-size: 12px; margin: 0 0 3px; padding-bottom: 2px; flex: none; }
+  .scen-duk .konsekvenser-lage .konsekvenser-rader { grid-template-columns: 1fr; gap: 2px; }
+  .scen-duk .konsekvenser-lage .konsekvens { display: grid; grid-template-columns: 102px minmax(0, 1fr); gap: 6px; font-size: 11px; line-height: 1.2; padding: 2px 0; border-left: 0; }
+  .scen-duk .konsekvenser-lage .konsekvens strong { font-size: 10px; }
+}
+@media (max-width: 600px) {
+  .konsekvenser-rader { grid-template-columns: 1fr; }
+  .konsekvens { border-left: 0; }
+}
+
+.lapp.konsekvenslapp { padding-bottom: 30px; }
+.lapp.konsekvenslapp .stampel {
+  position: static;
+  justify-self: end;
+  align-self: end;
+  margin-top: auto;
+  max-width: 100%;
+  transform: rotate(-3deg);
+  font-size: 12px;
+  line-height: 1.2;
+  white-space: normal;
+}
+.lapp.konsekvenslapp { padding-bottom: 10px; }
+
+@media (min-width: 1024px) and (orientation: landscape) and (not (pointer: coarse)) {
+  .scen-duk .kork { grid-auto-rows: minmax(48px, 1fr); }
+  .scen-duk .lapp.konsekvenslapp { padding-bottom: 4px; }
+  .scen-duk .lapp.konsekvenslapp .stampel { position: absolute; top: 3px; bottom: auto; right: 48px; font-size: 9px; max-width: 60%; }
+  .scen-duk .konsekvenser-lage .konsekvens {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 5px;
+    font-size: 12px;
+    line-height: 1.25;
+    padding: 3px 0;
+  }
+  .scen-duk .konsekvenser-lage .konsekvens strong { font-size: 11px; }
+}
+
+@media (min-width: 1024px) and (orientation: landscape) and (not (pointer: coarse)) {
+  .scen-duk .konsekvenser.konsekvenser-lage { left: 54%; top: 6px; bottom: auto; }
+  .scen-duk .konsekvenser-lage .konsekvens { display: grid; grid-template-columns: 1fr; }
+  .scen-duk .konsekvenser-lage .konsekvens strong { font-size: 10px; line-height: 1; }
+  .scen-duk .konsekvenser-lage .konsekvens { gap: 1px; padding: 1px 0; font-size: 11px; }
 }

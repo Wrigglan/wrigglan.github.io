@@ -36,6 +36,15 @@ Ingen kodändring behövs. Andra agenter kan göra båda stegen via GitHub-API:t
 
 `typ: personlig` ger en egen lappton. `typ: hemlig` visas som kuvert stämplat HEMLIGT. Kuvertet är bara inramning och ska aldrig innehålla något som är hemligt för Stefan själv. `typ: fjärrskrift` och `typ: fra-utdrag` visas som telexremsa i versaler. Poster med datum efter kampanjdagen syns inte. Kampanjdagen är dagens datum i `läge.tidszon`, förskjutet `läge.årBakåt` år.
 
+### Konsekvenser
+
+Alla följder av Stefans val sätts upp på tavlan utan särskilt godkännande per lapp: tillrättavisningar, flygförbud, sjukkvarter i hemmet, permission, markställda flygplan och andra beslut. Varje följd blir en egen lapp i lappar.
+
+- visaFran är ett valfritt datum, ÅÅÅÅ-MM-DD. Lappen visar sitt eget datum, men syns från och med visaFran. Används när ett uppdrag har spelats innan kampanjklockan har nått uppdragsdagen. Vanliga lappar behöver inte fältet.
+- Den översta sektionen konsekvenser visar en samlad lapp. På skrivbordet sitter den till höger på lägesbrädet, på mindre skärmar först på korktavlan. Den har rubrik, datum, valfri visaFran och rader. Varje rad har unikt id, etikett, text, status (aktiv eller avslutad) och valfri lapp, som är id för den lapp som öppnas vid klick.
+- Uppdatera motsvarande rad när ett beslut ändras. Sätt status till avslutad först när beslutet faktiskt har upphört. Ingen rad avslutas automatiskt när ett datum passerar. Är alla rader avslutade döljs statuslappen.
+- Sätt den enskilda lappen till arkiverad true, eller status utförd, när den inte längre gäller. Den finns då kvar i arkivet.
+
 ### Lapptyper med egen stil
 
 | `typ` | Utseende |

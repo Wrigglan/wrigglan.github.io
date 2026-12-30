@@ -32,7 +32,7 @@
       { "id": "ALLMÄN MOBILISERING", "etikett": "ALLMÄN MOB", "farg": "allman", "blink": true }
     ],
     "väder": "Västsydväst 5 m/s, sikt över 10 km, lokal morgondimma",
-    "viggen": 14,
+    "viggen": 13,
     "senasteUppdrag": "OP000"
   },
   "karta": {
@@ -69,6 +69,34 @@
         "lat": 55.7,
         "lon": 13.82,
         "spelat": true
+      }
+    ]
+  },
+  "konsekvenser": {
+    "rubrik": "KONSEKVENSER – Lt Zanders",
+    "datum": "1987-01-01",
+    "visaFran": "1986-12-30",
+    "rader": [
+      {
+        "id": "zanders-halsa",
+        "etikett": "FLYGFÖRBUD",
+        "text": "7 dagar från 1/1. Sjukskriven med sträckt rygg. Återbesök; väntas frisk 8/1 om symtomfri.",
+        "lapp": "halsobedomning-op001",
+        "status": "aktiv"
+      },
+      {
+        "id": "zanders-tillrattavisning",
+        "etikett": "TILLRÄTTAVISNING",
+        "text": "OP-001. Genomgång med Lindqvist, anmäl sedan till Stålhammar.",
+        "lapp": "tillrattavisning-op001",
+        "status": "aktiv"
+      },
+      {
+        "id": "zanders-flygplan",
+        "etikett": "FLYGPLAN",
+        "text": "37042 markställd, beräknat 48 h. Reserv: 37045.",
+        "lapp": "klargoringsprotokoll-op001-37042",
+        "status": "aktiv"
       }
     ]
   },
@@ -334,6 +362,7 @@
       "rubrik": "Verkstadskort inför OP-001",
       "typ": "flygplansstatus",
       "status": "aktiv",
+      "arkiverad": true,
       "fil": "assets/anslagstavla/lappar/verkstadskort-op001-1987-01-01.md"
     },
     {
@@ -443,6 +472,69 @@
         "assets/anslagstavla/lappar/uppdragsutvardering-opjul86-rev2-2.webp",
         "assets/anslagstavla/lappar/uppdragsutvardering-opjul86-rev2-3.webp"
       ]
+    },
+    {
+      "id": "halsobedomning-op001",
+      "uppdrag": "OP001",
+      "avsändare": "Ekelund",
+      "datum": "1987-01-01",
+      "visaFran": "1986-12-30",
+      "ordning": 40,
+      "rubrik": "Flygläkaren F 10 – hälsobedömning OP-001",
+      "typ": "personlig",
+      "status": "aktiv",
+      "fil": "assets/anslagstavla/lappar/halsobedomning-op001-1987-01-01.md",
+      "stämpel": "FLYGFÖRBUD"
+    },
+    {
+      "id": "tillrattavisning-op001",
+      "uppdrag": "OP001",
+      "avsändare": "Stålhammar",
+      "datum": "1987-01-01",
+      "visaFran": "1986-12-30",
+      "ordning": 30,
+      "rubrik": "TILLRÄTTAVISNING – OP-001",
+      "typ": "text",
+      "status": "aktiv",
+      "fil": "assets/anslagstavla/lappar/tillrattavisning-op001-1.webp",
+      "pdf": "assets/anslagstavla/lappar/tillrattavisning-op001.pdf",
+      "sidor": [
+        "assets/anslagstavla/lappar/tillrattavisning-op001-1.webp"
+      ],
+      "stämpel": "TILLRÄTTAVISNING"
+    },
+    {
+      "id": "klargoringsprotokoll-op001-37042",
+      "uppdrag": "OP001",
+      "avsändare": "Holm",
+      "datum": "1987-01-01",
+      "visaFran": "1986-12-30",
+      "ordning": 20,
+      "rubrik": "Klargöringsprotokoll OP-001 – 37042",
+      "typ": "flygplansstatus",
+      "status": "aktiv",
+      "fil": "assets/anslagstavla/lappar/klargoringsprotokoll-op001-37042.md",
+      "stämpel": "MARKSTÄLLD"
+    },
+    {
+      "id": "uppdragsutvardering-op001",
+      "uppdrag": "OP001",
+      "avsändare": "Stålhammar",
+      "datum": "1987-01-01",
+      "visaFran": "1986-12-30",
+      "ordning": 10,
+      "rubrik": "UPPDRAGSUTVÄRDERING / GENOMGÅNG – OP-001",
+      "typ": "hemlig",
+      "status": "aktiv",
+      "fil": "assets/anslagstavla/lappar/uppdragsutvardering-op001-1.webp",
+      "pdf": "assets/anslagstavla/lappar/uppdragsutvardering-op001.pdf",
+      "sidor": [
+        "assets/anslagstavla/lappar/uppdragsutvardering-op001-1.webp",
+        "assets/anslagstavla/lappar/uppdragsutvardering-op001-2.webp",
+        "assets/anslagstavla/lappar/uppdragsutvardering-op001-3.webp",
+        "assets/anslagstavla/lappar/uppdragsutvardering-op001-4.webp"
+      ],
+      "stämpel": "HEMLIGT"
     }
   ],
   "tv": [
