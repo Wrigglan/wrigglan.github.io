@@ -26,6 +26,23 @@ init().catch(() => {
   document.getElementById("tavla").textContent = "Anslagstavlan kunde inte laddas.";
 });
 
+const SCEN_BREDD = 1920;
+const SCEN_HOJD = 1080;
+const SCEN_VILLKOR = "(min-width: 1024px) and (orientation: landscape) and (not (pointer: coarse))";
+
+function passaScen() {
+  if (!window.matchMedia(SCEN_VILLKOR).matches) {
+    document.documentElement.style.removeProperty("--scen-skala");
+    return;
+  }
+  const skala = Math.min(window.innerWidth / SCEN_BREDD, window.innerHeight / SCEN_HOJD);
+  document.documentElement.style.setProperty("--scen-skala", String(skala));
+}
+
+passaScen();
+window.addEventListener("resize", passaScen);
+window.matchMedia(SCEN_VILLKOR).addEventListener("change", passaScen);
+
 async function init() {
   const res = await fetch("data/anslagstavla.json");
   if (!res.ok) throw new Error("data");
