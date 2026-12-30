@@ -50,11 +50,11 @@ TV-poster har `typ: video` och `fil` som pekar på en MP4. Första inslaget:
 
 `krigsfall-ost/assets/anslagstavla/tv/1986-11-15-barseback.mp4`
 
-Saknas filen visas en platshållare. Tidningar har `typ: tidning` och en markdown-fil. Lägg bara in nummer med händelser som redan har spelats.
+Första inslaget ligger redan på den sökvägen. Saknas en senare fil visas en platshållare. Tidningar har `typ: tidning` och en markdown-fil. Lägg bara in nummer med händelser som redan har spelats.
 
 ## Ljud
 
-Skrivmaskin och radio är av som standard. Radiosignalen är syntetiserad i webbläsaren.
+Radion är av som standard. Signalen är syntetiserad i webbläsaren.
 
 ## Foto
 

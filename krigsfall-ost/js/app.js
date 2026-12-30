@@ -11,7 +11,6 @@ const state = {
   tvId: null,
   oppen: null,
   tidigareFokus: null,
-  skrivmaskin: false,
   radio: false,
 };
 
@@ -24,9 +23,7 @@ async function init() {
   if (!res.ok) throw new Error("data");
   state.data = await res.json();
   const ljud = loadSound();
-  state.skrivmaskin = !!ljud.skrivmaskin;
   state.radio = !!ljud.radio;
-  document.getElementById("ljud-skrivmaskin").checked = state.skrivmaskin;
   document.getElementById("ljud-radio").checked = state.radio;
   const lage = state.data.läge || {};
   document.body.className = `ljus-${lage.tid || "dag"}`;
@@ -51,10 +48,6 @@ function bind() {
     state.avsandare = ev.target.value;
     ritaTavla();
   });
-  document.getElementById("ljud-skrivmaskin").addEventListener("change", (ev) => {
-    state.skrivmaskin = ev.target.checked;
-    saveSound();
-  });
   document.getElementById("ljud-radio").addEventListener("change", (ev) => {
     state.radio = ev.target.checked;
     saveSound();
@@ -62,7 +55,7 @@ function bind() {
   });
   document.getElementById("tv-spela").addEventListener("click", () => {
     const senaste = sortera(state.data.tv || [])[0];
-    if (senaste) startaTv(senaste.id);
+    if (senaste) startaTv(senaste.id, true);
   });
   document.getElementById("lasare-stang").addEventListener("click", stang);
   document.querySelector("[data-stang]").addEventListener("click", stang);
@@ -149,7 +142,7 @@ function ritaKarta() {
     return `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" />`;
   }).join("");
   host.innerHTML = `
-    <img src="${escapeHtml(karta.bild)}" alt="Karta över Skåne och södra Östersjön">
+    <img src="${escapeHtml(karta.bild)}" alt="Karta över Skåne och södra Östersjön" loading="lazy" decoding="async">
     <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${snoren}</svg>
     ${nalar}
     <figcaption>Flugna uppdrag</figcaption>`;
@@ -174,7 +167,6 @@ function ritaTavla() {
   document.querySelectorAll("[data-oppna]").forEach((btn) => {
     btn.addEventListener("click", () => oppna(btn.dataset.oppna, "lappar"));
   });
-  if (state.skrivmaskin && aktiva.some((l) => !state.lasta.has(l.id))) skrivLjud();
 }
 
 function kort(lapp, nyast, arkiv = false) {
@@ -190,7 +182,7 @@ function kort(lapp, nyast, arkiv = false) {
     arkiv || lapp.status === "utförd" ? "utford" : "",
   ].filter(Boolean).join(" ");
   return `<button type="button" class="${klass}" data-oppna="${escapeHtml(lapp.id)}" style="--rot:${rot}deg">
-    <span class="nal" aria-hidden="true"></span>
+    <span class="nal" aria-hidden="true">${stiftSvg(olast)}</span>
     ${olast ? '<span class="nytt">NYTT</span>' : ""}
     ${stampel ? `<span class="stampel">${escapeHtml(stampel)}</span>` : ""}
     <span class="lapp-avs">${escapeHtml(lapp.avsändare || "")}</span>
@@ -209,7 +201,7 @@ function ritaTv() {
     </button>
   </li>`).join("") || "<li>Inga inslag.</li>";
   ul.querySelectorAll("[data-tv]").forEach((btn) => {
-    btn.addEventListener("click", () => startaTv(btn.dataset.tv));
+    btn.addEventListener("click", () => startaTv(btn.dataset.tv, true));
   });
   const visa = lista.find((p) => p.id === state.tvId) || lista[0];
   if (visa) {
@@ -218,7 +210,7 @@ function ritaTv() {
   }
 }
 
-async function startaTv(id) {
+async function startaTv(id, franKlick = false) {
   const post = (state.data.tv || []).find((p) => p.id === id);
   if (!post) return;
   state.tvId = id;
@@ -227,21 +219,20 @@ async function startaTv(id) {
   const video = document.getElementById("tv-video");
   const vinjett = document.getElementById("tv-vinjett");
   const plats = document.getElementById("tv-plats");
-  video.hidden = true;
   plats.hidden = true;
   vinjett.hidden = false;
   document.getElementById("tv-nu").textContent = `${post.datum} · ${post.rubrik}`;
+  video.hidden = false;
+  if (video.getAttribute("src") !== post.fil) video.src = post.fil;
+  const playing = franKlick ? video.play() : Promise.resolve();
   await paus(1400);
   vinjett.hidden = true;
-  const finns = await filFinns(post.fil);
-  if (!finns) {
+  try {
+    await playing;
+  } catch {
     visaPlatshallare(post);
-    ritaTvLista();
-    return;
   }
-  video.hidden = false;
-  video.src = post.fil;
-  video.play().catch(() => {});
+  if (video.error) visaPlatshallare(post);
   ritaTvLista();
 }
 
@@ -292,7 +283,6 @@ async function oppna(id, sektion) {
   state.oppen = post;
   state.tidigareFokus = document.activeElement;
   markRead(id);
-  if (state.skrivmaskin) skrivLjud();
   document.getElementById("lasare-rubrik").textContent = post.rubrik;
   document.getElementById("lasare-meta").textContent = [post.avsändare, post.datum, post.uppdrag].filter(Boolean).join(" · ");
   const kropp = document.getElementById("lasare-kropp");
@@ -387,11 +377,20 @@ function loadSound() {
 }
 
 function saveSound() {
-  localStorage.setItem(SOUND, JSON.stringify({ skrivmaskin: state.skrivmaskin, radio: state.radio }));
+  localStorage.setItem(SOUND, JSON.stringify({ radio: state.radio }));
 }
 
-function skrivLjud() {
-  ton(180, 0.03, "square", 0.03);
+function stiftSvg(olast) {
+  const farg = olast ? "#d4a017" : "#c4332a";
+  const mork = olast ? "#8a6410" : "#7a1814";
+  return `<svg viewBox="0 0 28 34" width="22" height="26">
+    <ellipse cx="14" cy="30" rx="8" ry="2.4" fill="rgba(28,14,6,.38)"/>
+    <rect x="12.2" y="14" width="3.4" height="13" rx="1.2" fill="#9aa1a8"/>
+    <rect x="12.6" y="14" width="1.1" height="13" fill="#e6eaee"/>
+    <circle cx="14" cy="12" r="8.2" fill="${mork}"/>
+    <circle cx="14" cy="11.2" r="7.4" fill="${farg}"/>
+    <ellipse cx="11.2" cy="8.4" rx="2.6" ry="1.8" fill="rgba(255,255,255,.62)"/>
+  </svg>`;
 }
 
 function spelaSignal() {
