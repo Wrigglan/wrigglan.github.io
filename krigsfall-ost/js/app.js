@@ -225,8 +225,10 @@ function kort(lapp, nyast, arkiv = false) {
   const olast = !state.lasta.has(lapp.id);
   const rot = rotation(lapp.id);
   const stampel = lapp.stämpel || (lapp.status === "utförd" ? "UTFÖRT" : "");
+  const tejp = Math.abs(rotation(lapp.id)) > 1.2;
   const klass = [
     "lapp",
+    tejp ? "tejpad" : "",
     nyast ? "nyast" : "",
     olast ? "olast ny" : "",
     lapp.typ === "personlig" ? "personlig" : "",
@@ -244,6 +246,7 @@ function kort(lapp, nyast, arkiv = false) {
   return `<button type="button" class="${klass}" data-oppna="${escapeHtml(lapp.id)}" style="--rot:${rot}deg">
     <span class="nal" aria-hidden="true">${stiftSvg(olast)}</span>
     ${olast ? '<span class="nytt">NYTT</span>' : ""}
+    ${tejp ? '<span class="tejp" aria-hidden="true"></span>' : ""}
     ${stampel ? `<span class="stampel">${escapeHtml(stampel)}</span>` : ""}
     <span class="lapp-avs">${escapeHtml(lapp.avsändare || "")}</span>
     <span class="lapp-datum">${escapeHtml([lapp.datum, lapp.klockslag, lapp.uppdrag].filter(Boolean).join(" · "))}</span>
@@ -628,7 +631,8 @@ async function innehall(post) {
   };
   const klass = klasser[post.typ] || (post.typ === "hemlig" ? "hemligt-ark" : "pappersark");
   const stamp = post.typ === "hemlig" ? '<p class="stampel stor">HEMLIGT</p>'
-    : post.typ === "sambandsschema" ? '<p class="stampel stor">HEMLIG</p>' : "";
+    : post.typ === "sambandsschema" ? '<p class="stampel stor">HEMLIG</p>'
+    : post.status === "utförd" ? '<p class="stampel stor">KVITTERAS</p>' : "";
   return `${stamp}<div class="${klass}">${renderMarkdown(text)}</div>`;
 }
 

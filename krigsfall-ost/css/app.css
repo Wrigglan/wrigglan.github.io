@@ -115,17 +115,19 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
 
 .ram {
   position: relative;
-  padding: 18px;
+  padding: 22px;
   background:
-    linear-gradient(135deg, rgba(255,236,200,.22), transparent 34%, rgba(40,20,8,.28)),
+    linear-gradient(135deg, rgba(255,236,200,.28), transparent 30%, rgba(40,20,8,.34)),
     image-set(
       url("../assets/anslagstavla/texturer/tra.webp") 1x,
       url("../assets/anslagstavla/texturer/tra-2x.webp") 2x
     ) center / 640px;
   box-shadow:
-    0 18px 40px rgba(0,0,0,.45),
-    inset 0 0 0 2px rgba(255, 226, 180, .18),
-    inset 0 0 0 10px rgba(40, 22, 12, .35);
+    0 22px 46px rgba(0,0,0,.5),
+    inset 0 1px 0 rgba(255, 226, 180, .28),
+    inset 0 0 0 3px rgba(90, 52, 28, .55),
+    inset 0 0 0 14px rgba(40, 22, 12, .42),
+    inset 0 0 28px rgba(20, 8, 4, .35);
 }
 .armatur {
   display: grid;
@@ -273,16 +275,18 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
   gap: 22px 18px;
   align-content: start;
   background:
-    radial-gradient(ellipse at 28% 8%, rgba(255, 236, 200, .28), transparent 46%),
-    linear-gradient(180deg, rgba(255, 220, 170, .08), rgba(40, 18, 8, .18)),
+    radial-gradient(ellipse at 24% 6%, rgba(255, 236, 200, .34), transparent 42%),
+    radial-gradient(ellipse at 80% 90%, rgba(40, 16, 6, .22), transparent 46%),
+    linear-gradient(180deg, rgba(255, 220, 170, .1), rgba(40, 18, 8, .22)),
     image-set(
       url("../assets/anslagstavla/texturer/kork.webp") 1x,
       url("../assets/anslagstavla/texturer/kork-2x.webp") 2x
     ) center / 720px;
   box-shadow:
-    inset 0 0 0 1px rgba(60, 32, 16, .45),
-    inset 0 18px 28px rgba(40, 18, 8, .28),
-    inset 0 -24px 36px rgba(20, 8, 4, .28);
+    inset 0 0 0 1px rgba(60, 32, 16, .5),
+    inset 0 22px 34px rgba(40, 18, 8, .34),
+    inset 0 -28px 40px rgba(20, 8, 4, .34),
+    inset 18px 0 28px rgba(30, 12, 4, .16);
 }
 
 .lapp {
@@ -305,11 +309,24 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
   box-shadow:
     0 1px 0 rgba(255,255,255,.5) inset,
     1px 1px 0 rgba(120, 90, 40, .12),
-    0 14px 18px rgba(30, 16, 8, .32),
-    0 3px 4px rgba(30, 16, 8, .22);
+    0 16px 22px rgba(30, 16, 8, .36),
+    0 4px 6px rgba(30, 16, 8, .24);
   transform: rotate(var(--rot, 0deg));
   clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 0 100%);
+  transition: transform .18s ease, box-shadow .18s ease;
 }
+.tejp {
+  position: absolute;
+  top: -7px;
+  left: 18%;
+  width: 54px;
+  height: 16px;
+  background: linear-gradient(180deg, rgba(236, 226, 190, .72), rgba(214, 196, 146, .55));
+  box-shadow: 0 1px 1px rgba(40, 24, 10, .18);
+  transform: rotate(-8deg);
+  pointer-events: none;
+}
+.lapp.tejpad .nal { left: 62%; }
 .lapp::after {
   content: "";
   position: absolute;
@@ -335,6 +352,11 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
   outline: 2px solid #f0d7a2;
   outline-offset: 3px;
   z-index: 2;
+  transform: rotate(var(--rot, 0deg)) translateY(-3px);
+  box-shadow:
+    0 1px 0 rgba(255,255,255,.5) inset,
+    0 20px 26px rgba(30, 16, 8, .4),
+    0 6px 8px rgba(30, 16, 8, .26);
 }
 .lapp.nyast {
   grid-column: span 2;
@@ -440,6 +462,7 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
 .lapp-rubrik { font-size: 18px; line-height: 1.25; font-weight: 700; color: #1a140e; }
 .lapp-avs, .lapp-datum { color: #3d2c1c; }
 .lapp.nyast .lapp-rubrik { font-size: 24px; }
+.arkiv-hog .lapp { min-height: 110px; }
 .stampel {
   position: absolute;
   right: 12px;
@@ -513,11 +536,27 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
   position: relative;
   transform-style: preserve-3d;
   transition: transform .65s ease;
+  background: #f7f1e4;
+  padding: 7px 7px 16px;
   box-shadow: 0 12px 18px rgba(20, 10, 4, .35);
+}
+.vykort:hover .vykort-inre { box-shadow: 0 16px 22px rgba(20, 10, 4, .42); }
+.vykort-sida.fram::after {
+  content: "";
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 28px;
+  height: 34px;
+  border: 1px solid rgba(120, 40, 30, .45);
+  background:
+    radial-gradient(circle at 50% 40%, rgba(160, 40, 30, .18), transparent 62%);
+  pointer-events: none;
 }
 .vykort.vand .vykort-inre { transform: rotateY(180deg); }
 .vykort-sida {
   display: block;
+  position: relative;
   backface-visibility: hidden;
 }
 .vykort-sida.bak {
@@ -691,13 +730,55 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
 .radio p { margin: 0; font-size: 14px; }
 .radio-apparat {
   margin: 10px 0;
-  padding: 12px;
+  padding: 12px 12px 10px;
   background:
-    linear-gradient(180deg, #3a2a1c, #1c140e);
-  border: 8px solid #2a2118;
-  outline: 2px solid #6a5340;
-  box-shadow: inset 0 0 18px rgba(0,0,0,.45), 0 8px 14px rgba(0,0,0,.3);
+    linear-gradient(180deg, #6a4a30, #3a281c 42%, #24180f);
+  border: 10px solid #2a1c12;
+  outline: 2px solid #8a6844;
+  border-radius: 8px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 220, 170, .22),
+    inset 0 0 18px rgba(0,0,0,.45),
+    0 10px 16px rgba(0,0,0,.35);
   color: #f4ead4;
+}
+.radio-galler {
+  height: 46px;
+  margin-bottom: 8px;
+  border-radius: 3px;
+  background:
+    repeating-linear-gradient(90deg, #1a120c 0 3px, #3a2a1c 3px 6px),
+    #24180f;
+  box-shadow: inset 0 0 0 1px rgba(255,220,170,.12), inset 0 8px 12px rgba(0,0,0,.35);
+}
+.radio-skala {
+  position: relative;
+  height: 18px;
+  margin-bottom: 8px;
+  background: linear-gradient(180deg, #f0e2b8, #d7c394);
+  border: 1px solid #8a7040;
+  box-shadow: inset 0 0 8px rgba(80, 50, 10, .25);
+}
+.radio-skala span {
+  position: absolute;
+  top: 1px;
+  bottom: 1px;
+  left: 38%;
+  width: 2px;
+  background: #9e1b1b;
+}
+.radio-rattar {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 8px;
+}
+.radio-rattar span, .tv-ratt {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #d8c7a4, #6a5340 62%, #2a2118);
+  box-shadow: inset 0 1px 1px rgba(255,255,255,.35), 0 2px 3px rgba(0,0,0,.35);
 }
 .radio-kanal { letter-spacing: .16em; font-size: 12px; color: #d7c39a; }
 #radio-nu { margin-top: 6px; min-height: 1.4em; }
@@ -736,11 +817,34 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
   display: inline-block;
   margin-bottom: 8px;
 }
+.tv-apparat {
+  padding: 10px 10px 8px;
+  background:
+    linear-gradient(180deg, #5a3c28, #2c1c12 70%, #1a100c);
+  border-radius: 12px 12px 8px 8px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 220, 170, .2),
+    0 12px 18px rgba(0,0,0,.4);
+}
+.tv-panel {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 8px;
+  align-items: center;
+  margin-top: 8px;
+}
+.tv-galler {
+  height: 28px;
+  border-radius: 2px;
+  background: repeating-linear-gradient(90deg, #140e0a 0 2px, #3a2a1c 2px 5px);
+  box-shadow: inset 0 0 8px rgba(0,0,0,.45);
+}
+.tv-ratt.liten { width: 16px; height: 16px; }
 .tv-skarm {
   position: relative;
   background: #1a120c;
-  border: 14px solid #2a2118;
-  border-radius: 10px 10px 6px 6px;
+  border: 12px solid #1a120c;
+  border-radius: 18px 18px 10px 10px;
   outline: 2px solid #6a5340;
   box-shadow:
     inset 0 0 0 1px #3a3a3a,
@@ -796,6 +900,9 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
 }
 .lista button.vald { outline: 2px solid #e2c48a; }
 .prick { float: right; color: #9e1b1b; font-size: 12px; }
+.tidning, .tidningsark, .kp-mast, .tidning-senaste strong {
+  font-family: "Liberation Serif", "Times New Roman", Times, serif;
+}
 .tidning-senaste {
   display: grid;
   gap: 4px;
@@ -853,9 +960,16 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
   width: min(860px, 100%);
   max-height: min(92vh, 980px);
   overflow: auto;
-  background: #f6edd6;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.28), transparent 18%),
+    #f6edd6;
   color: var(--ink);
   box-shadow: 0 20px 50px rgba(0,0,0,.45);
+  animation: oppna-ark .22s ease-out;
+}
+@keyframes oppna-ark {
+  from { transform: translateY(8px); opacity: 0; }
+  to { transform: none; opacity: 1; }
 }
 .ark header {
   display: flex;
@@ -892,6 +1006,7 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
   .verktyg { grid-template-columns: 1fr 92px; }
   .almanacka { grid-column: 1 / -1; }
   .lapp { transform: rotate(calc(var(--rot, 0deg) * .45)); }
+  .lapp:hover, .lapp:focus-visible { transform: rotate(calc(var(--rot, 0deg) * .45)) translateY(-2px); }
   .lapp.nyast { grid-column: span 1; }
   .foto { width: 76px; bottom: 150px; }
   .karta-mini { width: min(220px, 70%); }
@@ -900,7 +1015,7 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .lapp, .foto, .vykort { transform: none; }
-  .vykort-inre { transition: none; }
+  .lapp, .foto, .vykort, .lapp:hover, .lapp:focus-visible { transform: none; }
+  .lapp, .vykort-inre, .ark { transition: none; animation: none; }
   .lampa.blink .glas { animation: none; }
 }
