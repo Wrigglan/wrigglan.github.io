@@ -344,6 +344,72 @@
       "fil": "assets/anslagstavla/lappar/fra-utdrag-1986-12-30.md",
       "stämpel": "HEMLIG",
       "exempel": true
+    },
+    {
+      "id": "eskaderorder-opjul86",
+      "uppdrag": "OP-JUL86",
+      "avsändare": "Rydbeck",
+      "datum": "1986-12-23",
+      "klockslag": "15:00",
+      "ordning": 10,
+      "rubrik": "Eskaderorder OP-JUL86 – julgransflygningen (pappersövning)",
+      "typ": "divisionsorder",
+      "status": "aktiv",
+      "stämpel": "HEMLIG",
+      "fil": "assets/anslagstavla/lappar/eskaderorder-opjul86-1.webp",
+      "pdf": "assets/anslagstavla/lappar/eskaderorder-opjul86.pdf",
+      "sidor": [
+        "assets/anslagstavla/lappar/eskaderorder-opjul86-1.webp",
+        "assets/anslagstavla/lappar/eskaderorder-opjul86-2.webp",
+        "assets/anslagstavla/lappar/eskaderorder-opjul86-3.webp",
+        "assets/anslagstavla/lappar/eskaderorder-opjul86-4.webp",
+        "assets/anslagstavla/lappar/eskaderorder-opjul86-5.webp",
+        "assets/anslagstavla/lappar/eskaderorder-opjul86-6.webp"
+      ]
+    },
+    {
+      "id": "vaderprognos-1986-12-24",
+      "uppdrag": "OP-JUL86",
+      "avsändare": "Väder",
+      "datum": "1986-12-24",
+      "ordning": 10,
+      "rubrik": "Väderprognos julafton 1986, Skåne–Öresund–Blekinge",
+      "typ": "väderprognos",
+      "status": "aktiv",
+      "fil": "assets/anslagstavla/lappar/vaderprognos-1986-12-24.md",
+      "stämpel": "HEMLIG"
+    },
+    {
+      "id": "beredskap-nr2-1986-12-30",
+      "uppdrag": "OP001",
+      "avsändare": "CE 1",
+      "datum": "1986-12-30",
+      "klockslag": "15:00",
+      "ordning": 10,
+      "rubrik": "Beredskapsorder nr 2",
+      "typ": "fjärrskrift",
+      "status": "aktiv",
+      "fil": "assets/anslagstavla/lappar/beredskap-nr2-1986-12-30.md",
+      "stämpel": "HEMLIG"
+    },
+    {
+      "id": "uppdragsutvardering-opjul86-rev2",
+      "uppdrag": "OP-JUL86",
+      "avsändare": "Stålhammar",
+      "datum": "1986-12-30",
+      "klockslag": "17:00",
+      "ordning": 10,
+      "rubrik": "UPPDRAGSUTVÄRDERING / GENOMGÅNG – OP-JUL86 REV 2 (avser 24 DEC 86)",
+      "typ": "text",
+      "status": "aktiv",
+      "stämpel": "HEMLIG",
+      "fil": "assets/anslagstavla/lappar/uppdragsutvardering-opjul86-rev2-1.webp",
+      "pdf": "assets/anslagstavla/lappar/uppdragsutvardering-opjul86-rev2.pdf",
+      "sidor": [
+        "assets/anslagstavla/lappar/uppdragsutvardering-opjul86-rev2-1.webp",
+        "assets/anslagstavla/lappar/uppdragsutvardering-opjul86-rev2-2.webp",
+        "assets/anslagstavla/lappar/uppdragsutvardering-opjul86-rev2-3.webp"
+      ]
     }
   ],
   "tv": [
@@ -357,6 +423,16 @@
       "rubrik": "Viggen-dån över Barsebäck",
       "typ": "video",
       "fil": "assets/anslagstavla/tv/1986-11-15-barseback.mp4"
+    },
+    {
+      "id": "tv-1986-12-30-julgransflygningen",
+      "uppdrag": "OP-JUL86",
+      "avsändare": "SVT Sydnytt",
+      "datum": "1986-12-30",
+      "ordning": 10,
+      "rubrik": "Julgransflygningen över södra Sverige – gåta kring släckt gren i Karlskrona",
+      "typ": "video",
+      "fil": "assets/anslagstavla/tv/1986-12-30-julgransflygningen.mp4"
     }
   ],
   "radio": [],
@@ -371,6 +447,23 @@
       "rubrik": "Spänt nyår över Skåne",
       "typ": "tidning",
       "fil": "assets/anslagstavla/tidningar/1987-01-01.md"
+    },
+    {
+      "id": "kp-1986-12-27",
+      "uppdrag": "OP-JUL86",
+      "avsändare": "Kvällsposten",
+      "datum": "1986-12-27",
+      "ordning": 10,
+      "rubrik": "FLYGJULGRANEN ÖVER MALMÖ!",
+      "typ": "tidning",
+      "fil": "assets/anslagstavla/tidningar/1986-12-27-1.webp",
+      "pdf": "assets/anslagstavla/tidningar/1986-12-27.pdf",
+      "sidor": [
+        "assets/anslagstavla/tidningar/1986-12-27-1.webp",
+        "assets/anslagstavla/tidningar/1986-12-27-2.webp",
+        "assets/anslagstavla/tidningar/1986-12-27-3.webp",
+        "assets/anslagstavla/tidningar/1986-12-27-4.webp"
+      ]
     }
   ],
   "vykort": [
