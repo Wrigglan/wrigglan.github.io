@@ -1,12 +1,18 @@
 {
   "titel": "Krigsfall Öst",
   "plats": "Bas 90 Sjöbo",
-  "datum": "1987-01-01",
+  "datum": "1986-12-30",
   "läge": {
-    "datum": "1987-01-01",
+    "datum": "1986-12-30",
     "tid": "morgon",
     "klocka": "07:40",
-    "beredskap": "Normal incidentberedskap",
+    "beredskap": {
+      "krigsmakten": "GRUNDBEREDSKAP",
+      "krigsmaktenTid": "24 TIM",
+      "division": "TIDSBESTÄMD",
+      "divisionTid": "60 MIN",
+      "incident": "upprätthålls"
+    },
     "väder": "Dimma vid Trelleborg, disigt inland",
     "viggen": 12,
     "senasteUppdrag": "OP000"
@@ -32,6 +38,17 @@
     ]
   },
   "lappar": [
+    {
+      "id": "beredskap-1986-12-30",
+      "uppdrag": "OP000",
+      "avsändare": "CE 1",
+      "datum": "1986-12-30",
+      "rubrik": "BEREDSKAPSORDER",
+      "typ": "fjärrskrift",
+      "status": "aktiv",
+      "fil": "assets/anslagstavla/lappar/beredskap-1986-12-30.md",
+      "stämpel": "HEMLIG"
+    },
     {
       "id": "order-op001",
       "uppdrag": "OP001",

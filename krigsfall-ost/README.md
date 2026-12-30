@@ -26,7 +26,7 @@ Ingen kodändring behövs. Andra agenter kan göra båda stegen via GitHub-API:t
 | `status` | nej | `aktiv` eller `utförd`. Utförda lappar får stämpeln UTFÖRT och hamnar i arkivet. |
 | `stämpel` | nej | Till exempel `ORDER`, `HEMLIGT` eller `UTFÖRT`. |
 
-`typ: personlig` ger en egen lappton. `typ: hemlig` visas som kuvert stämplat HEMLIGT. Kuvertet är bara inramning och ska aldrig innehålla något som är hemligt för Stefan själv.
+`typ: personlig` ger en egen lappton. `typ: hemlig` visas som kuvert stämplat HEMLIGT. Kuvertet är bara inramning och ska aldrig innehålla något som är hemligt för Stefan själv. `typ: fjärrskrift` visas som telexremsa i versaler. Poster med datum efter `läge.datum` syns inte.
 
 ### Sektionen `läge`
 
@@ -35,7 +35,7 @@ Ingen kodändring behövs. Andra agenter kan göra båda stegen via GitHub-API:t
 | `datum` | Kampanjdag. Styr almanackan. |
 | `tid` | `morgon`, `dag` eller `natt`. Styr ljuset på tavlan. |
 | `klocka` | `TT:MM` på den analoga klockan. |
-| `beredskap` | Text på lägesbrädet. |
+| `beredskap` | Objekt med `krigsmakten`, `krigsmaktenTid`, `division`, `divisionTid` och `incident`. Startläge: GRUNDBEREDSKAP (24 TIM) och TIDSBESTÄMD 60 MIN. Samma fält tänder lampan i armaturen ovanför tavlan. Incidentraden visas som `INCIDENTBEREDSKAP: upprätthålls`. |
 | `väder` | Text på lägesbrädet. |
 | `viggen` | Antal flygbara Viggen. |
 | `senasteUppdrag` | Uppdrag som rings in på almanackan. |
@@ -50,11 +50,11 @@ TV-poster har `typ: video` och `fil` som pekar på en MP4. Första inslaget:
 
 `krigsfall-ost/assets/anslagstavla/tv/1986-11-15-barseback.mp4`
 
-Saknas filen visas en platshållare. Tidningar har `typ: tidning` och en markdown-fil. Lägg bara in nummer med händelser som redan har spelats.
+Första inslaget ligger redan på den sökvägen. Saknas en senare fil visas en platshållare. Tidningar har `typ: tidning` och en markdown-fil. Lägg bara in nummer med händelser som redan har spelats.
 
 ## Ljud
 
-Skrivmaskin och radio är av som standard. Radiosignalen är syntetiserad i webbläsaren.
+Radion är av som standard. Signalen är syntetiserad i webbläsaren.
 
 ## Foto
 
