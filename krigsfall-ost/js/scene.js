@@ -42,7 +42,7 @@ const FILM_SHADER = {
 };
 
 const FOCUS = {
-  room: { pos: [0.35, 1.65, 1.95], target: [-1.35, 1.28, -0.55] },
+  room: { pos: [1.15, 1.72, 2.15], target: [-1.55, 1.15, -0.85] },
   desk: { pos: [-0.92, 1.48, 1.12], target: [-2.08, 0.84, 0.08] },
   map: { pos: [0.38, 1.52, -0.18], target: [0.46, 0.9, -1.58] },
   locker: { pos: [1.55, 1.55, 1.35], target: [3.05, 1.05, 0.15] },
@@ -118,7 +118,6 @@ export class BarracksScene {
     this.lookDrag = null;
     this.eye = 1.65;
     this.lookAtPoint(FOCUS.room.target);
-
     this.build();
     this.bind();
     this.resize();
@@ -1143,6 +1142,7 @@ export class BarracksScene {
       if (child.isMesh) child.castShadow = true;
     });
     mesh.userData.action = action;
+    mesh.userData.tip = action;
     this.scene.add(mesh);
     const hit = new THREE.Mesh(
       new THREE.BoxGeometry(...hitSize),
@@ -1150,6 +1150,7 @@ export class BarracksScene {
     );
     hit.position.set(pos[0], pos[1] + 0.03, pos[2]);
     hit.userData.action = action;
+    hit.userData.tip = action;
     this.scene.add(hit);
     this.clickables.push(mesh, hit);
   }
@@ -1554,9 +1555,13 @@ export class BarracksScene {
     window.addEventListener("resize", () => this.resize());
     window.addEventListener("keydown", (ev) => {
       if (ev.target && ["INPUT", "TEXTAREA"].includes(ev.target.tagName)) return;
+      if (["KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(ev.code)) {
+        ev.preventDefault();
+      }
       this.keys.add(ev.code);
     });
     window.addEventListener("keyup", (ev) => this.keys.delete(ev.code));
+    window.addEventListener("blur", () => this.keys.clear());
     document.addEventListener("mousemove", (ev) => {
       if (document.pointerLockElement !== this.canvas) return;
       this.yaw -= ev.movementX * 0.0022;
@@ -1565,12 +1570,16 @@ export class BarracksScene {
     });
     this.canvas.addEventListener("pointerdown", (ev) => {
       this.down = { x: ev.clientX, y: ev.clientY, t: Date.now() };
-      if (this.mobile) this.lookDrag = { x: ev.clientX, y: ev.clientY };
+      if (this.mobile || document.pointerLockElement !== this.canvas) {
+        this.lookDrag = { x: ev.clientX, y: ev.clientY };
+      }
     });
     this.canvas.addEventListener("pointermove", (ev) => {
-      if (this.mobile && this.lookDrag && ev.clientX > window.innerWidth * 0.42) {
-        this.yaw -= (ev.clientX - this.lookDrag.x) * 0.005;
-        this.pitch -= (ev.clientY - this.lookDrag.y) * 0.005;
+      const lookZone = !this.mobile || ev.clientX > window.innerWidth * 0.42;
+      if (this.lookDrag && lookZone && document.pointerLockElement !== this.canvas) {
+        const scale = this.mobile ? 0.005 : 0.004;
+        this.yaw -= (ev.clientX - this.lookDrag.x) * scale;
+        this.pitch -= (ev.clientY - this.lookDrag.y) * scale;
         this.pitch = Math.max(-1.2, Math.min(1.2, this.pitch));
         this.lookDrag = { x: ev.clientX, y: ev.clientY };
       }

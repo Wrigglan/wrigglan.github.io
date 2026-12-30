@@ -11,7 +11,12 @@
     { "id": "karta", "text": "Kartbord. Lägesbild över södra Östersjön." },
     { "id": "foto", "text": "Foto" },
     { "id": "order", "text": "Ordermapp." },
-    { "id": "tidning", "text": "Kvällsposten." },
+    { "id": "tidning", "text": "Kvällsposten, 25 december 1986." },
+    { "id": "telefon", "text": "Telefon på skrivbordet." },
+    { "id": "dagbok", "text": "Dagboken." },
+    { "id": "brev", "text": "Brev och lappar." },
+    { "id": "must", "text": "MUST-kuvert." },
+    { "id": "efterflygning", "text": "Mapp efter flygning." },
     { "id": "map", "text": "Kartbord. Lägesbild över södra Östersjön." }
   ],
   "poster": [
