@@ -607,8 +607,9 @@ function rotation(id) {
 }
 
 function harNyttInslag() {
-  const tv = (state.data.tv || []).some((p) => synlig(p) && !state.lasta.has(p.id));
-  const radio = (state.data.radio || []).some((p) => synlig(p) && !state.lasta.has(p.id));
+  const olast = (post) => synlig(post) && !state.lasta.has(post.id) && String(post.datum) === String(state.idag);
+  const tv = (state.data.tv || []).some(olast);
+  const radio = (state.data.radio || []).some(olast);
   return tv || radio;
 }
 

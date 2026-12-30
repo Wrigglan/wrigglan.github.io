@@ -95,9 +95,9 @@
       "uppdrag": "OP000",
       "avsändare": "CE 1",
       "datum": "1986-12-30",
-      "klockslag": "06:00",
+      "klockslag": "08:00",
       "ordning": 50,
-      "rubrik": "BEREDSKAPSORDER",
+      "rubrik": "BEREDSKAPSORDER NR 1",
       "typ": "fjärrskrift",
       "status": "aktiv",
       "fil": "assets/anslagstavla/lappar/beredskap-1986-12-30.md",
@@ -239,6 +239,18 @@
       "status": "aktiv",
       "fil": "assets/anslagstavla/lappar/vaderprognos-1986-12-30.md",
       "exempel": true
+    },
+    {
+      "id": "vaderprognos-1987-01-01",
+      "uppdrag": "OP001",
+      "avsändare": "SMHI",
+      "datum": "1987-01-01",
+      "klockslag": "06:00",
+      "ordning": 10,
+      "rubrik": "Flygväderprognos 1/1",
+      "typ": "väderprognos",
+      "status": "aktiv",
+      "fil": "assets/anslagstavla/lappar/vaderprognos-1987-01-01.md"
     },
     {
       "id": "exempel-flygstatus-1986-12-30",

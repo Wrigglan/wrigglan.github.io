@@ -45,7 +45,7 @@ Ingen kodändring behövs. Andra agenter kan göra båda stegen via GitHub-API:t
 | `spaningsfoto` | Svartvitt foto med hörnfästen. `fil` är bilden, `textfil` är bildtexten. |
 | `fra-utdrag` | Fjärrskrift. |
 
-Tavlan har exempel på varje ny typ, daterade senast 1986-12-30. Innehållet är ofarligt övningsmaterial.
+Tavlan har exempel på varje ny typ, daterade senast 1986-12-30. Innehållet är ofarligt övningsmaterial. Flygväderprognosen för OP-001 är daterad 1987-01-01 och syns först den dagen. Väderlappen från 30/12 står kvar.
 
 ### Sektionen `vykort`
 
@@ -115,7 +115,7 @@ Radioposter ligger i sektionen `radio` och har `typ: radio`. Ljudfilen läggs un
 }
 ```
 
-Tom lista visar `Inga sändningar än`. Radiosignalen säger bara nytt inslag när ett synligt TV- eller radioinslag är oläst.
+Tom lista visar `Inga sändningar än`. Texten `Nytt inslag har kommit` visas bara när ett TV- eller radioinslag daterat samma dag som `läge.datum` är oläst.
 
 Tidningar har `typ: tidning`. Om `sidor` finns visas en WebP-bild per sida med bläddring:
 
