@@ -1,4 +1,4 @@
-import { escapeHtml, renderMarkdown } from "./markdown.js?v=20261230o";
+import { escapeHtml, renderMarkdown } from "./markdown.js?v=20261230p";
 
 const STORE = "krigsfall-ost-anslag";
 const SOUND = "krigsfall-ost-ljud";
@@ -88,7 +88,7 @@ window.matchMedia(SCEN_VILLKOR).addEventListener("change", () => {
 });
 
 async function hamtaAnslag() {
-  const res = await fetch(`data/anslagstavla.json?v=20261230o&t=${Date.now()}`, { cache: "no-store" });
+  const res = await fetch(`data/anslagstavla.json?v=20261230p&t=${Date.now()}`, { cache: "no-store" });
   if (!res.ok) throw new Error("data");
   return res.json();
 }
@@ -114,6 +114,7 @@ async function init() {
   lasDataArkiv();
   state.kampanj = kampanjNu();
   state.idag = state.kampanj.datum;
+  await hamtaRutter();
   state.radio = ljudPaFranStart();
   document.getElementById("ljud-radio").checked = state.radio;
   fyllFilter();
@@ -130,6 +131,7 @@ function startaDatahamtning() {
     try {
       state.data = await hamtaAnslag();
       await hamtaJournal();
+      await hamtaRutter();
       lasDataArkiv();
       ritaAllt();
     } catch {
@@ -553,7 +555,7 @@ function ritaKarta() {
   }
   host.innerHTML = `
     <button type="button" class="karta-oppna" id="karta-oppna" aria-haspopup="dialog" aria-label="Förstora kartan Bas och uppdrag">
-      ${kartaYtaHtml(karta)}
+      ${kartaYtaHtml(karta, false)}
     </button>
     <figcaption>Bas och uppdrag</figcaption>`;
   document.getElementById("karta-oppna")?.addEventListener("click", oppnaKarta);
@@ -667,7 +669,127 @@ function garnBage(a, b) {
   return `M ${a.x.toFixed(2)} ${a.y.toFixed(2)} Q ${cx.toFixed(2)} ${cy.toFixed(2)} ${b.x.toFixed(2)} ${b.y.toFixed(2)}`;
 }
 
-function kartaYtaHtml(karta) {
+function ruttForUppdrag(u) {
+  const op = String(u?.op || "").trim();
+  return op && state.rutter?.[op] ? state.rutter[op] : null;
+}
+
+function ruttPunkter(lista) {
+  return (Array.isArray(lista) ? lista : []).flatMap((punkt) => {
+    const lat = Number(Array.isArray(punkt) ? punkt[0] : punkt?.lat);
+    const lon = Number(Array.isArray(punkt) ? punkt[1] : punkt?.lon);
+    if (!Number.isFinite(lat) || !Number.isFinite(lon)) return [];
+    return [{
+      lat,
+      lon,
+      alt: Array.isArray(punkt) ? punkt[2] : punkt?.alt_m,
+      t: Array.isArray(punkt) ? punkt[3] : punkt?.t_s,
+    }];
+  });
+}
+
+function ruttLinje(punkter, karta) {
+  return punkter.map((punkt, i) => {
+    const p = proj(punkt, karta);
+    return `${i ? "L" : "M"} ${p.x.toFixed(2)} ${p.y.toFixed(2)}`;
+  }).join(" ");
+}
+
+function milText(varde) {
+  const n = Number(String(varde ?? "").replace(",", "."));
+  if (!Number.isFinite(n)) return "–";
+  return n.toFixed(1).replace(".", ",");
+}
+
+function kmText(varde) {
+  const n = Number(String(varde ?? "").replace(",", "."));
+  if (!Number.isFinite(n)) return "–";
+  return (Math.round(n * 10) / 10).toFixed(1).replace(".", ",");
+}
+
+function ruttTidText(sekunder) {
+  const n = Number(sekunder);
+  if (!Number.isFinite(n)) return "";
+  const s = Math.max(0, Math.round(n));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+}
+
+function kartruttHtml(karta, uppdrag, stor) {
+  const linjer = [];
+  const marken = [];
+  const lappar = [];
+  uppdrag.forEach((u) => {
+    const rutt = ruttForUppdrag(u);
+    const flugen = ruttPunkter(rutt?.flugen);
+    if (!rutt || flugen.length < 2) {
+      const bas = hittaKartbas(kartBaser(karta), u.bas);
+      if (!bas) return;
+      const d = garnBage(proj(bas, karta), proj(u, karta));
+      linjer.push(`<path class="kartgarn-skugga" d="${d}" /><path class="kartgarn" d="${d}" />`);
+      return;
+    }
+    const plan = ruttPunkter(rutt.planerad);
+    if (plan.length >= 2) linjer.push(`<path class="kartrutt-plan" d="${ruttLinje(plan, karta)}" />`);
+    const d = ruttLinje(flugen, karta);
+    linjer.push(`<path class="kartrutt-flugen" d="${d}" />`);
+    linjer.push(`<path class="kartrutt-traff" data-rutt-op="${escapeHtml(u.op)}" d="${d}" />`);
+    const rote = ruttPunkter(rutt.rotetvaa);
+    if (rote.length >= 2) linjer.push(`<path class="kartrutt-rote" d="${ruttLinje(rote, karta)}" />`);
+    plan.forEach((punkt, i) => {
+      const p = proj(punkt, karta);
+      const namn = rutt.planerad?.[i]?.namn || "";
+      marken.push(`<span class="kartbryt" style="left:${p.x}%;top:${p.y}%" title="${escapeHtml(namn)}"><span class="kartbryt-etikett">B${i + 1}</span></span>`);
+    });
+    if (stor && rutt.statistik) {
+      const s = rutt.statistik;
+      lappar.push(`<p>Flugen sträcka ${escapeHtml(milText(s.flugen_mil))} mil / planerad ${escapeHtml(milText(s.planerad_mil))} mil / största avvikelse ${escapeHtml(kmText(s.max_avvikelse_km))} km</p>`);
+    }
+  });
+  const lapp = stor && lappar.length ? `<div class="karta-ruttlapp">${lappar.join("")}</div>` : "";
+  return { linjer: linjer.join(""), marken: marken.join(""), lapp };
+}
+
+function bindKartrutt(yta) {
+  if (!yta) return;
+  const tips = document.createElement("div");
+  tips.className = "kartrutt-tips";
+  tips.hidden = true;
+  yta.appendChild(tips);
+  const visa = (ev) => {
+    const traff = ev.target.closest?.("[data-rutt-op]");
+    if (!traff) {
+      tips.hidden = true;
+      return;
+    }
+    const rutt = state.rutter?.[traff.dataset.ruttOp];
+    const punkter = ruttPunkter(rutt?.flugen);
+    if (!punkter.length) return;
+    const rect = yta.getBoundingClientRect();
+    const x = ((ev.clientX - rect.left) / rect.width) * 100;
+    const y = ((ev.clientY - rect.top) / rect.height) * 100;
+    let bast = punkter[0];
+    let avstand = Infinity;
+    punkter.forEach((punkt) => {
+      const p = proj(punkt, state.data.karta);
+      const d = Math.hypot(p.x - x, p.y - y);
+      if (d < avstand) {
+        avstand = d;
+        bast = punkt;
+      }
+    });
+    const tid = ruttTidText(bast.t);
+    const hojd = Number(bast.alt);
+    tips.hidden = false;
+    tips.textContent = [tid ? `Tid ${tid}` : "", Number.isFinite(hojd) ? `Höjd ${Math.round(hojd)} m` : ""].filter(Boolean).join(" · ");
+    tips.style.left = `${Math.min(78, Math.max(2, x))}%`;
+    tips.style.top = `${Math.min(88, Math.max(2, y - 6))}%`;
+  };
+  yta.addEventListener("pointermove", visa);
+  yta.addEventListener("pointerdown", visa);
+  yta.addEventListener("pointerleave", () => { tips.hidden = true; });
+}
+
+function kartaYtaHtml(karta, stor = false) {
   const baser = kartBaser(karta);
   const uppdrag = filtreradeKartuppdrag();
   const basNalar = baser.map((u) => {
@@ -692,16 +814,11 @@ function kartaYtaHtml(karta) {
       <span class="kartnal-etikett">${escapeHtml(u.etikett)}</span>
     </span>`;
   }).join("");
-  const garn = uppdrag.map((u) => {
-    const bas = hittaKartbas(baser, u.bas);
-    if (!bas) return "";
-    const d = garnBage(proj(bas, karta), proj(u, karta));
-    return `<path class="kartgarn-skugga" d="${d}" /><path class="kartgarn" d="${d}" />`;
-  }).join("");
+  const rutt = kartruttHtml(karta, uppdrag, stor);
   return `<span class="karta-yta">
     <img src="${escapeHtml(karta.bild)}" alt="Karta över Skåne, Blekinge, Bornholm och kusten vid Rügen" decoding="async">
-    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${garn}</svg>
-    ${basNalar}${uppdragsNalar}
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${rutt.linjer}</svg>
+    ${basNalar}${uppdragsNalar}${rutt.marken}${rutt.lapp}
   </span>`;
 }
 
@@ -709,8 +826,9 @@ function ritaStorKarta() {
   const karta = state.data?.karta;
   const scen = document.querySelector("[data-karta-scen]");
   if (!karta || !scen) return;
-  scen.innerHTML = `<div class="karta-stor">${kartaYtaHtml(karta)}</div>`;
+  scen.innerHTML = `<div class="karta-stor">${kartaYtaHtml(karta, true)}</div>`;
   startaKartzoom(scen, scen.querySelector(".karta-stor"));
+  bindKartrutt(scen.querySelector(".karta-yta"));
 }
 
 function bindKartval() {
@@ -1152,13 +1270,28 @@ function gradMarke(grad) {
   return `<svg viewBox="0 0 ${bredd} 22" width="${bredd}" height="22" aria-hidden="true">${stjarnor}</svg>`;
 }
 
+async function hamtaRutter() {
+  const rutter = {};
+  const ops = [...new Set(synligaLoggposter().map((post) => String(post.op || "").trim()).filter(Boolean))];
+  await Promise.all(ops.map(async (op) => {
+    try {
+      const res = await fetch(`data/rutter/${encodeURIComponent(op)}-rutt.json?v=20261230p&t=${Date.now()}`, { cache: "no-store" });
+      if (!res.ok) return;
+      rutter[op] = await res.json();
+    } catch {
+      /* Saknad ruttfil lämnar garnet från basen till uppdragsområdet. */
+    }
+  }));
+  state.rutter = rutter;
+}
+
 async function hamtaJournal() {
   const post = state.data?.journal;
   if (!post?.fil) {
     state.journal = null;
     return;
   }
-  const res = await fetch(`${post.fil}?v=20261230o&t=${Date.now()}`, { cache: "no-store" });
+      const res = await fetch(`${post.fil}?v=20261230p&t=${Date.now()}`, { cache: "no-store" });
   if (!res.ok) throw new Error("journal");
   state.journal = await res.json();
 }
