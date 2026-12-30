@@ -1,4 +1,4 @@
-import { escapeHtml, renderMarkdown } from "./markdown.js?v=20261230d";
+import { escapeHtml, renderMarkdown } from "./markdown.js?v=20261230e";
 
 const STORE = "krigsfall-ost-anslag";
 const SOUND = "krigsfall-ost-ljud";
@@ -78,7 +78,7 @@ window.matchMedia(SCEN_VILLKOR).addEventListener("change", () => {
 });
 
 async function hamtaAnslag() {
-  const res = await fetch(`data/anslagstavla.json?v=20261230d&t=${Date.now()}`, { cache: "no-store" });
+  const res = await fetch(`data/anslagstavla.json?v=20261230e&t=${Date.now()}`, { cache: "no-store" });
   if (!res.ok) throw new Error("data");
   return res.json();
 }
@@ -1533,7 +1533,8 @@ function lasDataArkiv() {
   let andrad = false;
   for (const sektion of ["lappar", "tidningar", "tv", "radio", "vykort"]) {
     for (const post of state.data?.[sektion] || []) {
-      if (!post?.id || !dataArkiverad(post) || state.arkiv[post.id] === true) continue;
+      if (!post?.id || !dataArkiverad(post)) continue;
+      if (Object.prototype.hasOwnProperty.call(state.arkiv, post.id)) continue;
       state.arkiv[post.id] = true;
       andrad = true;
     }
@@ -1543,20 +1544,21 @@ function lasDataArkiv() {
 
 function arArkiverad(post) {
   if (!post?.id) return false;
-  if (dataArkiverad(post)) return true;
   if (Object.prototype.hasOwnProperty.call(state.arkiv, post.id)) return Boolean(state.arkiv[post.id]);
-  return false;
+  return dataArkiverad(post);
 }
 
 function sattArkiv(id, arkiverad) {
-  const post = arkiverbaraRader().find((rad) => rad.post.id === id)?.post;
-  if (!arkiverad && dataArkiverad(post)) {
-    state.arkiv[id] = true;
-    saveArkiv();
-    return;
-  }
   state.arkiv[id] = Boolean(arkiverad);
   saveArkiv();
+}
+
+function sattUppPaTavlan(id, sektion) {
+  if (!id) return;
+  sattArkiv(id, false);
+  if (sektion === "vykort") state.vykortValt = id;
+  if (state.oppen) stang();
+  rita();
 }
 
 function hogFor(post, sektion) {
@@ -1609,7 +1611,7 @@ function visaLasareArkiv(post) {
     return;
   }
   knapp.hidden = false;
-  knapp.textContent = arArkiverad(post) ? "Tillbaka till tavlan" : "Arkivera";
+  knapp.textContent = arArkiverad(post) ? "Sätt upp på tavlan igen" : "Arkivera";
 }
 
 function oppnaHog(hogId) {
@@ -1623,15 +1625,19 @@ function oppnaHog(hogId) {
   document.getElementById("lasare-meta").textContent = `${poster.length} i arkivet`;
   document.querySelector("#lasare .ark")?.classList.remove("vykort-ark");
   visaLasareArkiv(null);
-  document.getElementById("lasare-kropp").innerHTML = `<ul class="arkiv-lista">${poster.map((rad) => `<li>
+  document.getElementById("lasare-kropp").innerHTML = `<ul class="arkiv-lista">${poster.map((rad) => `<li class="arkiv-rad">
     <button type="button" data-arkiv-post="${escapeHtml(rad.post.id)}" data-arkiv-sektion="${escapeHtml(rad.sektion)}">
       <span>${escapeHtml([rad.post.datum, rad.post.klockslag].filter(Boolean).join(" "))} · ${escapeHtml(rad.post.rubrik || rad.post.avsändare || rad.post.id)}</span>
     </button>
+    <button type="button" class="arkiv-satt-upp" data-satt-upp="${escapeHtml(rad.post.id)}" data-arkiv-sektion="${escapeHtml(rad.sektion)}">Sätt upp på tavlan igen</button>
   </li>`).join("")}</ul>`;
   document.getElementById("lasare").hidden = false;
   document.getElementById("lasare-stang").focus();
   document.querySelectorAll("[data-arkiv-post]").forEach((btn) => {
     btn.addEventListener("click", () => oppnaArkivpost(btn.dataset.arkivPost, btn.dataset.arkivSektion));
+  });
+  document.querySelectorAll("[data-satt-upp]").forEach((btn) => {
+    btn.addEventListener("click", () => sattUppPaTavlan(btn.dataset.sattUpp, btn.dataset.arkivSektion));
   });
 }
 
@@ -1675,10 +1681,7 @@ async function klickLasareArkiv() {
   const post = state.oppen;
   if (!post?.id || post.typ === "flygdagbok" || post.typ === "arkivhog" || post.typ === "foto" || post.typ === "karta") return;
   if (arArkiverad(post)) {
-    sattArkiv(post.id, false);
-    if (state.oppenSektion === "vykort") state.vykortValt = post.id;
-    stang();
-    rita();
+    sattUppPaTavlan(post.id, state.oppenSektion);
     return;
   }
   await arkiveraMedRorelse(post.id);
