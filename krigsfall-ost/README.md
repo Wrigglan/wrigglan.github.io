@@ -35,7 +35,7 @@ Ingen kodändring behövs. Andra agenter kan göra båda stegen via GitHub-API:t
 | `datum` | Kampanjdag. Styr almanackan. |
 | `tid` | `morgon`, `dag` eller `natt`. Styr ljuset på tavlan. |
 | `klocka` | `TT:MM` på den analoga klockan. |
-| `beredskap` | Objekt med `krigsmakten`, `krigsmaktenTid`, `division`, `divisionTid` och `incident`. Startläge: GRUNDBEREDSKAP (24 TIM) och TIDSBESTÄMD 60 MIN. Incidentraden visas som `INCIDENTBEREDSKAP: upprätthålls`. |
+| `beredskap` | Objekt med `krigsmakten`, `krigsmaktenTid`, `division`, `divisionTid` och `incident`. Startläge: GRUNDBEREDSKAP (24 TIM) och TIDSBESTÄMD 60 MIN. Samma fält tänder lampan i armaturen ovanför tavlan. Incidentraden visas som `INCIDENTBEREDSKAP: upprätthålls`. |
 | `väder` | Text på lägesbrädet. |
 | `viggen` | Antal flygbara Viggen. |
 | `senasteUppdrag` | Uppdrag som rings in på almanackan. |

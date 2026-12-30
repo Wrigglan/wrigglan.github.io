@@ -31,6 +31,7 @@ async function init() {
   document.getElementById("underrad").textContent = `${state.data.plats || ""} · ${state.idag}`;
   fyllFilter();
   ritaLage();
+  ritaArmatur();
   ritaKlocka();
   ritaAlmanacka();
   ritaKarta();
@@ -85,6 +86,32 @@ function rita() {
   ritaTavla();
   ritaTv();
   ritaTidning();
+}
+
+const BEREDSKAPSNIVAER = [
+  { id: "GRUNDBEREDSKAP", etikett: "GRUNDBEREDSKAP", farg: "gron" },
+  { id: "LYSTRING", etikett: "LYSTRING", farg: "gul" },
+  { id: "GIVAKT", etikett: "GIVAKT", farg: "orange" },
+  { id: "PARTIELL MOBILISERING", etikett: "PARTIELL MOB", farg: "rod" },
+  { id: "ALLMÄN MOBILISERING", etikett: "ALLMÄN MOB", farg: "rod", blink: true },
+];
+
+function ritaArmatur() {
+  const b = state.data.läge?.beredskap && typeof state.data.läge.beredskap === "object" ? state.data.läge.beredskap : {};
+  const aktuell = String(b.krigsmakten || "").toUpperCase();
+  const start = [b.division, b.divisionTid].filter(Boolean).join(" ");
+  const lampor = BEREDSKAPSNIVAER.map((niva) => {
+    const tänd = aktuell === niva.id || aktuell.startsWith(niva.etikett);
+    return `<div class="lampa ${niva.farg}${tänd ? " tand" : ""}${tänd && niva.blink ? " blink" : ""}">
+      <span class="glas" aria-hidden="true"></span>
+      <span class="dymo">${escapeHtml(niva.etikett)}</span>
+    </div>`;
+  }).join("");
+  document.getElementById("armatur").innerHTML = `
+    <div class="skena">${lampor}</div>
+    <div class="startskylt"><span>STARTBEREDSKAP</span><strong>${escapeHtml(start || "–")}</strong></div>`;
+  const tänd = BEREDSKAPSNIVAER.find((niva) => aktuell === niva.id || aktuell.startsWith(niva.etikett));
+  document.getElementById("armatur").dataset.glod = tänd ? tänd.farg : "";
 }
 
 function ritaLage() {
