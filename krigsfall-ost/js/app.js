@@ -1,4 +1,4 @@
-import { escapeHtml, renderMarkdown } from "./markdown.js?v=20261230p";
+import { escapeHtml, renderMarkdown } from "./markdown.js?v=20261230q";
 
 const STORE = "krigsfall-ost-anslag";
 const SOUND = "krigsfall-ost-ljud";
@@ -88,7 +88,7 @@ window.matchMedia(SCEN_VILLKOR).addEventListener("change", () => {
 });
 
 async function hamtaAnslag() {
-  const res = await fetch(`data/anslagstavla.json?v=20261230p&t=${Date.now()}`, { cache: "no-store" });
+  const res = await fetch(`data/anslagstavla.json?v=20261230q&t=${Date.now()}`, { cache: "no-store" });
   if (!res.ok) throw new Error("data");
   return res.json();
 }
@@ -1275,7 +1275,7 @@ async function hamtaRutter() {
   const ops = [...new Set(synligaLoggposter().map((post) => String(post.op || "").trim()).filter(Boolean))];
   await Promise.all(ops.map(async (op) => {
     try {
-      const res = await fetch(`data/rutter/${encodeURIComponent(op)}-rutt.json?v=20261230p&t=${Date.now()}`, { cache: "no-store" });
+      const res = await fetch(`data/rutter/${encodeURIComponent(op)}-rutt.json?v=20261230q&t=${Date.now()}`, { cache: "no-store" });
       if (!res.ok) return;
       rutter[op] = await res.json();
     } catch {
@@ -1291,7 +1291,7 @@ async function hamtaJournal() {
     state.journal = null;
     return;
   }
-      const res = await fetch(`${post.fil}?v=20261230p&t=${Date.now()}`, { cache: "no-store" });
+      const res = await fetch(`${post.fil}?v=20261230q&t=${Date.now()}`, { cache: "no-store" });
   if (!res.ok) throw new Error("journal");
   state.journal = await res.json();
 }
@@ -1736,8 +1736,13 @@ function ritaTv() {
   const visa = arkivPost || lista.find((p) => p.id === state.tvId) || lista[0];
   const arkivKnapp = document.getElementById("tv-arkivera");
   const tillbaka = document.getElementById("tv-tillbaka");
+  const nytt = document.getElementById("tv-nytt");
+  if (nytt) {
+    const nyttTv = lista.some((post) => !state.lasta.has(post.id) && String(post.datum) === String(state.idag));
+    nytt.hidden = !nyttTv;
+  }
   if (visa) {
-    document.getElementById("tv-nu").textContent = `${visa.datum} · ${visa.rubrik}`;
+    document.getElementById("tv-nu").textContent = [visa.datum, visa.rubrik, visa.reporter].filter(Boolean).join(" · ");
     document.getElementById("tv-spela").disabled = !lista.length;
     const video = document.getElementById("tv-video");
     if (video.paused && !video.getAttribute("src")) {
@@ -1773,7 +1778,9 @@ async function startaTv(id, franKlick = false, franArkiv = false) {
   const plats = document.getElementById("tv-plats");
   plats.hidden = true;
   vinjett.hidden = false;
-  document.getElementById("tv-nu").textContent = `${post.datum} · ${post.rubrik}`;
+  document.getElementById("tv-nu").textContent = [post.datum, post.rubrik, post.reporter].filter(Boolean).join(" · ");
+  const nytt = document.getElementById("tv-nytt");
+  if (nytt) nytt.hidden = true;
   video.hidden = false;
   if (video.getAttribute("src") !== post.fil) video.src = post.fil;
   const playing = franKlick ? video.play() : Promise.resolve();

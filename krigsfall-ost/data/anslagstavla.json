@@ -613,6 +613,17 @@
       "rubrik": "Julgransflygningen över södra Sverige – gåta kring släckt gren i Karlskrona",
       "typ": "video",
       "fil": "assets/anslagstavla/tv/1986-12-30-julgransflygningen.mp4"
+    },
+    {
+      "id": "tv-1987-01-08-tu16",
+      "uppdrag": "OP001",
+      "avsändare": "TV2 Rapport/Sydnytt",
+      "reporter": "Lennart Brodin",
+      "datum": "1987-01-08",
+      "ordning": 10,
+      "rubrik": "Sovjetiskt spaningsplan Tu-16 utanför Skånes sydkust",
+      "typ": "video",
+      "fil": "assets/anslagstavla/tv/1987-01-08-tu16-skanekusten.mp4"
     }
   ],
   "radiokanaler": {
