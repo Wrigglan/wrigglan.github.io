@@ -31,7 +31,9 @@ const state = {
   uppdrag: "",
   avsandare: "",
   tvId: null,
+  tvArkivId: null,
   radioId: null,
+  radioArkivId: null,
   tidningSida: 0,
   vykortValt: null,
   vykortLasareVand: false,
@@ -136,7 +138,19 @@ function bind() {
   document.querySelector("[data-avbryt-arkiv]").addEventListener("click", stangBekrafta);
   document.getElementById("lasare-arkiv").addEventListener("click", klickLasareArkiv);
   document.getElementById("tv-arkivera").addEventListener("click", () => arkiveraMedia("tv"));
+  document.getElementById("tv-tillbaka").addEventListener("click", () => {
+    if (!state.tvArkivId) return;
+    sattArkiv(state.tvArkivId, false);
+    state.tvArkivId = null;
+    rita();
+  });
   document.getElementById("radio-arkivera").addEventListener("click", () => arkiveraMedia("radio"));
+  document.getElementById("radio-tillbaka").addEventListener("click", () => {
+    if (!state.radioArkivId) return;
+    sattArkiv(state.radioArkivId, false);
+    state.radioArkivId = null;
+    rita();
+  });
   document.getElementById("ljud-radio").addEventListener("change", (ev) => {
     state.radio = ev.target.checked;
     saveSound();
@@ -193,6 +207,7 @@ function rita() {
   ritaTavla();
   ritaVykort();
   ritaArkiv();
+  ritaDcs();
   ritaFlygbok();
   ritaTv();
   ritaRadio();
@@ -453,7 +468,7 @@ function ritaArkiv() {
     hog.innerHTML = "<p>Arkivet är tomt.</p>";
     return;
   }
-  hog.innerHTML = grupper.map((grupp) => `<button type="button" class="arkiv-hog-knapp" data-hog="${escapeHtml(grupp.id)}" aria-label="${escapeHtml(grupp.etikett)}, ${grupp.poster.length} arkiverade">
+  hog.innerHTML = grupper.map((grupp) => grupp.id === "video" ? vhsLadaHtml(grupp) : grupp.id === "radio" ? kassettLadaHtml(grupp) : grupp.id === "tidning" ? tidningsbuntHtml(grupp) : `<button type="button" class="arkiv-hog-knapp" data-hog="${escapeHtml(grupp.id)}" aria-label="${escapeHtml(grupp.etikett)}, ${grupp.poster.length} arkiverade">
     <span class="arkiv-hog-blad" aria-hidden="true"></span>
     <span class="arkiv-hog-antal">${grupp.poster.length}</span>
     <span class="arkiv-hog-etikett">${escapeHtml(grupp.etikett)}</span>
@@ -461,6 +476,84 @@ function ritaArkiv() {
   hog.querySelectorAll("[data-hog]").forEach((btn) => {
     btn.addEventListener("click", () => oppnaHog(btn.dataset.hog));
   });
+  hog.querySelectorAll("[data-vhs]").forEach((btn) => {
+    btn.addEventListener("click", () => spelaArkivTv(btn.dataset.vhs));
+  });
+  hog.querySelectorAll("[data-kassett]").forEach((btn) => {
+    btn.addEventListener("click", () => spelaArkivRadio(btn.dataset.kassett));
+  });
+  hog.querySelectorAll("[data-tidningskant]").forEach((btn) => {
+    btn.addEventListener("click", () => oppnaArkivpost(btn.dataset.tidningskant, "tidningar"));
+  });
+}
+
+function ritaDcs() {
+  const lank = document.getElementById("dcs-lank");
+  if (!lank) return;
+  const op = String(state.data?.läge?.uppdragsklocka?.op || "").trim();
+  lank.href = op ? `krigsfall://starta/${op}` : "krigsfall://starta";
+}
+
+function tidningskantText(post) {
+  const [år, man, dag] = String(post.datum || "").split("-");
+  const datum = år && man && dag ? `${Number(dag)}/${Number(man)} -${String(år).slice(2)}` : "";
+  const namn = post.avsändare || "Kvällsposten";
+  return [`${namn} ${datum}`.trim(), post.rubrik].filter(Boolean).join(" – ");
+}
+
+function tidningsbuntHtml(grupp) {
+  const kanter = grupp.poster.map((rad, i) => `<button type="button" class="tidningskant" data-tidningskant="${escapeHtml(rad.post.id)}" style="--i:${i}" aria-label="Öppna ${escapeHtml(rad.post.rubrik || "tidning")}">
+    <span class="tidningstejp">${escapeHtml(tidningskantText(rad.post))}</span>
+  </button>`).join("");
+  return `<div class="tidningsbunt" aria-label="Tidningar, ${grupp.poster.length} arkiverade">
+    ${kanter}
+    <span class="tidningssnore" aria-hidden="true"></span>
+  </div>`;
+}
+
+function vhsEtikett(post) {
+  const [år, man, dag] = String(post.datum || "").split("-");
+  const datum = år && man && dag ? `${Number(dag)}/${Number(man)} -${String(år).slice(2)}` : "";
+  return [post.avsändare, post.rubrik, datum].filter(Boolean).join(" ");
+}
+
+function vhsLadaHtml(grupp) {
+  const band = grupp.poster.map((rad) => `<button type="button" class="vhs-band" data-vhs="${escapeHtml(rad.post.id)}" aria-label="Spela ${escapeHtml(rad.post.rubrik || "TV-inslag")}">
+    <span class="vhs-etikett">${escapeHtml(vhsEtikett(rad.post))}</span>
+  </button>`).join("");
+  return `<div class="vhs-lada" aria-label="TV, ${grupp.poster.length} arkiverade band">
+    <p class="vhs-lada-etikett">TV</p>
+    <div class="vhs-rad">${band}</div>
+  </div>`;
+}
+
+function kassettLadaHtml(grupp) {
+  const band = grupp.poster.map((rad) => `<button type="button" class="kassett" data-kassett="${escapeHtml(rad.post.id)}" aria-label="Spela ${escapeHtml(rad.post.rubrik || "radioinslag")}">
+    <span class="kassett-etikett">${escapeHtml(vhsEtikett(rad.post))}</span>
+  </button>`).join("");
+  return `<div class="kassett-lada" aria-label="Radio, ${grupp.poster.length} arkiverade kassetter">
+    <p class="vhs-lada-etikett">Radio</p>
+    <div class="vhs-rad">${band}</div>
+  </div>`;
+}
+
+async function spelaArkivRadio(id) {
+  const post = (state.data.radio || []).find((p) => p.id === id);
+  if (!post) return;
+  state.radioArkivId = id;
+  await startaRadio(id, true, true);
+  document.getElementById("radio-tillbaka").hidden = false;
+  document.querySelector(".radio")?.scrollIntoView({ block: "nearest" });
+}
+
+async function spelaArkivTv(id) {
+  const post = (state.data.tv || []).find((p) => p.id === id);
+  if (!post) return;
+  state.tvArkivId = id;
+  await startaTv(id, true, true);
+  document.getElementById("tv-tillbaka").hidden = false;
+  document.getElementById("tv-enhet")?.scrollIntoView?.({ block: "nearest" });
+  document.querySelector(".tv-enhet")?.scrollIntoView({ block: "nearest" });
 }
 
 function ritaArkiveraAllt() {
@@ -733,17 +826,21 @@ function ritaTv() {
   ul.querySelectorAll("[data-tv]").forEach((btn) => {
     btn.addEventListener("click", () => startaTv(btn.dataset.tv, true));
   });
-  const visa = lista.find((p) => p.id === state.tvId) || lista[0];
+  const arkivPost = state.tvArkivId ? (state.data.tv || []).find((p) => p.id === state.tvArkivId && arArkiverad(p)) : null;
+  const visa = arkivPost || lista.find((p) => p.id === state.tvId) || lista[0];
   const arkivKnapp = document.getElementById("tv-arkivera");
+  const tillbaka = document.getElementById("tv-tillbaka");
   if (visa) {
     document.getElementById("tv-nu").textContent = `${visa.datum} · ${visa.rubrik}`;
-    document.getElementById("tv-spela").disabled = false;
+    document.getElementById("tv-spela").disabled = !lista.length;
     visaPlatshallare(visa, true);
-    arkivKnapp.hidden = false;
+    arkivKnapp.hidden = Boolean(arkivPost) || !lista.length;
+    tillbaka.hidden = !arkivPost;
   } else {
     document.getElementById("tv-nu").textContent = "";
     document.getElementById("tv-spela").disabled = true;
     arkivKnapp.hidden = true;
+    tillbaka.hidden = true;
     const video = document.getElementById("tv-video");
     video.pause();
     video.hidden = true;
@@ -752,9 +849,10 @@ function ritaTv() {
   }
 }
 
-async function startaTv(id, franKlick = false) {
+async function startaTv(id, franKlick = false, franArkiv = false) {
   const post = (state.data.tv || []).find((p) => p.id === id);
-  if (!post || arArkiverad(post)) return;
+  if (!post || (arArkiverad(post) && !franArkiv)) return;
+  if (!franArkiv) state.tvArkivId = null;
   state.tvId = id;
   markRead(id);
   uppdateraRadio();
@@ -786,9 +884,12 @@ function ritaRadio() {
   const nu = document.getElementById("radio-nu");
   const ljud = document.getElementById("radio-ljud");
   const arkivKnapp = document.getElementById("radio-arkivera");
+  const tillbaka = document.getElementById("radio-tillbaka");
+  const arkivPost = state.radioArkivId ? (state.data.radio || []).find((p) => p.id === state.radioArkivId && arArkiverad(p)) : null;
   knapp.disabled = !lista.length;
-  arkivKnapp.hidden = !lista.length;
-  if (!lista.length) {
+  arkivKnapp.hidden = !lista.length || Boolean(arkivPost);
+  tillbaka.hidden = !arkivPost;
+  if (!lista.length && !arkivPost) {
     const fanns = (state.data.radio || []).some(synlig);
     ul.hidden = false;
     ul.innerHTML = fanns ? "<li>Inga sändningar på tavlan</li>" : "<li>Inga sändningar än</li>";
@@ -796,6 +897,16 @@ function ritaRadio() {
     ljud.pause();
     ljud.hidden = true;
     ljud.removeAttribute("src");
+    return;
+  }
+  if (!lista.length && arkivPost) {
+    ul.hidden = true;
+    ul.innerHTML = "";
+    nu.textContent = `${arkivPost.datum}${arkivPost.klockslag ? " " + arkivPost.klockslag : ""} · ${arkivPost.rubrik}`;
+    if (arkivPost.fil) {
+      ljud.hidden = false;
+      if (ljud.getAttribute("src") !== arkivPost.fil) ljud.src = arkivPost.fil;
+    }
     return;
   }
   ul.hidden = lista.length === 1;
@@ -808,7 +919,7 @@ function ritaRadio() {
   ul.querySelectorAll("[data-radio]").forEach((btn) => {
     btn.addEventListener("click", () => startaRadio(btn.dataset.radio, true));
   });
-  const visa = lista.find((p) => p.id === state.radioId) || lista[0];
+  const visa = arkivPost || lista.find((p) => p.id === state.radioId) || lista[0];
   nu.textContent = `${visa.datum}${visa.klockslag ? " " + visa.klockslag : ""} · ${visa.rubrik}`;
   if (visa.fil) {
     ljud.hidden = false;
@@ -819,9 +930,10 @@ function ritaRadio() {
   ritaRadioLista();
 }
 
-async function startaRadio(id, franKlick = false) {
+async function startaRadio(id, franKlick = false, franArkiv = false) {
   const post = (state.data.radio || []).find((p) => p.id === id);
-  if (!post || arArkiverad(post)) return;
+  if (!post || (arArkiverad(post) && !franArkiv)) return;
+  if (!franArkiv) state.radioArkivId = null;
   state.radioId = id;
   markRead(id);
   uppdateraRadio();
