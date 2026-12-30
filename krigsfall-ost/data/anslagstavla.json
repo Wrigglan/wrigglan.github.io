@@ -1,9 +1,11 @@
 {
   "titel": "Krigsfall Öst",
   "plats": "Bas 90 Revinge",
-  "datum": "1986-12-30",
+  "datum": "1987-01-08",
   "läge": {
-    "datum": "1986-12-30",
+    "kampanjdatum": "1987-01-08",
+    "kampanjtid": null,
+    "datum": "1987-01-08",
     "tid": "morgon",
     "klocka": "07:40",
     "tidszon": "Europe/Stockholm",
@@ -31,9 +33,9 @@
       { "id": "PARTIELL MOBILISERING", "etikett": "PARTIELL MOB", "farg": "partiell" },
       { "id": "ALLMÄN MOBILISERING", "etikett": "ALLMÄN MOB", "farg": "allman", "blink": true }
     ],
-    "väder": "Västsydväst 5 m/s, sikt över 10 km, lokal morgondimma",
-    "viggen": 13,
-    "senasteUppdrag": "OP000"
+    "väder": "Ostnordost 4 m/s, omkring −6 °C, klart till halvklart, morgondis",
+    "viggen": 14,
+    "senasteUppdrag": "OP001"
   },
   "karta": {
     "bild": "assets/anslagstavla/lappar/karta-sodra-ostersjon.webp",
@@ -75,14 +77,13 @@
   "konsekvenser": {
     "rubrik": "KONSEKVENSER – Lt Zanders",
     "datum": "1987-01-01",
-    "visaFran": "1986-12-30",
     "rader": [
       {
         "id": "zanders-halsa",
         "etikett": "FLYGFÖRBUD",
-        "text": "7 dagar från 1/1. Sjukskriven med sträckt rygg. Återbesök; väntas frisk 8/1 om symtomfri.",
-        "lapp": "halsobedomning-op001",
-        "status": "aktiv"
+        "text": "Friskförklarad 8/1 av flygläkaren.",
+        "lapp": "friskforklaring-zanders",
+        "status": "avslutad"
       },
       {
         "id": "zanders-tillrattavisning",
@@ -94,9 +95,9 @@
       {
         "id": "zanders-flygplan",
         "etikett": "FLYGPLAN",
-        "text": "37042 markställd, beräknat 48 h. Reserv: 37045.",
+        "text": "37042 åter i tjänst 3/1. 14 av 14 Viggen flygbara.",
         "lapp": "klargoringsprotokoll-op001-37042",
-        "status": "aktiv"
+        "status": "avslutad"
       }
     ]
   },
@@ -478,7 +479,6 @@
       "uppdrag": "OP001",
       "avsändare": "Ekelund",
       "datum": "1987-01-01",
-      "visaFran": "1986-12-30",
       "ordning": 40,
       "rubrik": "Flygläkaren F 10 – hälsobedömning OP-001",
       "typ": "personlig",
@@ -491,7 +491,6 @@
       "uppdrag": "OP001",
       "avsändare": "Stålhammar",
       "datum": "1987-01-01",
-      "visaFran": "1986-12-30",
       "ordning": 30,
       "rubrik": "TILLRÄTTAVISNING – OP-001",
       "typ": "text",
@@ -508,11 +507,11 @@
       "uppdrag": "OP001",
       "avsändare": "Holm",
       "datum": "1987-01-01",
-      "visaFran": "1986-12-30",
       "ordning": 20,
       "rubrik": "Klargöringsprotokoll OP-001 – 37042",
       "typ": "flygplansstatus",
       "status": "aktiv",
+      "arkiverad": true,
       "fil": "assets/anslagstavla/lappar/klargoringsprotokoll-op001-37042.md",
       "stämpel": "MARKSTÄLLD"
     },
@@ -521,7 +520,6 @@
       "uppdrag": "OP001",
       "avsändare": "Stålhammar",
       "datum": "1987-01-01",
-      "visaFran": "1986-12-30",
       "ordning": 10,
       "rubrik": "UPPDRAGSUTVÄRDERING / GENOMGÅNG – OP-001",
       "typ": "hemlig",
@@ -535,6 +533,63 @@
         "assets/anslagstavla/lappar/uppdragsutvardering-op001-4.webp"
       ],
       "stämpel": "HEMLIGT"
+    },
+    {
+      "id": "fst-und-underrattelse-1987-01-08",
+      "uppdrag": "OP001",
+      "avsändare": "Fst/Und",
+      "datum": "1987-01-08",
+      "klockslag": "16:00",
+      "ordning": 30,
+      "rubrik": "Sovjetisk spaningsverksamhet längs svenska sydkusten",
+      "typ": "hemlig",
+      "status": "aktiv",
+      "fil": "assets/anslagstavla/lappar/fst-und-underrattelserapport-1987-01-08-1.webp",
+      "pdf": "assets/anslagstavla/lappar/fst-und-underrattelserapport-1987-01-08.pdf",
+      "sidor": [
+        "assets/anslagstavla/lappar/fst-und-underrattelserapport-1987-01-08-1.webp",
+        "assets/anslagstavla/lappar/fst-und-underrattelserapport-1987-01-08-2.webp",
+        "assets/anslagstavla/lappar/fst-und-underrattelserapport-1987-01-08-3.webp"
+      ],
+      "stämpel": "HEMLIGT"
+    },
+    {
+      "id": "spaningsfoto-tu16r-1987-01-08",
+      "uppdrag": "OP001",
+      "avsändare": "Fst/Und",
+      "datum": "1987-01-08",
+      "klockslag": "16:00",
+      "ordning": 20,
+      "rubrik": "Spaningsfoto, sovjetisk Tu-16R 3/1",
+      "typ": "spaningsfoto",
+      "status": "aktiv",
+      "fil": "assets/anslagstavla/lappar/spaningsfoto-tu16r-1987-01-08.webp",
+      "textfil": "assets/anslagstavla/lappar/spaningsfoto-tu16r-1987-01-08.md",
+      "stämpel": "HEMLIG"
+    },
+    {
+      "id": "flygplansstatus-1987-01-08",
+      "uppdrag": "OP001",
+      "avsändare": "Stab",
+      "datum": "1987-01-08",
+      "klockslag": "08:00",
+      "ordning": 10,
+      "rubrik": "Flygplansstatus 8/1 – 37042 åter i tjänst",
+      "typ": "flygplansstatus",
+      "status": "aktiv",
+      "fil": "assets/anslagstavla/lappar/flygplansstatus-1987-01-08.md"
+    },
+    {
+      "id": "friskforklaring-zanders",
+      "uppdrag": "OP001",
+      "avsändare": "Ekelund",
+      "datum": "1987-01-08",
+      "ordning": 40,
+      "rubrik": "Flygläkaren F 10 – friskförklaring Zanders",
+      "typ": "personlig",
+      "status": "aktiv",
+      "fil": "assets/anslagstavla/lappar/friskforklaring-zanders-1987-01-08.md",
+      "stämpel": "FLYGDUGLIG"
     }
   ],
   "tv": [
@@ -579,6 +634,24 @@
   },
   "radio": [],
   "tidningar": [
+    {
+      "id": "kp-1987-01-08",
+      "uppdrag": "OP001",
+      "avsändare": "Kvällsposten",
+      "datum": "1987-01-08",
+      "ordning": 10,
+      "rubrik": "SPIONTRÅLARE? MYSTERIET VID BLEKINGEKUSTEN!",
+      "typ": "tidning",
+      "fil": "assets/anslagstavla/tidningar/1987-01-08-1.webp",
+      "pdf": "assets/anslagstavla/tidningar/1987-01-08.pdf",
+      "sidor": [
+        "assets/anslagstavla/tidningar/1987-01-08-1.webp",
+        "assets/anslagstavla/tidningar/1987-01-08-2.webp",
+        "assets/anslagstavla/tidningar/1987-01-08-3.webp",
+        "assets/anslagstavla/tidningar/1987-01-08-4.webp",
+        "assets/anslagstavla/tidningar/1987-01-08-5.webp"
+      ]
+    },
     {
       "id": "kp-1987-01-01",
       "uppdrag": "OP000",
@@ -640,9 +713,25 @@
     "forband": "1. attackdivisionen, F 10",
     "grad": "Löjtnant",
     "nasta_grad": "Kapten",
-    "flygtimmar_totalt": 0.0,
-    "uppdrag_totalt": 0,
+    "flygtimmar_totalt": 0.77,
+    "uppdrag_totalt": 1,
     "utmarkelser": [],
-    "poster": []
+    "poster": [
+      {
+        "datum": "1987-01-01",
+        "op": "OP-001",
+        "individ": "AJS 37 nr 37042",
+        "uppdrag": "Sjöspaning och ELINT Bornholm",
+        "flygtid_min": 46,
+        "resultat": "Uppgiften inte löst",
+        "anteckning": "Start och landning Revinge. Flygtid 46 min 17 s (0:46). 1 landning. Rote Adam: Zanders (Adam Ett) och Lindqvist (Adam Två). Hård landning, 3,5 G.",
+        "bas": "Revinge",
+        "flygplan": "AJS 37",
+        "flygtid_sek": 2777,
+        "landningar": 1,
+        "rote": "Adam: Zanders (Adam Ett), Lindqvist (Adam Två)"
+      }
+    ],
+    "landningar_totalt": 1
   }
 }

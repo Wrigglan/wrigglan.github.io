@@ -34,13 +34,13 @@ Ingen kodändring behövs. Andra agenter kan göra båda stegen via GitHub-API:t
 | `exempel` | nej | `true` märker en exempellapp i data. Ordet exempel syns inte på tavlan. |
 | `ersatt` | nej | `true` döljer posten på tavlan och i arkivet när en nyare lapp har ersatt den. |
 
-`typ: personlig` ger en egen lappton. `typ: hemlig` visas som kuvert stämplat HEMLIGT. Kuvertet är bara inramning och ska aldrig innehålla något som är hemligt för Stefan själv. `typ: fjärrskrift` och `typ: fra-utdrag` visas som telexremsa i versaler. Poster med datum efter kampanjdagen syns inte. Kampanjdagen är dagens datum i `läge.tidszon`, förskjutet `läge.årBakåt` år.
+`typ: personlig` ger en egen lappton. `typ: hemlig` visas som kuvert stämplat HEMLIGT. Kuvertet är bara inramning och ska aldrig innehålla något som är hemligt för Stefan själv. `typ: fjärrskrift` och `typ: fra-utdrag` visas som telexremsa i versaler. Poster med datum efter kampanjdagen syns inte. Kampanjdagen är `läge.kampanjdatum`.
 
 ### Konsekvenser
 
 Alla följder av Stefans val sätts upp på tavlan utan särskilt godkännande per lapp: tillrättavisningar, flygförbud, sjukkvarter i hemmet, permission, markställda flygplan och andra beslut. Varje följd blir en egen lapp i lappar.
 
-- visaFran är ett valfritt datum, ÅÅÅÅ-MM-DD. Lappen visar sitt eget datum, men syns från och med visaFran. Används när ett uppdrag har spelats innan kampanjklockan har nått uppdragsdagen. Vanliga lappar behöver inte fältet.
+- En post visas från och med sitt `datum`, när `läge.kampanjdatum` har nått den dagen. Samma kampanjdatum gäller för tavlan, tidningar, TV, radio, vykort, karta och flygdagbok. `visaFran` är ett äldre valfritt fält som fortfarande låter en post synas tidigare; det behövs inte för vanliga poster.
 - Den översta sektionen konsekvenser visar en samlad lapp. På skrivbordet sitter den till höger på lägesbrädet, på mindre skärmar först på korktavlan. Den har rubrik, datum, valfri visaFran och rader. Varje rad har unikt id, etikett, text, status (aktiv eller avslutad) och valfri lapp, som är id för den lapp som öppnas vid klick.
 - Uppdatera motsvarande rad när ett beslut ändras. Sätt status till avslutad först när beslutet faktiskt har upphört. Ingen rad avslutas automatiskt när ett datum passerar. Är alla rader avslutade döljs statuslappen.
 - Sätt den enskilda lappen till arkiverad true, eller status utförd, när den inte längre gäller. Den finns då kvar i arkivet.
@@ -95,17 +95,19 @@ Sortering inom samma dag: först `klockslag`, sedan `ordning`, sedan ORDER-stäm
 
 | Fält | Betydelse |
 | --- | --- |
-| `datum` | Reservdatum om kampanjklockan inte kan räknas fram. |
+| `kampanjdatum` | ÅÅÅÅ-MM-DD. Kartbordets kampanjdatum. Styr rubrikraden, klockans datum, almanackan, Läge och vilka poster som syns. Ändra detta fält varje gång kartbordet flyttar kampanjens datum. |
+| `kampanjtid` | Valfritt klockslag, TT:MM. När fältet är `null` eller saknas visar klockan aktuell tid i `läge.tidszon`. |
+| `datum` | Äldre fält. Används bara om `kampanjdatum` saknas. |
 | `tid` | `morgon`, `dag` eller `natt`. Styr ljuset på tavlan. |
 | `klocka` | Äldre fält. Tavlan visar inte längre en fast tid härifrån. |
 | `tidszon` | Tidszon för kampanjklockan. Standard `Europe/Stockholm`. |
-| `årBakåt` | Antal år som kampanjtiden ligger efter nutid. Standard `40`. |
+| `årBakåt` | Äldre fält. Används bara om inget kampanjdatum alls finns i data. |
 | `uppdragsklocka` | Uppdragsklocka. `aktiv: true` och ifylld `verklig_start` får tavlans klocka att visa uppdragstid. |
 | `beredskap` | Objekt med `krigsmakten`, `krigsmaktenTid`, `division`, `divisionTid` och `incident`. Startläge: GRUNDBEREDSKAP (24 TIM) och TIDSBESTÄMD 60 MIN. Samma fält tänder lampan i armaturen ovanför tavlan. Incidentraden visas som `INCIDENTBEREDSKAP: upprätthålls`. |
 | `beredskapsnivaer` | Skalan från lugnt till larm. Varje nivå har `id`, `etikett` och `farg`: `fred`, `grund`, `lystring`, `givakt`, `partiell` eller `allman`. FRED är lägsta nivån, normal fredstid med fredsflottiljer och incidentberedskap. Samma färg används på lampan, plexitavlans beredskapsrad och basnålen. |
 | `väder` | Text på plexitavlan Läge. |
 | `viggen` | Reservtal för flygbara Viggen. Tavlan räknar i första hand från det synliga verkstadskortet, till exempel raden `Flygbara: 14 av 14 AJ 37`. |
-| `senasteUppdrag` | Uppdrag som rings in på almanackan. |
+| `senasteUppdrag` | Senaste uppdrag. Almanackan ringar in `läge.kampanjdatum` och markerar genomförda flygningar från `flygdagbok.poster`. |
 
 ### Sektionen `karta`
 
@@ -122,7 +124,8 @@ Flygdagboken ligger som en blågrå tjänstebok på tavlan. Klick öppnar grad, 
 | `nasta_grad` | Nästa grad i stegen. |
 | `flygtimmar_totalt`, `uppdrag_totalt` | Summering. Tavlan räknar om från synliga poster. |
 | `utmarkelser` | Lista med `namn`, `datum` och `motivering`. |
-| `poster` | Genomförda flygningar: `datum`, `op`, `individ`, `uppdrag`, `flygtid_min`, `resultat`, `anteckning`. |
+| `poster` | Genomförda flygningar: `datum`, `op`, `individ`, `uppdrag`, `flygtid_min`, `resultat`, `anteckning`. Valfritt: `bas`, `flygplan`, `rote`, `landningar` och `flygtid_sek` (exakt flygtid i sekunder). Skriv det som ska synas i tabellen i `resultat` eller `anteckning`. |
+| `landningar_totalt` | Summa landningar. Tavlan räknar om från `landningar` i synliga poster. |
 
 Startläget är en noll-loggbok. Bara poster från 1987-01-01 och framåt, med datum på eller före kampanjdagen, och som inte är märkta `Planerat`, visas. Oflugna uppdrag, hemliga dokument och slutvillkor hör inte hemma här. När `campaign_state.json` finns uppdateras grad, logg och omnämnanden därifrån efter genomfört uppdrag.
 
@@ -183,9 +186,9 @@ Varje öppnad lapp, tidning och vykort har knappen `Arkivera`. TV- och radioinsl
 
 ## Kampanjklocka
 
-Klockan på tavlan visar Krigsfall Öst-tid, inte besökarens egen klocka. Tiden räknas fram med `Intl` i `läge.tidszon` och flyttas sedan `läge.årBakåt` år bakåt. 30 december 2026 klockan 19.47 i Stockholm blir tisdag 30 december 1986 klockan 19.47. Veckodagen är den som gällde kampanjåret. Almanackan och vilka poster som syns följer samma kampanjdag.
+Klockan, almanackan, Läge och synligheten följer `läge.kampanjdatum`, kartbordets kampanjdatum. Uppdatera fältet när spelet går framåt. Veckodagen är den som gällde kampanjåret. Klockslagen följer aktuell tid i `läge.tidszon`, beräknad med `Intl`, om inte `läge.kampanjtid` anger ett klockslag. Almanackan ringar in kampanjdagen med rött och markerar månadens genomförda uppdrag från flygdagboken med blått.
 
-När `läge.uppdragsklocka.aktiv` är `true` och `verklig_start` är en ISO-tid med offset visar klockan uppdragets `datum` och tiden `starttid` plus den verkliga tid som gått sedan `verklig_start`. OP-namnet står diskret under tiden. Är klockan inte aktiv gäller kampanjklockan. Tavlan hämtar `data/anslagstavla.json` på nytt var 60:e sekund.
+När `läge.uppdragsklocka.aktiv` är `true` och `verklig_start` är en ISO-tid med offset visar klockans visare och klockslag uppdragets `starttid` plus den verkliga tid som gått sedan `verklig_start`. Datumet under klockan följer fortfarande `läge.kampanjdatum`. OP-namnet står diskret under tiden. Är klockan inte aktiv gäller kampanjklockan. Tavlan hämtar `data/anslagstavla.json` på nytt var 60:e sekund.
 
 ## Ljud
 

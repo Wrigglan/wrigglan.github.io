@@ -92,6 +92,8 @@ function ritaAllt() {
 
 async function init() {
   state.data = await hamtaAnslag();
+  state.kampanj = kampanjNu();
+  state.idag = state.kampanj.datum;
   state.radio = ljudPaFranStart();
   document.getElementById("ljud-radio").checked = state.radio;
   fyllFilter();
@@ -383,13 +385,25 @@ function kampanjNu(nu = new Date()) {
   const lage = state.data?.läge || {};
   const tidszon = lage.tidszon || "Europe/Stockholm";
   const årBakåt = Number.isFinite(Number(lage.årBakåt)) ? Number(lage.årBakåt) : 40;
-  const zon = zondelar(nu, tidszon);
-  const år = zon.år - årBakåt;
-  const datum = `${år}-${String(zon.månad).padStart(2, "0")}-${String(zon.dag).padStart(2, "0")}`;
-  const veckodag = new Date(Date.UTC(år, zon.månad - 1, zon.dag)).getUTCDay();
-  const datumText = `${VECKODAGAR[veckodag]} ${zon.dag} ${MÅNADSNAMN[zon.månad - 1]} ${år}`;
-  const klocka = `${String(zon.tim).padStart(2, "0")}.${String(zon.min).padStart(2, "0")}`;
-  return { ...zon, år, datum, datumText, klocka };
+  const zon = { ...zondelar(nu, tidszon) };
+  let år = zon.år - årBakåt;
+  let månad = zon.månad;
+  let dag = zon.dag;
+  const pad = (n) => String(n).padStart(2, "0");
+  const valt = [lage.kampanjdatum, lage.datum, state.data?.datum].map((v) => String(v || "")).find((v) => /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(v));
+  if (valt) {
+    [år, månad, dag] = valt.split("-").map(Number);
+  }
+  const tid = /^([01][0-9]|2[0-3]):([0-5][0-9])$/.exec(String(lage.kampanjtid || ""));
+  if (tid) {
+    zon.tim = Number(tid[1]);
+    zon.min = Number(tid[2]);
+    zon.sek = 0;
+  }
+  const datum = [år, pad(månad), pad(dag)].join("-");
+  const datumText = svenskDatum(datum);
+  const klocka = [pad(zon.tim), pad(zon.min)].join(".");
+  return { ...zon, år, månad, dag, datum, datumText, klocka };
 }
 
 function uppdateraKampanjtid(ritaOm = true) {
@@ -421,7 +435,7 @@ function ritaKlocka() {
   const min = (m + s / 60) * 6;
   document.getElementById("visare-tim").style.transform = `rotate(${tim}deg)`;
   document.getElementById("visare-min").style.transform = `rotate(${min}deg)`;
-  document.getElementById("klocka-datum").textContent = kampanj.datumText;
+  document.getElementById("klocka-datum").textContent = (state.kampanj || kampanjNu()).datumText;
   document.getElementById("klocka-tid").textContent = kampanj.klocka;
   const op = document.getElementById("klocka-op");
   if (kampanj.uppdrag && kampanj.op) {
@@ -431,27 +445,32 @@ function ritaKlocka() {
     op.hidden = true;
     op.textContent = "";
   }
-  document.getElementById("klocka").setAttribute("aria-label", `${kampanj.datumText}, klockan ${kampanj.klocka}${kampanj.op ? ", " + kampanj.op : ""}`);
+  document.getElementById("klocka").setAttribute("aria-label", `${(state.kampanj || kampanjNu()).datumText}, klockan ${kampanj.klocka}${kampanj.op ? ", " + kampanj.op : ""}`);
 }
 
 function ritaAlmanacka() {
-  const datum = state.idag || state.data.läge?.datum || state.data.datum || "";
+  const datum = kampanjNu().datum;
   const [y, man, dag] = datum.split("-").map(Number);
   const manader = ["JANUARI", "FEBRUARI", "MARS", "APRIL", "MAJ", "JUNI", "JULI", "AUGUSTI", "SEPTEMBER", "OKTOBER", "NOVEMBER", "DECEMBER"];
-  const senaste = state.data.läge?.senasteUppdrag || "";
   const forsta = new Date(Date.UTC(y, man - 1, 1)).getUTCDay();
   const start = (forsta + 6) % 7;
   const dagar = new Date(Date.UTC(y, man, 0)).getUTCDate();
-  let celler = ["M", "T", "O", "T", "F", "L", "S"].map((d) => `<span class="vecka">${d}</span>`).join("");
-  for (let i = 0; i < start; i++) celler += "<span></span>";
+  const genomforda = [...(state.data.flygdagbok?.poster || [])]
+    .filter((p) => p?.datum && String(p.datum) >= "1987-01-01" && String(p.datum) <= datum && String(p.resultat || "").toLowerCase() !== "planerat")
+    .sort((a, b) => String(a.datum).localeCompare(String(b.datum), "sv"));
+  const manadens = genomforda.filter((p) => String(p.datum).slice(0, 7) === datum.slice(0, 7));
+  const celler = ["M", "T", "O", "T", "F", "L", "S"].map((d) => "<span class='vecka'>" + d + "</span>");
+  for (let i = 0; i < start; i++) celler.push("<span></span>");
   for (let d = 1; d <= dagar; d++) {
-    const klass = d === dag ? "idag" : "";
-    celler += `<span class="${klass}">${d}</span>`;
+    const uppdrag = manadens.filter((p) => Number(String(p.datum).slice(8, 10)) === d);
+    const klasser = [d === dag ? "idag" : "", uppdrag.length ? "genomfort" : ""].filter(Boolean).join(" ");
+    const beskrivning = uppdrag.length ? " title='" + escapeHtml(uppdrag.map((p) => [p.op, p.uppdrag].filter(Boolean).join(" – ")).join(", ")).replaceAll(String.fromCharCode(39), "&#39;") + "'" : "";
+    const aktuell = d === dag ? " aria-current='date'" : "";
+    celler.push("<span class='" + klasser + "'" + beskrivning + aktuell + ">" + d + "</span>");
   }
-  document.getElementById("almanacka").innerHTML = `
-    <p>${manader[(man || 1) - 1]} ${y}</p>
-    <div class="rutnat">${celler}</div>
-    <p class="inringat">${escapeHtml(senaste)} inringat</p>`;
+  const noter = manadens.map((p) => escapeHtml([p.op, Number(String(p.datum).slice(8, 10)) + "/" + man].join(" "))).join(", ");
+  const fot = noter ? "<p class='inringat almanacka-uppdrag'>Genomfört: " + noter + "</p>" : "";
+  document.getElementById("almanacka").innerHTML = "<p>" + manader[(man || 1) - 1] + " " + y + "</p><div class='rutnat'>" + celler.join("") + "</div>" + fot;
 }
 
 function ritaKarta() {
@@ -881,18 +900,22 @@ function oppnaFlygbok() {
   const utmarkelser = synligaUtmarkelser();
   const minuter = poster.reduce((sum, p) => sum + Number(p.flygtid_min || 0), 0);
   const timmar = (minuter / 60).toFixed(1);
+  const totalSekunder = poster.reduce((sum, p) => sum + (p.flygtid_sek != null ? Number(p.flygtid_sek) : Number(p.flygtid_min || 0) * 60), 0);
+  const totalMinuter = Math.floor(totalSekunder / 60);
+  const totalTid = [Math.floor(totalMinuter / 60), String(totalMinuter % 60).padStart(2, "0")].join(":");
+  const landningar = poster.reduce((sum, p) => sum + Number(p.landningar || 0), 0);
   state.oppen = { typ: "flygdagbok", rubrik: "Flygdagbok" };
   state.tidigareFokus = document.activeElement;
   document.getElementById("lasare-rubrik").textContent = "Flygdagbok / Tjänstebok";
   document.getElementById("lasare-meta").textContent = [bok.pilot, bok.anrop, bok.forband].filter(Boolean).join(" · ");
   const grader = GRADER.map((g) => `<li class="${g === bok.grad ? "nu" : ""}">${escapeHtml(g)}</li>`).join("");
   const rader = poster.length ? poster.map((p) => `<tr>
-      <td>${escapeHtml(p.datum || "")}</td>
-      <td>${escapeHtml(p.op || "")}</td>
-      <td>${escapeHtml(p.individ || "")}</td>
-      <td>${escapeHtml(p.uppdrag || "")}</td>
-      <td>${escapeHtml(String(p.flygtid_min ?? ""))}</td>
-      <td>${escapeHtml([p.resultat, p.anteckning].filter(Boolean).join(" · "))}</td>
+      <td data-etikett="Datum">${escapeHtml(p.datum || "")}</td>
+      <td data-etikett="OP">${escapeHtml(p.op || "")}</td>
+      <td data-etikett="Individ">${escapeHtml(p.individ || "")}</td>
+      <td data-etikett="Uppdrag">${escapeHtml(p.uppdrag || "")}</td>
+      <td data-etikett="Min">${escapeHtml(String(p.flygtid_min ?? ""))}</td>
+      <td data-etikett="Resultat">${escapeHtml([p.resultat, p.anteckning].filter(Boolean).join(" · "))}</td>
     </tr>`).join("") : `<tr><td colspan="6">Inga genomförda flygningar införda.</td></tr>`;
   const medaljer = utmarkelser.length ? utmarkelser.map((u) => `<li>
       <strong>${escapeHtml(u.namn || u.rubrik || "Utmärkelse")}</strong>
@@ -907,7 +930,7 @@ function oppnaFlygbok() {
       <p class="gradrad">${gradMarke(bok.grad || "Löjtnant")} <strong>${escapeHtml(bok.grad || "Löjtnant")}</strong></p>
       <p>Nästa grad: ${escapeHtml(bok.nasta_grad || "–")}</p>
       <ol class="gradstege">${grader}</ol>
-      <p>Flygtimmar: ${escapeHtml(timmar)} · Uppdrag: ${poster.length}</p>
+      <p>Flygtimmar: ${escapeHtml(timmar.replace('.', ','))} (${escapeHtml(totalTid)}) · Uppdrag: ${poster.length} · Landningar: ${landningar}</p>
     </section>
     <section>
       <h3>Utmärkelser och omnämnanden</h3>
@@ -1380,8 +1403,9 @@ function stang() {
 
 function synlig(post) {
   if (post?.ersatt) return false;
-  if (!state.idag || !post?.datum) return true;
-  return String(post.visaFran || post.datum) <= String(state.idag);
+  const datum = kampanjNu().datum;
+  if (!post?.datum) return true;
+  return String(post.datum) <= datum || Boolean(post.visaFran && String(post.visaFran) <= datum);
 }
 
 function matchar(post) {
