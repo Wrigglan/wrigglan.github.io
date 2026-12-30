@@ -279,8 +279,16 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
   text-align: center;
   line-height: 1.15;
 }
-.klocka-datum { font-size: 11px; max-width: 16ch; }
+.klocka-datum { font-size: 11px; max-width: 22ch; }
 .klocka-tid { font-size: 16px; letter-spacing: .08em; }
+.klocka-op {
+  margin: 0;
+  color: #e7d7b4;
+  font-size: 10px;
+  letter-spacing: .08em;
+  text-align: center;
+}
+.klocka-op[hidden] { display: none; }
 .klocka {
   position: relative;
   width: 92px;
@@ -762,6 +770,28 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
   background: #f0dfb4;
   padding: 12px;
   border-top: 8px solid #8a6230;
+  overflow: auto;
+  max-height: min(72vh, 680px);
+}
+.verkstadsark table {
+  width: max-content;
+  min-width: 100%;
+  font-size: 13px;
+  line-height: 1.35;
+}
+.verkstadsark th,
+.verkstadsark td {
+  vertical-align: top;
+}
+.verkstadsark td:nth-child(1),
+.verkstadsark td:nth-child(2),
+.verkstadsark td:nth-child(3) {
+  white-space: nowrap;
+}
+.verkstadsark td:nth-child(4) { min-width: 9em; }
+.verkstadsark td:nth-child(5) {
+  min-width: 18em;
+  max-width: 28em;
 }
 .sambandsark {
   background: #f7edd4;

@@ -57,26 +57,47 @@ passaScen();
 window.addEventListener("resize", passaScen);
 window.matchMedia(SCEN_VILLKOR).addEventListener("change", passaScen);
 
-async function init() {
-  const res = await fetch("data/anslagstavla.json");
+async function hamtaAnslag() {
+  const res = await fetch(`data/anslagstavla.json?v=${Date.now()}`, { cache: "no-store" });
   if (!res.ok) throw new Error("data");
-  state.data = await res.json();
-  state.radio = ljudPaFranStart();
-  document.getElementById("ljud-radio").checked = state.radio;
+  return res.json();
+}
+
+function ritaAllt() {
   const lage = state.data.läge || {};
   document.body.className = `ljus-${lage.tid || "dag"}`;
   uppdateraKampanjtid(false);
-  fyllFilter();
   ritaLage();
   ritaArmatur();
   ritaKlocka();
   ritaAlmanacka();
   ritaKarta();
   rita();
+  uppdateraRadio();
+}
+
+async function init() {
+  state.data = await hamtaAnslag();
+  state.radio = ljudPaFranStart();
+  document.getElementById("ljud-radio").checked = state.radio;
+  fyllFilter();
+  ritaAllt();
   bind();
   startaKampanjklocka();
+  startaDatahamtning();
   if (state.radio && harNyttInslag()) spelaSignal();
   uppdateraRadio();
+}
+
+function startaDatahamtning() {
+  window.setInterval(async () => {
+    try {
+      state.data = await hamtaAnslag();
+      ritaAllt();
+    } catch {
+      /* Behåll senaste tavlan om hämtningen misslyckas. */
+    }
+  }, 60000);
 }
 
 function ljudPaFranStart() {
@@ -253,6 +274,44 @@ function zondelar(nu, tidszon) {
   };
 }
 
+function svenskDatum(datum) {
+  const [år, månad, dag] = String(datum).split("-").map(Number);
+  const veckodag = new Date(Date.UTC(år, månad - 1, dag)).getUTCDay();
+  return `${VECKODAGAR[veckodag]} ${dag} ${MÅNADSNAMN[månad - 1]} ${år}`;
+}
+
+function uppdragNu(nu = new Date()) {
+  const uppdrag = state.data?.läge?.uppdragsklocka;
+  if (!uppdrag || uppdrag.aktiv !== true || !uppdrag.verklig_start || !uppdrag.datum || !uppdrag.starttid) return null;
+  const start = Date.parse(uppdrag.verklig_start);
+  if (!Number.isFinite(start)) return null;
+  const [startTim, startMin] = String(uppdrag.starttid).split(":").map(Number);
+  if (!Number.isFinite(startTim) || !Number.isFinite(startMin)) return null;
+  const forflutet = Math.max(0, Math.floor((nu.getTime() - start) / 1000));
+  const total = startTim * 3600 + startMin * 60 + forflutet;
+  const dagar = Math.floor(total / 86400);
+  const rest = total % 86400;
+  const [år, månad, dag] = String(uppdrag.datum).split("-").map(Number);
+  const datumObj = new Date(Date.UTC(år, månad - 1, dag + dagar));
+  const datum = `${datumObj.getUTCFullYear()}-${String(datumObj.getUTCMonth() + 1).padStart(2, "0")}-${String(datumObj.getUTCDate()).padStart(2, "0")}`;
+  const tim = Math.floor(rest / 3600);
+  const min = Math.floor((rest % 3600) / 60);
+  const sek = rest % 60;
+  return {
+    år: datumObj.getUTCFullYear(),
+    månad: datumObj.getUTCMonth() + 1,
+    dag: datumObj.getUTCDate(),
+    tim,
+    min,
+    sek,
+    datum,
+    datumText: svenskDatum(datum),
+    klocka: `${String(tim).padStart(2, "0")}.${String(min).padStart(2, "0")}`,
+    op: uppdrag.op || "",
+    uppdrag: true,
+  };
+}
+
 function kampanjNu(nu = new Date()) {
   const lage = state.data?.läge || {};
   const tidszon = lage.tidszon || "Europe/Stockholm";
@@ -287,7 +346,7 @@ function startaKampanjklocka() {
 }
 
 function ritaKlocka() {
-  const kampanj = state.kampanj || kampanjNu();
+  const kampanj = uppdragNu() || state.kampanj || kampanjNu();
   const h = kampanj.tim;
   const m = kampanj.min;
   const s = kampanj.sek || 0;
@@ -297,7 +356,15 @@ function ritaKlocka() {
   document.getElementById("visare-min").style.transform = `rotate(${min}deg)`;
   document.getElementById("klocka-datum").textContent = kampanj.datumText;
   document.getElementById("klocka-tid").textContent = kampanj.klocka;
-  document.getElementById("klocka").setAttribute("aria-label", `${kampanj.datumText}, klockan ${kampanj.klocka}`);
+  const op = document.getElementById("klocka-op");
+  if (kampanj.uppdrag && kampanj.op) {
+    op.hidden = false;
+    op.textContent = kampanj.op;
+  } else {
+    op.hidden = true;
+    op.textContent = "";
+  }
+  document.getElementById("klocka").setAttribute("aria-label", `${kampanj.datumText}, klockan ${kampanj.klocka}${kampanj.op ? ", " + kampanj.op : ""}`);
 }
 
 function ritaAlmanacka() {
@@ -648,12 +715,14 @@ function oppnaFlygbok() {
 function ritaTv() {
   const lista = sortera(state.data.tv || []).filter((post) => synlig(post) && !arArkiverad(post));
   const ul = document.getElementById("tv-lista");
-  ul.innerHTML = lista.map((post) => `<li>
+  const visaLista = lista.length !== 1;
+  ul.hidden = lista.length === 1;
+  ul.innerHTML = !lista.length ? "<li>Inga inslag.</li>" : visaLista ? lista.map((post) => `<li>
     <button type="button" data-tv="${escapeHtml(post.id)}">
       <span>${escapeHtml(post.datum)} · ${escapeHtml(post.rubrik)}</span>
       ${state.lasta.has(post.id) ? "" : '<span class="prick">Oläst</span>'}
     </button>
-  </li>`).join("") || "<li>Inga inslag.</li>";
+  </li>`).join("") : "";
   ul.querySelectorAll("[data-tv]").forEach((btn) => {
     btn.addEventListener("click", () => startaTv(btn.dataset.tv, true));
   });
@@ -714,6 +783,7 @@ function ritaRadio() {
   arkivKnapp.hidden = !lista.length;
   if (!lista.length) {
     const fanns = (state.data.radio || []).some(synlig);
+    ul.hidden = false;
     ul.innerHTML = fanns ? "<li>Inga sändningar på tavlan</li>" : "<li>Inga sändningar än</li>";
     nu.textContent = fanns ? "Inga sändningar på tavlan" : "Inga sändningar än";
     ljud.pause();
@@ -721,7 +791,8 @@ function ritaRadio() {
     ljud.removeAttribute("src");
     return;
   }
-  ul.innerHTML = lista.map((post) => `<li>
+  ul.hidden = lista.length === 1;
+  ul.innerHTML = lista.length === 1 ? "" : lista.map((post) => `<li>
     <button type="button" data-radio="${escapeHtml(post.id)}">
       <span>${escapeHtml(post.datum)}${post.klockslag ? " " + escapeHtml(post.klockslag) : ""} · ${escapeHtml(post.rubrik)}</span>
       ${state.lasta.has(post.id) ? "" : '<span class="prick">Oläst</span>'}
@@ -799,6 +870,7 @@ function ritaTidning() {
     knapp.classList.add("tidning-vantar");
     knapp.disabled = true;
     knapp.onclick = null;
+    document.getElementById("tidning-lista").hidden = false;
     document.getElementById("tidning-lista").innerHTML = "";
     return;
   }
@@ -810,7 +882,8 @@ function ritaTidning() {
     ${state.lasta.has(senaste.id) ? "" : '<span class="nytt">NYTT</span>'}`;
   knapp.onclick = () => oppna(senaste.id, "tidningar");
   const ul = document.getElementById("tidning-lista");
-  ul.innerHTML = lista.map((post) => `<li>
+  ul.hidden = lista.length === 1;
+  ul.innerHTML = lista.length === 1 ? "" : lista.map((post) => `<li>
     <button type="button" data-tidning="${escapeHtml(post.id)}">
       <span>${escapeHtml(post.datum)} · ${escapeHtml(post.rubrik)}</span>
       ${state.lasta.has(post.id) ? "" : '<span class="prick">Oläst</span>'}
@@ -941,6 +1014,7 @@ function stang() {
 }
 
 function synlig(post) {
+  if (post?.ersatt) return false;
   if (!state.idag || !post?.datum) return true;
   return String(post.datum) <= String(state.idag);
 }
