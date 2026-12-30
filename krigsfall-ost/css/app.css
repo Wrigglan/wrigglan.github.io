@@ -783,19 +783,8 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
   box-shadow: 0 12px 18px rgba(20, 10, 4, .35);
 }
 .vykort:hover .vykort-inre { box-shadow: 0 16px 22px rgba(20, 10, 4, .42); }
-.vykort-sida.fram::after {
-  content: "";
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  width: 28px;
-  height: 34px;
-  border: 1px solid rgba(120, 40, 30, .45);
-  background:
-    radial-gradient(circle at 50% 40%, rgba(160, 40, 30, .18), transparent 62%);
-  pointer-events: none;
-}
 .vykort.vand .vykort-inre { transform: rotateY(180deg); }
+.vykort-sida.fram .vykort-frimarke { display: none; }
 .vykort-sida {
   display: block;
   position: relative;
