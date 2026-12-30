@@ -1,4 +1,5 @@
 import { escapeHtml, renderMarkdown } from "./markdown.js";
+import { utgivningHtml } from "./tidning.js";
 
 const STORE_KEY = "krigsfall-ost-last";
 
@@ -147,6 +148,10 @@ export class Reader {
     if (post.typ === "bild") {
       this.body.innerHTML = `${stamp}<img class="page-image" src="${escapeHtml(post.fil)}" alt="${escapeHtml(post.titel)}">
         <p><a class="dl" href="${escapeHtml(post.fil)}" download>Ladda ned</a></p>`;
+      return;
+    }
+    if (post.typ === "utgivning") {
+      this.body.innerHTML = utgivningHtml(post.utgivning);
       return;
     }
     if (post.typ === "pdf") {

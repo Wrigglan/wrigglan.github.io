@@ -10,6 +10,7 @@ import { BokehPass } from "./vendor/postprocessing/BokehPass.js";
 import { RGBELoader } from "./vendor/loaders/RGBELoader.js";
 import { GLTFLoader } from "./vendor/loaders/GLTFLoader.js";
 import { KTX2Loader } from "./vendor/loaders/KTX2Loader.js";
+import { ritaForsida } from "./tidning.js";
 
 const DOOR_OPEN = -1.88;
 
@@ -458,7 +459,7 @@ export class BarracksScene {
     this.addClickProp(orderEnvelopeMesh(), [-2.28, 0.8, 0.46], "order", [0.32, 0.08, 0.22]);
     this.addClickProp(folderMesh(0x6a7858, "EFTER"), [-2.16, 0.81, 0.22], "efterflygning", [0.38, 0.1, 0.28]);
     this.addClickProp(envelopeMesh(), [-1.74, 0.8, 0.18], "must", [0.32, 0.08, 0.24]);
-    const paperProp = newspaperMesh();
+    const paperProp = newspaperMesh(this.hooks.tidning);
     this.addClickProp(paperProp, [-2.42, 0.8, 0.34], "tidning", [0.36, 0.16, 0.32]);
     this.addClickProp(paperStack(0xe8dcc0, 4), [-2.1, 0.8, -0.14], "brev", [0.32, 0.1, 0.24]);
     this.addClickProp(notebookMesh(), [-1.68, 0.8, -0.1], "dagbok", [0.26, 0.08, 0.3]);
@@ -2094,25 +2095,22 @@ function doorBar(pivot, mat, x, y1, z1, y2, z2, thick = 0.016) {
   return group;
 }
 
-function newspaperMesh() {
+function newspaperMesh(utgivning) {
   const g = paperStack(0xe7e0cc, 3);
+  const canvas = ritaForsida(utgivning || {});
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 16;
+  tex.minFilter = THREE.LinearFilter;
+  tex.magFilter = THREE.LinearFilter;
+  tex.generateMipmaps = false;
   const front = new THREE.Mesh(
     new THREE.PlaneGeometry(0.3, 0.42),
-    new THREE.MeshBasicMaterial({ color: 0xf7f3e8 })
+    new THREE.MeshBasicMaterial({ map: tex, color: 0xffffff })
   );
   front.rotation.x = -Math.PI / 2;
   front.position.set(0, 0.03, 0);
   g.add(front);
-  new THREE.TextureLoader().load("assets/tidning/kvallsposten-1986-12-25-sida-1.jpg", (tex) => {
-    tex.colorSpace = THREE.SRGBColorSpace;
-    tex.anisotropy = 16;
-    tex.minFilter = THREE.LinearFilter;
-    tex.magFilter = THREE.LinearFilter;
-    tex.generateMipmaps = false;
-    front.material.map = tex;
-    front.material.color.set(0xffffff);
-    front.material.needsUpdate = true;
-  });
   return g;
 }
 

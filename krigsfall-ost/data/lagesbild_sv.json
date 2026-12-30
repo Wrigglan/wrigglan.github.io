@@ -5,8 +5,8 @@
  "aktiv_karta": "Germany Cold War (GermanyCW)",
  "avstandsenhet": "svenska mil (1 mil = 10 km)",
  "beskrivning": "Endast den svenska bilden: egna förband exakt, fienden enbart enligt underrättelser med osäkerhet och källa.",
- "sammanfattning": "Lugnt men vaksamt läge. Normal incidentberedskap. Ökad örlogsaktivitet öster om Bornholm och en bekräftad grundstött sovjetisk ubåt i Gåsefjärden; marinen och UD hanterar ärendet, E 1 håller avstånd och rapporterar. Tät civil trafik.",
- "antal": 34,
+ "sammanfattning": "Lugnt men vaksamt läge. Normal incidentberedskap. Ökad örlogsaktivitet öster om Bornholm. Tät civil trafik.",
+ "antal": 32,
  "poster": [
   {
    "id": "SV-1ADIV",
@@ -206,15 +206,6 @@
    "notering": "Normal bevakning."
   },
   {
-   "id": "SV-GASEFJARDEN-SV",
-   "namn": "Marinens avspärrning Gåsefjärden",
-   "typ": "örlogsbevakning",
-   "sida": "Sverige (egen)",
-   "lat": 56.12,
-   "lon": 15.45,
-   "notering": "Marinens avspärrning ca 1 mil radie kring den grundstötta sovjetiska ubåten. Marinen och UD hanterar ärendet; E 1 håller avstånd och rapporterar."
-  },
-  {
    "id": "FI-BORNHOLM-OST",
    "namn": "Örlogsfartyg ur Warszawapaktens mariner öster/sydost om Bornholm",
    "typ": "örlogsfartyg, antal och klass ej fastställt",
@@ -224,17 +215,6 @@
    "notering": "Ökad aktivitet under julveckan; några fartyg har legat stilla längre tid. 3–6 mil från svenska kusten. Rörligt läge.",
    "osakerhet": "medel",
    "kalla": "handelsfartyg, fiskare, danska sjöfartsmyndigheter, press"
-  },
-  {
-   "id": "FI-GASEFJARDEN-UB",
-   "namn": "Grundstött sovjetisk ubåt, Gåsefjärden",
-   "typ": "ubåt, Whiskey-klass enligt pressen",
-   "sida": "Sovjetunionen (underrättelse)",
-   "lat": 56.12,
-   "lon": 15.45,
-   "notering": "Bekräftad grundstött sovjetisk ubåt sedan juldagsmorgonen, bevakad av svenska marinen. Marinen och UD hanterar ärendet. E 1 håller avstånd och rapporterar; ubåten är inget mål.",
-   "osakerhet": "låg om position, hög om uppdrag",
-   "kalla": "bekräftat genom egna marina observationer och underrättelse, press"
   },
   {
    "id": "FI-SIMRISHAMN-EKO",

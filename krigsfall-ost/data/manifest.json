@@ -11,7 +11,7 @@
     { "id": "karta", "text": "Kartbord. Lägesbild över södra Östersjön." },
     { "id": "foto", "text": "Foto" },
     { "id": "order", "text": "Ordermapp." },
-    { "id": "tidning", "text": "Kvällsposten, 25 december 1986." },
+    { "id": "tidning", "text": "Kvällsposten, 1 januari 1987." },
     { "id": "telefon", "text": "Telefon på skrivbordet." },
     { "id": "dagbok", "text": "Dagboken." },
     { "id": "brev", "text": "Brev och lappar." },
@@ -19,6 +19,30 @@
     { "id": "efterflygning", "text": "Mapp efter flygning." },
     { "id": "map", "text": "Kartbord. Lägesbild över södra Östersjön." }
   ],
+  "tidning": {
+    "utgivningar": [
+      {
+        "datum": "1987-01-01",
+        "veckodag": "torsdag",
+        "upplaga": "Nyårsdagen",
+        "rubrik": "Spänt nyår över Skåne",
+        "underrubrik": "Krigshot över södern – Sjöbo följer läget",
+        "ingress": "Nyårsdagen 1987 gryr över ett vaksamt Skåne. Kvällsposten möter det nya året med rapporter om tätare rörelser till sjöss öster om Bornholm. I Sjöbo märks mer trafik på vägarna, men beredskapen anges som oförändrad och den civila vardagen rullar vidare.",
+        "brodtext": [
+          "MALMÖ–SJÖBO. Det nya året börjar utan att någon myndighet har gått ut med larm till allmänheten. Läget beskrivs som lugnt men vaksamt. Normal incidentberedskap gäller.",
+          "Till sjöss har fiskare och handelsfartyg under julveckan sett fler örlogsfartyg öster och sydost om Bornholm. Antal och nationalitet är inte fastställda i de öppna rapporterna. Den civila trafiken är samtidigt tät.",
+          "I Sjöbo och på vägarna i trakten syns mer trafik än vanligt under helgen. Kvällsposten har inte fått någon bekräftelse på att civilbefolkningen ska vidta särskilda åtgärder. Färjorna från Trelleborg har gått med förseningar i dimman."
+        ],
+        "notiser": [
+          "Trelleborg: färjor försenade i dimma.",
+          "Ystad: tät färje- och handelstrafik.",
+          "Bornholm österut: fler örlogsfartyg enligt öppna rapporter.",
+          "Beredskap: normal incidentberedskap, oförändrad."
+        ],
+        "sidfot": "KVÄLLSPOSTEN · NYÅRSDAGEN 1987 · MALMÖ–SKÅNE"
+      }
+    ]
+  },
   "poster": [
     {
       "id": "brev-las-detta-forst",
@@ -37,20 +61,6 @@
       "publicerad": "2026-12-29",
       "typ": "markdown",
       "fil": "data/order/op-001-delges.md"
-    },
-    {
-      "id": "tidning-kvallsposten-1986-12-25",
-      "kategori": "tidning",
-      "titel": "Kvällsposten 1986-12-25",
-      "spelvarldsdatum": "1986-12-25",
-      "publicerad": "2026-12-29",
-      "typ": "pdf",
-      "fil": "data/tidning/kvallsposten-1986-12-25.pdf",
-      "sidor": [
-        "assets/tidning/kvallsposten-1986-12-25-sida-1.jpg",
-        "assets/tidning/kvallsposten-1986-12-25-sida-2.jpg",
-        "assets/tidning/kvallsposten-1986-12-25-sida-3.jpg"
-      ]
     }
   ]
 }

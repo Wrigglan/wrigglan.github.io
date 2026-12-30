@@ -1,6 +1,7 @@
 import { Reader, loadReadIds, categoryLabel } from "./reader.js";
 import { BarracksScene, webglAvailable, deviceIsWeak, projectPin, pinClass } from "./scene.js";
 import { escapeHtml } from "./markdown.js";
+import { senasteUtgivning, tidningsPoster, tooltipText } from "./tidning.js";
 
 const CATS = ["order", "efterflygning", "must", "tidning", "brev", "telefon"];
 
@@ -28,9 +29,13 @@ async function init() {
   state.manifest = manifest;
   state.lage = lage;
   state.karta = karta;
+  state.tidning = senasteUtgivning(manifest, lage.spelvarldsdatum || manifest.spelvarldsdatum);
+  state.poster = [...(manifest.poster || []), ...tidningsPoster(manifest, lage.spelvarldsdatum || manifest.spelvarldsdatum)];
+  const tips = Object.fromEntries((manifest.foremal || []).map((item) => [item.id, item.text]));
+  if (state.tidning) tips.tidning = tooltipText(state.tidning);
 
   state.reader = new Reader({
-    posts: manifest.poster || [],
+    posts: state.poster,
     readIds: state.readIds,
     onChange: refreshUnread,
   });
@@ -43,13 +48,14 @@ async function init() {
     try {
       state.scene = new BarracksScene(document.getElementById("scene-canvas"), {
         lage,
+        tidning: state.tidning,
         onCategory: (key) => openCategory(key),
         onPin: (pin) => showPin(pin),
         onMapReady: () => state.scene.setPins(lage.poster || [], karta),
         onProgress: (value) => setLoadProgress(value),
         onReady: () => finishLoad(),
         onHover: (tip, x, y) => showTip(tip, x, y),
-        tips: Object.fromEntries((manifest.foremal || []).map((item) => [item.id, item.text])),
+        tips,
       });
       setMode("3d");
     } catch (err) {
@@ -157,9 +163,12 @@ function setMode(mode) {
       try {
         state.scene = new BarracksScene(document.getElementById("scene-canvas"), {
           lage: state.lage,
+          tidning: state.tidning,
           onCategory: (key) => openCategory(key),
           onPin: (pin) => showPin(pin),
           onMapReady: () => state.scene.setPins(state.lage.poster || [], state.karta),
+          tips: Object.fromEntries((state.manifest.foremal || []).map((item) => [item.id, item.id === "tidning" && state.tidning ? tooltipText(state.tidning) : item.text])),
+          onHover: (tip, x, y) => showTip(tip, x, y),
         });
         refreshUnread();
       } catch {
@@ -194,7 +203,7 @@ function openCategory(key) {
 function refreshUnread() {
   const unread = {};
   for (const cat of CATS) {
-    unread[cat] = (state.manifest.poster || []).some((p) => p.kategori === cat && !state.readIds.has(p.id));
+    unread[cat] = (state.poster || []).some((p) => p.kategori === cat && !state.readIds.has(p.id));
   }
   state.scene?.setUnread(unread);
   document.querySelectorAll("[data-unread]").forEach((el) => {
@@ -204,7 +213,7 @@ function refreshUnread() {
 
 function buildFallback() {
   const root = document.getElementById("fallback");
-  const posts = state.manifest.poster || [];
+  const posts = state.poster || [];
   const buttons = [
     ["order", "Ordermapp ORDER"],
     ["efterflygning", "Efter flygning"],
@@ -228,6 +237,7 @@ function buildFallback() {
       <section class="panel" id="panel-desk">
         <h2>Skrivbordet</h2>
         <p>Nyårsdagen 1987. Handlingarna ligger i högar, nyast överst.</p>
+        <p>${escapeHtml(state.tidning ? `${tooltipText(state.tidning)} ${state.tidning.rubrik}.` : "Kvällsposten.")}</p>
         <div class="grid-btns">${buttons}</div>
       </section>
       <section class="panel" id="panel-map">

@@ -307,6 +307,31 @@ button { cursor: pointer; }
   border: 1.2pt solid #2a2822;
   padding: 12px 14px;
 }
+.kvallspost {
+  background: #f4efe2;
+  border: 1px solid #2a2822;
+  padding: 14px 16px 18px;
+}
+.kvallspost h1 {
+  margin: 0;
+  background: #c41212;
+  color: #fff;
+  padding: 8px 10px;
+  letter-spacing: .04em;
+}
+.kvallspost .kp-kicker,
+.kvallspost .kp-datum,
+.kvallspost .kp-fot {
+  font-size: 13px;
+  letter-spacing: .04em;
+}
+.kvallspost .kp-under {
+  background: #f2d24a;
+  padding: 6px 8px;
+  font-weight: 700;
+}
+.kvallspost h2 { font-size: 28px; line-height: 1.15; }
+.kvallspost .kp-ingress { font-size: 17px; }
 .stamp {
   float: right;
   color: #9e1b1b;

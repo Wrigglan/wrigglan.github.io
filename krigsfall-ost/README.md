@@ -20,7 +20,7 @@ Ingen kodändring behövs. Läsvyn sorterar nyast överst inom varje kategori.
 | `titel` | ja | Rubrik i högen och i dagboken. |
 | `spelvarldsdatum` | ja | Datum i kampanjen, `ÅÅÅÅ-MM-DD`. Styr sorteringen. |
 | `publicerad` | nej | Verkligt datum då posten lades in. |
-| `typ` | ja | `markdown`, `html`, `pdf` eller `bild`. |
+| `typ` | ja | `markdown`, `html`, `pdf` eller `bild`. Tidningsutgivningar byggs från fältet `tidning` och behöver ingen egen post. |
 | `fil` | ja | Sökväg relativt `krigsfall-ost/`, till exempel `data/order/obu-002.md`. |
 | `sidor` | nej | Lista med sidbilder för tidningar. Om fältet saknas bläddras PDF:en med den inbyggda läsaren. |
 
@@ -38,7 +38,25 @@ Exempel:
 }
 ```
 
-Tidningar ska kunna bläddras sida för sida och PDF:en ska gå att visa och ladda ned. Ange `fil` som PDF. Lägg gärna till `sidor` om sidorna redan finns som bilder. Startnumret Kvällsposten 1986-12-25 har tre sidor i den levererade PDF:en, och läsvyn bläddrar det antal sidor som finns.
+## Kvällsposten
+
+Tidningen styrs av `tidning.utgivningar` i `data/manifest.json`. Sajten visar den senaste utgivningen vars `datum` är samma dag eller tidigare än kampanjdatumet. Förstasidan i 3D, tooltipen, läsvyn och 2D-läget läser samma post.
+
+Varje utgivning har:
+
+| Fält | Betydelse |
+| --- | --- |
+| `datum` | Kampanjdag, `ÅÅÅÅ-MM-DD`, från `1987-01-01`. |
+| `veckodag` | Veckodag på svenska, till exempel `torsdag`. |
+| `upplaga` | Kort upplagenamn, till exempel `Nyårsdagen`. |
+| `rubrik` | Förstasidesrubrik. |
+| `underrubrik` | Rad under datumlisten. |
+| `ingress` | Ingress. |
+| `brodtext` | Lista med stycken. |
+| `notiser` | Lista med korta notiser. |
+| `sidfot` | Rad längst ned. |
+
+Lägg till nästa kampanjdag genom att lägga en ny post sist i `utgivningar`. Ta bara med händelser som redan har spelats. Ospelade uppdrag ska inte stå i tidningen.
 
 ## Kartbordet
 
