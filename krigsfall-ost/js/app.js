@@ -66,14 +66,15 @@ async function init() {
 
   const fokus = new URLSearchParams(location.search).get("fokus");
   if (fokus && state.scene && state.mode === "3d") {
-    if (fokus === "locker" || fokus === "plagg" || fokus.startsWith("door")) {
+    const lockerViews = new Set(["locker", "plagg", "lockerOpen", "doorClosed", "doorInner", "doorLower", "doorSide", "doorPhoto"]);
+    if (lockerViews.has(fokus)) {
       state.scene.lockerOpen = fokus !== "doorClosed";
       if (state.scene.lockerOpen) {
         if (state.scene.doorPivot) state.scene.doorPivot.rotation.y = state.scene.doorOpenAngle;
         if (state.scene.doorPivotB) state.scene.doorPivotB.rotation.y = -state.scene.doorOpenAngle;
       }
-      state.scene.focus(fokus === "locker" ? "lockerOpen" : fokus === "doorClosed" ? "locker" : fokus);
-    } else state.scene.focus(fokus);
+      state.scene.focus(fokus === "locker" ? "lockerOpen" : fokus === "doorClosed" ? "locker" : fokus, true);
+    } else state.scene.focus(fokus, true);
   }
   const oppna = new URLSearchParams(location.search).get("oppna");
   if (oppna) openCategory(oppna);

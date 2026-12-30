@@ -42,20 +42,23 @@ const FILM_SHADER = {
 };
 
 const FOCUS = {
-  room: { pos: [1.15, 1.72, 2.15], target: [-1.55, 1.15, -0.85] },
+  room: { pos: [0.35, 1.68, 2.22], target: [-0.55, 1.12, -0.35] },
   desk: { pos: [-0.92, 1.48, 1.12], target: [-2.08, 0.84, 0.08] },
   map: { pos: [0.38, 1.52, -0.18], target: [0.46, 0.9, -1.58] },
   locker: { pos: [1.55, 1.55, 1.35], target: [3.05, 1.05, 0.15] },
-  lockerOpen: { pos: [1.85, 1.48, 0.15], target: [2.62, 1.52, 0.42] },
+  lockerOpen: { pos: [1.58, 1.48, 0.12], target: [2.82, 1.42, 0.02] },
   doorInner: { pos: [2.05, 1.38, -0.05], target: [2.55, 1.22, -0.42] },
   doorLower: { pos: [2.08, 0.78, -0.02], target: [2.52, 0.52, -0.4] },
   doorSide: { pos: [2.35, 1.32, 0.95], target: [2.7, 1.2, 0.48] },
-  doorPhoto: { pos: [1.95, 1.48, 0.72], target: [2.58, 1.42, 0.46] },
-  plagg: { pos: [1.95, 1.38, 0.08], target: [3.02, 1.12, 0.0] },
-  jacka: { pos: [-1.72, 1.08, -0.02], target: [-2.5, 0.68, -0.18] },
-  tidning: { pos: [-2.42, 1.28, 0.62], target: [-2.42, 0.82, 0.34] },
+  doorPhoto: { pos: [1.72, 1.42, 0.28], target: [2.55, 1.38, 0.42] },
+  plagg: { pos: [1.62, 1.38, 0.06], target: [2.92, 1.28, -0.02] },
+  jacka: { pos: [-1.28, 1.22, 0.62], target: [-2.42, 1.08, -0.08] },
+  tidning: { pos: [-2.36, 1.16, 0.64], target: [-2.4, 0.8, 0.34] },
   order: { pos: [-2.42, 1.02, 0.95], target: [-2.5, 0.84, 0.44] },
-  bed: { pos: [-1.2, 1.48, 0.72], target: [-2.95, 0.95, -1.05] },
+  bed: { pos: [-1.05, 1.82, 0.92], target: [-2.95, 1.12, -1.05] },
+  door: { pos: [-1.85, 1.42, -1.15], target: [-1.85, 1.08, -2.62] },
+  radiator: { pos: [0.72, 0.78, -1.42], target: [0.55, 0.48, -2.48] },
+  board: { pos: [2.12, 1.62, -1.52], target: [2.12, 1.62, -2.66] },
 };
 
 export function webglAvailable() {
@@ -96,11 +99,11 @@ export class BarracksScene {
       antialias: !this.mobile,
       powerPreference: "low-power",
     });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.mobile ? 1 : 1.5));
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.mobile ? 1 : 1.35));
     this.renderer.setSize(window.innerWidth, window.innerHeight, false);
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.02;
+    this.renderer.toneMappingExposure = 0.96;
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = this.mobile ? THREE.PCFSoftShadowMap : THREE.VSMShadowMap;
     this.renderer.shadowMap.autoUpdate = true;
@@ -144,9 +147,9 @@ export class BarracksScene {
     fluoro.shadow.radius = 6;
     this.scene.add(fluoro);
 
-    this.lamp = new THREE.SpotLight(0xffb56a, 6.2, 4.8, 0.62, 0.72, 1.15);
-    this.lamp.position.set(-2.54, 1.22, -0.22);
-    this.lamp.target.position.set(-2.02, 0.78, 0.1);
+    this.lamp = new THREE.SpotLight(0xffb56a, 4.4, 4.2, 0.7, 0.78, 1.2);
+    this.lamp.position.set(-3.22, 1.12, -0.42);
+    this.lamp.target.position.set(-2.28, 0.78, 0.12);
     this.lamp.castShadow = true;
     const shadowSize = this.mobile ? 512 : 1024;
     this.lamp.shadow.mapSize.set(shadowSize, shadowSize);
@@ -156,11 +159,14 @@ export class BarracksScene {
     this.lamp.shadow.radius = 8;
     this.scene.add(this.lamp, this.lamp.target);
 
-    const bulb = new THREE.PointLight(0xffc890, 1.8, 3.1, 1.25);
-    bulb.position.set(-2.48, 1.12, -0.22);
+    const bulb = new THREE.PointLight(0xffc890, 1.15, 2.6, 1.35);
+    bulb.position.set(-3.18, 1.04, -0.42);
     this.scene.add(bulb);
 
-    const evening = new THREE.DirectionalLight(0x8eafd4, 0.85);
+    const evening = new THREE.DirectionalLight(0x8eafd4, 0.72);
+    const fill = new THREE.DirectionalLight(0xffe2c4, 0.28);
+    fill.position.set(-1.4, 2.1, 2.6);
+    this.scene.add(fill);
     evening.position.set(0.55, 1.9, -4.4);
     evening.castShadow = true;
     evening.shadow.mapSize.set(this.mobile ? 512 : 1024, this.mobile ? 512 : 1024);
@@ -366,16 +372,21 @@ export class BarracksScene {
 
   addRadiator() {
     const mat = new THREE.MeshStandardMaterial({ color: 0xc9c4b6, roughness: 0.48, metalness: 0.22 });
-    const body = roundedMesh(1.22, 0.46, 0.07, 0.01, mat);
-    body.position.set(0.55, 0.4, -2.5);
+    const body = roundedMesh(1.22, 0.66, 0.08, 0.01, mat);
+    body.position.set(0.55, 0.5, -2.5);
     body.castShadow = true;
     body.receiveShadow = true;
     this.scene.add(body);
-    for (let i = 0; i < 14; i++) {
-      const fin = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.4, 0.09), mat);
-      fin.position.set(0.02 + i * 0.082, 0.4, -2.48);
+    for (let i = 0; i < 20; i++) {
+      const fin = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.62, 0.12), mat);
+      fin.position.set(-0.04 + i * 0.06, 0.5, -2.47);
       fin.castShadow = true;
       this.scene.add(fin);
+    }
+    for (const x of [-0.08, 1.18]) {
+      const cap = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.58, 0.12), mat);
+      cap.position.set(x, 0.48, -2.5);
+      this.scene.add(cap);
     }
     const pipeMat = new THREE.MeshStandardMaterial({ color: 0xb7b1a4, roughness: 0.4, metalness: 0.45 });
     for (const x of [-0.02, 1.12]) {
@@ -387,6 +398,20 @@ export class BarracksScene {
     valve.rotation.x = Math.PI / 2;
     valve.position.set(1.12, 0.58, -2.52);
     this.scene.add(valve);
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(1.28, 0.028, 0.12), mat);
+    rail.position.set(0.55, 0.82, -2.49);
+    this.scene.add(rail);
+    const bottom = new THREE.Mesh(new THREE.BoxGeometry(1.28, 0.024, 0.12), mat);
+    bottom.position.set(0.55, 0.18, -2.49);
+    this.scene.add(bottom);
+    const knob = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.034, 12), pipeMat);
+    knob.rotation.z = Math.PI / 2;
+    knob.position.set(-0.12, 0.58, -2.42);
+    this.scene.add(knob);
+    const knobCap = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.01, 12), pipeMat);
+    knobCap.rotation.z = Math.PI / 2;
+    knobCap.position.set(-0.138, 0.58, -2.42);
+    this.scene.add(knobCap);
   }
 
   addDesk() {
@@ -424,7 +449,7 @@ export class BarracksScene {
     pull2.position.set(-2.58, 0.58, 0.43);
     this.scene.add(pull2);
 
-    this.makeLamp(-2.68, 0.79, -0.22);
+    this.makeLamp(-3.28, 0.79, -0.46);
     this.makeTypewriter(-2.28, 0.8, -0.02);
     this.makeRadio(-1.58, 0.82, 0.4);
     this.makeCup(-1.86, 0.8, 0.32);
@@ -464,9 +489,9 @@ export class BarracksScene {
     const loader = new GLTFLoader();
     loader.load("assets/models/lampa/industrial_pipe_lamp_1k.gltf", (gltf) => {
       const lamp = gltf.scene;
-      lamp.position.set(-2.68, 0.79, -0.22);
-      lamp.scale.setScalar(0.9);
-      lamp.rotation.y = 0.6;
+      lamp.position.set(-3.28, 0.79, -0.46);
+      lamp.scale.setScalar(0.72);
+      lamp.rotation.y = 2.05;
       lamp.traverse((child) => {
         if (child.isMesh) {
           child.castShadow = true;
@@ -752,23 +777,32 @@ export class BarracksScene {
       const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.014, 0.34), steel);
       shoe.position.set(0.0, 0.12, z);
       this.locker.add(shoe);
+      const bootMat = new THREE.MeshStandardMaterial({ color: 0x1a1916, roughness: 0.48 });
+      const soleMat = new THREE.MeshStandardMaterial({ color: 0x2a241c, roughness: 0.7 });
+      for (const dx of [-0.07, 0.07]) {
+        const boot = makeServiceBoot(bootMat, soleMat);
+        boot.position.set(-0.02 + dx, 0.128, z);
+        this.locker.add(boot);
+      }
     }
 
     const helmet = makeHelmet();
-    helmet.position.set(-0.08, 1.8, -0.22);
-    helmet.rotation.y = 0;
+    helmet.position.set(-0.06, 1.8, -0.2);
+    helmet.rotation.y = 0.55;
+    helmet.rotation.x = 0.12;
+    helmet.scale.setScalar(1.42);
     helmet.userData.tip = "hjalm";
     this.locker.add(helmet);
     this.clickables.push(helmet);
     const shirt = makeFlightSuitM87(this.fabricMat);
-    shirt.position.set(-0.02, 1.22, -0.16);
-    shirt.rotation.y = -Math.PI / 2;
+    shirt.position.set(-0.02, 1.2, -0.16);
+    shirt.rotation.y = -Math.PI / 2 + 0.18;
     shirt.userData.tip = "flygdrakt";
     this.locker.add(shirt);
     this.clickables.push(shirt);
     const insulated = makeIsolerdraktM87(this.fabricMat);
-    insulated.position.set(-0.02, 1.18, 0.16);
-    insulated.rotation.y = -Math.PI / 2;
+    insulated.position.set(-0.02, 1.16, 0.16);
+    insulated.rotation.y = -Math.PI / 2 - 0.16;
     insulated.userData.tip = "isolerdrakt";
     this.locker.add(insulated);
     this.clickables.push(insulated);
@@ -783,10 +817,28 @@ export class BarracksScene {
     );
     hasp.position.set(-0.27, 0.95, 0);
     this.locker.add(hasp);
+    const padlock = new THREE.Mesh(
+      new THREE.BoxGeometry(0.042, 0.054, 0.024),
+      new THREE.MeshStandardMaterial({ color: 0xc9a24a, metalness: 0.78, roughness: 0.28 })
+    );
+    padlock.position.set(-0.298, 0.878, 0.012);
+    this.locker.add(padlock);
+    const shackle = new THREE.Mesh(
+      new THREE.TorusGeometry(0.018, 0.0042, 8, 14, Math.PI),
+      new THREE.MeshStandardMaterial({ color: 0xd8dcd6, metalness: 0.82, roughness: 0.22 })
+    );
+    shackle.position.set(-0.298, 0.91, 0.012);
+    this.locker.add(shackle);
 
-    const innerLight = new THREE.PointLight(0xfff6ea, 3.4, 3.4, 1.1);
-    innerLight.position.set(-0.05, 1.4, 0);
+    const innerLight = new THREE.PointLight(0xfff1dc, 0.58, 2.4, 1.45);
+    innerLight.position.set(-0.12, 1.55, 0.04);
     this.locker.add(innerLight);
+    const lockerFill = new THREE.PointLight(0xffe8cc, 0.28, 2.2, 1.55);
+    lockerFill.position.set(-0.7, 1.18, 0.18);
+    this.locker.add(lockerFill);
+    const lockerRim = new THREE.PointLight(0xdde6f0, 0.22, 2.0, 1.6);
+    lockerRim.position.set(-0.55, 1.62, -0.28);
+    this.locker.add(lockerRim);
 
     const hit = new THREE.Mesh(
       new THREE.BoxGeometry(0.8, 2.0, 1.05),
@@ -810,32 +862,57 @@ export class BarracksScene {
     door.castShadow = true;
     pivot.add(door);
 
-    for (let i = 0; i < 3; i++) {
-      const vent = new THREE.Mesh(new THREE.BoxGeometry(0.01, 0.01, 0.2), dark);
-      vent.position.set(-0.014, 0.8 - i * 0.026, -side * 0.215);
-      vent.rotation.z = -0.35;
+    for (let i = 0; i < 4; i++) {
+      const vent = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.018, 0.28), dark);
+      vent.position.set(-0.02, 0.84 - i * 0.03, -side * 0.215);
+      vent.rotation.z = -0.32;
       pivot.add(vent);
+      const hood = new THREE.Mesh(new THREE.BoxGeometry(0.01, 0.008, 0.29), steel);
+      hood.position.set(-0.024, 0.852 - i * 0.03, -side * 0.215);
+      pivot.add(hood);
+      const innerVent = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.014, 0.24), dark);
+      innerVent.position.set(0.016, 0.78 - i * 0.026, -side * 0.215);
+      innerVent.rotation.z = 0.28;
+      pivot.add(innerVent);
     }
-    const plate = new THREE.Mesh(new THREE.BoxGeometry(0.006, 0.032, 0.09), dark);
-    plate.position.set(-0.014, 0.68, -side * 0.215);
+    for (const y of [0.74, 0.02, -0.74]) {
+      const hinge = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.078, 0.032), dark);
+      hinge.position.set(-0.012, y, -side * 0.438);
+      pivot.add(hinge);
+    }
+    const plate = new THREE.Mesh(new THREE.BoxGeometry(0.006, 0.028, 0.1), dark);
+    plate.position.set(-0.016, 0.7, -side * 0.215);
     pivot.add(plate);
+    const card = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.108, 0.032),
+      new THREE.MeshStandardMaterial({
+        map: nameCardTexture(side > 0 ? "ZANDERS" : "F 10"),
+        roughness: 0.72,
+      })
+    );
+    card.rotation.y = -Math.PI / 2;
+    card.position.set(-0.02, 0.7, -side * 0.215);
+    pivot.add(card);
 
     const braceMat = new THREE.MeshStandardMaterial({ color: 0xb4b8b1, roughness: 0.5, metalness: 0.26 });
     const zc = -side * 0.215;
-    const face = 0.015;
     const zL = zc - 0.168;
     const zR = zc + 0.168;
     // INV 93156: V ovanför facket, lodrätt mittstag, spegelvänd V under facket. Diagonalerna korsar inte.
-    doorBar(pivot, braceMat, face, 0.74, zL, 0.1, zc, 0.022);
-    doorBar(pivot, braceMat, face, 0.74, zR, 0.1, zc, 0.022);
-    doorBar(pivot, braceMat, face, 0.82, zc, -0.86, zc, 0.016);
-    doorBar(pivot, braceMat, face, -0.54, zc, -0.86, zL, 0.022);
-    doorBar(pivot, braceMat, face, -0.54, zc, -0.86, zR, 0.022);
-    for (const [y, z] of [[0.74, zL], [0.74, zR], [0.82, zc], [0.1, zc], [-0.54, zc], [-0.86, zL], [-0.86, zR], [-0.86, zc]]) {
-      const pad = new THREE.Mesh(new THREE.BoxGeometry(0.005, 0.022, 0.022), braceMat);
-      pad.position.set(0.012, y, z);
-      pivot.add(pad);
-    }
+    const addBraces = (face, padX) => {
+      doorBar(pivot, braceMat, face, 0.74, zL, 0.1, zc, 0.022);
+      doorBar(pivot, braceMat, face, 0.74, zR, 0.1, zc, 0.022);
+      doorBar(pivot, braceMat, face, 0.82, zc, -0.86, zc, 0.016);
+      doorBar(pivot, braceMat, face, -0.54, zc, -0.86, zL, 0.022);
+      doorBar(pivot, braceMat, face, -0.54, zc, -0.86, zR, 0.022);
+      for (const [y, z] of [[0.74, zL], [0.74, zR], [0.82, zc], [0.1, zc], [-0.54, zc], [-0.86, zL], [-0.86, zR], [-0.86, zc]]) {
+        const pad = new THREE.Mesh(new THREE.BoxGeometry(0.005, 0.022, 0.022), braceMat);
+        pad.position.set(padX, y, z);
+        pivot.add(pad);
+      }
+    };
+    addBraces(0.015, 0.012);
+    addBraces(-0.016, -0.013);
 
     const trayW = 0.3;
     const trayBack = new THREE.Mesh(new THREE.BoxGeometry(0.004, 0.42, trayW), steel);
@@ -943,7 +1020,7 @@ export class BarracksScene {
   }
 
   addBed() {
-    const metal = new THREE.MeshStandardMaterial({ color: 0x8d9388, roughness: 0.4, metalness: 0.42 });
+    const metal = new THREE.MeshStandardMaterial({ color: 0x4e5848, roughness: 0.42, metalness: 0.46 });
     const cx = -3.02;
     const z0 = -2.12;
     const z1 = -0.22;
@@ -980,10 +1057,10 @@ export class BarracksScene {
       mattress.position.set(cx, y, (z0 + z1) / 2);
       mattress.receiveShadow = true;
       this.scene.add(mattress);
-      const spread = new THREE.Mesh(new THREE.PlaneGeometry(0.76, 1.7), this.checkMat);
-      spread.rotation.x = -Math.PI / 2;
-      spread.position.set(cx, spreadY, (z0 + z1) / 2 + 0.02);
+      const spread = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.022, 1.74), this.checkMat);
+      spread.position.set(cx, spreadY > 1 ? 1.428 : spreadY + 0.016, (z0 + z1) / 2 + 0.02);
       spread.receiveShadow = true;
+      spread.castShadow = true;
       this.scene.add(spread);
       const pillow = roundedMesh(0.42, 0.08, 0.26, 0.03, pillowMat);
       pillow.position.set(cx, spreadY + 0.02, z0 + 0.22);
@@ -993,19 +1070,32 @@ export class BarracksScene {
 
     const blanket = drapedCloth(0.7, 0.85, 12, 14, this.clothMat, 0.016, 12);
     blanket.rotation.x = -Math.PI / 2;
-    blanket.position.set(cx, 0.59, -0.85);
+    blanket.position.set(cx, 0.6, -0.85);
     blanket.castShadow = true;
     this.scene.add(blanket);
-    const upperBlanket = drapedCloth(0.68, 0.7, 10, 12, this.clothMat, 0.014, 12);
+    const folded = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.07, 0.28), this.clothMat);
+    folded.position.set(cx - 0.08, 0.62, -0.42);
+    folded.rotation.y = 0.08;
+    folded.castShadow = true;
+    this.scene.add(folded);
+    const upperBlanket = drapedCloth(0.62, 0.42, 10, 8, this.clothMat, 0.018, 11);
     upperBlanket.rotation.x = -Math.PI / 2;
-    upperBlanket.position.set(cx + 0.02, 1.45, -0.95);
+    upperBlanket.position.set(cx + 0.02, 1.448, -0.52);
     this.scene.add(upperBlanket);
+    const upperFold = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.06, 0.24), this.clothMat);
+    upperFold.position.set(cx + 0.06, 1.47, -0.7);
+    upperFold.castShadow = true;
+    this.scene.add(upperFold);
 
-    for (let i = 0; i < 8; i++) {
-      const coil = new THREE.Mesh(new THREE.TorusGeometry(0.035, 0.006, 5, 8), metal);
-      coil.rotation.x = Math.PI / 2;
-      coil.position.set(-2.72, 0.4, z0 + 0.25 + i * 0.2);
-      this.scene.add(coil);
+    for (const y of [0.4, 1.26]) {
+      for (let row = 0; row < 3; row++) {
+        for (let i = 0; i < 9; i++) {
+          const coil = new THREE.Mesh(new THREE.TorusGeometry(0.028, 0.0045, 5, 8), metal);
+          coil.rotation.x = Math.PI / 2;
+          coil.position.set(-3.28 + row * 0.26, y, z0 + 0.22 + i * 0.18);
+          this.scene.add(coil);
+        }
+      }
     }
 
     for (let i = 0; i < 4; i++) {
@@ -1021,14 +1111,16 @@ export class BarracksScene {
     }
 
     const jacket = makeFieldJacket(this.fabricMat);
-    jacket.position.set(-2.28, 0.92, z1 + 0.16);
-    jacket.rotation.y = 1.15;
-    jacket.rotation.z = -0.06;
+    jacket.position.set(-2.42, 1.16, z1 + 0.1);
+    jacket.rotation.y = 0.22;
+    jacket.rotation.z = 0.02;
+    jacket.rotation.x = 0.03;
+    jacket.scale.setScalar(1.04);
     jacket.userData.tip = "jacka";
     this.scene.add(jacket);
     this.clickables.push(jacket);
-    const jacketLight = new THREE.PointLight(0xffe6c8, 0.55, 1.8, 1.5);
-    jacketLight.position.set(-2.2, 1.15, -0.05);
+    const jacketLight = new THREE.PointLight(0xffe6c8, 0.85, 1.9, 1.4);
+    jacketLight.position.set(-2.05, 1.28, 0.12);
     this.scene.add(jacketLight);
 
     const chestMat = new THREE.MeshStandardMaterial({ color: 0x4a463c, roughness: 0.8 });
@@ -1094,28 +1186,30 @@ export class BarracksScene {
       new THREE.BoxGeometry(0.62, 0.46, 0.02),
       new THREE.MeshStandardMaterial({ map: corkTexture(), roughness: 0.9 })
     );
-    board.position.set(-2.15, 1.62, -2.66);
+    board.position.set(2.12, 1.62, -2.66);
     this.scene.add(board);
     const frameMat = this.woodMat;
     for (const [w, h, x, y] of [
-      [0.66, 0.025, -2.15, 1.86],
-      [0.66, 0.025, -2.15, 1.38],
-      [0.025, 0.5, -2.47, 1.62],
-      [0.025, 0.5, -1.83, 1.62],
+      [0.66, 0.025, 2.12, 1.86],
+      [0.66, 0.025, 2.12, 1.38],
+      [0.025, 0.5, 1.8, 1.62],
+      [0.025, 0.5, 2.44, 1.62],
     ]) {
       const edge = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.025), frameMat);
       edge.position.set(x, y, -2.65);
       this.scene.add(edge);
     }
     const notes = [
-      [-2.28, 1.7, 0.16, 0.12, "#f3ead2", -0.08],
-      [-2.05, 1.66, 0.14, 0.18, "#efe4c4", 0.06],
-      [-2.22, 1.5, 0.18, 0.1, "#e7d7a8", 0.04],
+      [1.99, 1.7, 0.17, 0.13, "#f3ead2", -0.08, "BEREDSKAP"],
+      [2.22, 1.66, 0.15, 0.19, "#efe4c4", 0.06, "OP-001"],
+      [2.05, 1.5, 0.19, 0.11, "#e7d7a8", 0.04, "F 10"],
+      [2.27, 1.48, 0.13, 0.15, "#f7f1de", -0.05, "Sjöbo"],
+      [1.95, 1.58, 0.11, 0.09, "#d9e2c8", 0.1, "BAS 90"],
     ];
-    for (const [x, y, w, h, color, rot] of notes) {
+    for (const [x, y, w, h, color, rot, text] of notes) {
       const note = new THREE.Mesh(
         new THREE.PlaneGeometry(w, h),
-        new THREE.MeshStandardMaterial({ color, roughness: 0.9 })
+        new THREE.MeshStandardMaterial({ map: noteTexture(text, color), roughness: 0.9 })
       );
       note.position.set(x, y, -2.645);
       note.rotation.z = rot;
@@ -1190,19 +1284,19 @@ export class BarracksScene {
     });
     this.fabricMat = new THREE.MeshPhysicalMaterial({
       map: flightClothTexture(),
-      color: 0xd7dcc4,
-      roughness: 0.86,
+      color: 0x4a5536,
+      roughness: 0.84,
       metalness: 0,
-      sheen: 0.45,
-      sheenRoughness: 0.7,
-      sheenColor: new THREE.Color(0x8d9470),
+      sheen: 0.38,
+      sheenRoughness: 0.72,
+      sheenColor: new THREE.Color(0x4a5438),
       side: THREE.DoubleSide,
     });
     this.metalMat = new THREE.MeshPhysicalMaterial({
       map: scratchedMetalTexture(),
-      color: 0xd8dbd4,
-      roughness: 0.48,
-      metalness: 0.42,
+      color: 0xc9cdc6,
+      roughness: 0.52,
+      metalness: 0.38,
       clearcoat: 0.08,
       clearcoatRoughness: 0.5,
     });
@@ -1241,7 +1335,7 @@ export class BarracksScene {
       ssao.minDistance = 0.0015;
       ssao.maxDistance = 0.14;
       composer.addPass(ssao);
-      const bloom = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.12, 0.3, 0.92);
+      const bloom = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.08, 0.28, 0.94);
       composer.addPass(bloom);
       const bokeh = new BokehPass(this.scene, this.camera, { focus: 1.6, aperture: 0.00012, maxblur: 0.006 });
       bokeh.enabled = false;
@@ -1510,7 +1604,7 @@ export class BarracksScene {
     }
 
     const pack = roundedMesh(0.055, 0.018, 0.085, 0.004, new THREE.MeshStandardMaterial({ color: 0xc4b48a, roughness: 0.7 }));
-    pack.position.set(-2.42, 0.795, 0.42);
+    pack.position.set(-2.62, 0.795, 0.5);
     pack.rotation.y = 0.3;
     this.scene.add(pack);
 
@@ -1545,13 +1639,34 @@ export class BarracksScene {
     door.position.set(-1.85, 1.02, -2.62);
     door.castShadow = true;
     this.scene.add(door);
-    const handle = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.012, 0.012, 0.09, 8),
-      new THREE.MeshStandardMaterial({ color: 0x8a8478, metalness: 0.55, roughness: 0.35 })
-    );
-    handle.rotation.x = Math.PI / 2;
-    handle.position.set(-1.52, 1.02, -2.58);
+    const panelMat = new THREE.MeshStandardMaterial({ color: 0x6e5234, roughness: 0.68 });
+    const panelFrame = new THREE.MeshStandardMaterial({ color: 0x8d6a42, roughness: 0.58 });
+    for (const y of [1.48, 0.58]) {
+      const recess = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.7, 0.012), panelFrame);
+      recess.position.set(-1.85, y, -2.588);
+      this.scene.add(recess);
+      const panel = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.54, 0.01), panelMat);
+      panel.position.set(-1.85, y, -2.582);
+      this.scene.add(panel);
+    }
+    const hingeMat = new THREE.MeshStandardMaterial({ color: 0x8a8478, metalness: 0.5, roughness: 0.38 });
+    for (const y of [1.72, 1.02, 0.32]) {
+      const hinge = new THREE.Mesh(new THREE.BoxGeometry(0.028, 0.08, 0.018), hingeMat);
+      hinge.position.set(-2.24, y, -2.575);
+      this.scene.add(hinge);
+    }
+    const handleMat = new THREE.MeshStandardMaterial({ color: 0x8a8478, metalness: 0.55, roughness: 0.35 });
+    const rose = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.012, 12), handleMat);
+    rose.rotation.x = Math.PI / 2;
+    rose.position.set(-1.52, 1.02, -2.575);
+    this.scene.add(rose);
+    const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.11, 8), handleMat);
+    handle.rotation.z = Math.PI / 2;
+    handle.position.set(-1.58, 1.02, -2.56);
     this.scene.add(handle);
+    const lever = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.016, 0.016), handleMat);
+    lever.position.set(-1.62, 1.02, -2.548);
+    this.scene.add(lever);
 
     const hook2 = new THREE.Mesh(
       new THREE.TorusGeometry(0.03, 0.007, 6, 10, Math.PI),
@@ -1642,6 +1757,12 @@ export class BarracksScene {
     ix += this.moveAxis.x;
     iz += this.moveAxis.y;
     if (!ix && !iz) return;
+    if (this.reading) {
+      this.reading = false;
+      if (this.film) this.film.enabled = true;
+      if (this.bloom) this.bloom.enabled = true;
+      if (this.ssao) this.ssao.enabled = true;
+    }
     const len = Math.hypot(ix, iz) || 1;
     ix /= len;
     iz /= len;
@@ -1709,21 +1830,34 @@ export class BarracksScene {
     this.focus(this.lockerOpen ? "lockerOpen" : "locker");
   }
 
-  focus(name) {
+  focus(name, snap = false) {
     const view = FOCUS[name] || FOCUS.room;
+    const reading = name === "tidning" || name === "order";
+    this.reading = reading;
     if (this.bokeh) {
-      this.bokeh.enabled = name !== "room";
+      this.bokeh.enabled = name !== "room" && !reading;
       const dist = Math.hypot(view.pos[0] - view.target[0], view.pos[1] - view.target[1], view.pos[2] - view.target[2]);
       this.bokeh.uniforms.focus.value = dist;
     }
+    if (this.film) this.film.enabled = !reading;
+    if (this.bloom) this.bloom.enabled = !reading;
+    if (this.ssao) this.ssao.enabled = !reading;
+    this.controls.target.set(...view.target);
+    if (snap) {
+      this.anim = null;
+      this.camera.position.set(...view.pos);
+      this.lookAtPoint(view.target);
+      this.camera.rotation.set(this.pitch, this.yaw, 0, "YXZ");
+      return;
+    }
     this.anim = {
-      t: 0,
+      start: performance.now(),
+      duration: 700,
       fromPos: this.camera.position.clone(),
       toPos: new THREE.Vector3(...view.pos),
       fromTarget: this.controls.target.clone(),
       toTarget: new THREE.Vector3(...view.target),
     };
-    this.controls.target.set(...view.target);
   }
 
   resize() {
@@ -1741,12 +1875,12 @@ export class BarracksScene {
   tick() {
     const dt = this.clock.getDelta();
     if (this.anim) {
-      this.anim.t = Math.min(1, this.anim.t + dt * 1.5);
-      const k = 1 - Math.pow(1 - this.anim.t, 3);
+      const t = Math.min(1, (performance.now() - this.anim.start) / this.anim.duration);
+      const k = 1 - Math.pow(1 - t, 3);
       this.camera.position.lerpVectors(this.anim.fromPos, this.anim.toPos, k);
       this.controls.target.lerpVectors(this.anim.fromTarget, this.anim.toTarget, k);
       this.camera.lookAt(this.controls.target);
-      if (this.anim.t >= 1) {
+      if (t >= 1) {
         this.anim = null;
         this.lookAtPoint([this.controls.target.x, this.controls.target.y, this.controls.target.z]);
       }
@@ -1924,6 +2058,25 @@ function envelopeMesh() {
   return g;
 }
 
+function nameCardTexture(text) {
+  const c = document.createElement("canvas");
+  c.width = 256;
+  c.height = 72;
+  const ctx = c.getContext("2d");
+  ctx.fillStyle = "#e6dfcc";
+  ctx.fillRect(0, 0, 256, 72);
+  ctx.strokeStyle = "#8a8170";
+  ctx.strokeRect(3, 3, 250, 66);
+  ctx.fillStyle = "#2a2418";
+  ctx.font = "bold 32px sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(text, 128, 38);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
 function doorBar(pivot, mat, x, y1, z1, y2, z2, thick = 0.016) {
   const dy = y2 - y1;
   const dz = z2 - z1;
@@ -1944,17 +2097,20 @@ function doorBar(pivot, mat, x, y1, z1, y2, z2, thick = 0.016) {
 function newspaperMesh() {
   const g = paperStack(0xe7e0cc, 3);
   const front = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.3, 0.4),
-    new THREE.MeshStandardMaterial({ color: 0xf4f0e4, roughness: 0.82 })
+    new THREE.PlaneGeometry(0.3, 0.42),
+    new THREE.MeshBasicMaterial({ color: 0xf7f3e8 })
   );
   front.rotation.x = -Math.PI / 2;
-  front.position.set(0, 0.026, 0);
+  front.position.set(0, 0.03, 0);
   g.add(front);
   new THREE.TextureLoader().load("assets/tidning/kvallsposten-1986-12-25-sida-1.jpg", (tex) => {
     tex.colorSpace = THREE.SRGBColorSpace;
-    tex.anisotropy = 8;
-    tex.minFilter = THREE.LinearMipmapLinearFilter;
+    tex.anisotropy = 16;
+    tex.minFilter = THREE.LinearFilter;
+    tex.magFilter = THREE.LinearFilter;
+    tex.generateMipmaps = false;
     front.material.map = tex;
+    front.material.color.set(0xffffff);
     front.material.needsUpdate = true;
   });
   return g;
@@ -2046,53 +2202,71 @@ function callsignTexture() {
 
 function makeHelmet() {
   const g = new THREE.Group();
-  const shellMat = new THREE.MeshStandardMaterial({ color: 0xf2f1ea, roughness: 0.38, metalness: 0.04 });
-  const coverMat = new THREE.MeshStandardMaterial({ color: 0x1c3a28, roughness: 0.72 });
-  const dark = new THREE.MeshStandardMaterial({ color: 0x1a1c1a, roughness: 0.55 });
-  const shell = new THREE.Mesh(new THREE.SphereGeometry(0.12, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.72), shellMat);
-  shell.scale.set(1, 0.92, 1.05);
+  const shellMat = new THREE.MeshPhysicalMaterial({ color: 0xf4f1e8, roughness: 0.22, metalness: 0.05, clearcoat: 0.55, clearcoatRoughness: 0.22 });
+  const coverMat = new THREE.MeshStandardMaterial({ color: 0x163222, roughness: 0.58 });
+  const dark = new THREE.MeshStandardMaterial({ color: 0x101210, roughness: 0.42 });
+  const leather = new THREE.MeshStandardMaterial({ color: 0x1a1612, roughness: 0.72 });
+  const shell = new THREE.Mesh(new THREE.SphereGeometry(0.112, 28, 20, 0, Math.PI * 2, 0, Math.PI * 0.78), shellMat);
+  shell.scale.set(1.02, 1.02, 1.12);
   const cover = new THREE.Mesh(
-    new THREE.SphereGeometry(0.126, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.52),
+    new THREE.SphereGeometry(0.12, 28, 16, 0, Math.PI * 2, 0, Math.PI * 0.5),
     coverMat
   );
-  cover.scale.set(1.03, 0.82, 1.12);
-  cover.position.set(0, 0.01, 0.01);
-  const visor = new THREE.Mesh(
-    new THREE.SphereGeometry(0.1, 16, 8, 0, Math.PI, 0.15, Math.PI * 0.38),
-    new THREE.MeshStandardMaterial({ color: 0x1a1e1c, roughness: 0.18, metalness: 0.35 })
+  cover.scale.set(1.08, 0.72, 1.16);
+  cover.position.set(0, 0.028, -0.006);
+  const seam = new THREE.Mesh(new THREE.TorusGeometry(0.112, 0.0035, 6, 24), dark);
+  seam.rotation.x = Math.PI / 2;
+  seam.position.y = 0.03;
+  const visorHouse = new THREE.Mesh(
+    new THREE.SphereGeometry(0.104, 18, 12, 0, Math.PI, 0.02, Math.PI * 0.42),
+    dark
   );
-  visor.position.set(0, 0.01, 0.03);
+  visorHouse.scale.set(1.02, 0.92, 1.08);
+  visorHouse.position.set(0, 0.02, 0.028);
+  visorHouse.rotation.y = Math.PI;
+  const visor = new THREE.Mesh(
+    new THREE.SphereGeometry(0.098, 18, 12, 0, Math.PI, 0.1, Math.PI * 0.34),
+    new THREE.MeshPhysicalMaterial({ color: 0x1c2420, roughness: 0.06, metalness: 0.62, transparent: true, opacity: 0.78 })
+  );
+  visor.position.set(0, 0.012, 0.034);
   visor.rotation.y = Math.PI;
-  const seam = new THREE.Mesh(new THREE.TorusGeometry(0.108, 0.003, 5, 20, Math.PI), coverMat);
-  seam.rotation.y = Math.PI / 2;
-  seam.position.y = 0.02;
+  const brim = new THREE.Mesh(new THREE.TorusGeometry(0.108, 0.006, 6, 24, Math.PI), dark);
+  brim.rotation.x = Math.PI / 2;
+  brim.position.set(0, 0.004, 0.02);
   const ear = (side) => {
-    const cup = new THREE.Mesh(new THREE.TorusGeometry(0.038, 0.014, 8, 14), dark);
-    cup.rotation.y = Math.PI / 2;
-    cup.position.set(side * 0.105, -0.035, 0.005);
-    const pad = new THREE.Mesh(
-      new THREE.TorusGeometry(0.026, 0.01, 8, 14),
-      new THREE.MeshStandardMaterial({ color: 0x8a5a32, roughness: 0.7 })
-    );
+    const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.044, 0.03, 18), dark);
+    cup.rotation.z = Math.PI / 2;
+    cup.position.set(side * 0.116, -0.028, 0.004);
+    const pad = new THREE.Mesh(new THREE.TorusGeometry(0.028, 0.014, 10, 18), leather);
     pad.rotation.y = Math.PI / 2;
-    pad.position.set(side * 0.1, -0.035, 0.005);
-    g.add(cup, pad);
+    pad.position.set(side * 0.102, -0.028, 0.004);
+    const boom = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.005, 0.078, 8), dark);
+    boom.position.set(side * 0.098, -0.072, 0.046);
+    boom.rotation.z = side * 0.42;
+    boom.rotation.x = 0.35;
+    g.add(cup, pad, boom);
   };
   ear(-1);
   ear(1);
-  const strap = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.006, 6, 16, Math.PI * 1.15), dark);
+  const mask = new THREE.Mesh(new THREE.SphereGeometry(0.036, 12, 10), new THREE.MeshStandardMaterial({ color: 0x1a1612, roughness: 0.7 }));
+  mask.scale.set(1.2, 0.82, 0.68);
+  mask.position.set(0.008, -0.118, 0.072);
+  const hose = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.011, 0.09, 8), dark);
+  hose.position.set(0.008, -0.162, 0.052);
+  hose.rotation.x = 0.45;
+  const strap = new THREE.Mesh(new THREE.TorusGeometry(0.076, 0.0055, 6, 18, Math.PI * 1.25), dark);
   strap.rotation.x = Math.PI / 2;
-  strap.rotation.z = 0.3;
-  strap.position.set(0.01, -0.09, 0.02);
+  strap.rotation.z = 0.22;
+  strap.position.set(0.008, -0.098, 0.018);
   const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.014, 0.01), dark);
-  buckle.position.set(0.02, -0.1, 0.07);
+  buckle.position.set(0.018, -0.108, 0.072);
   const name = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.13, 0.034),
+    new THREE.PlaneGeometry(0.07, 0.02),
     new THREE.MeshBasicMaterial({ map: callsignTexture(), transparent: true })
   );
-  name.position.set(-0.04, -0.015, 0.128);
-  name.rotation.y = -0.35;
-  g.add(shell, cover, visor, seam, strap, buckle, name);
+  name.position.set(0.086, -0.01, 0.02);
+  name.rotation.y = Math.PI / 2;
+  g.add(shell, cover, seam, visorHouse, visor, brim, mask, hose, strap, buckle, name);
   g.traverse((child) => {
     if (child.isMesh) child.castShadow = true;
   });
@@ -2118,9 +2292,9 @@ function thickCloth(width, height, depth, segsX, segsY, mat, amp) {
     const hang = 1 - v;
     const fold = Math.sin(x * 22) * amp * (0.45 + hang) + Math.sin(x * 8 + y * 6) * amp * 0.55;
     const side = Math.sign(z || 1);
-    pos.setZ(i, z + side * Math.abs(fold) + hang * 0.012);
-    pos.setX(i, x * (0.86 + v * 0.14));
-    pos.setY(i, y - hang * hang * 0.012);
+    pos.setZ(i, z + side * Math.abs(fold) + hang * 0.016);
+    pos.setX(i, x * (0.74 + v * 0.26));
+    pos.setY(i, y - hang * hang * 0.016);
   }
   geo.computeVertexNormals();
   const mesh = new THREE.Mesh(geo, mat);
@@ -2130,20 +2304,94 @@ function thickCloth(width, height, depth, segsX, segsY, mat, amp) {
 }
 
 function hangingSleeve(mat, side, length) {
-  const geo = new THREE.CylinderGeometry(0.038, 0.05, length, 10, 12, false);
+  const geo = new THREE.CylinderGeometry(0.05, 0.064, length, 14, 16, false);
   const pos = geo.attributes.position;
   for (let i = 0; i < pos.count; i++) {
     const y = pos.getY(i);
-    const fold = Math.sin(y * 28 + side) * 0.006;
-    pos.setX(i, pos.getX(i) * 0.72 + fold);
-    pos.setZ(i, pos.getZ(i) + Math.sin(y * 16) * 0.005);
+    const fold = Math.sin(y * 22 + side) * 0.008;
+    pos.setX(i, pos.getX(i) * 0.92 + fold);
+    pos.setZ(i, pos.getZ(i) * 0.88 + Math.sin(y * 14) * 0.007);
   }
   geo.computeVertexNormals();
   const mesh = new THREE.Mesh(geo, mat);
-  mesh.position.set(side * 0.2, -length * 0.18, 0.01);
-  mesh.rotation.z = side * 0.22;
+  mesh.position.set(side * 0.2, -length * 0.18, 0.012);
+  mesh.rotation.z = side * 0.16;
+  mesh.rotation.x = 0.08;
   mesh.castShadow = true;
+  mesh.receiveShadow = true;
   return mesh;
+}
+
+function hangingLeg(mat, side, length, radius = 0.058) {
+  const geo = new THREE.CylinderGeometry(radius * 0.88, radius, length, 14, 14, false);
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const y = pos.getY(i);
+    pos.setX(i, pos.getX(i) + Math.sin(y * 16 + side) * 0.005);
+    pos.setZ(i, pos.getZ(i) * 0.86 + Math.sin(y * 11) * 0.004);
+  }
+  geo.computeVertexNormals();
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.position.set(side * 0.07, -length * 0.52, 0);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  return mesh;
+}
+
+function clothVolume(radius, length, mat, sx = 1.15, sz = 0.72) {
+  const mesh = new THREE.Mesh(new THREE.CapsuleGeometry(radius, length, 6, 14), mat);
+  mesh.scale.set(sx, 1, sz);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  return mesh;
+}
+
+function hangingTorso(mat, width, height, depth) {
+  const geo = new THREE.BoxGeometry(width, height, depth, 12, 16, 2);
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    let x = pos.getX(i);
+    let y = pos.getY(i);
+    let z = pos.getZ(i);
+    const v = (y + height / 2) / height;
+    const profile = v > 0.84 ? 1.14 : v > 0.5 ? 0.9 + (v - 0.5) * 0.45 : 1.02;
+    x *= profile;
+    const edge = Math.min(1, Math.abs(x) / (width * 0.52));
+    z *= 1 - edge * edge * 0.22;
+    z += Math.sin(x * 16 + y * 5) * 0.005 * (1.05 - v);
+    pos.setXYZ(i, x, y - (1 - v) * (1 - v) * 0.01, z);
+  }
+  geo.computeVertexNormals();
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  return mesh;
+}
+
+function shoulderCap(mat, side) {
+  const cap = new THREE.Mesh(new THREE.SphereGeometry(0.062, 12, 10), mat);
+  cap.scale.set(1.08, 0.62, 0.88);
+  cap.position.set(side * 0.155, 0.4, 0.0);
+  cap.castShadow = true;
+  return cap;
+}
+
+function makeServiceBoot(upper, sole) {
+  const g = new THREE.Group();
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.042, 0.09, 12), upper);
+  shaft.position.y = 0.055;
+  const foot = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.038, 0.16), upper);
+  foot.position.set(0, 0.02, 0.035);
+  const toe = new THREE.Mesh(new THREE.SphereGeometry(0.034, 10, 8), upper);
+  toe.scale.set(1.02, 0.62, 1.15);
+  toe.position.set(0, 0.02, 0.1);
+  const heel = new THREE.Mesh(new THREE.BoxGeometry(0.074, 0.014, 0.17), sole);
+  heel.position.set(0, 0.006, 0.03);
+  g.add(shaft, foot, toe, heel);
+  g.traverse((child) => {
+    if (child.isMesh) child.castShadow = true;
+  });
+  return g;
 }
 
 function makeFlightSuit(mat, height = 0.92) {
@@ -2213,12 +2461,12 @@ function patchTexture(kind) {
 function makeFlightSuitM87(baseMat) {
   const g = new THREE.Group();
   const cloth = baseMat.clone();
-  cloth.color = new THREE.Color(0xe4e8cc);
+  cloth.color = new THREE.Color(0x4a5534);
   const canvas = cloth.clone();
-  canvas.color = new THREE.Color(0x7d8a62);
+  canvas.color = new THREE.Color(0x354228);
   const leather = new THREE.MeshStandardMaterial({ color: 0x6a4328, roughness: 0.62 });
   const zipMat = new THREE.MeshStandardMaterial({ color: 0xb7b3a6, metalness: 0.65, roughness: 0.32 });
-  const velcro = new THREE.MeshStandardMaterial({ color: 0x4e5a3c, roughness: 0.9 });
+  const velcro = new THREE.MeshStandardMaterial({ color: 0x3d4a30, roughness: 0.9 });
 
   const hanger = new THREE.Mesh(
     new THREE.TorusGeometry(0.08, 0.005, 6, 14, Math.PI),
@@ -2227,73 +2475,76 @@ function makeFlightSuitM87(baseMat) {
   hanger.rotation.z = Math.PI;
   hanger.position.y = 0.58;
 
-  const torso = thickCloth(0.3, 0.44, 0.14, 16, 16, cloth, 0.016);
-  torso.position.y = 0.22;
-  const chestPocket = thickCloth(0.08, 0.09, 0.016, 4, 4, cloth, 0.003);
-  chestPocket.position.set(0.08, 0.28, 0.072);
-  const shoulders = thickCloth(0.4, 0.08, 0.13, 10, 3, cloth, 0.006);
+  const torso = hangingTorso(cloth, 0.3, 0.42, 0.13);
+  torso.position.y = 0.2;
+  const chestPocket = thickCloth(0.08, 0.09, 0.018, 4, 4, cloth, 0.003);
+  chestPocket.position.set(0.075, 0.28, 0.072);
+  const shoulders = thickCloth(0.38, 0.07, 0.14, 10, 3, cloth, 0.005);
   shoulders.position.y = 0.42;
-  const collar = thickCloth(0.13, 0.06, 0.07, 8, 2, cloth, 0.004);
+  const collar = new THREE.Mesh(new THREE.TorusGeometry(0.052, 0.014, 8, 16, Math.PI * 1.2), cloth);
+  collar.rotation.x = Math.PI / 2;
   collar.position.set(0, 0.48, 0.01);
-  collar.rotation.x = -0.4;
 
-  const zip = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.4, 0.01), zipMat);
-  zip.position.set(0, 0.22, 0.064);
-  const chest = thickCloth(0.09, 0.07, 0.014, 4, 3, cloth, 0.003);
-  chest.position.set(-0.08, 0.3, 0.064);
+  const zip = new THREE.Mesh(new THREE.BoxGeometry(0.01, 0.4, 0.008), zipMat);
+  zip.position.set(0, 0.2, 0.07);
+  const chest = thickCloth(0.085, 0.07, 0.016, 4, 3, cloth, 0.003);
+  chest.position.set(-0.075, 0.3, 0.07);
 
-  const waist = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.035, 0.13), cloth);
-  waist.position.y = 0.02;
+  const waist = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.035, 0.12), cloth);
+  waist.position.y = 0.0;
   for (const x of [-0.12, 0.12]) {
-    const tab = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.028, 0.02), velcro);
-    tab.position.set(x, 0.02, 0.07);
+    const tab = new THREE.Mesh(new THREE.BoxGeometry(0.048, 0.024, 0.016), velcro);
+    tab.position.set(x, 0.0, 0.062);
     g.add(tab);
   }
 
-  const leg = (side) => {
-    const mesh = thickCloth(0.13, 0.62, 0.1, 8, 16, cloth, 0.01);
-    mesh.position.set(side * 0.075, -0.32, 0);
-    return mesh;
-  };
+  const leg = (side) => hangingLeg(cloth, side, 0.62, 0.055);
   const knee = (side) => {
-    const pad = thickCloth(0.11, 0.16, 0.03, 6, 6, canvas, 0.004);
-    pad.position.set(side * 0.075, -0.28, 0.055);
-    const plate = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.1, 0.012), leather);
-    plate.position.set(side * 0.075, -0.3, 0.074);
-    const shin = thickCloth(0.1, 0.1, 0.025, 5, 4, canvas, 0.003);
-    shin.position.set(side * 0.075, -0.52, 0.05);
-    return [pad, plate, shin];
+    const pad = thickCloth(0.095, 0.15, 0.024, 6, 6, canvas, 0.004);
+    pad.position.set(side * 0.068, -0.28, 0.048);
+    const plate = new THREE.Mesh(new THREE.BoxGeometry(0.072, 0.095, 0.01), leather);
+    plate.position.set(side * 0.068, -0.3, 0.064);
+    const shin = thickCloth(0.085, 0.09, 0.02, 5, 4, canvas, 0.003);
+    shin.position.set(side * 0.068, -0.52, 0.044);
+    const mapPocket = thickCloth(0.1, 0.13, 0.026, 5, 5, side < 0 ? canvas : leather, 0.004);
+    mapPocket.position.set(side * 0.07, -0.12, 0.05);
+    return [pad, plate, shin, mapPocket];
   };
   const innerZip = (side) => {
-    const zipLine = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.28, 0.008), zipMat);
-    zipLine.position.set(side * 0.02, -0.28, 0.02);
+    const zipLine = new THREE.Mesh(new THREE.BoxGeometry(0.007, 0.28, 0.007), zipMat);
+    zipLine.position.set(side * 0.018, -0.28, 0.018);
     return zipLine;
   };
 
   const sleeve = (side) => {
-    const arm = hangingSleeve(cloth, side, 0.4);
-    arm.position.set(side * 0.2, 0.16, 0.01);
-    const pocket = thickCloth(0.05, 0.1, 0.02, 3, 4, cloth, 0.003);
-    pocket.position.set(side * 0.24, 0.12, 0.03);
-    const pocketZip = new THREE.Mesh(new THREE.BoxGeometry(0.006, 0.08, 0.006), zipMat);
-    pocketZip.position.set(side * 0.24, 0.12, 0.042);
+    const arm = hangingSleeve(cloth, side, 0.42);
+    arm.position.set(side * 0.195, 0.16, 0.01);
+    const pocket = thickCloth(0.048, 0.1, 0.018, 3, 4, cloth, 0.003);
+    pocket.position.set(side * 0.23, 0.12, 0.028);
+    const pocketZip = new THREE.Mesh(new THREE.BoxGeometry(0.005, 0.08, 0.005), zipMat);
+    pocketZip.position.set(side * 0.23, 0.12, 0.04);
     return [arm, pocket, pocketZip];
   };
 
+  const nameTape = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.07, 0.018),
+    new THREE.MeshStandardMaterial({ color: 0xd8d2c0, roughness: 0.7 })
+  );
+  nameTape.position.set(0.0, 0.38, 0.072);
   const flyg = new THREE.Mesh(
     new THREE.CircleGeometry(0.028, 16),
     new THREE.MeshStandardMaterial({ map: patchTexture("flyg"), roughness: 0.8 })
   );
-  flyg.position.set(-0.22, 0.36, 0.04);
+  flyg.position.set(-0.2, 0.36, 0.038);
   flyg.rotation.y = -0.7;
   const unit = new THREE.Mesh(
     new THREE.PlaneGeometry(0.045, 0.03),
     new THREE.MeshStandardMaterial({ map: patchTexture("forband"), roughness: 0.8 })
   );
-  unit.position.set(0.16, 0.44, 0.05);
+  unit.position.set(0.15, 0.42, 0.046);
   unit.rotation.y = 0.4;
 
-  g.add(hanger, torso, shoulders, collar, zip, chest, chestPocket, waist, leg(-1), leg(1), innerZip(-1), innerZip(1), flyg, unit);
+  g.add(hanger, torso, shoulders, collar, zip, chest, chestPocket, waist, nameTape, leg(-1), leg(1), innerZip(-1), innerZip(1), flyg, unit, shoulderCap(cloth, -1), shoulderCap(cloth, 1));
   for (const side of [-1, 1]) g.add(...knee(side), ...sleeve(side));
   g.traverse((child) => {
     if (child.isMesh) child.castShadow = true;
@@ -2304,10 +2555,11 @@ function makeFlightSuitM87(baseMat) {
 function makeIsolerdraktM87(baseMat) {
   const g = new THREE.Group();
   const cloth = baseMat.clone();
-  cloth.color = new THREE.Color(0xd5dbb4);
-  const rubber = new THREE.MeshStandardMaterial({ color: 0x2c3328, roughness: 0.45 });
+  cloth.color = new THREE.Color(0x31402a);
+  const rubber = new THREE.MeshStandardMaterial({ color: 0x242a20, roughness: 0.42 });
   const zipMat = new THREE.MeshStandardMaterial({ color: 0x1c1e1a, metalness: 0.35, roughness: 0.4 });
-  const bootMat = new THREE.MeshStandardMaterial({ color: 0x4a5538, roughness: 0.7 });
+  const bootMat = new THREE.MeshStandardMaterial({ color: 0x3a4530, roughness: 0.62 });
+  const soleMat = new THREE.MeshStandardMaterial({ color: 0x2a2e24, roughness: 0.75 });
 
   const hanger = new THREE.Mesh(
     new THREE.TorusGeometry(0.08, 0.005, 6, 14, Math.PI),
@@ -2316,45 +2568,45 @@ function makeIsolerdraktM87(baseMat) {
   hanger.rotation.z = Math.PI;
   hanger.position.y = 0.6;
 
-  const torso = thickCloth(0.34, 0.44, 0.14, 14, 14, cloth, 0.013);
-  torso.position.y = 0.22;
-  const shoulders = thickCloth(0.42, 0.09, 0.15, 10, 3, cloth, 0.006);
+  const torso = hangingTorso(cloth, 0.34, 0.44, 0.15);
+  torso.position.y = 0.2;
+  const shoulders = thickCloth(0.42, 0.08, 0.16, 10, 3, cloth, 0.005);
   shoulders.position.y = 0.43;
-  const neck = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.016, 8, 16), rubber);
+  const neck = new THREE.Mesh(new THREE.TorusGeometry(0.056, 0.018, 8, 16), rubber);
   neck.rotation.x = Math.PI / 2;
   neck.position.y = 0.5;
-  const zip = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.28, 0.012), zipMat);
-  zip.position.set(0, 0.28, 0.074);
+  const zip = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.3, 0.01), zipMat);
+  zip.position.set(0, 0.26, 0.08);
 
   const sleeve = (side) => {
-    const arm = hangingSleeve(cloth, side, 0.4);
+    const arm = hangingSleeve(cloth, side, 0.42);
     arm.position.set(side * 0.21, 0.16, 0.01);
-    const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 0.035, 10), rubber);
+    const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.032, 10), rubber);
     cuff.position.set(side * 0.22, -0.06, 0.01);
     cuff.rotation.z = side * 0.22;
     return [arm, cuff];
   };
 
   const leg = (side) => {
-    const mesh = thickCloth(0.14, 0.5, 0.11, 8, 14, cloth, 0.011);
-    mesh.position.set(side * 0.08, -0.28, 0);
-    const pocket = thickCloth(0.1, 0.12, 0.03, 5, 5, cloth, 0.004);
-    pocket.position.set(side * 0.08, -0.16, 0.06);
-    const boot = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.06, 0.16, 10), bootMat);
-    boot.position.set(side * 0.08, -0.58, 0.01);
-    const sole = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.025, 0.16), bootMat);
-    sole.position.set(side * 0.08, -0.67, 0.03);
-    return [mesh, pocket, boot, sole];
+    const mesh = hangingLeg(cloth, side, 0.48, 0.06);
+    mesh.position.y = -0.26;
+    const pocket = thickCloth(0.095, 0.12, 0.026, 5, 5, cloth, 0.004);
+    pocket.position.set(side * 0.068, -0.16, 0.05);
+    const shinPocket = thickCloth(0.082, 0.1, 0.022, 4, 4, cloth, 0.003);
+    shinPocket.position.set(side * 0.068, -0.4, 0.046);
+    const boot = makeServiceBoot(bootMat, soleMat);
+    boot.position.set(side * 0.068, -0.62, 0.01);
+    return [mesh, pocket, shinPocket, boot];
   };
 
   const emblem = new THREE.Mesh(
     new THREE.CircleGeometry(0.03, 16),
     new THREE.MeshStandardMaterial({ map: patchTexture("flyg"), roughness: 0.8 })
   );
-  emblem.position.set(-0.23, 0.36, 0.045);
+  emblem.position.set(-0.21, 0.36, 0.042);
   emblem.rotation.y = -0.65;
 
-  g.add(hanger, torso, shoulders, neck, zip, emblem);
+  g.add(hanger, torso, shoulders, neck, zip, emblem, shoulderCap(cloth, -1), shoulderCap(cloth, 1));
   for (const side of [-1, 1]) g.add(...sleeve(side), ...leg(side));
   g.traverse((child) => {
     if (child.isMesh) child.castShadow = true;
@@ -2365,49 +2617,59 @@ function makeIsolerdraktM87(baseMat) {
 function makeFieldJacket(mat) {
   const g = new THREE.Group();
   const cloth = mat.clone();
-  cloth.color = new THREE.Color(0xb7be90);
+  cloth.color = new THREE.Color(0x4d5a38);
   const pocketMat = cloth.clone();
-  pocketMat.color = new THREE.Color(0x8f986c);
-  const back = thickCloth(0.36, 0.52, 0.1, 14, 16, cloth, 0.014);
+  pocketMat.color = new THREE.Color(0x3d4830);
+  const back = hangingTorso(cloth, 0.36, 0.52, 0.15);
   back.position.y = -0.08;
-  const shoulders = thickCloth(0.42, 0.09, 0.12, 10, 3, cloth, 0.006);
-  shoulders.position.y = 0.16;
-  const collar = thickCloth(0.16, 0.07, 0.05, 8, 2, cloth, 0.004);
-  collar.position.set(0, 0.22, -0.02);
-  collar.rotation.x = 0.55;
-  const hem = thickCloth(0.34, 0.04, 0.11, 10, 2, cloth, 0.005);
+  const shoulders = thickCloth(0.44, 0.08, 0.16, 12, 4, cloth, 0.006);
+  shoulders.position.y = 0.18;
+  const collar = thickCloth(0.16, 0.07, 0.07, 8, 3, cloth, 0.004);
+  collar.position.set(0, 0.24, -0.01);
+    collar.rotation.x = 0.55;
+    const hood = thickCloth(0.22, 0.16, 0.08, 8, 6, cloth, 0.008);
+    hood.position.set(0, 0.2, -0.1);
+    hood.rotation.x = 0.72;
+    const hoodFold = thickCloth(0.18, 0.08, 0.05, 6, 3, pocketMat, 0.004);
+    hoodFold.position.set(0, 0.16, -0.12);
+    hoodFold.rotation.x = 0.9;
+  const backSeam = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.46, 0.01), pocketMat);
+  backSeam.position.set(0, -0.08, -0.078);
+  const hem = thickCloth(0.34, 0.04, 0.13, 10, 2, cloth, 0.005);
   hem.position.y = -0.34;
-  const sleeveL = hangingSleeve(cloth, -1, 0.42);
-  const sleeveR = hangingSleeve(cloth, 1, 0.42);
-  sleeveL.position.y = -0.02;
-  sleeveR.position.y = -0.02;
-  const pocketL = thickCloth(0.12, 0.13, 0.024, 4, 4, pocketMat, 0.003);
-  pocketL.position.set(-0.09, -0.16, 0.062);
+  const sleeveL = hangingSleeve(cloth, -1, 0.48);
+  const sleeveR = hangingSleeve(cloth, 1, 0.48);
+  sleeveL.position.set(-0.24, -0.08, 0.02);
+  sleeveR.position.set(0.24, -0.08, 0.02);
+  sleeveL.rotation.z = -0.22;
+  sleeveR.rotation.z = 0.18;
+  const pocketL = thickCloth(0.12, 0.14, 0.032, 4, 4, pocketMat, 0.003);
+  pocketL.position.set(-0.09, -0.16, 0.082);
   const pocketR = pocketL.clone();
   pocketR.position.x = 0.09;
   const zip = new THREE.Mesh(
-    new THREE.BoxGeometry(0.012, 0.42, 0.01),
+    new THREE.BoxGeometry(0.01, 0.42, 0.008),
     new THREE.MeshStandardMaterial({ color: 0x2a2e28, roughness: 0.45 })
   );
-  zip.position.set(0, -0.06, 0.055);
-  const chestL = thickCloth(0.11, 0.09, 0.02, 4, 3, pocketMat, 0.003);
-  chestL.position.set(-0.08, 0.02, 0.064);
-  const strapL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.018, 0.04), pocketMat);
+  zip.position.set(0, -0.06, 0.078);
+  const chestL = thickCloth(0.1, 0.08, 0.02, 4, 3, pocketMat, 0.003);
+  chestL.position.set(-0.08, 0.02, 0.076);
+  const strapL = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.016, 0.035), pocketMat);
   strapL.position.set(-0.12, 0.16, 0.02);
   const strapR = strapL.clone();
   strapR.position.x = 0.12;
   const chestR = chestL.clone();
   chestR.position.x = 0.08;
-  const belt = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.03, 0.12), cloth);
-  belt.position.set(0, -0.08, 0.01);
+  const belt = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.028, 0.13), cloth);
+  belt.position.set(0, -0.08, 0.012);
   const buttonMat = new THREE.MeshStandardMaterial({ color: 0x3a3d34, roughness: 0.5 });
   for (const y of [0.08, -0.02, -0.14]) {
     const button = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.006, 8), buttonMat);
     button.rotation.x = Math.PI / 2;
-    button.position.set(0.03, y, 0.06);
+    button.position.set(0.03, y, 0.07);
     g.add(button);
   }
-  g.add(back, shoulders, collar, hem, sleeveL, sleeveR, pocketL, pocketR, zip, chestL, chestR, belt, strapL, strapR);
+  g.add(back, shoulders, collar, hood, hoodFold, hem, sleeveL, sleeveR, pocketL, pocketR, zip, chestL, chestR, belt, strapL, strapR, backSeam, shoulderCap(cloth, -1), shoulderCap(cloth, 1));
   g.traverse((child) => {
     if (child.isMesh) child.castShadow = true;
   });
@@ -2429,6 +2691,24 @@ function makeViggen() {
   intake.position.set(0.02, -0.02, 0);
   g.add(body, wing, canard, fin, intake);
   return g;
+}
+
+function noteTexture(text, color) {
+  return canvasTex(160, 120, (ctx, w, h) => {
+    ctx.fillStyle = color;
+    ctx.fillRect(0, 0, w, h);
+    for (let i = 0; i < 180; i++) {
+      ctx.fillStyle = `rgba(90,70,40,${0.03 + Math.random() * 0.06})`;
+      ctx.fillRect(Math.random() * w, Math.random() * h, 2, 2);
+    }
+    ctx.fillStyle = "rgba(255,255,255,0.18)";
+    ctx.fillRect(0, 0, w, 10);
+    ctx.fillStyle = "#3a3428";
+    ctx.font = "bold 18px sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(text, w / 2, h / 2 + 4);
+  });
 }
 
 function canvasTex(w, h, draw, repeat = false) {
