@@ -1,4 +1,4 @@
-import { escapeHtml, renderMarkdown } from "./markdown.js?v=20261230q";
+import { escapeHtml, renderMarkdown } from "./markdown.js?v=20261230r";
 
 const STORE = "krigsfall-ost-anslag";
 const SOUND = "krigsfall-ost-ljud";
@@ -46,6 +46,7 @@ const state = {
   radio: true,
   kampanj: null,
   flygbaraViggen: null,
+  visaRote: true,
 };
 
 let ljudCtx = null;
@@ -77,6 +78,7 @@ passaScen();
 window.addEventListener("resize", () => {
   passaScen();
   sakraKork();
+  passaStorKarta();
 });
 document.addEventListener("fullscreenchange", () => {
   passaScen();
@@ -88,7 +90,7 @@ window.matchMedia(SCEN_VILLKOR).addEventListener("change", () => {
 });
 
 async function hamtaAnslag() {
-  const res = await fetch(`data/anslagstavla.json?v=20261230q&t=${Date.now()}`, { cache: "no-store" });
+  const res = await fetch(`data/anslagstavla.json?v=20261230r&t=${Date.now()}`, { cache: "no-store" });
   if (!res.ok) throw new Error("data");
   return res.json();
 }
@@ -634,14 +636,22 @@ function filtreradeKartuppdrag() {
   return alla.filter((u) => u.id === val);
 }
 
+function harRotetvaa() {
+  return Object.values(state.rutter || {}).some((rutt) => ruttPunkter(rutt?.rotetvaa).length >= 2);
+}
+
 function kartvalHtml() {
   const alla = kartUppdragFranLogg();
   const val = giltigtKartval(lastKartval(), alla);
   const knapp = (id, text) => `<button type="button" class="karta-flik${val === id ? " vald" : ""}" data-kartval="${escapeHtml(id)}" aria-pressed="${val === id ? "true" : "false"}">${escapeHtml(text)}</button>`;
+  const rote = harRotetvaa()
+    ? `<button type="button" class="karta-flik karta-rote${state.visaRote ? " vald" : ""}" data-rote-val aria-pressed="${state.visaRote ? "true" : "false"}">Rotetvåa</button>`
+    : "";
   return `<div class="karta-val" role="toolbar" aria-label="Visa uppdrag på kartan">
     ${knapp("alla", "Alla")}
     ${knapp("senaste", "Senaste")}
     ${alla.map((u) => knapp(u.id, u.etikett)).join("")}
+    ${rote}
   </div>`;
 }
 
@@ -707,6 +717,37 @@ function kmText(varde) {
   return (Math.round(n * 10) / 10).toFixed(1).replace(".", ",");
 }
 
+function brytpunktEtikett(namn) {
+  const text = String(namn || "").trim();
+  if (/^LS\b/i.test(text)) return "LS Revinge";
+  if (/^L1\b/i.test(text)) return "L1 Revinge";
+  return text.split(/\s+/)[0] || text;
+}
+
+function avvikelseBen(statistik) {
+  const fran = String(statistik?.max_avvikelse_punkt?.fran || "").trim().split(/\s+/)[0];
+  const till = String(statistik?.max_avvikelse_punkt?.till || "").trim().split(/\s+/)[0];
+  if (fran && till) return `${fran}–${till}`;
+  const vid = String(statistik?.max_avvikelse_vid || "");
+  const traff = vid.match(/\b([A-ZÅÄÖ]?\d+|LS|L1)\s*[–-]\s*([A-ZÅÄÖ]?\d+|LS|L1)\b/i);
+  return traff ? `${traff[1]}–${traff[2]}` : "";
+}
+
+function ruttLappText(statistik) {
+  const ben = avvikelseBen(statistik);
+  return `Flugen sträcka ${milText(statistik?.flugen_mil)} mil · planerad ${milText(statistik?.planerad_mil)} mil · största avvikelse ${kmText(statistik?.max_avvikelse_km)} km${ben ? ` (${ben})` : ""}`;
+}
+
+function avvikelseKryss(statistik, karta) {
+  const punkt = statistik?.max_avvikelse_punkt;
+  const lat = Number(punkt?.lat);
+  const lon = Number(punkt?.lon);
+  if (!Number.isFinite(lat) || !Number.isFinite(lon)) return "";
+  const p = proj({ lat, lon }, karta);
+  const a = 0.85;
+  return `<path class="kartavvik" d="M ${(p.x - a).toFixed(2)} ${(p.y - a).toFixed(2)} L ${(p.x + a).toFixed(2)} ${(p.y + a).toFixed(2)} M ${(p.x + a).toFixed(2)} ${(p.y - a).toFixed(2)} L ${(p.x - a).toFixed(2)} ${(p.y + a).toFixed(2)}" />`;
+}
+
 function ruttTidText(sekunder) {
   const n = Number(sekunder);
   if (!Number.isFinite(n)) return "";
@@ -734,18 +775,22 @@ function kartruttHtml(karta, uppdrag, stor) {
     linjer.push(`<path class="kartrutt-flugen" d="${d}" />`);
     linjer.push(`<path class="kartrutt-traff" data-rutt-op="${escapeHtml(u.op)}" d="${d}" />`);
     const rote = ruttPunkter(rutt.rotetvaa);
-    if (rote.length >= 2) linjer.push(`<path class="kartrutt-rote" d="${ruttLinje(rote, karta)}" />`);
+    if (state.visaRote && rote.length >= 2) linjer.push(`<path class="kartrutt-rote" d="${ruttLinje(rote, karta)}" />`);
+    if (rutt.statistik) linjer.push(avvikelseKryss(rutt.statistik, karta));
     plan.forEach((punkt, i) => {
       const p = proj(punkt, karta);
       const namn = rutt.planerad?.[i]?.namn || "";
-      marken.push(`<span class="kartbryt" style="left:${p.x}%;top:${p.y}%" title="${escapeHtml(namn)}"><span class="kartbryt-etikett">B${i + 1}</span></span>`);
+      const etikett = brytpunktEtikett(namn);
+      const hoger = p.x > 62 ? " hoger" : "";
+      const nara = /^L1\b/i.test(namn) ? " nara" : "";
+      const kort = etikett.replace(/\s+Revinge$/, "");
+      marken.push(`<span class="kartbryt${hoger}${nara}" style="left:${p.x}%;top:${p.y}%" title="${escapeHtml(namn)}"><span class="kartbryt-etikett"><span class="lang">${escapeHtml(etikett)}</span><span class="kort">${escapeHtml(kort)}</span></span></span>`);
     });
     if (stor && rutt.statistik) {
-      const s = rutt.statistik;
-      lappar.push(`<p>Flugen sträcka ${escapeHtml(milText(s.flugen_mil))} mil / planerad ${escapeHtml(milText(s.planerad_mil))} mil / största avvikelse ${escapeHtml(kmText(s.max_avvikelse_km))} km</p>`);
+      lappar.push(`<p>${escapeHtml(ruttLappText(rutt.statistik))}</p>`);
     }
   });
-  const lapp = stor && lappar.length ? `<div class="karta-ruttlapp">${lappar.join("")}</div>` : "";
+  const lapp = stor && lappar.length ? lappar.join("") : "";
   return { linjer: linjer.join(""), marken: marken.join(""), lapp };
 }
 
@@ -818,15 +863,33 @@ function kartaYtaHtml(karta, stor = false) {
   return `<span class="karta-yta">
     <img src="${escapeHtml(karta.bild)}" alt="Karta över Skåne, Blekinge, Bornholm och kusten vid Rügen" decoding="async">
     <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${rutt.linjer}</svg>
-    ${basNalar}${uppdragsNalar}${rutt.marken}${rutt.lapp}
+    ${basNalar}${uppdragsNalar}${rutt.marken}
   </span>`;
+}
+
+function passaStorKarta(scen = document.querySelector("[data-karta-scen]")) {
+  const img = scen?.querySelector(".karta-stor img");
+  if (!scen || !img || !img.naturalWidth || !img.naturalHeight) return;
+  const skala = Math.min(scen.clientWidth / img.naturalWidth, scen.clientHeight / img.naturalHeight);
+  img.style.width = `${Math.max(1, Math.floor(img.naturalWidth * skala))}px`;
+  img.style.height = `${Math.max(1, Math.floor(img.naturalHeight * skala))}px`;
 }
 
 function ritaStorKarta() {
   const karta = state.data?.karta;
   const scen = document.querySelector("[data-karta-scen]");
   if (!karta || !scen) return;
+  const rutt = kartruttHtml(karta, filtreradeKartuppdrag(), true);
   scen.innerHTML = `<div class="karta-stor">${kartaYtaHtml(karta, true)}</div>`;
+  const lapp = document.querySelector("[data-ruttlapp]");
+  if (lapp) {
+    lapp.hidden = !rutt.lapp;
+    lapp.innerHTML = rutt.lapp;
+  }
+  const img = scen.querySelector(".karta-stor img");
+  const passa = () => passaStorKarta(scen);
+  if (img?.complete) passa();
+  else img?.addEventListener("load", passa, { once: true });
   startaKartzoom(scen, scen.querySelector(".karta-stor"));
   bindKartrutt(scen.querySelector(".karta-yta"));
 }
@@ -841,6 +904,14 @@ function bindKartval() {
       ritaStorKarta();
       ritaKarta();
     });
+  });
+  document.querySelector("[data-rote-val]")?.addEventListener("click", () => {
+    state.visaRote = !state.visaRote;
+    const verktyg = document.querySelector(".karta-val");
+    if (verktyg) verktyg.outerHTML = kartvalHtml();
+    bindKartval();
+    ritaStorKarta();
+    ritaKarta();
   });
 }
 
@@ -858,6 +929,7 @@ function oppnaKarta() {
   document.getElementById("lasare-kropp").innerHTML = `<div class="karta-las">
     ${kartvalHtml()}
     <div class="karta-scen" data-karta-scen></div>
+    <div class="karta-ruttlapp" data-ruttlapp hidden></div>
   </div>`;
   document.getElementById("lasare").hidden = false;
   bindKartval();
@@ -1275,7 +1347,7 @@ async function hamtaRutter() {
   const ops = [...new Set(synligaLoggposter().map((post) => String(post.op || "").trim()).filter(Boolean))];
   await Promise.all(ops.map(async (op) => {
     try {
-      const res = await fetch(`data/rutter/${encodeURIComponent(op)}-rutt.json?v=20261230q&t=${Date.now()}`, { cache: "no-store" });
+      const res = await fetch(`data/rutter/${encodeURIComponent(String(op).trim().toLowerCase())}-rutt.json?v=20261230r&t=${Date.now()}`, { cache: "no-store" });
       if (!res.ok) return;
       rutter[op] = await res.json();
     } catch {
@@ -1291,7 +1363,7 @@ async function hamtaJournal() {
     state.journal = null;
     return;
   }
-      const res = await fetch(`${post.fil}?v=20261230q&t=${Date.now()}`, { cache: "no-store" });
+      const res = await fetch(`${post.fil}?v=20261230r&t=${Date.now()}`, { cache: "no-store" });
   if (!res.ok) throw new Error("journal");
   state.journal = await res.json();
 }
