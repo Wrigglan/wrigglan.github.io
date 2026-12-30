@@ -1,4 +1,4 @@
-import { escapeHtml, renderMarkdown } from "./markdown.js?v=20261230e";
+import { escapeHtml, renderMarkdown } from "./markdown.js?v=20261230i";
 
 const STORE = "krigsfall-ost-anslag";
 const SOUND = "krigsfall-ost-ljud";
@@ -78,7 +78,7 @@ window.matchMedia(SCEN_VILLKOR).addEventListener("change", () => {
 });
 
 async function hamtaAnslag() {
-  const res = await fetch(`data/anslagstavla.json?v=20261230e&t=${Date.now()}`, { cache: "no-store" });
+  const res = await fetch(`data/anslagstavla.json?v=20261230i&t=${Date.now()}`, { cache: "no-store" });
   if (!res.ok) throw new Error("data");
   return res.json();
 }
@@ -504,44 +504,110 @@ function ritaKarta() {
     host.hidden = true;
     return;
   }
-  const uppdrag = (karta.uppdrag || []).filter((u) => u.spelat && synlig(u));
   host.innerHTML = `
     <button type="button" class="karta-oppna" id="karta-oppna" aria-haspopup="dialog" aria-label="Förstora kartan Bas och uppdrag">
-      ${kartaYtaHtml(karta, uppdrag)}
+      ${kartaYtaHtml(karta)}
     </button>
     <figcaption>Bas och uppdrag</figcaption>`;
   document.getElementById("karta-oppna")?.addEventListener("click", oppnaKarta);
 }
 
-function kartaYtaHtml(karta, uppdrag) {
-  const nalar = uppdrag.map((u) => {
+function arKartbas(u) {
+  const id = String(u?.id || "").replace(/\s+/g, "").toUpperCase();
+  return u?.typ === "bas" || String(u?.id || "").startsWith("Bas") || id === "OP000";
+}
+
+function kartBaser(karta) {
+  return (karta.uppdrag || []).filter((u) => u.spelat && synlig(u) && arKartbas(u));
+}
+
+function loggKoordinat(post) {
+  const kalla = [post?.koordinat, post?.område, post?.omrade, post].find((del) => del && typeof del === "object" && del.lat != null && del.lon != null);
+  if (!kalla) return null;
+  const lat = Number(String(kalla.lat).replace(",", "."));
+  const lon = Number(String(kalla.lon).replace(",", "."));
+  if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
+  return { lat, lon };
+}
+
+function loggKartEtikett(post) {
+  if (post?.kartetikett) return String(post.kartetikett).trim();
+  const op = String(post?.op || "").trim();
+  const omrade = String(post?.omrade || post?.område || post?.uppdrag || "").trim().split(/\s+/)[0] || "";
+  return [op, omrade].filter(Boolean).join(" ");
+}
+
+function kartUppdragFranLogg() {
+  return synligaLoggposter().flatMap((post) => {
+    const koord = loggKoordinat(post);
+    if (!koord || !String(post.bas || "").trim()) return [];
+    return [{ ...koord, bas: String(post.bas).trim(), etikett: loggKartEtikett(post), op: post.op }];
+  });
+}
+
+function hittaKartbas(baser, namn) {
+  const sok = String(namn || "").trim().toLowerCase();
+  if (!sok) return null;
+  return baser.find((bas) => `${bas.rubrik || ""} ${bas.id || ""}`.toLowerCase().includes(sok)) || null;
+}
+
+function garnBage(a, b) {
+  const mx = (a.x + b.x) / 2;
+  const my = (a.y + b.y) / 2;
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const len = Math.hypot(dx, dy) || 1;
+  const slack = Math.min(4.2, Math.max(1.4, len * 0.18));
+  let nx = -dy / len;
+  let ny = dx / len;
+  if (ny < 0) {
+    nx = -nx;
+    ny = -ny;
+  }
+  const cx = mx + nx * slack;
+  const cy = my + ny * slack + slack * 0.22;
+  return `M ${a.x.toFixed(2)} ${a.y.toFixed(2)} Q ${cx.toFixed(2)} ${cy.toFixed(2)} ${b.x.toFixed(2)} ${b.y.toFixed(2)}`;
+}
+
+function kartaYtaHtml(karta) {
+  const baser = kartBaser(karta);
+  const uppdrag = kartUppdragFranLogg();
+  const basNalar = baser.map((u) => {
     const p = proj(u, karta);
-    const bas = u.typ === "bas" || String(u.id || "").startsWith("Bas");
-    const niva = bas ? beredskapsniva(u.beredskap || state.data.läge?.beredskap?.krigsmakten) : null;
+    const riktigBas = u.typ === "bas" || String(u.id || "").startsWith("Bas");
+    const niva = riktigBas ? beredskapsniva(u.beredskap || state.data.läge?.beredskap?.krigsmakten) : null;
     const farg = niva ? ` ${niva.farg}` : "";
-    const titel = niva ? `${u.id} · ${niva.id}` : u.id;
-    return `<span class="kartnal${bas ? " bas" : ""}${farg}" style="left:${p.x}%;top:${p.y}%" title="${escapeHtml(titel)}">
+    const titel = niva ? `${kartEtikett(u)} · ${niva.id}` : kartEtikett(u);
+    return `<span class="kartnal bas${farg}" style="left:${p.x}%;top:${p.y}%" title="${escapeHtml(titel)}">
       <span class="kartnal-nal" aria-hidden="true"></span>
       <span class="kartnal-huvud" aria-hidden="true"></span>
       <span class="kartnal-etikett">${escapeHtml(kartEtikett(u))}</span>
     </span>`;
   }).join("");
-  const snoren = uppdrag.slice(1).map((u, i) => {
-    const a = proj(uppdrag[i], karta);
-    const b = proj(u, karta);
-    return `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" />`;
+  const uppdragsNalar = uppdrag.map((u) => {
+    const p = proj(u, karta);
+    return `<span class="kartnal uppdrag" style="left:${p.x}%;top:${p.y}%" title="${escapeHtml(u.etikett)}">
+      <span class="kartnal-nal" aria-hidden="true"></span>
+      <span class="kartnal-huvud" aria-hidden="true"></span>
+      <span class="kartnal-etikett">${escapeHtml(u.etikett)}</span>
+    </span>`;
+  }).join("");
+  const garn = uppdrag.map((u) => {
+    const bas = hittaKartbas(baser, u.bas);
+    if (!bas) return "";
+    const d = garnBage(proj(bas, karta), proj(u, karta));
+    return `<path class="kartgarn-skugga" d="${d}" /><path class="kartgarn" d="${d}" />`;
   }).join("");
   return `<span class="karta-yta">
     <img src="${escapeHtml(karta.bild)}" alt="Karta över Skåne och södra Östersjön" loading="lazy" decoding="async">
-    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${snoren}</svg>
-    ${nalar}
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${garn}</svg>
+    ${basNalar}${uppdragsNalar}
   </span>`;
 }
 
 function oppnaKarta() {
   const karta = state.data?.karta;
   if (!karta) return;
-  const uppdrag = (karta.uppdrag || []).filter((u) => u.spelat && synlig(u));
   state.oppen = { typ: "karta", id: "karta", rubrik: "Bas och uppdrag" };
   state.oppenSektion = null;
   state.tidigareFokus = document.activeElement;
@@ -550,7 +616,7 @@ function oppnaKarta() {
   visaLasareArkiv(null);
   document.querySelector("#lasare .ark")?.classList.remove("vykort-ark");
   document.getElementById("lasare-kropp").innerHTML = `<button type="button" class="karta-stor" data-stang-karta aria-label="Stäng kartan">
-    ${kartaYtaHtml(karta, uppdrag)}
+    ${kartaYtaHtml(karta)}
   </button>`;
   document.getElementById("lasare").hidden = false;
   document.getElementById("lasare-stang").focus();
@@ -562,6 +628,9 @@ function kartEtikett(u) {
   if (bas) {
     const delar = String(u.rubrik || u.id || "").trim().split(/\s+/);
     return delar[delar.length - 1] || String(u.id || "");
+  }
+  if (String(u.id || "").replace(/\s+/g, "").toUpperCase() === "OP000") {
+    return String(u.rubrik || "").trim().split(/\s+/).pop() || "Sjöbo";
   }
   const nummer = String(u.id || "").replace(/^OP\s*/i, "");
   const op = nummer ? `OP ${nummer}` : String(u.id || "");
@@ -603,13 +672,9 @@ function ritaKonsekvenser(rot) {
     el.innerHTML = "<strong>" + escapeHtml(rad.etikett || "") + "</strong><span>" + escapeHtml(rad.korttext || rad.text || "") + "</span>";
     lista.appendChild(el);
   }
-  const lag = window.matchMedia(SCEN_VILLKOR).matches ? document.querySelector("#lage .lage-yta") : null;
-  if (lag) {
-    sektion.classList.add("konsekvenser-lage");
-    lag.appendChild(sektion);
-  } else {
-    rot.prepend(sektion);
-  }
+  const plats = document.getElementById("konsekvens-plats");
+  sektion.classList.add("konsekvenser-filter");
+  (plats || rot).appendChild(sektion);
 }
 
 window.matchMedia(SCEN_VILLKOR).addEventListener("change", () => {
@@ -1280,6 +1345,7 @@ async function oppna(id, sektion) {
   document.getElementById("lasare-rubrik").textContent = post.rubrik;
   document.getElementById("lasare-meta").textContent = [post.avsändare, post.datum, post.uppdrag].filter(Boolean).join(" · ");
   document.querySelector("#lasare .ark")?.classList.remove("vykort-ark");
+  document.getElementById("lasare").classList.toggle("tidning-lasvy", sektion === "tidningar");
   visaLasareArkiv(post);
   const kropp = document.getElementById("lasare-kropp");
   kropp.innerHTML = "<p>Öppnar…</p>";
@@ -1374,7 +1440,7 @@ function sorteraVerkstadsindivider(text) {
 function dokumentSidor(post) {
   const stamp = post.typ === "divisionsorder" || post.stämpel === "HEMLIG" || post.stämpel === "HEMLIGT"
     ? '<p class="stampel stor">HEMLIG</p>' : "";
-  const pdf = post.pdf ? `<p><a href="${escapeHtml(post.pdf)}" download>Ladda ned PDF</a></p>` : "";
+  const pdf = post.pdf && post.typ !== "tidning" ? `<p><a href="${escapeHtml(post.pdf)}" download>Ladda ned PDF</a></p>` : "";
   return `${stamp}${tidningssidor(post)}${pdf}`;
 }
 
@@ -1382,6 +1448,22 @@ function tidningssidor(post) {
   const sidor = post.sidor;
   const i = Math.max(0, Math.min(state.tidningSida, sidor.length - 1));
   state.tidningSida = i;
+  if (post.typ === "tidning" || state.oppenSektion === "tidningar") {
+    const pdf = post.pdf ? `<a class="tidning-pdf" href="${escapeHtml(post.pdf)}" download>Ladda ned PDF</a>` : "";
+    return `<div class="tidning-las">
+      <button type="button" class="tidning-pil vanster" data-sida="-1"${i === 0 ? " disabled" : ""} aria-label="Föregående sida">‹</button>
+      <div class="tidning-scen" data-tidning-scen>
+        <img class="tidning-sida" src="${escapeHtml(sidor[i])}" alt="${escapeHtml(post.rubrik)}, sida ${i + 1}" draggable="false">
+      </div>
+      <button type="button" class="tidning-pil hoger" data-sida="1"${i === sidor.length - 1 ? " disabled" : ""} aria-label="Nästa sida">›</button>
+      <div class="tidning-bladdring">
+        <button type="button" data-sida="-1"${i === 0 ? " disabled" : ""}>Föregående</button>
+        <span>Sida ${i + 1} av ${sidor.length}</span>
+        ${pdf}
+        <button type="button" data-sida="1"${i === sidor.length - 1 ? " disabled" : ""}>Nästa</button>
+      </div>
+    </div>`;
+  }
   return `<div class="tidningsblad">
     <img class="stor-bild" src="${escapeHtml(sidor[i])}" alt="${escapeHtml(post.rubrik)}, sida ${i + 1}">
     <div class="tidning-bladdring">
@@ -1403,10 +1485,94 @@ function bladdraTidning(steg) {
   bindTidning();
 }
 
+const TIDNING_BROD_PX = 11;
+const TIDNING_LASBAR_PX = 17;
+
 function bindTidning() {
   document.querySelectorAll("[data-sida]").forEach((btn) => {
     btn.addEventListener("click", () => bladdraTidning(Number(btn.dataset.sida)));
   });
+  const scen = document.querySelector("[data-tidning-scen]");
+  const bild = scen?.querySelector(".tidning-sida");
+  if (!scen || !bild) return;
+  const starta = () => startaTidningszoom(scen, bild);
+  if (bild.complete && bild.naturalWidth) starta();
+  else bild.addEventListener("load", starta, { once: true });
+}
+
+function startaTidningszoom(scen, bild) {
+  const lasbar = TIDNING_LASBAR_PX / TIDNING_BROD_PX;
+  let skala = lasbar;
+  let drag = null;
+  let nyp = null;
+  let flyttad = false;
+
+  const sattSkala = (ny, ankareX, ankareY) => {
+    const fore = skala;
+    skala = Math.min(4.2, Math.max(0.35, ny));
+    const rect = scen.getBoundingClientRect();
+    const x = (ankareX ?? rect.left + rect.width / 2) - rect.left + scen.scrollLeft;
+    const y = (ankareY ?? rect.top + rect.height / 2) - rect.top + scen.scrollTop;
+    bild.style.width = `${Math.round(bild.naturalWidth * skala)}px`;
+    const faktor = skala / fore;
+    scen.scrollLeft = x * faktor - ((ankareX ?? rect.left + rect.width / 2) - rect.left);
+    scen.scrollTop = y * faktor - ((ankareY ?? rect.top + rect.height / 2) - rect.top);
+  };
+
+  bild.style.width = `${Math.round(bild.naturalWidth * skala)}px`;
+  scen.scrollLeft = Math.max(0, (bild.offsetWidth - scen.clientWidth) / 2);
+  scen.scrollTop = 0;
+
+  scen.addEventListener("wheel", (ev) => {
+    ev.preventDefault();
+    const riktning = ev.deltaY < 0 ? 1.12 : 1 / 1.12;
+    sattSkala(skala * riktning, ev.clientX, ev.clientY);
+  }, { passive: false });
+
+  scen.addEventListener("pointerdown", (ev) => {
+    if (ev.pointerType === "mouse" && ev.button !== 0) return;
+    flyttad = false;
+    drag = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, sl: scen.scrollLeft, st: scen.scrollTop };
+    scen.setPointerCapture?.(ev.pointerId);
+  });
+  scen.addEventListener("pointermove", (ev) => {
+    if (!drag || drag.id !== ev.pointerId) return;
+    const dx = ev.clientX - drag.x;
+    const dy = ev.clientY - drag.y;
+    if (Math.hypot(dx, dy) > 6) flyttad = true;
+    scen.scrollLeft = drag.sl - dx;
+    scen.scrollTop = drag.st - dy;
+  });
+  scen.addEventListener("pointerup", (ev) => {
+    if (!drag || drag.id !== ev.pointerId) return;
+    const dx = ev.clientX - drag.x;
+    const dy = ev.clientY - drag.y;
+    drag = null;
+    if (!flyttad) {
+      if (skala > lasbar + 0.05) sattSkala(lasbar, ev.clientX, ev.clientY);
+      else sattSkala(skala * 1.55, ev.clientX, ev.clientY);
+      return;
+    }
+    if (Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy) * 1.3) bladdraTidning(dx < 0 ? 1 : -1);
+  });
+  scen.addEventListener("pointercancel", () => { drag = null; });
+
+  scen.addEventListener("touchstart", (ev) => {
+    if (ev.touches.length === 2) {
+      const [a, b] = ev.touches;
+      nyp = { avstand: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), skala };
+    }
+  }, { passive: true });
+  scen.addEventListener("touchmove", (ev) => {
+    if (ev.touches.length !== 2 || !nyp) return;
+    ev.preventDefault();
+    const [a, b] = ev.touches;
+    const avstand = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+    const mittX = (a.clientX + b.clientX) / 2;
+    const mittY = (a.clientY + b.clientY) / 2;
+    sattSkala(nyp.skala * (avstand / nyp.avstand), mittX, mittY);
+  }, { passive: false });
+  scen.addEventListener("touchend", () => { nyp = null; });
 }
 
 function stang() {
@@ -1417,6 +1583,7 @@ function stang() {
     ark.style.opacity = "";
   }
   document.getElementById("lasare").hidden = true;
+  document.getElementById("lasare").classList.remove("tidning-lasvy");
   ark?.classList.remove("vykort-ark");
   visaLasareArkiv(null);
   state.oppen = null;
