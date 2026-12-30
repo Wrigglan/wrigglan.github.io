@@ -1,4 +1,10 @@
 @font-face {
+  font-family: "Caveat";
+  src: url("../assets/fonts/Caveat-Regular.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+@font-face {
   font-family: "Courier Prime";
   src: url("../assets/fonts/CourierPrime-Regular.ttf") format("truetype");
   font-weight: 400;
@@ -105,6 +111,21 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
   border: 1px solid #8a6a3e;
   padding: 6px 8px;
 }
+.arkivera-allt {
+  align-self: end;
+  background: transparent;
+  color: #e7d7b4;
+  border: 1px solid rgba(226, 196, 138, .4);
+  padding: 6px 8px;
+  font: inherit;
+  font-size: 12px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.arkivera-allt:hover, .arkivera-allt:focus-visible {
+  color: #f4ead4;
+  border-color: #e2c48a;
+}
 
 .scen {
   display: grid;
@@ -204,7 +225,7 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
 .ram:has(.armatur[data-glod="rod"]) .kork { box-shadow: inset 0 28px 36px rgba(255, 74, 58, .18), inset 0 0 0 1px rgba(60, 32, 16, .45), inset 0 18px 28px rgba(40, 18, 8, .28), inset 0 -24px 36px rgba(20, 8, 4, .28); }
 .verktyg {
   display: grid;
-  grid-template-columns: 1.3fr 92px 150px;
+  grid-template-columns: 1.3fr 168px 150px;
   gap: 10px;
   margin-bottom: 12px;
   align-items: stretch;
@@ -224,6 +245,21 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
 }
 .lage p, .almanacka p { margin: 0 0 3px; }
 .lage-rubrik { letter-spacing: .12em; font-weight: 700; }
+.klockgrupp {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 3px;
+  min-width: 0;
+}
+.klocka-datum, .klocka-tid {
+  margin: 0;
+  color: #f4ead4;
+  text-align: center;
+  line-height: 1.15;
+}
+.klocka-datum { font-size: 11px; max-width: 16ch; }
+.klocka-tid { font-size: 16px; letter-spacing: .08em; }
 .klocka {
   position: relative;
   width: 92px;
@@ -569,6 +605,111 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
 .vykort .nal { top: -8px; }
 .vykort-aldre { margin: 0; }
 .vykort-aldre[hidden] { display: none; }
+.ark.vykort-ark {
+  width: min(820px, 100%);
+  max-height: min(94vh, 980px);
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+}
+.ark.vykort-ark header {
+  background: #f6edd6;
+  color: var(--ink);
+  box-shadow: 0 8px 18px rgba(0,0,0,.28);
+}
+.ark.vykort-ark .ark-kropp { padding: 14px 0 0; }
+.vykort-stor {
+  width: min(760px, 100%);
+  margin: 0 auto;
+  transform: none;
+  perspective: 1400px;
+}
+.vykort-stor .vykort-inre { padding: 10px 10px 18px; }
+.vykort-papper {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 18px;
+  min-height: 420px;
+  padding: 28px 26px 24px;
+  position: relative;
+  background-color: #efe2c0;
+  background-image:
+    linear-gradient(180deg, rgba(255,255,255,.28), transparent 30%),
+    image-set(
+      url("../assets/anslagstavla/texturer/papper.webp") 1x,
+      url("../assets/anslagstavla/texturer/papper-2x.webp") 2x
+    );
+  background-size: auto, 280px;
+  box-shadow: inset 0 0 0 1px rgba(120, 90, 40, .18);
+  color: #1b2f6b;
+}
+.vykort-papper::before {
+  content: "";
+  position: absolute;
+  top: 22px;
+  bottom: 22px;
+  left: 50%;
+  width: 1px;
+  background: rgba(90, 70, 40, .35);
+}
+.vykort-text {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  padding: 8px 12px 8px 4px;
+  font-family: "Caveat", "Segoe Script", cursive;
+  font-size: clamp(32px, 4.4vw, 46px);
+  line-height: 1.15;
+  color: #1a2d68;
+}
+.handrad {
+  display: block;
+  transform: rotate(var(--lut, 0deg)) translateY(var(--skjut, 0px));
+  transform-origin: left center;
+}
+.vykort-adress {
+  display: grid;
+  align-content: end;
+  gap: 18px;
+  padding: 78px 8px 12px 16px;
+  font-family: "Caveat", "Segoe Script", cursive;
+  font-size: clamp(26px, 3.4vw, 36px);
+  color: #1c2430;
+}
+.vykort-adress span {
+  display: block;
+  border-bottom: 1px solid rgba(70, 52, 28, .45);
+  padding: 0 4px 2px;
+  transform: rotate(-0.4deg);
+}
+.vykort-frimarke {
+  position: absolute;
+  top: 22px;
+  right: 22px;
+  width: 78px;
+  height: 92px;
+  display: grid;
+  place-items: center;
+  border: 2px solid rgba(120, 40, 30, .55);
+  background:
+    radial-gradient(circle at 50% 38%, rgba(160, 40, 30, .16), transparent 64%),
+    #f7edd4;
+  color: #6a3028;
+  font-family: "Courier Prime", monospace;
+  font-size: 12px;
+  letter-spacing: .12em;
+}
+.vykort-frimarke span {
+  border-top: 1px solid rgba(120, 40, 30, .35);
+  border-bottom: 1px solid rgba(120, 40, 30, .35);
+  padding: 18px 0;
+}
+@media (max-width: 700px) {
+  .vykort-papper { min-height: 340px; padding: 18px 14px; gap: 10px; }
+  .vykort-text { font-size: 30px; }
+  .vykort-adress { font-size: 24px; padding-top: 86px; gap: 14px; }
+  .vykort-frimarke { width: 64px; height: 76px; top: 14px; right: 12px; }
+}
 
 .stencilark, .permissionsark, .vaderark, .verkstadsark, .sambandsark {
   line-height: 1.4;
@@ -699,23 +840,145 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
 .arkiv h2 { margin: 0 0 8px; font-size: 16px; color: #f4ead4; }
 .arkiv-hog {
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
   overflow-x: auto;
   padding-bottom: 6px;
 }
 .arkiv-hog .lapp { min-width: 180px; min-height: 110px; }
-.foto {
+.arkiv-hog-knapp {
+  position: relative;
+  flex: 0 0 auto;
+  width: 118px;
+  height: 78px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #241c14;
+}
+.arkiv-hog-blad {
   position: absolute;
-  right: 28px;
-  bottom: 118px;
-  width: 92px;
-  margin: 0;
+  left: 8px;
+  right: 8px;
+  top: 10px;
+  bottom: 18px;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.28), transparent 40%),
+    #f3e6c4;
+  box-shadow:
+    2px 2px 0 #e7d3a4,
+    4px 4px 0 #d7c08c,
+    0 7px 12px rgba(0, 0, 0, .28);
+}
+.arkiv-hog-knapp:hover .arkiv-hog-blad,
+.arkiv-hog-knapp:focus-visible .arkiv-hog-blad {
+  transform: translateY(-2px);
+}
+.arkiv-hog-etikett {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: 2px;
+  background: #efe2b8;
+  padding: 2px 4px;
+  font-size: 11px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  box-shadow: 0 2px 4px rgba(0,0,0,.2);
+}
+.arkiv-hog-antal {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  min-width: 18px;
+  padding: 0 4px;
+  background: #9e1b1b;
+  color: #fff;
+  font-size: 11px;
+  line-height: 18px;
+  text-align: center;
+}
+.arkiv-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.arkiv-lista button {
+  width: 100%;
+  text-align: left;
+  background: #efe2b8;
+  color: var(--ink);
+  border: 1px solid #8a6a3e;
+  padding: 8px 10px;
+  font: inherit;
+}
+.media-arkiv {
+  margin: 6px 0 0;
+  background: transparent;
+  color: inherit;
+  border: 1px solid rgba(80, 56, 28, .35);
+  padding: 4px 8px;
+  font: inherit;
+  font-size: 12px;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.media-arkiv[hidden] { display: none; }
+.bekrafta[hidden] { display: none; }
+.bekrafta {
+  position: fixed;
+  inset: 0;
+  z-index: 7;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+.bekrafta-bak { position: absolute; inset: 0; background: rgba(8, 6, 4, .62); }
+.bekrafta-ark {
+  position: relative;
+  width: min(420px, 100%);
+  padding: 16px 18px 18px;
+  background: #f6edd6;
+  color: var(--ink);
+  box-shadow: 0 16px 36px rgba(0,0,0,.4);
+}
+.bekrafta-ark p { margin: 0 0 8px; }
+.bekrafta-text { font-size: 14px; line-height: 1.4; }
+.bekrafta-knappar { display: flex; gap: 8px; margin-top: 12px; }
+.bekrafta-knappar button {
+  background: #2a2118;
+  color: #f4ead4;
+  border: 0;
+  padding: 8px 10px;
+  font: inherit;
+}
+#arkiv-bekrafta-nej { background: #efe2b8; color: #241c14; border: 1px solid #8a6a3e; }
+.foto {
+  position: relative;
+  width: 124px;
+  margin: 12px 0 0 auto;
   padding: 6px 6px 14px;
   background: #efe6d2;
   box-shadow: 0 8px 14px rgba(0,0,0,.35);
   transform: rotate(3deg);
 }
+.foto button {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
 .foto img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.foto-stor {
+  display: block;
+  width: min(420px, 100%);
+  margin: 0 auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.foto-stor img {
   display: block;
   width: 100%;
   height: auto;
@@ -983,6 +1246,18 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
 }
 .ark h2 { margin: 0; font-size: 22px; }
 .meta { margin: 0 0 4px; font-size: 13px; }
+.lasare-atgarder { display: flex; gap: 8px; align-items: start; }
+.lasare-arkiv {
+  background: #efe2b8;
+  color: #241c14;
+  border: 1px solid #8a6a3e;
+  padding: 8px 10px;
+  font: inherit;
+  font-size: 12px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.lasare-arkiv[hidden] { display: none; }
 .stang {
   background: #2a2118;
   color: #f4ead4;
@@ -1053,7 +1328,7 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
   }
   .scen-duk .ram {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 168px 150px;
+    grid-template-columns: minmax(0, 1fr) 150px 128px 96px;
     grid-template-rows: auto auto minmax(0, 1fr) auto auto;
     gap: 8px;
     min-height: 0;
@@ -1062,7 +1337,10 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
   }
   .scen-duk .armatur { grid-column: 1 / -1; margin: 0; padding: 6px 8px; }
   .scen-duk .verktyg { grid-column: 1 / -1; margin: 0; }
+  .scen-duk .verktyg { grid-template-columns: 1.3fr 168px 150px; }
   .scen-duk .klocka { width: 76px; height: 76px; }
+  .scen-duk .klocka-datum { font-size: 10px; }
+  .scen-duk .klocka-tid { font-size: 14px; }
   .scen-duk .kork {
     grid-column: 1 / -1;
     min-height: 0;
@@ -1095,10 +1373,18 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
   .scen-duk .posthorn { min-height: 72px; }
   .scen-duk .flygbok { grid-column: 2; width: auto; align-self: stretch; }
   .scen-duk .karta-mini { grid-column: 3; width: auto; margin: 0; }
-  .scen-duk .foto { width: 62px; right: 16px; bottom: 86px; }
+  .scen-duk .foto {
+    grid-column: 4;
+    width: 84px;
+    margin: 0;
+    align-self: end;
+    justify-self: end;
+  }
   .scen-duk .arkiv { grid-column: 1 / -1; margin: 0; }
   .scen-duk .arkiv h2 { font-size: 13px; margin-bottom: 4px; }
   .scen-duk .arkiv-hog .lapp { min-width: 140px; min-height: 64px; }
+  .scen-duk .arkiv-hog-knapp { width: 108px; height: 64px; }
+  .scen-duk .arkivera-allt { padding: 4px 7px; font-size: 11px; }
   .scen-duk .sida {
     min-height: 0;
     gap: 8px;
@@ -1128,12 +1414,12 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
   .glas { width: 18px; height: 18px; }
   .dymo { font-size: 7px; padding: 1px 2px; }
   .startskylt { min-width: 0; }
-  .verktyg { grid-template-columns: 1fr 92px; }
+  .verktyg { grid-template-columns: 1fr 150px; }
   .almanacka { grid-column: 1 / -1; }
   .lapp { transform: rotate(calc(var(--rot, 0deg) * .45)); }
   .lapp:hover, .lapp:focus-visible { transform: rotate(calc(var(--rot, 0deg) * .45)) translateY(-2px); }
   .lapp.nyast { grid-column: span 1; }
-  .foto { width: 76px; bottom: 150px; }
+  .foto { width: 103px; margin-top: 12px; }
   .karta-mini { width: min(220px, 70%); }
   .vykortshorna { grid-template-columns: 1fr; }
   .flygbok { width: min(240px, 100%); }
@@ -1141,6 +1427,7 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
 
 @media (prefers-reduced-motion: reduce) {
   .lapp, .foto, .vykort, .lapp:hover, .lapp:focus-visible { transform: none; }
-  .lapp, .vykort-inre, .ark { transition: none; animation: none; }
+  .vykort-stor { transform: none; }
+  .lapp, .vykort-inre, .ark, .arkiv-hog-blad { transition: none; animation: none; }
   .lampa.blink .glas { animation: none; }
 }

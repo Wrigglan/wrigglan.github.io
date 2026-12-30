@@ -6,6 +6,8 @@
     "datum": "1986-12-30",
     "tid": "morgon",
     "klocka": "07:40",
+    "tidszon": "Europe/Stockholm",
+    "årBakåt": 40,
     "beredskap": {
       "krigsmakten": "GRUNDBEREDSKAP",
       "krigsmaktenTid": "24 TIM",
@@ -475,7 +477,9 @@
       "datum": "1986-12-22",
       "klockslag": "18:00",
       "ordning": 10,
-      "op": "OP000"
+      "op": "OP000",
+      "meddelande": ["God jul.", "Vi tänker på dig.", "Mamma"],
+      "adress": ["Fältpost", "Bas 90 Sjöbo", "Skåne"]
     },
     {
       "id": "vykort-1986-12-30-hem",
@@ -485,7 +489,9 @@
       "datum": "1986-12-30",
       "klockslag": "07:15",
       "ordning": 20,
-      "op": "OP000"
+      "op": "OP000",
+      "meddelande": ["Hej.", "Här är lugnt.", "Skriv när du kan.", "Kram."],
+      "adress": ["Fältpost", "Bas 90 Sjöbo", "Skåne"]
     }
   ],
   "flygdagbok": {

@@ -31,6 +31,7 @@
     <label>Avsändare
       <select id="filter-avsandare"><option value="">Alla</option></select>
     </label>
+    <button type="button" class="arkivera-allt" id="arkivera-allt">Arkivera allt</button>
   </div>
 
   <main class="scen">
@@ -39,10 +40,14 @@
       <div class="armatur" id="armatur" aria-label="Beredskapsarmatur"></div>
       <div class="verktyg">
         <aside class="lage" id="lage" aria-label="Lägesbräde"></aside>
-        <div class="klocka" id="klocka" aria-label="Klocka">
-          <span class="visare tim" id="visare-tim"></span>
-          <span class="visare min" id="visare-min"></span>
-          <span class="nav"></span>
+        <div class="klockgrupp">
+          <div class="klocka" id="klocka" aria-label="Klocka">
+            <span class="visare tim" id="visare-tim"></span>
+            <span class="visare min" id="visare-min"></span>
+            <span class="nav"></span>
+          </div>
+          <p class="klocka-datum" id="klocka-datum"></p>
+          <p class="klocka-tid" id="klocka-tid"></p>
         </div>
         <div class="almanacka" id="almanacka" aria-label="Almanacka"></div>
       </div>
@@ -59,7 +64,9 @@
       </button>
       <figure class="karta-mini" id="karta-mini"></figure>
       <figure class="foto">
-        <img src="assets/madeleine.jpg" alt="Privat foto" width="450" height="800">
+        <button type="button" id="foto-oppna" aria-haspopup="dialog" aria-label="Öppna privat foto">
+          <img src="assets/madeleine.jpg" alt="Privat foto" width="450" height="800">
+        </button>
       </figure>
       <section class="arkiv" aria-labelledby="arkiv-rubrik">
         <h2 id="arkiv-rubrik">Arkiv</h2>
@@ -80,6 +87,7 @@
           <div class="radio-rattar" aria-hidden="true"><span></span><span></span></div>
         </div>
         <button type="button" id="radio-spela" disabled>Spela senaste</button>
+        <button type="button" class="media-arkiv" id="radio-arkivera" hidden>Arkivera</button>
         <ul class="lista" id="radio-lista"><li>Inga sändningar än</li></ul>
       </section>
 
@@ -107,6 +115,7 @@
         </div>
         <p class="tv-nu" id="tv-nu"></p>
         <button type="button" id="tv-spela">Spela senaste</button>
+        <button type="button" class="media-arkiv" id="tv-arkivera" hidden>Arkivera</button>
         <ul class="lista" id="tv-lista"></ul>
       </section>
 
@@ -128,10 +137,25 @@
           <p class="meta" id="lasare-meta"></p>
           <h2 id="lasare-rubrik">Dokument</h2>
         </div>
-        <button type="button" class="stang" id="lasare-stang">Stäng</button>
+        <div class="lasare-atgarder">
+          <button type="button" class="lasare-arkiv" id="lasare-arkiv" hidden>Arkivera</button>
+          <button type="button" class="stang" id="lasare-stang">Stäng</button>
+        </div>
       </header>
       <div class="ark-kropp" id="lasare-kropp"></div>
     </article>
+  </div>
+
+  <div class="bekrafta" id="arkiv-bekrafta" hidden>
+    <div class="bekrafta-bak" data-avbryt-arkiv></div>
+    <div class="bekrafta-ark" role="dialog" aria-modal="true" aria-labelledby="arkiv-bekrafta-rubrik">
+      <p id="arkiv-bekrafta-rubrik">Arkivera allt som sitter uppe?</p>
+      <p class="bekrafta-text">Lappar, vykort, tidningar och inslag läggs i arkivet. Nya poster syns på tavlan när de publiceras.</p>
+      <div class="bekrafta-knappar">
+        <button type="button" id="arkiv-bekrafta-ja">Arkivera allt</button>
+        <button type="button" id="arkiv-bekrafta-nej">Avbryt</button>
+      </div>
+    </div>
   </div>
 
   <script type="module" src="js/app.js"></script>

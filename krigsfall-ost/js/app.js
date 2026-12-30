@@ -2,20 +2,34 @@ import { escapeHtml, renderMarkdown } from "./markdown.js";
 
 const STORE = "krigsfall-ost-anslag";
 const SOUND = "krigsfall-ost-ljud";
+const ARKIV = "krigsfall-ost-arkiv";
+const HOGAR = [
+  { id: "order", etikett: "Order" },
+  { id: "telex", etikett: "Telex" },
+  { id: "tidningar", etikett: "Tidningar" },
+  { id: "tvradio", etikett: "TV/Radio" },
+  { id: "vader", etikett: "Väder" },
+  { id: "underrattelser", etikett: "Underrättelser" },
+  { id: "vykort", etikett: "Vykort" },
+  { id: "ovrigt", etikett: "Övrigt" },
+];
 
 const state = {
   data: null,
   lasta: loadRead(),
+  arkiv: loadArkiv(),
   uppdrag: "",
   avsandare: "",
   tvId: null,
   radioId: null,
   tidningSida: 0,
-  vykortVanda: new Set(),
   vykortValt: null,
+  vykortLasareVand: false,
   oppen: null,
+  oppenSektion: null,
   tidigareFokus: null,
   radio: true,
+  kampanj: null,
 };
 
 let ljudCtx = null;
@@ -51,8 +65,7 @@ async function init() {
   document.getElementById("ljud-radio").checked = state.radio;
   const lage = state.data.läge || {};
   document.body.className = `ljus-${lage.tid || "dag"}`;
-  state.idag = lage.datum || state.data.datum || "";
-  document.getElementById("underrad").textContent = `${state.data.plats || ""} · ${state.idag}`;
+  uppdateraKampanjtid(false);
   fyllFilter();
   ritaLage();
   ritaArmatur();
@@ -61,6 +74,7 @@ async function init() {
   ritaKarta();
   rita();
   bind();
+  startaKampanjklocka();
   if (state.radio && harNyttInslag()) spelaSignal();
   uppdateraRadio();
 }
@@ -82,6 +96,16 @@ function bind() {
     ritaTavla();
     ritaVykort();
   });
+  document.getElementById("arkivera-allt").addEventListener("click", fragaArkiveraAllt);
+  document.getElementById("arkiv-bekrafta-ja").addEventListener("click", () => {
+    stangBekrafta();
+    arkiveraAllt();
+  });
+  document.getElementById("arkiv-bekrafta-nej").addEventListener("click", stangBekrafta);
+  document.querySelector("[data-avbryt-arkiv]").addEventListener("click", stangBekrafta);
+  document.getElementById("lasare-arkiv").addEventListener("click", klickLasareArkiv);
+  document.getElementById("tv-arkivera").addEventListener("click", () => arkiveraMedia("tv"));
+  document.getElementById("radio-arkivera").addEventListener("click", () => arkiveraMedia("radio"));
   document.getElementById("ljud-radio").addEventListener("change", (ev) => {
     state.radio = ev.target.checked;
     saveSound();
@@ -94,17 +118,22 @@ function bind() {
   document.addEventListener("keydown", lasUppLjud);
   document.addEventListener("touchstart", lasUppLjud, { passive: true });
   document.getElementById("tv-spela").addEventListener("click", () => {
-    const senaste = sortera(state.data.tv || []).filter(synlig)[0];
+    const senaste = sortera(state.data.tv || []).filter((post) => synlig(post) && !arArkiverad(post))[0];
     if (senaste) startaTv(senaste.id, true);
   });
   document.getElementById("radio-spela").addEventListener("click", () => {
-    const senaste = sortera(state.data.radio || []).filter(synlig)[0];
+    const senaste = sortera(state.data.radio || []).filter((post) => synlig(post) && !arArkiverad(post))[0];
     if (senaste) startaRadio(senaste.id, true);
   });
   document.getElementById("flygbok").addEventListener("click", oppnaFlygbok);
+  document.getElementById("foto-oppna").addEventListener("click", oppnaFoto);
   document.getElementById("lasare-stang").addEventListener("click", stang);
   document.querySelector("[data-stang]").addEventListener("click", stang);
   document.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape" && !document.getElementById("arkiv-bekrafta").hidden) {
+      stangBekrafta();
+      return;
+    }
     if (ev.key === "Escape" && state.oppen) stang();
     if (!state.oppen || !Array.isArray(state.oppen.sidor) || !state.oppen.sidor.length) return;
     if (ev.key === "ArrowRight") bladdraTidning(1);
@@ -132,10 +161,12 @@ function fyllSelect(id, varden) {
 function rita() {
   ritaTavla();
   ritaVykort();
+  ritaArkiv();
   ritaFlygbok();
   ritaTv();
   ritaRadio();
   ritaTidning();
+  ritaArkiveraAllt();
 }
 
 const BEREDSKAPSNIVAER = [
@@ -171,7 +202,7 @@ function ritaLage() {
   const div = [b.division, b.divisionTid].filter(Boolean).join(" ");
   document.getElementById("lage").innerHTML = `
     <p class="lage-rubrik">LÄGE</p>
-    <p>${escapeHtml(lage.datum || "")}</p>
+    <p>${escapeHtml(state.kampanj?.datumText || state.idag || lage.datum || "")}</p>
     <p>${escapeHtml(krig || String(lage.beredskap || ""))}</p>
     <p>${escapeHtml(div)}</p>
     <p>INCIDENTBEREDSKAP: ${escapeHtml(b.incident || "")}</p>
@@ -179,13 +210,79 @@ function ritaLage() {
     <p>Flygbara Viggen: ${escapeHtml(String(lage.viggen ?? "–"))}</p>`;
 }
 
+const VECKODAGAR = ["söndag", "måndag", "tisdag", "onsdag", "torsdag", "fredag", "lördag"];
+const MÅNADSNAMN = ["januari", "februari", "mars", "april", "maj", "juni", "juli", "augusti", "september", "oktober", "november", "december"];
+
+function zondelar(nu, tidszon) {
+  const fmt = new Intl.DateTimeFormat("en-GB", {
+    timeZone: tidszon,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hourCycle: "h23",
+  });
+  const delar = {};
+  for (const del of fmt.formatToParts(nu)) {
+    if (del.type !== "literal") delar[del.type] = del.value;
+  }
+  return {
+    år: Number(delar.year),
+    månad: Number(delar.month),
+    dag: Number(delar.day),
+    tim: Number(delar.hour),
+    min: Number(delar.minute),
+    sek: Number(delar.second),
+  };
+}
+
+function kampanjNu(nu = new Date()) {
+  const lage = state.data?.läge || {};
+  const tidszon = lage.tidszon || "Europe/Stockholm";
+  const årBakåt = Number.isFinite(Number(lage.årBakåt)) ? Number(lage.årBakåt) : 40;
+  const zon = zondelar(nu, tidszon);
+  const år = zon.år - årBakåt;
+  const datum = `${år}-${String(zon.månad).padStart(2, "0")}-${String(zon.dag).padStart(2, "0")}`;
+  const veckodag = new Date(Date.UTC(år, zon.månad - 1, zon.dag)).getUTCDay();
+  const datumText = `${VECKODAGAR[veckodag]} ${zon.dag} ${MÅNADSNAMN[zon.månad - 1]} ${år}`;
+  const klocka = `${String(zon.tim).padStart(2, "0")}.${String(zon.min).padStart(2, "0")}`;
+  return { ...zon, år, datum, datumText, klocka };
+}
+
+function uppdateraKampanjtid(ritaOm = true) {
+  const kampanj = kampanjNu();
+  const datumBytt = state.idag !== kampanj.datum;
+  state.kampanj = kampanj;
+  state.idag = kampanj.datum;
+  document.getElementById("underrad").textContent = `${state.data.plats || ""} · ${kampanj.datumText}`;
+  ritaKlocka();
+  if (ritaOm && datumBytt) {
+    ritaLage();
+    ritaAlmanacka();
+    ritaKarta();
+    rita();
+    uppdateraRadio();
+  }
+}
+
+function startaKampanjklocka() {
+  window.setInterval(() => uppdateraKampanjtid(true), 1000);
+}
+
 function ritaKlocka() {
-  const [h, m] = String(state.data.läge?.klocka || "07:40").split(":").map(Number);
+  const kampanj = state.kampanj || kampanjNu();
+  const h = kampanj.tim;
+  const m = kampanj.min;
+  const s = kampanj.sek || 0;
   const tim = ((h % 12) + m / 60) * 30;
-  const min = m * 6;
+  const min = (m + s / 60) * 6;
   document.getElementById("visare-tim").style.transform = `rotate(${tim}deg)`;
   document.getElementById("visare-min").style.transform = `rotate(${min}deg)`;
-  document.getElementById("klocka").setAttribute("aria-label", `Klockan ${state.data.läge?.klocka || ""}`);
+  document.getElementById("klocka-datum").textContent = kampanj.datumText;
+  document.getElementById("klocka-tid").textContent = kampanj.klocka;
+  document.getElementById("klocka").setAttribute("aria-label", `${kampanj.datumText}, klockan ${kampanj.klocka}`);
 }
 
 function ritaAlmanacka() {
@@ -242,15 +339,40 @@ function proj(punkt, karta) {
 }
 
 function ritaTavla() {
-  const alla = sortera(state.data.lappar || []).filter((l) => synlig(l) && matchar(l));
-  const aktiva = alla.filter((l) => l.status !== "utförd");
-  const arkiv = alla.filter((l) => l.status === "utförd");
+  const alla = sortera(state.data.lappar || []).filter((l) => synlig(l) && matchar(l) && !arArkiverad(l));
   const rot = document.getElementById("tavla");
-  rot.innerHTML = aktiva.length ? aktiva.map((lapp, i) => kort(lapp, i === 0)).join("") : `<p class="tom">Inga lappar för det filtret.</p>`;
-  document.getElementById("arkiv").innerHTML = arkiv.map((lapp) => kort(lapp, false, true)).join("") || "<p>Arkivet är tomt.</p>";
+  const filtrerat = Boolean(state.uppdrag || state.avsandare);
+  rot.innerHTML = alla.length
+    ? alla.map((lapp, i) => kort(lapp, i === 0)).join("")
+    : `<p class="tom">${filtrerat ? "Inga lappar för det filtret." : "Tavlan är tom."}</p>`;
   document.querySelectorAll("[data-oppna]").forEach((btn) => {
     btn.addEventListener("click", () => oppna(btn.dataset.oppna, "lappar"));
   });
+}
+
+function ritaArkiv() {
+  const hog = document.getElementById("arkiv");
+  const grupper = HOGAR.map((hogDef) => ({
+    ...hogDef,
+    poster: arkiveradePoster().filter((rad) => hogFor(rad.post, rad.sektion) === hogDef.id),
+  })).filter((grupp) => grupp.poster.length);
+  if (!grupper.length) {
+    hog.innerHTML = "<p>Arkivet är tomt.</p>";
+    return;
+  }
+  hog.innerHTML = grupper.map((grupp) => `<button type="button" class="arkiv-hog-knapp" data-hog="${escapeHtml(grupp.id)}" aria-label="${escapeHtml(grupp.etikett)}, ${grupp.poster.length} arkiverade">
+    <span class="arkiv-hog-blad" aria-hidden="true"></span>
+    <span class="arkiv-hog-antal">${grupp.poster.length}</span>
+    <span class="arkiv-hog-etikett">${escapeHtml(grupp.etikett)}</span>
+  </button>`).join("");
+  hog.querySelectorAll("[data-hog]").forEach((btn) => {
+    btn.addEventListener("click", () => oppnaHog(btn.dataset.hog));
+  });
+}
+
+function ritaArkiveraAllt() {
+  const knapp = document.getElementById("arkivera-allt");
+  knapp.hidden = !synligaOarkiverade().length;
 }
 
 function kort(lapp, nyast, arkiv = false) {
@@ -288,7 +410,7 @@ function kort(lapp, nyast, arkiv = false) {
 }
 
 function vykortSynliga() {
-  return sortera(state.data.vykort || []).filter((k) => synlig(k) && matcharVykort(k));
+  return sortera(state.data.vykort || []).filter((k) => synlig(k) && matcharVykort(k) && !arArkiverad(k));
 }
 
 function matcharVykort(kort) {
@@ -311,7 +433,7 @@ function ritaVykort() {
   state.vykortValt = valt.id;
   const aldre = alla.filter((k) => k.id !== valt.id);
   host.innerHTML = vykortHtml(valt);
-  host.querySelector("[data-vykort]")?.addEventListener("click", () => vandVykort(valt.id));
+  host.querySelector("[data-vykort]")?.addEventListener("click", () => oppnaVykort(valt.id));
   if (!aldre.length) {
     lista.hidden = true;
     lista.innerHTML = "";
@@ -332,28 +454,66 @@ function ritaVykort() {
 }
 
 function vykortHtml(kort) {
-  const vand = state.vykortVanda.has(kort.id);
   const rot = rotation(kort.id);
-  return `<button type="button" class="vykort${vand ? " vand" : ""}" data-vykort="${escapeHtml(kort.id)}" style="--rot:${rot}deg" aria-pressed="${vand}" aria-label="Vykort från ${escapeHtml(kort.avsändare || "")}, ${vand ? "baksida" : "framsida"}. Klicka för att vända.">
+  return `<button type="button" class="vykort" data-vykort="${escapeHtml(kort.id)}" style="--rot:${rot}deg" aria-label="Vykort från ${escapeHtml(kort.avsändare || "")}, framsida. Klicka för att förstora.">
     <span class="nal" aria-hidden="true">${stiftSvg(!state.lasta.has(kort.id))}</span>
     <span class="vykort-inre">
       <span class="vykort-sida fram"><img src="${escapeHtml(kort.fram)}" alt="Vykortets framsida"></span>
-      <span class="vykort-sida bak"><img src="${escapeHtml(kort.bak)}" alt="Vykortets baksida"></span>
     </span>
   </button>`;
 }
 
-function vandVykort(id) {
-  if (state.vykortVanda.has(id)) state.vykortVanda.delete(id);
-  else state.vykortVanda.add(id);
+function oppnaVykort(id) {
+  const kort = (state.data.vykort || []).find((p) => p.id === id);
+  if (!kort) return;
+  state.oppen = kort;
+  state.oppenSektion = "vykort";
+  state.vykortLasareVand = false;
+  state.tidigareFokus = document.activeElement;
   markRead(id);
-  const el = document.querySelector(`[data-vykort="${CSS.escape(id)}"]`);
-  if (!el) {
-    ritaVykort();
+  document.getElementById("lasare-rubrik").textContent = `Vykort från ${kort.avsändare || "Hemifrån"}`;
+  document.getElementById("lasare-meta").textContent = [kort.datum, kort.klockslag, kort.op].filter(Boolean).join(" · ");
+  document.querySelector("#lasare .ark")?.classList.add("vykort-ark");
+  visaLasareArkiv(kort);
+  const kropp = document.getElementById("lasare-kropp");
+  kropp.innerHTML = vykortLasareHtml(kort);
+  document.getElementById("lasare").hidden = false;
+  document.getElementById("lasare-stang").focus();
+  kropp.querySelector("[data-vykort-lasare]")?.addEventListener("click", klickLasareVykort);
+  rita();
+}
+
+function vykortLasareHtml(kort) {
+  const rader = (kort.meddelande || []).map((rad, i) => {
+    const lut = ((i % 3) - 1) * 0.7;
+    const skjut = (i % 2) * 3;
+    return `<span class="handrad" style="--lut:${lut}deg;--skjut:${skjut}px">${escapeHtml(rad)}</span>`;
+  }).join("");
+  const adress = (kort.adress || []).map((rad) => `<span>${escapeHtml(rad)}</span>`).join("");
+  return `<button type="button" class="vykort vykort-stor" data-vykort-lasare aria-label="Förstorat vykort, framsida. Klicka för att vända.">
+    <span class="vykort-inre">
+      <span class="vykort-sida fram"><img src="${escapeHtml(kort.fram)}" alt="Vykortets framsida"></span>
+      <span class="vykort-sida bak">
+        <span class="vykort-papper">
+          <span class="vykort-text">${rader}</span>
+          <span class="vykort-adress">${adress}</span>
+          <span class="vykort-frimarke" aria-hidden="true"><span>SVERIGE</span></span>
+        </span>
+      </span>
+    </span>
+  </button>`;
+}
+
+function klickLasareVykort(ev) {
+  ev.stopPropagation();
+  const el = ev.currentTarget;
+  if (!state.vykortLasareVand) {
+    state.vykortLasareVand = true;
+    el.classList.add("vand");
+    el.setAttribute("aria-label", "Förstorat vykort, baksida. Klicka för att lägga tillbaka.");
     return;
   }
-  el.classList.toggle("vand", state.vykortVanda.has(id));
-  el.setAttribute("aria-pressed", String(state.vykortVanda.has(id)));
+  stang();
 }
 
 const GRADER = ["Löjtnant", "Kapten", "Major", "Överstelöjtnant"];
@@ -398,6 +558,22 @@ function ritaFlygbok() {
   knapp.setAttribute("aria-label", `Öppna flygdagbok, ${bok.grad || "Löjtnant"}`);
 }
 
+function oppnaFoto() {
+  state.oppen = { typ: "foto", id: "madeleine", rubrik: "Privat foto" };
+  state.oppenSektion = null;
+  state.tidigareFokus = document.activeElement;
+  document.getElementById("lasare-rubrik").textContent = "Privat foto";
+  document.getElementById("lasare-meta").textContent = "";
+  visaLasareArkiv(null);
+  document.querySelector("#lasare .ark")?.classList.remove("vykort-ark");
+  document.getElementById("lasare-kropp").innerHTML = `<button type="button" class="foto-stor" data-stang-foto aria-label="Stäng fotot">
+    <img src="assets/madeleine.jpg" alt="Privat foto">
+  </button>`;
+  document.getElementById("lasare").hidden = false;
+  document.getElementById("lasare-stang").focus();
+  document.querySelector("[data-stang-foto]")?.addEventListener("click", stang);
+}
+
 function oppnaFlygbok() {
   const bok = state.data.flygdagbok || {};
   const poster = synligaLoggposter();
@@ -421,6 +597,9 @@ function oppnaFlygbok() {
       <strong>${escapeHtml(u.namn || u.rubrik || "Utmärkelse")}</strong>
       <span>${escapeHtml([u.datum, u.motivering || u.anteckning].filter(Boolean).join(" · "))}</span>
     </li>`).join("") : "<li>Inga utmärkelser införda.</li>";
+  state.oppenSektion = null;
+  visaLasareArkiv(null);
+  document.querySelector("#lasare .ark")?.classList.remove("vykort-ark");
   document.getElementById("lasare-kropp").innerHTML = `<div class="liggare">
     <section>
       <h3>Grad och befattning</h3>
@@ -448,7 +627,7 @@ function oppnaFlygbok() {
 }
 
 function ritaTv() {
-  const lista = sortera(state.data.tv || []).filter(synlig);
+  const lista = sortera(state.data.tv || []).filter((post) => synlig(post) && !arArkiverad(post));
   const ul = document.getElementById("tv-lista");
   ul.innerHTML = lista.map((post) => `<li>
     <button type="button" data-tv="${escapeHtml(post.id)}">
@@ -460,15 +639,27 @@ function ritaTv() {
     btn.addEventListener("click", () => startaTv(btn.dataset.tv, true));
   });
   const visa = lista.find((p) => p.id === state.tvId) || lista[0];
+  const arkivKnapp = document.getElementById("tv-arkivera");
   if (visa) {
     document.getElementById("tv-nu").textContent = `${visa.datum} · ${visa.rubrik}`;
+    document.getElementById("tv-spela").disabled = false;
     visaPlatshallare(visa, true);
+    arkivKnapp.hidden = false;
+  } else {
+    document.getElementById("tv-nu").textContent = "";
+    document.getElementById("tv-spela").disabled = true;
+    arkivKnapp.hidden = true;
+    const video = document.getElementById("tv-video");
+    video.pause();
+    video.hidden = true;
+    video.removeAttribute("src");
+    visaPlatshallare({ rubrik: "Inga inslag på tavlan" });
   }
 }
 
 async function startaTv(id, franKlick = false) {
   const post = (state.data.tv || []).find((p) => p.id === id);
-  if (!post) return;
+  if (!post || arArkiverad(post)) return;
   state.tvId = id;
   markRead(id);
   uppdateraRadio();
@@ -494,15 +685,19 @@ async function startaTv(id, franKlick = false) {
 }
 
 function ritaRadio() {
-  const lista = sortera(state.data.radio || []).filter(synlig);
+  const lista = sortera(state.data.radio || []).filter((post) => synlig(post) && !arArkiverad(post));
   const ul = document.getElementById("radio-lista");
   const knapp = document.getElementById("radio-spela");
   const nu = document.getElementById("radio-nu");
   const ljud = document.getElementById("radio-ljud");
+  const arkivKnapp = document.getElementById("radio-arkivera");
   knapp.disabled = !lista.length;
+  arkivKnapp.hidden = !lista.length;
   if (!lista.length) {
-    ul.innerHTML = "<li>Inga sändningar än</li>";
-    nu.textContent = "Inga sändningar än";
+    const fanns = (state.data.radio || []).some(synlig);
+    ul.innerHTML = fanns ? "<li>Inga sändningar på tavlan</li>" : "<li>Inga sändningar än</li>";
+    nu.textContent = fanns ? "Inga sändningar på tavlan" : "Inga sändningar än";
+    ljud.pause();
     ljud.hidden = true;
     ljud.removeAttribute("src");
     return;
@@ -529,7 +724,7 @@ function ritaRadio() {
 
 async function startaRadio(id, franKlick = false) {
   const post = (state.data.radio || []).find((p) => p.id === id);
-  if (!post) return;
+  if (!post || arArkiverad(post)) return;
   state.radioId = id;
   markRead(id);
   uppdateraRadio();
@@ -576,11 +771,12 @@ function visaPlatshallare(post, baraOmTom = false) {
 }
 
 function ritaTidning() {
-  const lista = sortera(state.data.tidningar || []).filter(synlig);
+  const lista = sortera(state.data.tidningar || []).filter((post) => synlig(post) && !arArkiverad(post));
   const senaste = lista[0];
   const knapp = document.getElementById("tidning-senaste");
   if (!senaste) {
-    knapp.textContent = "Nästa nummer kommer efter första flygningen";
+    const fanns = (state.data.tidningar || []).some(synlig);
+    knapp.textContent = fanns ? "Inga tidningar på tavlan" : "Nästa nummer kommer efter första flygningen";
     knapp.classList.add("tidning-vantar");
     knapp.disabled = true;
     knapp.onclick = null;
@@ -610,11 +806,14 @@ async function oppna(id, sektion) {
   const post = (state.data[sektion] || []).find((p) => p.id === id);
   if (!post) return;
   state.oppen = post;
+  state.oppenSektion = sektion;
   state.tidningSida = 0;
   state.tidigareFokus = document.activeElement;
   markRead(id);
   document.getElementById("lasare-rubrik").textContent = post.rubrik;
   document.getElementById("lasare-meta").textContent = [post.avsändare, post.datum, post.uppdrag].filter(Boolean).join(" · ");
+  document.querySelector("#lasare .ark")?.classList.remove("vykort-ark");
+  visaLasareArkiv(post);
   const kropp = document.getElementById("lasare-kropp");
   kropp.innerHTML = "<p>Öppnar…</p>";
   document.getElementById("lasare").hidden = false;
@@ -707,8 +906,18 @@ function bindTidning() {
 }
 
 function stang() {
+  const ark = document.querySelector("#lasare .ark");
+  if (ark) {
+    ark.style.transition = "";
+    ark.style.transform = "";
+    ark.style.opacity = "";
+  }
   document.getElementById("lasare").hidden = true;
+  ark?.classList.remove("vykort-ark");
+  visaLasareArkiv(null);
   state.oppen = null;
+  state.oppenSektion = null;
+  state.vykortLasareVand = false;
   state.tidigareFokus?.focus?.();
 }
 
@@ -748,7 +957,7 @@ function rotation(id) {
 }
 
 function harNyttInslag() {
-  const olast = (post) => synlig(post) && !state.lasta.has(post.id) && String(post.datum) === String(state.idag);
+  const olast = (post) => synlig(post) && !arArkiverad(post) && !state.lasta.has(post.id) && String(post.datum) === String(state.idag);
   const tv = (state.data.tv || []).some(olast);
   const radio = (state.data.radio || []).some(olast);
   return tv || radio;
@@ -777,6 +986,191 @@ function loadRead() {
   } catch {
     return new Set();
   }
+}
+
+function loadArkiv() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(ARKIV) || "{}");
+    return raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveArkiv() {
+  localStorage.setItem(ARKIV, JSON.stringify(state.arkiv));
+}
+
+function arArkiverad(post) {
+  if (!post?.id) return false;
+  if (Object.prototype.hasOwnProperty.call(state.arkiv, post.id)) return Boolean(state.arkiv[post.id]);
+  return post.arkiverad === true || post.status === "utförd";
+}
+
+function sattArkiv(id, arkiverad) {
+  state.arkiv[id] = Boolean(arkiverad);
+  saveArkiv();
+}
+
+function hogFor(post, sektion) {
+  if (sektion === "vykort") return "vykort";
+  if (sektion === "tidningar") return "tidningar";
+  if (sektion === "tv" || sektion === "radio") return "tvradio";
+  const typ = String(post?.typ || "");
+  const stampel = String(post?.stämpel || "");
+  const rubrik = String(post?.rubrik || "");
+  const avsandare = String(post?.avsändare || "");
+  if (typ === "fjärrskrift") return "telex";
+  if (typ === "fra-utdrag" || typ === "spaningsfoto" || /underrättelse|^fra$/i.test(avsandare)) return "underrattelser";
+  if (typ === "väderprognos" || /väder|smhi/i.test(avsandare) || /väder/i.test(rubrik)) return "vader";
+  if (typ === "divisionsorder" || stampel === "ORDER" || /order/i.test(rubrik)) return "order";
+  return "ovrigt";
+}
+
+function arkiverbaraRader() {
+  const rader = [];
+  for (const sektion of ["lappar", "tidningar", "tv", "radio", "vykort"]) {
+    for (const post of state.data?.[sektion] || []) rader.push({ post, sektion });
+  }
+  return rader;
+}
+
+function synligaOarkiverade() {
+  return arkiverbaraRader().filter((rad) => synlig(rad.post) && !arArkiverad(rad.post));
+}
+
+function arkiveradePoster() {
+  return arkiverbaraRader()
+    .filter((rad) => synlig(rad.post) && arArkiverad(rad.post))
+    .sort((a, b) => sortera([a.post, b.post])[0] === a.post ? -1 : 1);
+}
+
+function visaLasareArkiv(post) {
+  const knapp = document.getElementById("lasare-arkiv");
+  if (!post?.id || post.typ === "flygdagbok" || post.typ === "arkivhog" || post.typ === "foto") {
+    knapp.hidden = true;
+    return;
+  }
+  knapp.hidden = false;
+  knapp.textContent = arArkiverad(post) ? "Tillbaka till tavlan" : "Arkivera";
+}
+
+function oppnaHog(hogId) {
+  const grupp = HOGAR.find((hog) => hog.id === hogId);
+  const poster = arkiveradePoster().filter((rad) => hogFor(rad.post, rad.sektion) === hogId);
+  if (!grupp || !poster.length) return;
+  state.oppen = { typ: "arkivhog", id: hogId, rubrik: grupp.etikett };
+  state.oppenSektion = null;
+  state.tidigareFokus = document.activeElement;
+  document.getElementById("lasare-rubrik").textContent = grupp.etikett;
+  document.getElementById("lasare-meta").textContent = `${poster.length} i arkivet`;
+  document.querySelector("#lasare .ark")?.classList.remove("vykort-ark");
+  visaLasareArkiv(null);
+  document.getElementById("lasare-kropp").innerHTML = `<ul class="arkiv-lista">${poster.map((rad) => `<li>
+    <button type="button" data-arkiv-post="${escapeHtml(rad.post.id)}" data-arkiv-sektion="${escapeHtml(rad.sektion)}">
+      <span>${escapeHtml([rad.post.datum, rad.post.klockslag].filter(Boolean).join(" "))} · ${escapeHtml(rad.post.rubrik || rad.post.avsändare || rad.post.id)}</span>
+    </button>
+  </li>`).join("")}</ul>`;
+  document.getElementById("lasare").hidden = false;
+  document.getElementById("lasare-stang").focus();
+  document.querySelectorAll("[data-arkiv-post]").forEach((btn) => {
+    btn.addEventListener("click", () => oppnaArkivpost(btn.dataset.arkivPost, btn.dataset.arkivSektion));
+  });
+}
+
+function oppnaArkivpost(id, sektion) {
+  if (sektion === "vykort") {
+    oppnaVykort(id);
+    return;
+  }
+  if (sektion === "tv" || sektion === "radio") {
+    oppnaMedia(id, sektion);
+    return;
+  }
+  oppna(id, sektion);
+}
+
+function oppnaMedia(id, sektion) {
+  const post = (state.data[sektion] || []).find((p) => p.id === id);
+  if (!post) return;
+  state.oppen = post;
+  state.oppenSektion = sektion;
+  state.tidigareFokus = document.activeElement;
+  markRead(id);
+  document.getElementById("lasare-rubrik").textContent = post.rubrik;
+  document.getElementById("lasare-meta").textContent = [post.avsändare, post.datum, post.klockslag].filter(Boolean).join(" · ");
+  document.querySelector("#lasare .ark")?.classList.remove("vykort-ark");
+  visaLasareArkiv(post);
+  const kropp = document.getElementById("lasare-kropp");
+  if (sektion === "tv" && post.fil) {
+    kropp.innerHTML = `<video class="stor-bild" src="${escapeHtml(post.fil)}" controls playsinline></video>`;
+  } else if (sektion === "radio" && post.fil) {
+    kropp.innerHTML = `<audio src="${escapeHtml(post.fil)}" controls></audio>`;
+  } else {
+    kropp.innerHTML = "<p>Inslaget saknar fil.</p>";
+  }
+  document.getElementById("lasare").hidden = false;
+  document.getElementById("lasare-stang").focus();
+  rita();
+}
+
+async function klickLasareArkiv() {
+  const post = state.oppen;
+  if (!post?.id || post.typ === "flygdagbok" || post.typ === "arkivhog" || post.typ === "foto") return;
+  if (arArkiverad(post)) {
+    sattArkiv(post.id, false);
+    visaLasareArkiv(post);
+    rita();
+    return;
+  }
+  await arkiveraMedRorelse(post.id);
+}
+
+async function arkiveraMedRorelse(id) {
+  const ark = document.querySelector("#lasare .ark");
+  const mal = document.getElementById("arkiv");
+  if (ark && mal && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const fran = ark.getBoundingClientRect();
+    const till = mal.getBoundingClientRect();
+    const dx = (till.left + till.width / 2) - (fran.left + fran.width / 2);
+    const dy = (till.top + till.height / 2) - (fran.top + fran.height / 2);
+    ark.style.transition = "transform .45s ease, opacity .45s ease";
+    ark.style.transform = `translate(${dx}px, ${dy}px) scale(.14)`;
+    ark.style.opacity = "0";
+    await paus(460);
+  }
+  sattArkiv(id, true);
+  stang();
+  rita();
+}
+
+function arkiveraMedia(sektion) {
+  const lista = sortera(state.data[sektion] || []).filter((post) => synlig(post) && !arArkiverad(post));
+  const id = sektion === "tv" ? state.tvId : state.radioId;
+  const post = lista.find((p) => p.id === id) || lista[0];
+  if (!post) return;
+  sattArkiv(post.id, true);
+  if (sektion === "tv") state.tvId = null;
+  else state.radioId = null;
+  rita();
+}
+
+function fragaArkiveraAllt() {
+  if (!synligaOarkiverade().length) return;
+  document.getElementById("arkiv-bekrafta").hidden = false;
+  document.getElementById("arkiv-bekrafta-ja").focus();
+}
+
+function stangBekrafta() {
+  document.getElementById("arkiv-bekrafta").hidden = true;
+}
+
+function arkiveraAllt() {
+  for (const rad of synligaOarkiverade()) sattArkiv(rad.post.id, true);
+  state.tvId = null;
+  state.radioId = null;
+  if (state.oppen) stang();
+  rita();
 }
 
 function loadSound() {
