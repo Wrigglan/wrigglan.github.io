@@ -374,6 +374,42 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
   font-family: "Courier Prime", "Courier New", monospace;
   min-height: 120px;
 }
+.lapp.stencil {
+  background-color: #d9c4ef;
+  background-image:
+    repeating-linear-gradient(0deg, rgba(70, 40, 110, .05) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, rgba(255,255,255,.18), transparent 40%);
+  color: #2a1848;
+}
+.lapp.permission { background-color: #f4efe0; }
+.lapp.vaderblankett {
+  background-color: #d7e4c8;
+  background-image: linear-gradient(180deg, rgba(255,255,255,.2), transparent 42%);
+}
+.lapp.verkstadskort {
+  background-color: #e7d3a1;
+  border-top: 10px solid #8a6230;
+}
+.lapp.samband {
+  background-color: #f6ead0;
+  box-shadow:
+    inset 0 0 0 3px #9e1b1b,
+    0 14px 18px rgba(30, 16, 8, .32);
+}
+.lapp.spaning {
+  background: #1a1a1a;
+  color: #f4ead4;
+  padding-bottom: 10px;
+}
+.lapp.spaning .lapp-avs, .lapp.spaning .lapp-datum, .lapp.spaning .lapp-rubrik { color: #f4ead4; }
+.spaning-mini {
+  display: block;
+  width: 100%;
+  height: 84px;
+  object-fit: cover;
+  filter: grayscale(1) contrast(1.08);
+  margin-top: 6px;
+}
 .telexblad {
   background: #f7f1d2;
   border: 1px solid #cbb98a;
@@ -424,6 +460,124 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
   padding: 1px 5px;
 }
 .tom { color: #f4ead4; grid-column: 1 / -1; }
+
+.vykortshorna {
+  margin: 14px 0 4px;
+  display: grid;
+  grid-template-columns: minmax(180px, 280px) minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+.posthorn {
+  min-height: 120px;
+  background:
+    linear-gradient(180deg, rgba(255,236,200,.12), rgba(40,18,8,.16)),
+    image-set(
+      url("../assets/anslagstavla/texturer/kork.webp") 1x,
+      url("../assets/anslagstavla/texturer/kork-2x.webp") 2x
+    ) center / 420px;
+  box-shadow: inset 0 0 0 1px rgba(60, 32, 16, .4);
+  position: relative;
+}
+.postetikett {
+  position: absolute;
+  top: 18px;
+  left: 18px;
+  background: #efe2b8;
+  color: #241c14;
+  padding: 3px 8px;
+  font-size: 12px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  transform: rotate(-6deg);
+  box-shadow: 0 4px 8px rgba(0,0,0,.25);
+}
+.vykort {
+  position: relative;
+  display: block;
+  width: min(280px, 100%);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  transform: rotate(var(--rot, -3deg));
+  perspective: 900px;
+}
+.vykort-inre {
+  display: block;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform .65s ease;
+  box-shadow: 0 12px 18px rgba(20, 10, 4, .35);
+}
+.vykort.vand .vykort-inre { transform: rotateY(180deg); }
+.vykort-sida {
+  display: block;
+  backface-visibility: hidden;
+}
+.vykort-sida.bak {
+  position: absolute;
+  inset: 0;
+  transform: rotateY(180deg);
+}
+.vykort img { display: block; width: 100%; height: auto; }
+.vykort .nal { top: -8px; }
+.vykort-aldre { margin: 0; }
+.vykort-aldre[hidden] { display: none; }
+
+.stencilark, .permissionsark, .vaderark, .verkstadsark, .sambandsark {
+  line-height: 1.4;
+}
+.stencilark {
+  background: #e6d7f4;
+  padding: 12px;
+  color: #2a1848;
+}
+.permissionsark { background: #f7f1de; padding: 12px; }
+.vaderark { background: #e4efd6; padding: 12px; }
+.verkstadsark {
+  background: #f0dfb4;
+  padding: 12px;
+  border-top: 8px solid #8a6230;
+}
+.sambandsark {
+  background: #f7edd4;
+  padding: 12px;
+  border: 3px solid #9e1b1b;
+}
+.stencilark table, .permissionsark table, .vaderark table, .verkstadsark table, .sambandsark table, .pappersark table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 8px 0 12px;
+  font-size: 14px;
+}
+.stencilark th, .permissionsark th, .vaderark th, .verkstadsark th, .sambandsark th, .pappersark th,
+.stencilark td, .permissionsark td, .vaderark td, .verkstadsark td, .sambandsark td, .pappersark td {
+  border: 1px solid rgba(40, 28, 16, .35);
+  padding: 4px 6px;
+  text-align: left;
+}
+.spaningsfoto {
+  position: relative;
+  margin: 0 0 12px;
+  background: #111;
+  padding: 14px;
+}
+.spaningsfoto img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: grayscale(1) contrast(1.1);
+}
+.spaningsfoto .horn {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border: 3px solid #d8c7a0;
+}
+.spaningsfoto .nv { top: 8px; left: 8px; border-right: 0; border-bottom: 0; }
+.spaningsfoto .no { top: 8px; right: 8px; border-left: 0; border-bottom: 0; }
+.spaningsfoto .sv { bottom: 8px; left: 8px; border-right: 0; border-top: 0; }
+.spaningsfoto .so { bottom: 8px; right: 8px; border-left: 0; border-top: 0; }
 
 .karta-mini {
   position: relative;
@@ -485,13 +639,34 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
 }
 .radio h2, .tv-enhet h2, .tidning h2 { margin: 0 0 8px; font-size: 18px; }
 .radio p { margin: 0; font-size: 14px; }
-#tv-spela {
+.radio-apparat {
+  margin: 10px 0;
+  padding: 12px;
+  background:
+    linear-gradient(180deg, #3a2a1c, #1c140e);
+  border: 8px solid #2a2118;
+  outline: 2px solid #6a5340;
+  box-shadow: inset 0 0 18px rgba(0,0,0,.45), 0 8px 14px rgba(0,0,0,.3);
+  color: #f4ead4;
+}
+.radio-kanal { letter-spacing: .16em; font-size: 12px; color: #d7c39a; }
+#radio-nu { margin-top: 6px; min-height: 1.4em; }
+#radio-ljud { width: 100%; margin-top: 8px; }
+#radio-ljud[hidden] { display: none; }
+#radio-lista li:not(:has(button)) {
+  background: #f3e6c4;
+  color: var(--ink);
+  padding: 10px 8px;
+  box-shadow: 0 2px 0 rgba(0,0,0,.2);
+}
+#tv-spela, #radio-spela {
   margin: 0 0 8px;
   background: #f3e6c4;
   color: #241c14;
   border: 0;
   padding: 8px 10px;
 }
+#radio-spela:disabled { opacity: .55; cursor: default; }
 .tv-vinjett {
   position: absolute;
   inset: 0;
@@ -591,6 +766,27 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
   letter-spacing: .04em;
 }
 .kp-datum { font-size: 12px; }
+.tidning-senaste:disabled,
+.tidning-vantar {
+  cursor: default;
+  min-height: 88px;
+  padding: 40px 12px 16px;
+  font-size: 15px;
+}
+.tidning-bladdring {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+.tidning-bladdring button {
+  background: #2a2118;
+  color: #f4ead4;
+  border: 0;
+  padding: 8px 10px;
+}
+.tidning-bladdring button:disabled { opacity: .45; cursor: default; }
 
 .lasare[hidden] { display: none; }
 .lasare {
@@ -649,9 +845,11 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
   .lapp.nyast { grid-column: span 1; }
   .foto { width: 76px; bottom: 150px; }
   .karta-mini { width: min(220px, 70%); }
+  .vykortshorna { grid-template-columns: 1fr; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .lapp, .foto { transform: none; }
+  .lapp, .foto, .vykort { transform: none; }
+  .vykort-inre { transition: none; }
   .lampa.blink .glas { animation: none; }
 }

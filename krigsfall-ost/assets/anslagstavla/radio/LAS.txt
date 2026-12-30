@@ -1,0 +1,2 @@
+Lägg radiosändningar här som ljudfiler, till exempel MP3 eller OGG.
+Varje fil får en post i sektionen radio i data/anslagstavla.json.

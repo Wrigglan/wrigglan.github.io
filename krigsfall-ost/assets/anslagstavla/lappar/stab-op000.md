@@ -1,7 +1,7 @@
 # Från staben
 
-Nyårsdagen 1987. Skånska Gripen står grupperad på Bas 90 Sjöbo.
+Den 30 december 1986. Skånska Gripen står grupperad på Bas 90 Sjöbo.
 
-Läget i Skåne är lugnt men vaksamt. Normal incidentberedskap gäller.
+Läget i Skåne är lugnt men vaksamt. GRUNDBEREDSKAP 24 TIM gäller.
 
-Order för OP-001 delges senast fredag 1987-01-02 kl. 12.00.
+ORDER OP-001 delges 31/12, start 1/1 07.00 LT.

@@ -23,26 +23,80 @@
     "lonMax": 21.55,
     "latMin": 53.45,
     "latMax": 58.95,
-    "marginal": { "vänster": 78, "höger": 78, "topp": 118, "botten": 92 },
+    "marginal": {
+      "vänster": 78,
+      "höger": 78,
+      "topp": 118,
+      "botten": 92
+    },
     "bredd": 1800,
     "höjd": 1680,
     "uppdrag": [
       {
+        "id": "Bas 90 Sjöbo",
+        "rubrik": "Bas 90 Sjöbo",
+        "datum": "1986-12-29",
+        "klockslag": "08:00",
+        "lat": 55.58,
+        "lon": 13.28,
+        "spelat": true
+      },
+      {
         "id": "OP000",
         "rubrik": "Gruppering Sjöbo",
-        "datum": "1987-01-01",
-        "lat": 55.6518,
-        "lon": 13.6172,
+        "datum": "1986-12-29",
+        "klockslag": "16:00",
+        "lat": 55.70,
+        "lon": 13.82,
         "spelat": true
       }
     ]
   },
   "lappar": [
     {
+      "id": "op000-utford",
+      "uppdrag": "OP000",
+      "avsändare": "Stab",
+      "datum": "1986-12-29",
+      "klockslag": "18:00",
+      "ordning": 10,
+      "rubrik": "Gruppering klar",
+      "typ": "text",
+      "status": "utförd",
+      "fil": "assets/anslagstavla/lappar/op000-utford.md",
+      "stämpel": "UTFÖRT"
+    },
+    {
+      "id": "karta-op000",
+      "uppdrag": "OP000",
+      "avsändare": "Stab",
+      "datum": "1986-12-29",
+      "klockslag": "19:10",
+      "ordning": 20,
+      "rubrik": "Karta över södra Östersjön",
+      "typ": "bild",
+      "status": "aktiv",
+      "fil": "assets/anslagstavla/lappar/karta-sodra-ostersjon.webp"
+    },
+    {
+      "id": "briefing-op000",
+      "uppdrag": "OP000",
+      "avsändare": "Stab",
+      "datum": "1986-12-29",
+      "klockslag": "21:00",
+      "ordning": 40,
+      "rubrik": "Läs detta först",
+      "typ": "text",
+      "status": "aktiv",
+      "fil": "assets/anslagstavla/lappar/briefing-op000.md"
+    },
+    {
       "id": "beredskap-1986-12-30",
       "uppdrag": "OP000",
       "avsändare": "CE 1",
       "datum": "1986-12-30",
+      "klockslag": "06:00",
+      "ordning": 50,
       "rubrik": "BEREDSKAPSORDER",
       "typ": "fjärrskrift",
       "status": "aktiv",
@@ -50,21 +104,84 @@
       "stämpel": "HEMLIG"
     },
     {
-      "id": "order-op001",
-      "uppdrag": "OP001",
+      "id": "vader-op000",
+      "uppdrag": "OP000",
       "avsändare": "Stab",
-      "datum": "1987-01-01",
-      "rubrik": "ORDER: OP-001 delges senast fredag",
+      "datum": "1986-12-30",
+      "klockslag": "06:20",
+      "ordning": 60,
+      "rubrik": "Väderlapp Sjöbo",
       "typ": "text",
       "status": "aktiv",
-      "fil": "assets/anslagstavla/lappar/order-op001.md",
-      "stämpel": "ORDER"
+      "fil": "assets/anslagstavla/lappar/vader-1986-12-30.md"
+    },
+    {
+      "id": "mekaniker-op000",
+      "uppdrag": "OP000",
+      "avsändare": "Mekaniker",
+      "datum": "1986-12-30",
+      "klockslag": "06:40",
+      "ordning": 70,
+      "rubrik": "Klargöring inför nästa start",
+      "typ": "text",
+      "status": "aktiv",
+      "fil": "assets/anslagstavla/lappar/mekaniker-op000.md"
+    },
+    {
+      "id": "hemvarn-op000",
+      "uppdrag": "OP000",
+      "avsändare": "Hemvärn",
+      "datum": "1986-12-30",
+      "klockslag": "07:00",
+      "ordning": 80,
+      "rubrik": "Bevakning vid grinden",
+      "typ": "text",
+      "status": "aktiv",
+      "fil": "assets/anslagstavla/lappar/hemvarn-op000.md"
+    },
+    {
+      "id": "underrattelse-op000",
+      "uppdrag": "OP000",
+      "avsändare": "Underrättelse",
+      "datum": "1986-12-30",
+      "klockslag": "07:10",
+      "ordning": 90,
+      "rubrik": "Öppen lägesbild, Bornholm",
+      "typ": "text",
+      "status": "aktiv",
+      "fil": "assets/anslagstavla/lappar/underrattelse-op000.md"
+    },
+    {
+      "id": "ekelund-op000",
+      "uppdrag": "OP000",
+      "avsändare": "Ekelund",
+      "datum": "1986-12-30",
+      "klockslag": "07:20",
+      "ordning": 100,
+      "rubrik": "Sömn före briefingen",
+      "typ": "personlig",
+      "status": "aktiv",
+      "fil": "assets/anslagstavla/lappar/ekelund-somn.md"
+    },
+    {
+      "id": "holm-op000",
+      "uppdrag": "OP000",
+      "avsändare": "Holm",
+      "datum": "1986-12-30",
+      "klockslag": "07:25",
+      "ordning": 110,
+      "rubrik": "Skämt från Holm",
+      "typ": "personlig",
+      "status": "aktiv",
+      "fil": "assets/anslagstavla/lappar/holm-skamt.md"
     },
     {
       "id": "hemligt-op000",
       "uppdrag": "OP000",
       "avsändare": "Stab",
-      "datum": "1987-01-01",
+      "datum": "1986-12-30",
+      "klockslag": "07:30",
+      "ordning": 120,
       "rubrik": "Kuvert till dig",
       "typ": "hemlig",
       "status": "aktiv",
@@ -72,105 +189,111 @@
       "stämpel": "HEMLIGT"
     },
     {
-      "id": "briefing-op000",
-      "uppdrag": "OP000",
+      "id": "order-op001",
+      "uppdrag": "OP001",
       "avsändare": "Stab",
-      "datum": "1987-01-01",
-      "rubrik": "Läs detta först",
+      "datum": "1986-12-30",
+      "klockslag": "07:40",
+      "ordning": 130,
+      "rubrik": "ORDER OP-001 delges 31/12, start 1/1 07.00 LT",
       "typ": "text",
       "status": "aktiv",
-      "fil": "assets/anslagstavla/lappar/briefing-op000.md"
+      "fil": "assets/anslagstavla/lappar/order-op001.md",
+      "stämpel": "ORDER"
     },
     {
-      "id": "karta-op000",
+      "id": "exempel-tjanst-1986-12-30",
       "uppdrag": "OP000",
       "avsändare": "Stab",
-      "datum": "1987-01-01",
-      "rubrik": "Karta över södra Östersjön",
-      "typ": "bild",
+      "datum": "1986-12-30",
+      "klockslag": "05:50",
+      "ordning": 45,
+      "rubrik": "Tjänstgöringslista 30/12",
+      "typ": "tjänstgöringslista",
       "status": "aktiv",
-      "fil": "assets/anslagstavla/lappar/karta-sodra-ostersjon.webp"
+      "fil": "assets/anslagstavla/lappar/tjanstgoringslista-1986-12-30.md",
+      "exempel": true
     },
     {
-      "id": "vader-op000",
+      "id": "exempel-permission-1986-12-30",
       "uppdrag": "OP000",
       "avsändare": "Stab",
-      "datum": "1987-01-01",
-      "rubrik": "Väderlapp Sjöbo",
-      "typ": "text",
+      "datum": "1986-12-30",
+      "klockslag": "05:55",
+      "ordning": 46,
+      "rubrik": "Permissionslista 30/12",
+      "typ": "permissionslista",
       "status": "aktiv",
-      "fil": "assets/anslagstavla/lappar/vader-1987-01-01.md"
+      "fil": "assets/anslagstavla/lappar/permissionslista-1986-12-30.md",
+      "exempel": true
     },
     {
-      "id": "mekaniker-op000",
+      "id": "exempel-vaderprognos-1986-12-30",
+      "uppdrag": "OP000",
+      "avsändare": "Väder",
+      "datum": "1986-12-30",
+      "klockslag": "06:20",
+      "ordning": 61,
+      "rubrik": "Flygväder Sjöbo",
+      "typ": "väderprognos",
+      "status": "aktiv",
+      "fil": "assets/anslagstavla/lappar/vaderprognos-1986-12-30.md",
+      "exempel": true
+    },
+    {
+      "id": "exempel-flygstatus-1986-12-30",
       "uppdrag": "OP000",
       "avsändare": "Mekaniker",
-      "datum": "1987-01-01",
-      "rubrik": "Klargöring inför nästa start",
-      "typ": "text",
+      "datum": "1986-12-30",
+      "klockslag": "06:40",
+      "ordning": 71,
+      "rubrik": "Flygplansstatus",
+      "typ": "flygplansstatus",
       "status": "aktiv",
-      "fil": "assets/anslagstavla/lappar/mekaniker-op000.md"
+      "fil": "assets/anslagstavla/lappar/flygplansstatus-1986-12-30.md",
+      "exempel": true
     },
     {
-      "id": "underrattelse-op000",
+      "id": "exempel-samband-1986-12-30",
+      "uppdrag": "OP000",
+      "avsändare": "Samband",
+      "datum": "1986-12-30",
+      "klockslag": "06:50",
+      "ordning": 75,
+      "rubrik": "Sambandsschema",
+      "typ": "sambandsschema",
+      "status": "aktiv",
+      "fil": "assets/anslagstavla/lappar/sambandsschema-1986-12-30.md",
+      "stämpel": "HEMLIG",
+      "exempel": true
+    },
+    {
+      "id": "exempel-spaning-1986-12-30",
       "uppdrag": "OP000",
       "avsändare": "Underrättelse",
-      "datum": "1987-01-01",
-      "rubrik": "Öppen lägesbild, Bornholm",
-      "typ": "text",
-      "status": "aktiv",
-      "fil": "assets/anslagstavla/lappar/underrattelse-op000.md"
-    },
-    {
-      "id": "hemvarn-op000",
-      "uppdrag": "OP000",
-      "avsändare": "Hemvärn",
-      "datum": "1987-01-01",
-      "rubrik": "Bevakning vid grinden",
-      "typ": "text",
-      "status": "aktiv",
-      "fil": "assets/anslagstavla/lappar/hemvarn-op000.md"
-    },
-    {
-      "id": "vykort-op000",
-      "uppdrag": "OP000",
-      "avsändare": "Hemifrån",
       "datum": "1986-12-30",
-      "rubrik": "Vykort hemifrån",
-      "typ": "personlig",
+      "klockslag": "07:05",
+      "ordning": 85,
+      "rubrik": "Spaningsfoto, civil hamn",
+      "typ": "spaningsfoto",
       "status": "aktiv",
-      "fil": "assets/anslagstavla/lappar/vykort-hemifran.md"
+      "fil": "assets/anslagstavla/lappar/spaningsfoto-hamn.webp",
+      "textfil": "assets/anslagstavla/lappar/spaningsfoto-1986-12-30.md",
+      "exempel": true
     },
     {
-      "id": "holm-op000",
+      "id": "exempel-fra-1986-12-30",
       "uppdrag": "OP000",
-      "avsändare": "Holm",
-      "datum": "1987-01-01",
-      "rubrik": "Skämt från Holm",
-      "typ": "personlig",
+      "avsändare": "FRA",
+      "datum": "1986-12-30",
+      "klockslag": "06:15",
+      "ordning": 55,
+      "rubrik": "FRA-utdrag 30/12",
+      "typ": "fra-utdrag",
       "status": "aktiv",
-      "fil": "assets/anslagstavla/lappar/holm-skamt.md"
-    },
-    {
-      "id": "ekelund-op000",
-      "uppdrag": "OP000",
-      "avsändare": "Ekelund",
-      "datum": "1987-01-01",
-      "rubrik": "Sömn före briefingen",
-      "typ": "personlig",
-      "status": "aktiv",
-      "fil": "assets/anslagstavla/lappar/ekelund-somn.md"
-    },
-    {
-      "id": "op000-utford",
-      "uppdrag": "OP000",
-      "avsändare": "Stab",
-      "datum": "1986-12-31",
-      "rubrik": "Gruppering klar",
-      "typ": "text",
-      "status": "utförd",
-      "fil": "assets/anslagstavla/lappar/op000-utford.md",
-      "stämpel": "UTFÖRT"
+      "fil": "assets/anslagstavla/lappar/fra-utdrag-1986-12-30.md",
+      "stämpel": "HEMLIG",
+      "exempel": true
     }
   ],
   "tv": [
@@ -179,20 +302,47 @@
       "uppdrag": "OP000",
       "avsändare": "TV",
       "datum": "1986-11-15",
+      "klockslag": "19:30",
+      "ordning": 10,
       "rubrik": "Viggen-dån över Barsebäck",
       "typ": "video",
       "fil": "assets/anslagstavla/tv/1986-11-15-barseback.mp4"
     }
   ],
+  "radio": [],
   "tidningar": [
     {
       "id": "kp-1987-01-01",
       "uppdrag": "OP000",
       "avsändare": "Kvällsposten",
       "datum": "1987-01-01",
+      "klockslag": "18:00",
+      "ordning": 10,
       "rubrik": "Spänt nyår över Skåne",
       "typ": "tidning",
       "fil": "assets/anslagstavla/tidningar/1987-01-01.md"
+    }
+  ],
+  "vykort": [
+    {
+      "id": "vykort-1986-12-22-jul",
+      "fram": "assets/anslagstavla/vykort/1986-12-22-jul-fram.webp",
+      "bak": "assets/anslagstavla/vykort/1986-12-22-jul-bak.webp",
+      "avsändare": "Hemifrån",
+      "datum": "1986-12-22",
+      "klockslag": "18:00",
+      "ordning": 10,
+      "op": "OP000"
+    },
+    {
+      "id": "vykort-1986-12-30-hem",
+      "fram": "assets/anslagstavla/vykort/1986-12-30-hem-fram.webp",
+      "bak": "assets/anslagstavla/vykort/1986-12-30-hem-bak.webp",
+      "avsändare": "Hemifrån",
+      "datum": "1986-12-30",
+      "klockslag": "07:15",
+      "ordning": 20,
+      "op": "OP000"
     }
   ]
 }

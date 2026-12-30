@@ -45,6 +45,11 @@
         <div class="almanacka" id="almanacka" aria-label="Almanacka"></div>
       </div>
       <div class="kork" id="tavla"></div>
+      <section class="vykortshorna" id="vykortshorna" aria-labelledby="vykort-rubrik">
+        <h2 id="vykort-rubrik" class="sr">Vykort</h2>
+        <div id="vykort-horn"></div>
+        <ul class="lista vykort-aldre" id="vykort-aldre" hidden></ul>
+      </section>
       <figure class="karta-mini" id="karta-mini"></figure>
       <figure class="foto">
         <img src="assets/madeleine.jpg" alt="Privat foto" width="450" height="800">
@@ -59,6 +64,13 @@
       <section class="radio" aria-labelledby="radio-rubrik">
         <h2 id="radio-rubrik">Radio</h2>
         <p id="radio-text">Inget nytt inslag.</p>
+        <div class="radio-apparat">
+          <p class="radio-kanal">SVERIGES RADIO</p>
+          <p id="radio-nu">Inga sändningar än</p>
+          <audio id="radio-ljud" controls preload="metadata" hidden></audio>
+        </div>
+        <button type="button" id="radio-spela" disabled>Spela senaste</button>
+        <ul class="lista" id="radio-lista"><li>Inga sändningar än</li></ul>
       </section>
 
       <section class="tv-enhet" aria-labelledby="tv-rubrik">
