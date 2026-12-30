@@ -262,7 +262,7 @@ function ritaArmatur() {
 
 function flygbaraFranVerkstadskort(text) {
   const kalla = String(text || "");
-  const angivet = kalla.match(/Flygbara:\s*(\d+)/i);
+  const angivet = kalla.match(/Flygbara(?:\s+Viggen)?:\s*(\d+)/i);
   if (angivet) return Number(angivet[1]);
   const rader = kalla.split("\n").filter((rad) => /^\|/.test(rad) && !/^\|\s*-+/.test(rad) && !/Individ/i.test(rad));
   if (!rader.length) return null;
@@ -309,6 +309,8 @@ function ritaLage() {
       <span class="lage-krita gul"></span>
       <span class="lage-krita svart"></span>
     </div>`;
+  const tavla = document.getElementById("tavla");
+  if (tavla) ritaKonsekvenser(tavla);
 }
 
 const VECKODAGAR = ["söndag", "måndag", "tisdag", "onsdag", "torsdag", "fredag", "lördag"];
@@ -533,6 +535,45 @@ function proj(punkt, karta) {
   return { x, y };
 }
 
+function ritaKonsekvenser(rot) {
+  document.querySelectorAll(".konsekvenser").forEach((el) => el.remove());
+  const k = state.data?.konsekvenser;
+  const rader = k && synlig(k) ? (k.rader || []).filter((rad) => rad.status !== "avslutad") : [];
+  if (!rader.length) return;
+  const sektion = document.createElement("section");
+  sektion.className = "konsekvenser";
+  sektion.setAttribute("aria-labelledby", "konsekvenser-rubrik");
+  sektion.innerHTML = '<span class="nal" aria-hidden="true">' + stiftSvg(false) + '</span><h3 id="konsekvenser-rubrik">' + escapeHtml(k.rubrik || "KONSEKVENSER") + '</h3><div class="konsekvenser-rader"></div>';
+  const lista = sektion.querySelector(".konsekvenser-rader");
+  for (const rad of rader) {
+    const lapp = (state.data.lappar || []).find((p) => p.id === rad.lapp && synlig(p));
+    const el = document.createElement(lapp ? "button" : "div");
+    el.className = "konsekvens";
+    if (lapp) {
+      el.type = "button";
+      el.setAttribute("data-oppna", lapp.id);
+      el.addEventListener("click", (ev) => {
+        ev.stopImmediatePropagation();
+        oppna(lapp.id, "lappar");
+      });
+    }
+    el.innerHTML = "<strong>" + escapeHtml(rad.etikett || "") + "</strong><span>" + escapeHtml(rad.korttext || rad.text || "") + "</span>";
+    lista.appendChild(el);
+  }
+  const lag = window.matchMedia(SCEN_VILLKOR).matches ? document.querySelector("#lage .lage-yta") : null;
+  if (lag) {
+    sektion.classList.add("konsekvenser-lage");
+    lag.appendChild(sektion);
+  } else {
+    rot.prepend(sektion);
+  }
+}
+
+window.matchMedia(SCEN_VILLKOR).addEventListener("change", () => {
+  const rot = document.getElementById("tavla");
+  if (rot && state.data) ritaKonsekvenser(rot);
+});
+
 function ritaTavla() {
   const alla = sortera(state.data.lappar || []).filter((l) => synlig(l) && matchar(l) && !arArkiverad(l));
   const rot = document.getElementById("tavla");
@@ -540,6 +581,7 @@ function ritaTavla() {
   rot.innerHTML = alla.length
     ? alla.map((lapp, i) => kort(lapp, i === 0)).join("")
     : `<p class="tom">${filtrerat ? "Inga lappar för det filtret." : "Tavlan är tom."}</p>`;
+  ritaKonsekvenser(rot);
   document.querySelectorAll("[data-oppna]").forEach((btn) => {
     btn.addEventListener("click", () => oppna(btn.dataset.oppna, "lappar"));
   });
@@ -654,6 +696,7 @@ function kort(lapp, nyast, arkiv = false) {
     lapp.typ === "divisionsorder" ? "divisionsorder" : "",
     lapp.typ === "spaningsfoto" ? "spaning" : "",
     arkiv || lapp.status === "utförd" ? "utford" : "",
+    (state.data?.konsekvenser?.rader || []).some((rad) => rad.lapp === lapp.id) ? "konsekvenslapp" : "",
   ].filter(Boolean).join(" ");
   return `<button type="button" class="${klass}" data-oppna="${escapeHtml(lapp.id)}" style="--rot:${rot}deg">
     <span class="nal" aria-hidden="true">${stiftSvg(olast)}</span>
@@ -1338,7 +1381,7 @@ function stang() {
 function synlig(post) {
   if (post?.ersatt) return false;
   if (!state.idag || !post?.datum) return true;
-  return String(post.datum) <= String(state.idag);
+  return String(post.visaFran || post.datum) <= String(state.idag);
 }
 
 function matchar(post) {
