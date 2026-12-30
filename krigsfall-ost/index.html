@@ -70,9 +70,12 @@
         <h2 id="radio-rubrik">Radio</h2>
         <p id="radio-text">Inget nytt inslag.</p>
         <div class="radio-apparat">
+          <div class="radio-galler" aria-hidden="true"></div>
+          <div class="radio-skala" aria-hidden="true"><span></span></div>
           <p class="radio-kanal">SVERIGES RADIO</p>
           <p id="radio-nu">Inga sändningar än</p>
           <audio id="radio-ljud" controls preload="metadata" hidden></audio>
+          <div class="radio-rattar" aria-hidden="true"><span></span><span></span></div>
         </div>
         <button type="button" id="radio-spela" disabled>Spela senaste</button>
         <ul class="lista" id="radio-lista"><li>Inga sändningar än</li></ul>
@@ -80,17 +83,24 @@
 
       <section class="tv-enhet" aria-labelledby="tv-rubrik">
         <h2 id="tv-rubrik">TV</h2>
-        <div class="tv-skarm">
-          <video id="tv-video" controls playsinline preload="metadata"></video>
-          <span class="tv-glas" aria-hidden="true"></span>
-          <div id="tv-vinjett" class="tv-vinjett" hidden>
-            <p>AKTUELLT</p>
-            <span>19.30</span>
+        <div class="tv-apparat">
+          <div class="tv-skarm">
+            <video id="tv-video" controls playsinline preload="metadata"></video>
+            <span class="tv-glas" aria-hidden="true"></span>
+            <div id="tv-vinjett" class="tv-vinjett" hidden>
+              <p>AKTUELLT</p>
+              <span>19.30</span>
+            </div>
+            <div id="tv-plats" class="tv-plats" hidden>
+              <p class="tv-kanal">SVERIGES TELEVISION</p>
+              <p id="tv-plats-rubrik">Inslaget är inte inlagt än</p>
+              <p class="tv-brus" aria-hidden="true"></p>
+            </div>
           </div>
-          <div id="tv-plats" class="tv-plats" hidden>
-            <p class="tv-kanal">SVERIGES TELEVISION</p>
-            <p id="tv-plats-rubrik">Inslaget är inte inlagt än</p>
-            <p class="tv-brus" aria-hidden="true"></p>
+          <div class="tv-panel" aria-hidden="true">
+            <span class="tv-galler"></span>
+            <span class="tv-ratt"></span>
+            <span class="tv-ratt liten"></span>
           </div>
         </div>
         <p class="tv-nu" id="tv-nu"></p>
