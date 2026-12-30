@@ -497,6 +497,8 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
 }
 .inringat { font-size: 11px; }
 .kork {
+  position: relative;
+  z-index: 1;
   min-height: 640px;
   padding: 28px 22px 28px;
   display: grid;
@@ -511,6 +513,7 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
       url("../assets/anslagstavla/texturer/kork.webp") 1x,
       url("../assets/anslagstavla/texturer/kork-2x.webp") 2x
     ) center / 680px;
+  background-color: #c4a484;
   box-shadow:
     inset 0 0 0 1px rgba(60, 32, 16, .52),
     inset 0 24px 36px rgba(40, 18, 8, .36),
@@ -1962,7 +1965,7 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
   .scen-duk .ram {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 150px 160px;
-    grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+    grid-template-rows: auto auto minmax(220px, 1fr) auto auto;
     gap: 8px;
     min-height: 0;
     padding: 12px;
@@ -1980,23 +1983,29 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
   .scen-duk .klocka-tid { font-size: 14px; }
   .scen-duk .kork {
     grid-column: 1 / -1;
-    min-height: 0;
+    position: relative;
+    z-index: 1;
+    min-height: 220px;
     height: auto;
     padding: 10px 8px;
     grid-template-columns: repeat(5, minmax(0, 1fr));
-    grid-auto-rows: minmax(0, 1fr);
+    grid-auto-rows: minmax(52px, auto);
     gap: 8px 7px;
-    overflow: hidden;
-    align-content: stretch;
+    overflow-x: hidden;
+    overflow-y: auto;
+    align-content: start;
+    background-color: #c4a484;
   }
   .scen-duk .lapp {
-    min-height: 0;
+    position: relative;
+    z-index: 1;
+    min-height: 52px;
     padding: 12px 7px 6px;
     gap: 1px;
   }
   .scen-duk .lapp-rubrik { font-size: 13px; line-height: 1.2; }
   .scen-duk .lapp-avs, .scen-duk .lapp-datum { font-size: 10px; }
-  .scen-duk .lapp.nyast { min-height: 0; }
+  .scen-duk .lapp.nyast { min-height: 52px; }
   .scen-duk .lapp.nyast .lapp-rubrik { font-size: 15px; }
   .scen-duk .spaning-mini { height: 36px; }
   .scen-duk .stampel { right: 6px; bottom: 6px; font-size: 10px; padding: 0 4px; }
@@ -2163,7 +2172,7 @@ button.konsekvens { cursor: pointer; }
 .konsekvens:focus-visible { outline: 2px solid #6a4630; outline-offset: 1px; }
 
 @media (min-width: 1024px) and (orientation: landscape) and (not (pointer: coarse)) {
-  .scen-duk .kork { grid-auto-rows: minmax(62px, 1fr); overflow-y: auto; }
+  .scen-duk .kork { grid-auto-rows: minmax(62px, auto); overflow-y: auto; }
   .scen-duk .konsekvenser.konsekvenser-lage {
     position: absolute;
     z-index: 2;
@@ -2204,7 +2213,7 @@ button.konsekvens { cursor: pointer; }
 .lapp.konsekvenslapp { padding-bottom: 10px; }
 
 @media (min-width: 1024px) and (orientation: landscape) and (not (pointer: coarse)) {
-  .scen-duk .kork { grid-auto-rows: minmax(48px, 1fr); }
+  .scen-duk .kork { grid-auto-rows: minmax(52px, auto); }
   .scen-duk .lapp.konsekvenslapp { padding-bottom: 4px; }
   .scen-duk .lapp.konsekvenslapp .stampel { position: absolute; top: 3px; bottom: auto; right: 48px; font-size: 9px; max-width: 60%; }
   .scen-duk .konsekvenser-lage .konsekvens {
