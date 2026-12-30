@@ -504,7 +504,7 @@ function ritaArkiv() {
     hog.innerHTML = "<p>Arkivet är tomt.</p>";
     return;
   }
-  hog.innerHTML = grupper.map((grupp) => grupp.id === "video" ? vhsLadaHtml(grupp) : grupp.id === "radio" ? kassettLadaHtml(grupp) : grupp.id === "tidning" ? tidningsbuntHtml(grupp) : `<button type="button" class="arkiv-hog-knapp" data-hog="${escapeHtml(grupp.id)}" aria-label="${escapeHtml(grupp.etikett)}, ${grupp.poster.length} arkiverade">
+  hog.innerHTML = grupper.map((grupp) => grupp.id === "video" ? vhsLadaHtml(grupp) : grupp.id === "radio" ? kassettLadaHtml(grupp) : `<button type="button" class="arkiv-hog-knapp" data-hog="${escapeHtml(grupp.id)}" aria-label="${escapeHtml(grupp.etikett)}, ${grupp.poster.length} arkiverade">
     <span class="arkiv-hog-blad" aria-hidden="true"></span>
     <span class="arkiv-hog-antal">${grupp.poster.length}</span>
     <span class="arkiv-hog-etikett">${escapeHtml(grupp.etikett)}</span>
@@ -518,9 +518,6 @@ function ritaArkiv() {
   hog.querySelectorAll("[data-kassett]").forEach((btn) => {
     btn.addEventListener("click", () => spelaArkivRadio(btn.dataset.kassett));
   });
-  hog.querySelectorAll("[data-tidningskant]").forEach((btn) => {
-    btn.addEventListener("click", () => oppnaArkivpost(btn.dataset.tidningskant, "tidningar"));
-  });
 }
 
 function ritaDcs() {
@@ -530,46 +527,37 @@ function ritaDcs() {
   lank.href = op ? `krigsfall://starta/${op}` : "krigsfall://starta";
 }
 
-function tidningskantText(post) {
-  const [år, man, dag] = String(post.datum || "").split("-");
-  const datum = år && man && dag ? `${Number(dag)}/${Number(man)} -${String(år).slice(2)}` : "";
-  const namn = post.avsändare || "Kvällsposten";
-  return [`${namn} ${datum}`.trim(), post.rubrik].filter(Boolean).join(" – ");
-}
-
-function tidningsbuntHtml(grupp) {
-  const kanter = grupp.poster.map((rad, i) => `<button type="button" class="tidningskant" data-tidningskant="${escapeHtml(rad.post.id)}" style="--i:${i}" aria-label="Öppna ${escapeHtml(rad.post.rubrik || "tidning")}">
-    <span class="tidningstejp">${escapeHtml(tidningskantText(rad.post))}</span>
-  </button>`).join("");
-  return `<div class="tidningsbunt" aria-label="Tidningar, ${grupp.poster.length} arkiverade">
-    ${kanter}
-    <span class="tidningssnore" aria-hidden="true"></span>
-  </div>`;
-}
-
 function vhsEtikett(post) {
   const [år, man, dag] = String(post.datum || "").split("-");
   const datum = år && man && dag ? `${Number(dag)}/${Number(man)} -${String(år).slice(2)}` : "";
   return [post.avsändare, post.rubrik, datum].filter(Boolean).join(" ");
 }
 
+const DYMOFARG = ["svart", "rod", "bla"];
+
+function dymoRemsa(post, i) {
+  const farg = DYMOFARG[i % DYMOFARG.length];
+  const lut = i % 2 === 0 ? -2.2 : 1.7;
+  return `<span class="dymo-remsa ${farg}" style="--lut:${lut}deg">${escapeHtml(vhsEtikett(post))}</span>`;
+}
+
 function vhsLadaHtml(grupp) {
-  const band = grupp.poster.map((rad) => `<button type="button" class="vhs-band" data-vhs="${escapeHtml(rad.post.id)}" aria-label="Spela ${escapeHtml(rad.post.rubrik || "TV-inslag")}">
-    <span class="vhs-etikett">${escapeHtml(vhsEtikett(rad.post))}</span>
+  const band = grupp.poster.map((rad, i) => `<button type="button" class="vhs-band" data-vhs="${escapeHtml(rad.post.id)}" aria-label="Spela ${escapeHtml(rad.post.rubrik || "TV-inslag")}">
+    <span class="vhs-etikett">${dymoRemsa(rad.post, i)}</span>
   </button>`).join("");
-  return `<div class="vhs-lada" aria-label="TV, ${grupp.poster.length} arkiverade band">
+  return `<div class="vhs-lada" style="--antal:${grupp.poster.length}" aria-label="TV, ${grupp.poster.length} arkiverade band">
     <p class="vhs-lada-etikett">TV</p>
     <div class="vhs-rad">${band}</div>
   </div>`;
 }
 
 function kassettLadaHtml(grupp) {
-  const band = grupp.poster.map((rad) => `<button type="button" class="kassett" data-kassett="${escapeHtml(rad.post.id)}" aria-label="Spela ${escapeHtml(rad.post.rubrik || "radioinslag")}">
-    <span class="kassett-etikett">${escapeHtml(vhsEtikett(rad.post))}</span>
+  const band = grupp.poster.map((rad, i) => `<button type="button" class="kassett" data-kassett="${escapeHtml(rad.post.id)}" aria-label="Spela ${escapeHtml(rad.post.rubrik || "radioinslag")}">
+    <span class="kassett-etikett">${dymoRemsa(rad.post, i)}</span>
   </button>`).join("");
-  return `<div class="kassett-lada" aria-label="Radio, ${grupp.poster.length} arkiverade kassetter">
+  return `<div class="kassett-lada" style="--antal:${grupp.poster.length}" aria-label="Radio, ${grupp.poster.length} arkiverade kassetter">
     <p class="vhs-lada-etikett">Radio</p>
-    <div class="vhs-rad">${band}</div>
+    <div class="kassett-rad">${band}</div>
   </div>`;
 }
 
