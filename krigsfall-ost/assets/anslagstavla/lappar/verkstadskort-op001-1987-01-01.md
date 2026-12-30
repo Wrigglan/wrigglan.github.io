@@ -3,13 +3,13 @@ Fanjunkare G. Holm, klargöringstroppen. Flygbara: 14 av 14 AJ 37.
 
 | Individ | Typ | Bas | Status | Anmärkning |
 |---|---|---|---|---|
-| 37042 | AJ 37 | Revinge | Klargjord – Adam Ett (Zanders) | Full tank, U22/A, KB, fälltank, 2 RB 74, SH 37 höger undersida med film. Lätt bränslefukt vid kallstart under −5°C. 14,7 h till tillsyn. |
-| 37058 | AJ 37 | Revinge | Klargjord – Adam Två (Lindqvist) | Full tank, U22/A, KB, fälltank, 2 RB 74. Trög indikatorlampa för bukfälltank. 50 h till tillsyn. |
 | 37039 | AJ 37 | Revinge | Flygbar | Tillsyn och hydrauliköversyn 30/12. Inga öppna fel. |
+| 37042 | AJ 37 | Revinge | Klargjord – Adam Ett (Zanders) | Full tank, U22/A, KB, fälltank, 2 RB 74, SH 37 höger undersida med film. Lätt bränslefukt vid kallstart under −5°C. 14,7 h till tillsyn. |
 | 37045 | AJ 37 | Revinge | Flygbar, reserv | CK 37-kursgivare justerad; drar lätt åt styrbord vid högfart på marken. |
 | 37049 | AJ 37 | Revinge | Flygbar, reserv | Tät hydraulik. Tillsyn utförd 30/12. |
 | 37051 | AJ 37 | Revinge | Flygbar | Radarindikator och PS-37/A kontrollerade 30/12. |
 | 37053 | AJ 37 | Revinge | Flygbar | Ny radom nov 86; något hög tomgångstemp på RM8A. |
+| 37058 | AJ 37 | Revinge | Klargjord – Adam Två (Lindqvist) | Full tank, U22/A, KB, fälltank, 2 RB 74. Trög indikatorlampa för bukfälltank. 50 h till tillsyn. |
 | 37061 | AJ 37 | Revinge | Flygbar | Noshjulsvibration åtgärdad, tillsyn utförd 30/12. |
 | 37064 | AJ 37 | Revinge | Flygbar | Svagt knaster på FR 22 kanal A6. |
 | 37067 | AJ 37 | Revinge | Flygbar | KB-fel åtgärdat, provfällning utan anmärkning 30/12. |

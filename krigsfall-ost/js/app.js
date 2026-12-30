@@ -1094,7 +1094,8 @@ async function innehall(post) {
     const pdf = post.pdf ? `<p><a href="${escapeHtml(post.pdf)}" download>Ladda ned PDF</a></p>` : "";
     return `<img class="stor-bild" src="${escapeHtml(post.fil)}" alt="${escapeHtml(post.rubrik)}">${pdf}`;
   }
-  const text = post.text || (post.fil ? await fetchText(post.fil) : "");
+  const råtext = post.text || (post.fil ? await fetchText(post.fil) : "");
+  const text = post.typ === "flygplansstatus" ? sorteraVerkstadsindivider(råtext) : råtext;
   if (post.typ === "fjärrskrift" || post.typ === "fra-utdrag") {
     return `<div class="telexblad"><p class="stampel stor">HEMLIG</p><pre>${escapeHtml(text.trim())}</pre></div>`;
   }
@@ -1112,6 +1113,42 @@ async function innehall(post) {
     : post.typ === "sambandsschema" ? '<p class="stampel stor">HEMLIG</p>'
     : post.status === "utförd" ? '<p class="stampel stor">KVITTERAS</p>' : "";
   return `${stamp}<div class="${klass}">${renderMarkdown(text)}</div>`;
+}
+
+function sorteraVerkstadsindivider(text) {
+  const rader = String(text).replace(/\r\n/g, "\n").split("\n");
+  const ut = [];
+  for (let i = 0; i < rader.length; i++) {
+    const huvud = rader[i];
+    const skilj = rader[i + 1];
+    if (!(huvud.trim().startsWith("|") && skilj && /^\s*\|?\s*:?-{3,}/.test(skilj))) {
+      ut.push(huvud);
+      continue;
+    }
+    const kolumner = huvud.replace(/^\|/, "").replace(/\|$/, "").split("|").map((c) => c.trim());
+    const individ = kolumner.findIndex((c) => /^individ$/i.test(c));
+    ut.push(huvud, skilj);
+    i += 1;
+    const kropp = [];
+    while (i + 1 < rader.length && rader[i + 1].trim().startsWith("|")) {
+      i += 1;
+      kropp.push(rader[i]);
+    }
+    if (individ < 0) {
+      ut.push(...kropp);
+      continue;
+    }
+    kropp.sort((a, b) => {
+      const nummer = (rad) => {
+        const cell = rad.replace(/^\|/, "").replace(/\|$/, "").split("|")[individ] || "";
+        const tal = Number(String(cell).replace(/[^\d]/g, ""));
+        return Number.isFinite(tal) ? tal : Number.POSITIVE_INFINITY;
+      };
+      return nummer(a) - nummer(b);
+    });
+    ut.push(...kropp);
+  }
+  return ut.join("\n");
 }
 
 function dokumentSidor(post) {
