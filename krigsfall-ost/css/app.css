@@ -12,6 +12,13 @@
   font-display: swap;
 }
 @font-face {
+  font-family: "Rock Salt";
+  src: url("../assets/fonts/RockSalt-Regular.woff2") format("woff2"),
+       url("../assets/fonts/RockSalt-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
   font-family: "Courier Prime";
   src: url("../assets/fonts/CourierPrime-Regular.ttf") format("truetype");
   font-weight: 400;
@@ -300,15 +307,19 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
   display: grid;
   grid-template-rows: 1fr auto;
   min-width: 0;
-  padding: 7px 7px 0;
-  color: #1a2744;
+  padding: 11px 11px 0;
+  color: #1c1814;
   background:
-    linear-gradient(145deg, #f4f7f9 0%, #9aa3ab 28%, #d5dbe0 52%, #7d868e 78%, #e8eef2 100%);
+    radial-gradient(circle at 11px 11px, #ece8df 0 2.2px, #8d8680 2.6px 3.6px, #3a3632 4.2px, transparent 5px),
+    radial-gradient(circle at calc(100% - 11px) 11px, #ece8df 0 2.2px, #8d8680 2.6px 3.6px, #3a3632 4.2px, transparent 5px),
+    radial-gradient(circle at 11px calc(100% - 11px), #ece8df 0 2.2px, #8d8680 2.6px 3.6px, #3a3632 4.2px, transparent 5px),
+    radial-gradient(circle at calc(100% - 11px) calc(100% - 11px), #ece8df 0 2.2px, #8d8680 2.6px 3.6px, #3a3632 4.2px, transparent 5px),
+    linear-gradient(160deg, rgba(92, 96, 94, .72), rgba(48, 50, 48, .82));
   box-shadow:
-    0 10px 16px rgba(0,0,0,.32),
-    inset 0 1px 0 rgba(255,255,255,.7),
-    inset 0 -1px 0 rgba(40,46,52,.35);
-  transform: rotate(-0.4deg);
+    0 10px 18px rgba(0,0,0,.38),
+    inset 0 1px 0 rgba(255,255,255,.22),
+    inset 0 0 0 1px rgba(28, 30, 28, .45);
+  transform: rotate(-0.35deg);
 }
 .lage-yta {
   position: relative;
@@ -316,64 +327,80 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
   min-height: 0;
   padding: 10px 12px 8px;
   background:
-    linear-gradient(118deg, rgba(255,255,255,.72) 0%, rgba(255,255,255,.08) 26%, transparent 42%, rgba(255,255,255,.28) 58%, transparent 74%),
-    radial-gradient(ellipse at 78% 18%, rgba(255,255,255,.55), transparent 36%),
-    linear-gradient(180deg, #fbfcfd 0%, #eef2f5 100%);
-  box-shadow: inset 0 0 0 1px rgba(120, 130, 140, .28), inset 0 10px 18px rgba(255,255,255,.35);
+    linear-gradient(118deg, rgba(255,255,255,.34) 0%, rgba(255,255,255,.04) 24%, transparent 40%, rgba(255,255,255,.16) 58%, transparent 74%),
+    radial-gradient(ellipse at 82% 12%, rgba(255,255,255,.28), transparent 34%),
+    repeating-linear-gradient(104deg, transparent 0 31px, rgba(255,255,255,.16) 31.4px, transparent 32.2px),
+    repeating-linear-gradient(12deg, transparent 0 47px, rgba(36, 38, 36, .14) 47.3px, transparent 48.1px),
+    repeating-linear-gradient(168deg, transparent 0 73px, rgba(255,255,255,.1) 73.4px, transparent 74px),
+    linear-gradient(180deg, rgba(176, 182, 176, .58), rgba(132, 140, 134, .5));
+  box-shadow:
+    inset 0 0 0 1px rgba(230, 234, 230, .28),
+    inset 0 14px 22px rgba(255,255,255,.12),
+    inset 0 -10px 18px rgba(30, 34, 32, .16);
 }
 .lage-yta::before {
-  content: "FRED\A VIGGEN 8\A LYSTRING\A dimma";
+  content: "FRED\A VIGGEN 12\A LYSTRING\A dimma";
   position: absolute;
-  right: 8px;
-  top: 18px;
+  right: 10px;
+  top: 16px;
   white-space: pre;
-  font-family: "Permanent Marker", "Caveat", cursive;
-  font-size: 15px;
-  line-height: 1.15;
-  color: rgba(28, 62, 92, .09);
-  transform: rotate(-8deg);
+  font-family: "Rock Salt", "Caveat", cursive;
+  font-size: 13px;
+  line-height: 1.35;
+  color: rgba(48, 28, 18, .2);
+  text-shadow: 1px 0 0 rgba(120, 40, 28, .08);
+  transform: rotate(-9deg);
+  filter: blur(.35px);
   pointer-events: none;
 }
 .lage-yta::after {
   content: "";
   position: absolute;
-  left: 12%;
-  top: 38%;
-  width: 58%;
-  height: 22%;
-  background: linear-gradient(90deg, transparent, rgba(90, 110, 130, .07), transparent);
-  transform: rotate(-6deg);
+  inset: 0;
+  background:
+    radial-gradient(circle at 22% 68%, rgba(40, 28, 18, .08), transparent 18%),
+    linear-gradient(98deg, transparent 18%, rgba(255,255,255,.1) 19%, transparent 21%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='80' height='80' filter='url(%23n)' opacity='.18'/%3E%3C/svg%3E");
+  mix-blend-mode: multiply;
   pointer-events: none;
 }
 .lage p {
   position: relative;
   z-index: 1;
-  margin: 0 0 1px;
-  font-family: "Permanent Marker", "Caveat", cursive;
-  font-size: 15px;
-  line-height: 1.28;
+  margin: 0 0 2px;
+  font-family: "Rock Salt", "Caveat", cursive;
+  font-size: 13px;
+  line-height: 1.45;
   letter-spacing: .01em;
 }
 .lage p span {
   display: inline-block;
   max-width: 100%;
   transform-origin: left center;
+  text-shadow:
+    .55px .15px 0 currentColor,
+    -.35px .4px 0 color-mix(in srgb, currentColor 55%, transparent);
 }
 .lage-rubrik {
-  color: #1c3f78;
-  font-size: 18px;
-  letter-spacing: .08em;
+  color: #b4231c;
+  font-size: 16px;
+  letter-spacing: .04em;
 }
-.lage-rubrik span { transform: rotate(-1.4deg) translateY(1px); }
-.lage-rad { color: #1a1a1a; }
-.lage-rad.bla { color: #1c3f78; }
-.lage p:nth-child(2) span { transform: rotate(.7deg) translateY(-1px); }
-.lage p:nth-child(3) span { transform: rotate(-.5deg); }
-.lage p:nth-child(4) span { transform: rotate(.9deg) translateX(2px); }
-.lage p:nth-child(5) span { transform: rotate(-.8deg); }
-.lage p:nth-child(6) span { transform: rotate(.4deg) translateY(1px); }
-.lage p:nth-child(7) span { transform: rotate(-.6deg) translateX(1px); }
-.lage-niva { font-size: 16px; }
+.lage-rubrik span { transform: rotate(-1.6deg) translateY(1px); }
+.lage-rad { color: #1c1814; }
+.lage-rad.bla { color: #1c1814; }
+.lage p:nth-child(2) { color: #1c1814; }
+.lage p:nth-child(4) { color: #b4231c; }
+.lage p:nth-child(5) { color: #1c1814; }
+.lage p:nth-child(6) { color: #8a6a10; }
+.lage p:nth-child(7) { color: #1c1814; }
+.lage p:nth-child(2) span { transform: rotate(.8deg) translateY(-1px); }
+.lage p:nth-child(3) span { transform: rotate(-.6deg); }
+.lage p:nth-child(4) span { transform: rotate(1deg) translateX(2px); }
+.lage p:nth-child(5) span { transform: rotate(-.9deg); }
+.lage p:nth-child(6) span { transform: rotate(.5deg) translateY(1px); }
+.lage p:nth-child(7) span { transform: rotate(-.7deg) translateX(1px); }
+.lage-niva { font-size: 14px; }
 .lage-niva.fred { color: #1f7a38; }
 .lage-niva.grund { color: #0d6a68; }
 .lage-niva.lystring { color: #9a7408; }
@@ -383,24 +410,24 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
 .lage-bricka {
   display: flex;
   align-items: flex-end;
-  gap: 7px;
+  gap: 8px;
   min-height: 18px;
-  margin: 0 -7px;
-  padding: 3px 10px 4px;
+  margin: 0 -11px;
+  padding: 4px 14px 5px;
   background:
-    linear-gradient(180deg, #c5ccd2, #8b949c 55%, #6f787f);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.45), inset 0 -2px 3px rgba(30,34,38,.28);
+    linear-gradient(180deg, rgba(168, 172, 168, .7), rgba(92, 96, 92, .82));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.28), inset 0 -2px 3px rgba(20,22,20,.28);
 }
-.lage-penna {
+.lage-krita {
   display: block;
-  width: 34px;
+  width: 36px;
   height: 7px;
-  border-radius: 2px 6px 6px 2px;
-  box-shadow: 0 1px 1px rgba(0,0,0,.28);
+  border-radius: 1px 2px 2px 1px;
+  box-shadow: 0 1px 1px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.25);
 }
-.lage-penna.svart { background: linear-gradient(180deg, #3a3a3a, #111); }
-.lage-penna.bla { background: linear-gradient(180deg, #3d6cb3, #1c3f78); width: 30px; }
-.lage-penna.gron { background: linear-gradient(180deg, #3aa05a, #1f7a38); width: 28px; }
+.lage-krita.rod { background: linear-gradient(180deg, #d24a3c, #8e1c16); }
+.lage-krita.gul { background: linear-gradient(180deg, #e0c04a, #9a7408); width: 32px; }
+.lage-krita.svart { background: linear-gradient(180deg, #3a342e, #14110e); width: 30px; }
 .klockgrupp {
   display: grid;
   justify-items: center;
@@ -1704,10 +1731,10 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
   .scen-duk .armatur { grid-column: 1 / -1; margin: 0; padding: 6px 8px; }
   .scen-duk .verktyg { grid-column: 1 / -1; margin: 0; }
   .scen-duk .verktyg { grid-template-columns: 1.45fr 168px 150px; align-items: start; }
-  .scen-duk .lage { min-height: 196px; }
-  .scen-duk .lage p { font-size: 14px; line-height: 1.3; }
-  .scen-duk .lage-rubrik { font-size: 17px; }
-  .scen-duk .lage-niva { font-size: 15px; }
+  .scen-duk .lage { min-height: 204px; }
+  .scen-duk .lage p { font-size: 12px; line-height: 1.48; }
+  .scen-duk .lage-rubrik { font-size: 15px; }
+  .scen-duk .lage-niva { font-size: 13px; }
   .scen-duk .klocka { width: 76px; height: 76px; }
   .scen-duk .klocka-datum { font-size: 10px; }
   .scen-duk .klocka-tid { font-size: 14px; }
@@ -1817,9 +1844,9 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
   .almanacka { grid-column: 1 / -1; }
   .lage { transform: none; }
   .lage-yta { overflow: visible; }
-  .lage p { font-size: 17px; line-height: 1.32; }
-  .lage-rubrik { font-size: 22px; }
-  .lage-niva { font-size: 18px; }
+  .lage p { font-size: 14px; line-height: 1.5; }
+  .lage-rubrik { font-size: 18px; }
+  .lage-niva { font-size: 15px; }
   .lapp { transform: rotate(calc(var(--rot, 0deg) * .45)); }
   .lapp:hover, .lapp:focus-visible { transform: rotate(calc(var(--rot, 0deg) * .45)) translateY(-2px); }
   .lapp.nyast { grid-column: span 1; }
