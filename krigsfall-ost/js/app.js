@@ -66,7 +66,7 @@ async function init() {
 
   const fokus = new URLSearchParams(location.search).get("fokus");
   if (fokus && state.scene && state.mode === "3d") {
-    if (fokus === "locker" || fokus.startsWith("door")) {
+    if (fokus === "locker" || fokus === "plagg" || fokus.startsWith("door")) {
       state.scene.lockerOpen = fokus !== "doorClosed";
       if (state.scene.lockerOpen) {
         if (state.scene.doorPivot) state.scene.doorPivot.rotation.y = state.scene.doorOpenAngle;
