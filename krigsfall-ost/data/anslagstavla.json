@@ -8,6 +8,13 @@
     "klocka": "07:40",
     "tidszon": "Europe/Stockholm",
     "årBakåt": 40,
+    "uppdragsklocka": {
+      "aktiv": false,
+      "op": "OP-001",
+      "datum": "1987-01-01",
+      "starttid": "09:00",
+      "verklig_start": null
+    },
     "beredskap": {
       "krigsmakten": "GRUNDBEREDSKAP",
       "krigsmaktenTid": "24 TIM",
@@ -313,7 +320,19 @@
       "typ": "flygplansstatus",
       "status": "aktiv",
       "fil": "assets/anslagstavla/lappar/flygplansstatus-1986-12-30.md",
-      "exempel": true
+      "exempel": true,
+      "ersatt": true
+    },
+    {
+      "id": "verkstadskort-op001-1987-01-01",
+      "uppdrag": "OP001",
+      "avsändare": "Mekaniker",
+      "datum": "1987-01-01",
+      "ordning": 72,
+      "rubrik": "Verkstadskort inför OP-001",
+      "typ": "flygplansstatus",
+      "status": "aktiv",
+      "fil": "assets/anslagstavla/lappar/verkstadskort-op001-1987-01-01.md"
     },
     {
       "id": "exempel-samband-1986-12-30",

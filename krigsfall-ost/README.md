@@ -32,6 +32,7 @@ Ingen kodändring behövs. Andra agenter kan göra båda stegen via GitHub-API:t
 | `sidor` | nej | WebP-sidor, en bild per sida, med bläddring. Används för tidning och inskannade order. |
 | `pdf` | nej | Original-PDF. Visas som nedladdningslänk under sidorna. |
 | `exempel` | nej | `true` märker en exempellapp i data. Ordet exempel syns inte på tavlan. |
+| `ersatt` | nej | `true` döljer posten på tavlan och i arkivet när en nyare lapp har ersatt den. |
 
 `typ: personlig` ger en egen lappton. `typ: hemlig` visas som kuvert stämplat HEMLIGT. Kuvertet är bara inramning och ska aldrig innehålla något som är hemligt för Stefan själv. `typ: fjärrskrift` och `typ: fra-utdrag` visas som telexremsa i versaler. Poster med datum efter kampanjdagen syns inte. Kampanjdagen är dagens datum i `läge.tidszon`, förskjutet `läge.årBakåt` år.
 
@@ -90,6 +91,7 @@ Sortering inom samma dag: först `klockslag`, sedan `ordning`, sedan ORDER-stäm
 | `klocka` | Äldre fält. Tavlan visar inte längre en fast tid härifrån. |
 | `tidszon` | Tidszon för kampanjklockan. Standard `Europe/Stockholm`. |
 | `årBakåt` | Antal år som kampanjtiden ligger efter nutid. Standard `40`. |
+| `uppdragsklocka` | Uppdragsklocka. `aktiv: true` och ifylld `verklig_start` får tavlans klocka att visa uppdragstid. |
 | `beredskap` | Objekt med `krigsmakten`, `krigsmaktenTid`, `division`, `divisionTid` och `incident`. Startläge: GRUNDBEREDSKAP (24 TIM) och TIDSBESTÄMD 60 MIN. Samma fält tänder lampan i armaturen ovanför tavlan. Incidentraden visas som `INCIDENTBEREDSKAP: upprätthålls`. |
 | `beredskapsnivaer` | Skalan från lugnt till larm. Varje nivå har `id`, `etikett` och `farg`: `fred`, `grund`, `lystring`, `givakt`, `partiell` eller `allman`. FRED är lägsta nivån, normal fredstid med fredsflottiljer och incidentberedskap. Samma färg används på lampan, lägesbrickan och basnålen. |
 | `väder` | Text på lägesbrädet. |
@@ -163,13 +165,15 @@ Saknas `sidor` visas markdown från `fil` eller `text`. Lägg bara in nummer med
 
 ## Arkiv
 
-Varje öppnad lapp, tidning och vykort har knappen `Arkivera`. TV- och radioinslag arkiveras från respektive ruta. Arkiverade poster lämnar tavlan och hamnar i en hög per slag i arkivet: Order, Telex, Tidningar, TV/Radio, Väder, Underrättelser, Vykort och Övrigt. Klick på en hög visar posterna. Därifrån går de att läsa igen, och `Tillbaka till tavlan` lägger tillbaka dem.
+Varje öppnad lapp, tidning och vykort har knappen `Arkivera`. TV- och radioinslag arkiveras från respektive ruta. Arkiverade poster lämnar tavlan och hamnar i en hög per dokumenttyp, till exempel Telex, Divisionsorder, Verkstadskort, Väderprognos, FRA-utdrag, Tidning, TV, Radio och Vykort. En ny `typ` får automatiskt en egen hög. Klick på en hög visar posterna. Därifrån går de att läsa igen, och `Tillbaka till tavlan` lägger tillbaka dem.
 
 `Arkivera allt` sitter diskret vid filtren och frågar innan tavlan töms. Valet sparas i `localStorage` under nyckeln `krigsfall-ost-arkiv`, med postens `id` som nyckel. En ny post med nytt `id` syns på tavlan även om äldre poster är arkiverade.
 
 ## Kampanjklocka
 
 Klockan på tavlan visar Krigsfall Öst-tid, inte besökarens egen klocka. Tiden räknas fram med `Intl` i `läge.tidszon` och flyttas sedan `läge.årBakåt` år bakåt. 30 december 2026 klockan 19.47 i Stockholm blir tisdag 30 december 1986 klockan 19.47. Veckodagen är den som gällde kampanjåret. Almanackan och vilka poster som syns följer samma kampanjdag.
+
+När `läge.uppdragsklocka.aktiv` är `true` och `verklig_start` är en ISO-tid med offset visar klockan uppdragets `datum` och tiden `starttid` plus den verkliga tid som gått sedan `verklig_start`. OP-namnet står diskret under tiden. Är klockan inte aktiv gäller kampanjklockan. Tavlan hämtar `data/anslagstavla.json` på nytt var 60:e sekund.
 
 ## Ljud
 
