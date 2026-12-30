@@ -301,9 +301,9 @@ function ritaLage() {
       <p class="lage-rad"><span>Flygbara Viggen: ${escapeHtml(String(state.flygbaraViggen ?? lage.viggen ?? "–"))}</span></p>
     </div>
     <div class="lage-bricka" aria-hidden="true">
-      <span class="lage-penna svart"></span>
-      <span class="lage-penna bla"></span>
-      <span class="lage-penna gron"></span>
+      <span class="lage-krita rod"></span>
+      <span class="lage-krita gul"></span>
+      <span class="lage-krita svart"></span>
     </div>`;
 }
 
