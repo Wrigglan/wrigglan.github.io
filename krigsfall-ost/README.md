@@ -93,9 +93,9 @@ Sortering inom samma dag: först `klockslag`, sedan `ordning`, sedan ORDER-stäm
 | `årBakåt` | Antal år som kampanjtiden ligger efter nutid. Standard `40`. |
 | `uppdragsklocka` | Uppdragsklocka. `aktiv: true` och ifylld `verklig_start` får tavlans klocka att visa uppdragstid. |
 | `beredskap` | Objekt med `krigsmakten`, `krigsmaktenTid`, `division`, `divisionTid` och `incident`. Startläge: GRUNDBEREDSKAP (24 TIM) och TIDSBESTÄMD 60 MIN. Samma fält tänder lampan i armaturen ovanför tavlan. Incidentraden visas som `INCIDENTBEREDSKAP: upprätthålls`. |
-| `beredskapsnivaer` | Skalan från lugnt till larm. Varje nivå har `id`, `etikett` och `farg`: `fred`, `grund`, `lystring`, `givakt`, `partiell` eller `allman`. FRED är lägsta nivån, normal fredstid med fredsflottiljer och incidentberedskap. Samma färg används på lampan, lägesbrickan och basnålen. |
-| `väder` | Text på lägesbrädet. |
-| `viggen` | Antal flygbara Viggen. |
+| `beredskapsnivaer` | Skalan från lugnt till larm. Varje nivå har `id`, `etikett` och `farg`: `fred`, `grund`, `lystring`, `givakt`, `partiell` eller `allman`. FRED är lägsta nivån, normal fredstid med fredsflottiljer och incidentberedskap. Samma färg används på lampan, whiteboardens beredskapsrad och basnålen. |
+| `väder` | Text på whiteboarden Läge. |
+| `viggen` | Reservtal för flygbara Viggen. Tavlan räknar i första hand från det synliga verkstadskortet, till exempel raden `Flygbara: 14 av 14 AJ 37`. |
 | `senasteUppdrag` | Uppdrag som rings in på almanackan. |
 
 ### Sektionen `karta`
@@ -165,7 +165,7 @@ Saknas `sidor` visas markdown från `fil` eller `text`. Lägg bara in nummer med
 
 ## Arkiv
 
-Varje öppnad lapp, tidning och vykort har knappen `Arkivera`. TV- och radioinslag arkiveras från respektive ruta. Arkiverade poster lämnar tavlan och hamnar i en hög per dokumenttyp, till exempel Telex, Divisionsorder, Verkstadskort, Väderprognos, FRA-utdrag, Tidning, TV, Radio och Vykort. En ny `typ` får automatiskt en egen hög. Klick på en hög visar posterna. Därifrån går de att läsa igen, och `Tillbaka till tavlan` lägger tillbaka dem.
+Varje öppnad lapp, tidning och vykort har knappen `Arkivera`. TV- och radioinslag arkiveras från respektive ruta. Arkiverade poster lämnar tavlan och hamnar i en hög per dokumenttyp, till exempel Telex, Divisionsorder, Verkstadskort, Väderprognos, FRA-utdrag, Tidning, Radio och Vykort. En ny `typ` får automatiskt en egen hög. TV-inslag läggs i en kartong med VHS-band. Radioinslag läggs i en låda med kassettband. Tidningar läggs i en bunt med synliga vikkanter. Klick på en kant öppnar tidningen. Klick på ett band spelar inslaget i TV- eller radiorutan, och `Tillbaka till tavlan` lägger tillbaka det. Klick på en annan hög visar posterna. Därifrån går de att läsa igen, och `Tillbaka till tavlan` lägger tillbaka dem.
 
 `Arkivera allt` sitter diskret vid filtren och frågar innan tavlan töms. Valet sparas i `localStorage` under nyckeln `krigsfall-ost-arkiv`, med postens `id` som nyckel. En ny post med nytt `id` syns på tavlan även om äldre poster är arkiverade.
 

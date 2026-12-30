@@ -31,7 +31,7 @@
       { "id": "ALLMÄN MOBILISERING", "etikett": "ALLMÄN MOB", "farg": "allman", "blink": true }
     ],
     "väder": "Västsydväst 5 m/s, sikt över 10 km, lokal morgondimma",
-    "viggen": 12,
+    "viggen": 14,
     "senasteUppdrag": "OP000"
   },
   "karta": {
@@ -327,7 +327,8 @@
       "id": "verkstadskort-op001-1987-01-01",
       "uppdrag": "OP001",
       "avsändare": "Mekaniker",
-      "datum": "1987-01-01",
+      "datum": "1986-12-30",
+      "klockslag": "20:30",
       "ordning": 72,
       "rubrik": "Verkstadskort inför OP-001",
       "typ": "flygplansstatus",

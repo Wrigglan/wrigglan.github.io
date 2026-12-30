@@ -5,6 +5,13 @@
   font-display: swap;
 }
 @font-face {
+  font-family: "Permanent Marker";
+  src: url("../assets/fonts/PermanentMarker-Regular.woff2") format("woff2"),
+       url("../assets/fonts/PermanentMarker-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
   font-family: "Courier Prime";
   src: url("../assets/fonts/CourierPrime-Regular.ttf") format("truetype");
   font-weight: 400;
@@ -125,6 +132,29 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
 .arkivera-allt:hover, .arkivera-allt:focus-visible {
   color: #f4ead4;
   border-color: #e2c48a;
+}
+.dcs-start { display: grid; align-self: end; }
+.dcs-knapp {
+  display: inline-block;
+  background: #1c1812;
+  color: #f0d78a;
+  border: 1px solid #c4a15a;
+  padding: 7px 10px;
+  font: inherit;
+  font-size: 12px;
+  letter-spacing: .08em;
+  text-decoration: none;
+  box-shadow: inset 0 0 10px rgba(255, 196, 80, .18);
+}
+.dcs-bildtext {
+  margin: 4px 0 0;
+  max-width: 28ch;
+  color: #e7d7b4;
+  font-size: 11px;
+  line-height: 1.25;
+}
+@media (max-width: 1023px), (pointer: coarse) {
+  .dcs-start { display: none; }
 }
 
 .scen {
@@ -251,7 +281,7 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
   margin-bottom: 12px;
   align-items: stretch;
 }
-.lage, .almanacka {
+.almanacka {
   background-color: #f0e2b4;
   background-image: image-set(
     url("../assets/anslagstavla/texturer/papper.webp") 1x,
@@ -264,8 +294,113 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
   font-size: 13px;
   transform: rotate(-0.6deg);
 }
-.lage p, .almanacka p { margin: 0 0 3px; }
-.lage-rubrik { letter-spacing: .12em; font-weight: 700; }
+.almanacka p { margin: 0 0 3px; }
+.lage {
+  position: relative;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  min-width: 0;
+  padding: 7px 7px 0;
+  color: #1a2744;
+  background:
+    linear-gradient(145deg, #f4f7f9 0%, #9aa3ab 28%, #d5dbe0 52%, #7d868e 78%, #e8eef2 100%);
+  box-shadow:
+    0 10px 16px rgba(0,0,0,.32),
+    inset 0 1px 0 rgba(255,255,255,.7),
+    inset 0 -1px 0 rgba(40,46,52,.35);
+  transform: rotate(-0.4deg);
+}
+.lage-yta {
+  position: relative;
+  overflow: hidden;
+  min-height: 0;
+  padding: 10px 12px 8px;
+  background:
+    linear-gradient(118deg, rgba(255,255,255,.72) 0%, rgba(255,255,255,.08) 26%, transparent 42%, rgba(255,255,255,.28) 58%, transparent 74%),
+    radial-gradient(ellipse at 78% 18%, rgba(255,255,255,.55), transparent 36%),
+    linear-gradient(180deg, #fbfcfd 0%, #eef2f5 100%);
+  box-shadow: inset 0 0 0 1px rgba(120, 130, 140, .28), inset 0 10px 18px rgba(255,255,255,.35);
+}
+.lage-yta::before {
+  content: "FRED\A VIGGEN 8\A LYSTRING\A dimma";
+  position: absolute;
+  right: 8px;
+  top: 18px;
+  white-space: pre;
+  font-family: "Permanent Marker", "Caveat", cursive;
+  font-size: 15px;
+  line-height: 1.15;
+  color: rgba(28, 62, 92, .09);
+  transform: rotate(-8deg);
+  pointer-events: none;
+}
+.lage-yta::after {
+  content: "";
+  position: absolute;
+  left: 12%;
+  top: 38%;
+  width: 58%;
+  height: 22%;
+  background: linear-gradient(90deg, transparent, rgba(90, 110, 130, .07), transparent);
+  transform: rotate(-6deg);
+  pointer-events: none;
+}
+.lage p {
+  position: relative;
+  z-index: 1;
+  margin: 0 0 1px;
+  font-family: "Permanent Marker", "Caveat", cursive;
+  font-size: 15px;
+  line-height: 1.28;
+  letter-spacing: .01em;
+}
+.lage p span {
+  display: inline-block;
+  max-width: 100%;
+  transform-origin: left center;
+}
+.lage-rubrik {
+  color: #1c3f78;
+  font-size: 18px;
+  letter-spacing: .08em;
+}
+.lage-rubrik span { transform: rotate(-1.4deg) translateY(1px); }
+.lage-rad { color: #1a1a1a; }
+.lage-rad.bla { color: #1c3f78; }
+.lage p:nth-child(2) span { transform: rotate(.7deg) translateY(-1px); }
+.lage p:nth-child(3) span { transform: rotate(-.5deg); }
+.lage p:nth-child(4) span { transform: rotate(.9deg) translateX(2px); }
+.lage p:nth-child(5) span { transform: rotate(-.8deg); }
+.lage p:nth-child(6) span { transform: rotate(.4deg) translateY(1px); }
+.lage p:nth-child(7) span { transform: rotate(-.6deg) translateX(1px); }
+.lage-niva { font-size: 16px; }
+.lage-niva.fred { color: #1f7a38; }
+.lage-niva.grund { color: #0d6a68; }
+.lage-niva.lystring { color: #9a7408; }
+.lage-niva.givakt { color: #c45a10; }
+.lage-niva.partiell { color: #b4231c; }
+.lage-niva.allman { color: #6a1010; }
+.lage-bricka {
+  display: flex;
+  align-items: flex-end;
+  gap: 7px;
+  min-height: 18px;
+  margin: 0 -7px;
+  padding: 3px 10px 4px;
+  background:
+    linear-gradient(180deg, #c5ccd2, #8b949c 55%, #6f787f);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.45), inset 0 -2px 3px rgba(30,34,38,.28);
+}
+.lage-penna {
+  display: block;
+  width: 34px;
+  height: 7px;
+  border-radius: 2px 6px 6px 2px;
+  box-shadow: 0 1px 1px rgba(0,0,0,.28);
+}
+.lage-penna.svart { background: linear-gradient(180deg, #3a3a3a, #111); }
+.lage-penna.bla { background: linear-gradient(180deg, #3d6cb3, #1c3f78); width: 30px; }
+.lage-penna.gron { background: linear-gradient(180deg, #3aa05a, #1f7a38); width: 28px; }
 .klockgrupp {
   display: grid;
   justify-items: center;
@@ -965,6 +1100,157 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
   overflow-wrap: anywhere;
   box-shadow: 0 2px 4px rgba(0,0,0,.2);
 }
+.vhs-lada {
+  grid-column: 1 / -1;
+  min-width: min(100%, 280px);
+  padding: 10px 10px 12px;
+  background:
+    linear-gradient(180deg, rgba(255, 236, 200, .18), transparent 28%),
+    repeating-linear-gradient(90deg, #8a5a32 0 7px, #7a4e2a 7px 8px),
+    #8b5a34;
+  box-shadow:
+    inset 0 0 0 3px #6a4224,
+    inset 0 10px 16px rgba(40, 18, 6, .35),
+    0 8px 14px rgba(0, 0, 0, .28);
+}
+.vhs-lada-etikett {
+  margin: 0 0 6px;
+  color: #f3e2c4;
+  font-size: 11px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+.vhs-rad {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  overflow-x: auto;
+  min-height: 132px;
+  padding: 10px 8px 12px;
+  background:
+    linear-gradient(180deg, rgba(40, 18, 6, .28), rgba(40, 18, 6, .08)),
+    #6e4528;
+  box-shadow: inset 0 8px 12px rgba(20, 8, 2, .35);
+}
+.vhs-band {
+  flex: 0 0 auto;
+  width: 42px;
+  height: 124px;
+  padding: 6px 3px;
+  border: 0;
+  background:
+    linear-gradient(90deg, #2a2a2a, #111 42%, #1c1c1c 70%, #0a0a0a);
+  box-shadow:
+    inset 0 0 0 1px #3a3a3a,
+    2px 3px 0 rgba(0, 0, 0, .35);
+  transition: transform .16s ease;
+}
+.vhs-band:hover,
+.vhs-band:focus-visible {
+  transform: translateY(-6px);
+}
+.vhs-etikett {
+  display: block;
+  height: 100%;
+  padding: 4px 1px;
+  background: #efe2b4;
+  color: #2a2118;
+  font-family: "Caveat", "Segoe Script", cursive;
+  font-size: 15px;
+  line-height: 1;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px rgba(90, 60, 24, .25);
+}
+.tidningsbunt {
+  grid-column: 1 / -1;
+  position: relative;
+  display: grid;
+  min-width: min(100%, 340px);
+  padding: 10px 12px 14px;
+  transform: rotate(-1.4deg);
+}
+.tidningskant {
+  display: block;
+  width: 100%;
+  margin-top: -3px;
+  padding: 8px 12px 10px;
+  border: 0;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.22), transparent 42%),
+    #d5cfc0;
+  box-shadow: 0 1px 0 rgba(255,255,255,.4), 0 2px 3px rgba(40, 28, 16, .12);
+  text-align: left;
+}
+.tidningskant:nth-child(even) { background-color: #cdc6b6; }
+.tidningstejp {
+  display: inline-block;
+  max-width: 100%;
+  padding: 3px 12px 4px;
+  background:
+    linear-gradient(90deg, transparent 0 6px, #efe6c8 6px calc(100% - 6px), transparent calc(100% - 6px)),
+    #e7dcb8;
+  color: #2a2118;
+  font-family: "Caveat", "Segoe Script", cursive;
+  font-size: 18px;
+  line-height: 1.05;
+  clip-path: polygon(0 18%, 4% 0, 96% 8%, 100% 0, 100% 82%, 95% 100%, 6% 92%, 0 100%);
+  box-shadow: 0 1px 1px rgba(40, 28, 16, .18);
+}
+.tidningssnore {
+  position: absolute;
+  inset: 6px 16% 10px;
+  pointer-events: none;
+  background:
+    linear-gradient(#8a6230, #8a6230) center / 2px 100% no-repeat,
+    linear-gradient(#8a6230, #8a6230) center / 100% 2px no-repeat;
+  opacity: .88;
+}
+.kassett-lada {
+  grid-column: 1 / -1;
+  min-width: min(100%, 280px);
+  padding: 10px 10px 12px;
+  background:
+    linear-gradient(180deg, rgba(255, 236, 200, .16), transparent 28%),
+    repeating-linear-gradient(0deg, #9a6840 0 6px, #8a5a34 6px 7px),
+    #94643c;
+  box-shadow:
+    inset 0 0 0 3px #6e4828,
+    inset 0 10px 16px rgba(40, 18, 6, .32),
+    0 8px 14px rgba(0, 0, 0, .28);
+}
+.kassett {
+  flex: 0 0 auto;
+  width: 118px;
+  height: 68px;
+  padding: 4px;
+  border: 0;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.28), transparent 36%),
+    linear-gradient(90deg, #2c2c2c, #141414 50%, #242424);
+  box-shadow:
+    inset 0 0 0 1px rgba(220, 220, 220, .28),
+    2px 3px 0 rgba(0, 0, 0, .32);
+  transition: transform .16s ease;
+}
+.kassett:hover,
+.kassett:focus-visible {
+  transform: translateY(-5px);
+}
+.kassett-etikett {
+  display: block;
+  height: 100%;
+  padding: 3px 4px;
+  background: #f3e6c0;
+  color: #2a2118;
+  font-family: "Caveat", "Segoe Script", cursive;
+  font-size: 15px;
+  line-height: 1.05;
+  overflow: hidden;
+  text-align: left;
+  box-shadow: inset 0 0 0 1px rgba(90, 60, 24, .22);
+}
 .arkiv-hog-antal {
   position: absolute;
   top: 2px;
@@ -1417,7 +1703,11 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
   }
   .scen-duk .armatur { grid-column: 1 / -1; margin: 0; padding: 6px 8px; }
   .scen-duk .verktyg { grid-column: 1 / -1; margin: 0; }
-  .scen-duk .verktyg { grid-template-columns: 1.3fr 168px 150px; }
+  .scen-duk .verktyg { grid-template-columns: 1.45fr 168px 150px; align-items: start; }
+  .scen-duk .lage { min-height: 196px; }
+  .scen-duk .lage p { font-size: 14px; line-height: 1.3; }
+  .scen-duk .lage-rubrik { font-size: 17px; }
+  .scen-duk .lage-niva { font-size: 15px; }
   .scen-duk .klocka { width: 76px; height: 76px; }
   .scen-duk .klocka-datum { font-size: 10px; }
   .scen-duk .klocka-tid { font-size: 14px; }
@@ -1506,6 +1796,10 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
   .scen-duk .lista { gap: 4px; }
   .scen-duk .lista button, .scen-duk .tidning-senaste { padding: 6px; }
   .scen-duk .arkiv-hog { overflow: visible; }
+  .scen-duk .vhs-band { width: 36px; height: 108px; }
+  .scen-duk .vhs-etikett { font-size: 13px; }
+  .scen-duk .kassett { width: 108px; height: 60px; }
+  .scen-duk .kassett-etikett { font-size: 13px; }
 }
 
 @media (max-width: 860px) {
@@ -1518,8 +1812,14 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
   .skena { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 4px; }
   .dymo { font-size: 8px; padding: 1px 3px; letter-spacing: 0; }
   .startskylt { min-width: 0; }
-  .verktyg { grid-template-columns: 1fr 150px; }
+  .verktyg { grid-template-columns: 1fr; }
+  .klockgrupp { justify-self: center; }
   .almanacka { grid-column: 1 / -1; }
+  .lage { transform: none; }
+  .lage-yta { overflow: visible; }
+  .lage p { font-size: 17px; line-height: 1.32; }
+  .lage-rubrik { font-size: 22px; }
+  .lage-niva { font-size: 18px; }
   .lapp { transform: rotate(calc(var(--rot, 0deg) * .45)); }
   .lapp:hover, .lapp:focus-visible { transform: rotate(calc(var(--rot, 0deg) * .45)) translateY(-2px); }
   .lapp.nyast { grid-column: span 1; }
@@ -1533,6 +1833,7 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
 @media (prefers-reduced-motion: reduce) {
   .lapp, .foto, .vykort, .lapp:hover, .lapp:focus-visible { transform: none; }
   .vykort-stor { transform: none; }
-  .lapp, .vykort-inre, .ark, .arkiv-hog-blad { transition: none; animation: none; }
+  .lapp, .vykort-inre, .ark, .arkiv-hog-blad, .vhs-band { transition: none; animation: none; }
+  .vhs-band:hover, .vhs-band:focus-visible, .kassett:hover, .kassett:focus-visible { transform: none; }
   .lampa.blink .glas { animation: none; }
 }
