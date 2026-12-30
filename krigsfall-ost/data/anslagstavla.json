@@ -1,0 +1,181 @@
+{
+  "titel": "Krigsfall Öst",
+  "plats": "Bas 90 Sjöbo",
+  "datum": "1987-01-01",
+  "läge": {
+    "datum": "1987-01-01",
+    "tid": "morgon",
+    "klocka": "07:40",
+    "beredskap": "Normal incidentberedskap",
+    "väder": "Dimma vid Trelleborg, disigt inland",
+    "viggen": 12,
+    "senasteUppdrag": "OP000"
+  },
+  "karta": {
+    "bild": "assets/anslagstavla/lappar/karta-sodra-ostersjon.webp",
+    "lonMin": 10.55,
+    "lonMax": 21.55,
+    "latMin": 53.45,
+    "latMax": 58.95,
+    "marginal": { "vänster": 78, "höger": 78, "topp": 118, "botten": 92 },
+    "bredd": 1800,
+    "höjd": 1680,
+    "uppdrag": [
+      {
+        "id": "OP000",
+        "rubrik": "Gruppering Sjöbo",
+        "datum": "1987-01-01",
+        "lat": 55.6518,
+        "lon": 13.6172,
+        "spelat": true
+      }
+    ]
+  },
+  "lappar": [
+    {
+      "id": "order-op001",
+      "uppdrag": "OP001",
+      "avsändare": "Stab",
+      "datum": "1987-01-01",
+      "rubrik": "ORDER: OP-001 delges senast fredag",
+      "typ": "text",
+      "status": "aktiv",
+      "fil": "assets/anslagstavla/lappar/order-op001.md",
+      "stämpel": "ORDER"
+    },
+    {
+      "id": "hemligt-op000",
+      "uppdrag": "OP000",
+      "avsändare": "Stab",
+      "datum": "1987-01-01",
+      "rubrik": "Kuvert till dig",
+      "typ": "hemlig",
+      "status": "aktiv",
+      "fil": "assets/anslagstavla/lappar/hemligt-op000.md",
+      "stämpel": "HEMLIGT"
+    },
+    {
+      "id": "briefing-op000",
+      "uppdrag": "OP000",
+      "avsändare": "Stab",
+      "datum": "1987-01-01",
+      "rubrik": "Läs detta först",
+      "typ": "text",
+      "status": "aktiv",
+      "fil": "assets/anslagstavla/lappar/briefing-op000.md"
+    },
+    {
+      "id": "karta-op000",
+      "uppdrag": "OP000",
+      "avsändare": "Stab",
+      "datum": "1987-01-01",
+      "rubrik": "Karta över södra Östersjön",
+      "typ": "bild",
+      "status": "aktiv",
+      "fil": "assets/anslagstavla/lappar/karta-sodra-ostersjon.webp"
+    },
+    {
+      "id": "vader-op000",
+      "uppdrag": "OP000",
+      "avsändare": "Stab",
+      "datum": "1987-01-01",
+      "rubrik": "Väderlapp Sjöbo",
+      "typ": "text",
+      "status": "aktiv",
+      "fil": "assets/anslagstavla/lappar/vader-1987-01-01.md"
+    },
+    {
+      "id": "mekaniker-op000",
+      "uppdrag": "OP000",
+      "avsändare": "Mekaniker",
+      "datum": "1987-01-01",
+      "rubrik": "Klargöring inför nästa start",
+      "typ": "text",
+      "status": "aktiv",
+      "fil": "assets/anslagstavla/lappar/mekaniker-op000.md"
+    },
+    {
+      "id": "underrattelse-op000",
+      "uppdrag": "OP000",
+      "avsändare": "Underrättelse",
+      "datum": "1987-01-01",
+      "rubrik": "Öppen lägesbild, Bornholm",
+      "typ": "text",
+      "status": "aktiv",
+      "fil": "assets/anslagstavla/lappar/underrattelse-op000.md"
+    },
+    {
+      "id": "hemvarn-op000",
+      "uppdrag": "OP000",
+      "avsändare": "Hemvärn",
+      "datum": "1987-01-01",
+      "rubrik": "Bevakning vid grinden",
+      "typ": "text",
+      "status": "aktiv",
+      "fil": "assets/anslagstavla/lappar/hemvarn-op000.md"
+    },
+    {
+      "id": "vykort-op000",
+      "uppdrag": "OP000",
+      "avsändare": "Hemifrån",
+      "datum": "1986-12-30",
+      "rubrik": "Vykort hemifrån",
+      "typ": "personlig",
+      "status": "aktiv",
+      "fil": "assets/anslagstavla/lappar/vykort-hemifran.md"
+    },
+    {
+      "id": "holm-op000",
+      "uppdrag": "OP000",
+      "avsändare": "Holm",
+      "datum": "1987-01-01",
+      "rubrik": "Skämt från Holm",
+      "typ": "personlig",
+      "status": "aktiv",
+      "fil": "assets/anslagstavla/lappar/holm-skamt.md"
+    },
+    {
+      "id": "ekelund-op000",
+      "uppdrag": "OP000",
+      "avsändare": "Ekelund",
+      "datum": "1987-01-01",
+      "rubrik": "Sömn före briefingen",
+      "typ": "personlig",
+      "status": "aktiv",
+      "fil": "assets/anslagstavla/lappar/ekelund-somn.md"
+    },
+    {
+      "id": "op000-utford",
+      "uppdrag": "OP000",
+      "avsändare": "Stab",
+      "datum": "1986-12-31",
+      "rubrik": "Gruppering klar",
+      "typ": "text",
+      "status": "utförd",
+      "fil": "assets/anslagstavla/lappar/op000-utford.md",
+      "stämpel": "UTFÖRT"
+    }
+  ],
+  "tv": [
+    {
+      "id": "tv-1986-11-15-barseback",
+      "uppdrag": "OP000",
+      "avsändare": "TV",
+      "datum": "1986-11-15",
+      "rubrik": "Viggen-dån över Barsebäck",
+      "typ": "video",
+      "fil": "assets/anslagstavla/tv/1986-11-15-barseback.mp4"
+    }
+  ],
+  "tidningar": [
+    {
+      "id": "kp-1987-01-01",
+      "uppdrag": "OP000",
+      "avsändare": "Kvällsposten",
+      "datum": "1987-01-01",
+      "rubrik": "Spänt nyår över Skåne",
+      "typ": "tidning",
+      "fil": "assets/anslagstavla/tidningar/1987-01-01.md"
+    }
+  ]
+}
