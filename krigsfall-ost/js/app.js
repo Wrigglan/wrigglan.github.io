@@ -15,8 +15,12 @@ const state = {
   vykortValt: null,
   oppen: null,
   tidigareFokus: null,
-  radio: false,
+  radio: true,
 };
+
+let ljudCtx = null;
+let signalVantar = false;
+let ljudLastUpp = false;
 
 init().catch(() => {
   document.getElementById("tavla").textContent = "Anslagstavlan kunde inte laddas.";
@@ -26,8 +30,7 @@ async function init() {
   const res = await fetch("data/anslagstavla.json");
   if (!res.ok) throw new Error("data");
   state.data = await res.json();
-  const ljud = loadSound();
-  state.radio = !!ljud.radio;
+  state.radio = ljudPaFranStart();
   document.getElementById("ljud-radio").checked = state.radio;
   const lage = state.data.läge || {};
   document.body.className = `ljus-${lage.tid || "dag"}`;
@@ -45,6 +48,12 @@ async function init() {
   uppdateraRadio();
 }
 
+function ljudPaFranStart() {
+  const ljud = loadSound();
+  if (typeof ljud.radio === "boolean") return ljud.radio;
+  return true;
+}
+
 function bind() {
   document.getElementById("filter-uppdrag").addEventListener("change", (ev) => {
     state.uppdrag = ev.target.value;
@@ -59,8 +68,14 @@ function bind() {
   document.getElementById("ljud-radio").addEventListener("change", (ev) => {
     state.radio = ev.target.checked;
     saveSound();
+    lasUppLjud();
     if (state.radio && harNyttInslag()) spelaSignal();
+    else signalVantar = false;
+    uppdateraRadio();
   });
+  document.addEventListener("pointerdown", lasUppLjud, { passive: true });
+  document.addEventListener("keydown", lasUppLjud);
+  document.addEventListener("touchstart", lasUppLjud, { passive: true });
   document.getElementById("tv-spela").addEventListener("click", () => {
     const senaste = sortera(state.data.tv || []).filter(synlig)[0];
     if (senaste) startaTv(senaste.id, true);
@@ -723,9 +738,13 @@ function harNyttInslag() {
 }
 
 function uppdateraRadio() {
-  document.getElementById("radio-text").textContent = harNyttInslag()
-    ? "Nytt inslag har kommit. Ljudet är av tills du slår på radion."
-    : "Inget nytt inslag.";
+  if (!harNyttInslag()) {
+    document.getElementById("radio-text").textContent = "Inget nytt inslag.";
+    return;
+  }
+  document.getElementById("radio-text").textContent = state.radio
+    ? "Nytt inslag har kommit."
+    : "Nytt inslag har kommit. Ljudet är av tills du slår på radion.";
 }
 
 function markRead(id) {
@@ -768,23 +787,76 @@ function stiftSvg(olast) {
   </svg>`;
 }
 
+function hamtaLjudCtx() {
+  const Ctor = window.AudioContext || window.webkitAudioContext;
+  if (!Ctor) return null;
+  if (!ljudCtx || ljudCtx.state === "closed") {
+    try {
+      ljudCtx = new Ctor();
+    } catch {
+      ljudCtx = null;
+    }
+  }
+  return ljudCtx;
+}
+
+function lasUppLjud() {
+  const ctx = hamtaLjudCtx();
+  if (!ctx) return;
+  const fortsatt = () => {
+    ljudLastUpp = ctx.state === "running";
+    if (signalVantar && state.radio && harNyttInslag()) {
+      signalVantar = false;
+      spelaSignal();
+    }
+  };
+  if (ctx.state === "suspended") {
+    ctx.resume().then(fortsatt).catch(() => {});
+    return;
+  }
+  fortsatt();
+}
+
 function spelaSignal() {
-  ton(660, 0.12, "sine", 0.05);
-  setTimeout(() => ton(880, 0.16, "sine", 0.05), 140);
-  setTimeout(() => ton(660, 0.2, "sine", 0.04), 320);
+  if (!state.radio) return;
+  if (!ljudLastUpp) {
+    signalVantar = true;
+    return;
+  }
+  const ctx = hamtaLjudCtx();
+  if (!ctx) return;
+  if (ctx.state !== "running") {
+    signalVantar = true;
+    lasUppLjud();
+    return;
+  }
+  try {
+    ton(660, 0.12, "sine", 0.05);
+    setTimeout(() => ton(880, 0.16, "sine", 0.05), 140);
+    setTimeout(() => ton(660, 0.2, "sine", 0.04), 320);
+  } catch {
+    signalVantar = true;
+  }
 }
 
 function ton(freq, tid, typ, vol) {
-  const ctx = new (window.AudioContext || window.webkitAudioContext)();
-  const osc = ctx.createOscillator();
-  const gain = ctx.createGain();
-  osc.type = typ;
-  osc.frequency.value = freq;
-  gain.gain.value = vol;
-  osc.connect(gain).connect(ctx.destination);
-  osc.start();
-  osc.stop(ctx.currentTime + tid);
-  osc.onended = () => ctx.close();
+  const ctx = hamtaLjudCtx();
+  if (!ctx || ctx.state !== "running") {
+    signalVantar = true;
+    return;
+  }
+  try {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = typ;
+    osc.frequency.value = freq;
+    gain.gain.value = vol;
+    osc.connect(gain).connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + tid);
+  } catch {
+    signalVantar = true;
+  }
 }
 
 function paus(ms) {
