@@ -2235,3 +2235,46 @@ button.konsekvens { cursor: pointer; }
   .scen-duk .konsekvenser-lage .konsekvens strong { font-size: 10px; line-height: 1; }
   .scen-duk .konsekvenser-lage .konsekvens { gap: 1px; padding: 1px 0; font-size: 11px; }
 }
+
+/* Genomförda uppdrag i almanackan */
+.almanacka .rutnat .genomfort {
+  background: rgba(36, 75, 120, .18);
+  color: #173e69;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 1px;
+  border-radius: 3px;
+}
+.almanacka .almanacka-uppdrag {
+  margin-top: 5px;
+  color: #173e69;
+  font-weight: 700;
+}
+
+/* Läsbara flygdagboksposter på mobil */
+.liggare th, .liggare td { overflow-wrap: normal; word-break: normal; }
+.almanacka .almanacka-uppdrag { font-size: 10px; }
+@media (max-width: 700px), (pointer: coarse) and (max-width: 1023px) {
+  .liggare .logg-rulla thead { display: none; }
+  .liggare .logg-rulla table,
+  .liggare .logg-rulla tbody { display: block; width: 100%; }
+  .liggare .logg-rulla tr {
+    display: block;
+    margin: 0 0 10px;
+    padding: 4px;
+    border: 1px solid rgba(40, 60, 80, .35);
+  }
+  .liggare .logg-rulla td {
+    display: flex;
+    gap: 10px;
+    border: 0;
+    padding: 4px 6px;
+    line-height: 1.4;
+  }
+  .liggare .logg-rulla td[data-etikett]::before {
+    content: attr(data-etikett);
+    flex: 0 0 5.2em;
+    font-weight: 700;
+  }
+}
