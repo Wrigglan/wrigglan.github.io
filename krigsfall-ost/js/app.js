@@ -1,4 +1,4 @@
-import { escapeHtml, renderMarkdown } from "./markdown.js?v=20261230m";
+import { escapeHtml, renderMarkdown } from "./markdown.js?v=20261230n";
 
 const STORE = "krigsfall-ost-anslag";
 const SOUND = "krigsfall-ost-ljud";
@@ -56,21 +56,29 @@ init().catch(() => {
   document.getElementById("tavla").textContent = "Anslagstavlan kunde inte laddas.";
 });
 
-const SCEN_BREDD = 1920;
-const SCEN_HOJD = 1080;
-const SCEN_VILLKOR = "(min-width: 1024px) and (orientation: landscape) and (not (pointer: coarse))";
+const SCEN_VILLKOR = "(min-width: 900px) and (min-height: 560px) and (orientation: landscape) and (not (pointer: coarse))";
 
 function passaScen() {
+  const duk = document.querySelector(".scen-duk");
   if (!window.matchMedia(SCEN_VILLKOR).matches) {
     document.documentElement.style.removeProperty("--scen-skala");
+    duk?.style.removeProperty("width");
+    duk?.style.removeProperty("height");
     return;
   }
-  const skala = Math.min(window.innerWidth / SCEN_BREDD, window.innerHeight / SCEN_HOJD);
-  document.documentElement.style.setProperty("--scen-skala", String(skala));
+  document.documentElement.style.setProperty("--scen-skala", "1");
+  if (duk) {
+    duk.style.width = `${window.innerWidth}px`;
+    duk.style.height = `${window.innerHeight}px`;
+  }
 }
 
 passaScen();
 window.addEventListener("resize", () => {
+  passaScen();
+  sakraKork();
+});
+document.addEventListener("fullscreenchange", () => {
   passaScen();
   sakraKork();
 });
@@ -80,7 +88,7 @@ window.matchMedia(SCEN_VILLKOR).addEventListener("change", () => {
 });
 
 async function hamtaAnslag() {
-  const res = await fetch(`data/anslagstavla.json?v=20261230m&t=${Date.now()}`, { cache: "no-store" });
+  const res = await fetch(`data/anslagstavla.json?v=20261230n&t=${Date.now()}`, { cache: "no-store" });
   if (!res.ok) throw new Error("data");
   return res.json();
 }
@@ -252,12 +260,35 @@ function rita() {
 
 function sakraKork() {
   const kork = document.getElementById("tavla");
-  if (!kork || !window.matchMedia(SCEN_VILLKOR).matches) return;
-  kork.style.height = "100%";
-  kork.style.maxHeight = "100%";
+  if (!kork) return;
+  if (!window.matchMedia(SCEN_VILLKOR).matches) {
+    kork.style.height = "";
+    kork.style.maxHeight = "";
+    kork.style.minHeight = "";
+    kork.style.overflowX = "";
+    kork.style.overflowY = "";
+    kork.style.gridTemplateColumns = "";
+    kork.style.gridTemplateRows = "";
+    return;
+  }
+  kork.style.height = "auto";
+  kork.style.maxHeight = "none";
   kork.style.minHeight = "0";
   kork.style.overflowX = "hidden";
-  kork.style.overflowY = "auto";
+  const lappar = kork.querySelectorAll(".lapp").length;
+  const bredd = Math.max(kork.clientWidth, 320);
+  const hojd = Math.max(kork.clientHeight, 120);
+  const kolumner = Math.max(3, Math.min(8, Math.floor(bredd / 168)));
+  const rader = Math.max(1, Math.ceil(Math.max(lappar, 1) / kolumner));
+  const minRad = hojd < 220 ? 58 : 74;
+  kork.style.gridTemplateColumns = `repeat(${kolumner}, minmax(0, 1fr))`;
+  if (rader * minRad > hojd + 2) {
+    kork.style.gridTemplateRows = `repeat(${rader}, minmax(${minRad}px, auto))`;
+    kork.style.overflowY = "auto";
+  } else {
+    kork.style.gridTemplateRows = `repeat(${rader}, minmax(0, 1fr))`;
+    kork.style.overflowY = "hidden";
+  }
 }
 
 const BEREDSKAPSNIVAER = [
@@ -854,6 +885,7 @@ function ritaTavla() {
   document.querySelectorAll("[data-oppna]").forEach((btn) => {
     btn.addEventListener("click", () => oppna(btn.dataset.oppna, "lappar"));
   });
+  sakraKork();
 }
 
 function ritaArkiv() {
@@ -1126,7 +1158,7 @@ async function hamtaJournal() {
     state.journal = null;
     return;
   }
-  const res = await fetch(`${post.fil}?v=20261230m&t=${Date.now()}`, { cache: "no-store" });
+  const res = await fetch(`${post.fil}?v=20261230n&t=${Date.now()}`, { cache: "no-store" });
   if (!res.ok) throw new Error("journal");
   state.journal = await res.json();
 }

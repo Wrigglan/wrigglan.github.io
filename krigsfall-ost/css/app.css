@@ -2151,7 +2151,7 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
   .tidning-pil { width: 38px; height: 54px; font-size: 30px; }
 }
 
-@media (min-width: 1024px) and (orientation: landscape) and (not (pointer: coarse)) {
+@media (min-width: 900px) and (min-height: 560px) and (orientation: landscape) and (not (pointer: coarse)) {
   html, body {
     height: 100%;
     overflow: hidden;
@@ -2426,7 +2426,7 @@ button.konsekvens { cursor: pointer; }
 .konsekvens:hover { background: rgba(255,255,255,.3); }
 .konsekvens:focus-visible { outline: 2px solid #6a4630; outline-offset: 1px; }
 
-@media (min-width: 1024px) and (orientation: landscape) and (not (pointer: coarse)) {
+@media (min-width: 900px) and (min-height: 560px) and (orientation: landscape) and (not (pointer: coarse)) {
   .scen-duk .kork { grid-auto-rows: minmax(62px, auto); overflow-y: auto; }
   .scen-duk .konsekvenser.konsekvenser-lage {
     position: absolute;
@@ -2467,7 +2467,7 @@ button.konsekvens { cursor: pointer; }
 }
 .lapp.konsekvenslapp { padding-bottom: 10px; }
 
-@media (min-width: 1024px) and (orientation: landscape) and (not (pointer: coarse)) {
+@media (min-width: 900px) and (min-height: 560px) and (orientation: landscape) and (not (pointer: coarse)) {
   .scen-duk .kork { grid-auto-rows: minmax(52px, auto); }
   .scen-duk .lapp.konsekvenslapp { padding-bottom: 4px; }
   .scen-duk .lapp.konsekvenslapp .stampel { position: absolute; top: 3px; bottom: auto; right: 48px; font-size: 9px; max-width: 60%; }
@@ -2484,7 +2484,7 @@ button.konsekvens { cursor: pointer; }
   .scen-duk .konsekvenser-lage .konsekvens strong { font-size: 11px; }
 }
 
-@media (min-width: 1024px) and (orientation: landscape) and (not (pointer: coarse)) {
+@media (min-width: 900px) and (min-height: 560px) and (orientation: landscape) and (not (pointer: coarse)) {
   .scen-duk .konsekvenser.konsekvenser-lage { left: 54%; top: 6px; bottom: auto; }
   .scen-duk .konsekvenser-lage .konsekvens { display: grid; grid-template-columns: 1fr; }
   .scen-duk .konsekvenser-lage .konsekvens strong { font-size: 10px; line-height: 1; }
@@ -2968,4 +2968,165 @@ button.konsekvens { cursor: pointer; }
 }
 @media (prefers-reduced-motion: reduce) {
   .dagbok-parm-anim, .dagbok-bok.vander-fram, .dagbok-bok.vander-bak { animation: none; }
+}
+
+@media (min-width: 900px) and (min-height: 560px) and (orientation: landscape) and (not (pointer: coarse)) {
+  .scen-duk {
+    container-type: size;
+    container-name: tavla;
+    position: fixed;
+    inset: 0;
+    left: 0;
+    top: 0;
+    width: 100vw;
+    height: 100vh;
+    max-width: 100vw;
+    max-height: 100vh;
+    transform: none;
+    padding: clamp(6px, 0.8vmin, 14px) clamp(8px, 1vw, 18px) clamp(6px, 0.7vmin, 12px);
+  }
+  .scen-duk .topp,
+  .scen-duk .filter,
+  .scen-duk .scen { width: 100%; }
+  .scen-duk .topp { padding: clamp(2px, 0.4vh, 8px) 0 0; }
+  .scen-duk h1 { font-size: clamp(22px, 2.4vmin, 42px); }
+  .scen-duk .underrad { font-size: clamp(11px, 1.15vmin, 16px); }
+  .scen-duk .filter { padding: clamp(2px, 0.4vh, 8px) 0; gap: clamp(6px, 0.8vw, 14px); }
+  .scen-duk .filter label, .scen-duk .filter select { font-size: clamp(11px, 1.05vmin, 15px); }
+  .scen-duk .konsekvenser-filter { width: min(100%, 52vw); }
+  .scen-duk .konsekvenser-filter h3 { font-size: clamp(14px, 1.4vmin, 22px); }
+  .scen-duk .konsekvenser-filter .konsekvens { font-size: clamp(13px, 1.25vmin, 18px); }
+  .scen-duk .scen {
+    grid-template-columns: minmax(0, 1fr) clamp(210px, 22vw, 460px);
+    gap: clamp(8px, 0.8vw, 16px);
+    padding-bottom: 0;
+    min-height: 0;
+  }
+  .scen-duk .ram {
+    grid-template-columns: minmax(0, 1.3fr) minmax(108px, 0.55fr) minmax(108px, 0.55fr) minmax(130px, 0.7fr);
+    grid-template-rows: auto auto minmax(160px, 1fr) auto auto;
+    gap: clamp(4px, 0.6vmin, 10px);
+    padding: clamp(8px, 0.9vmin, 16px);
+    min-height: 0;
+    height: 100%;
+  }
+  .scen-duk .armatur { grid-row: 1; }
+  .scen-duk .verktyg { grid-row: 2; }
+  .scen-duk .kork { grid-row: 3; height: auto; max-height: none; align-self: stretch; }
+  .scen-duk .vykortshorna,
+  .scen-duk .journalparm,
+  .scen-duk .flygbok,
+  .scen-duk .karta-mini { grid-row: 4; align-self: center; }
+  .scen-duk .arkiv { grid-row: 5; }
+  .scen-duk .verktyg {
+    grid-template-columns: minmax(0, 1.5fr) clamp(120px, 12vw, 190px) clamp(120px, 11vw, 180px);
+    gap: clamp(6px, 0.7vw, 12px);
+  }
+  .scen-duk .lage { min-height: 0; }
+  .scen-duk .lage p { font-size: clamp(12px, 1.2vmin, 20px); line-height: 1.35; }
+  .scen-duk .lage-rubrik { font-size: clamp(14px, 1.4vmin, 22px); }
+  .scen-duk .klocka { width: clamp(64px, 7.2vmin, 108px); height: clamp(64px, 7.2vmin, 108px); }
+  .scen-duk .klocka-datum, .scen-duk .klocka-tid { font-size: clamp(10px, 1.05vmin, 16px); }
+  .scen-duk .foto { width: clamp(58px, 6.4vmin, 96px); }
+  .scen-duk .almanacka { font-size: clamp(10px, 1vmin, 14px); }
+  .scen-duk .kork {
+    grid-template-columns: repeat(auto-fit, minmax(clamp(132px, 11vw, 230px), 1fr));
+    gap: clamp(6px, 0.7vmin, 12px);
+    padding: clamp(8px, 0.8vmin, 14px);
+    align-content: stretch;
+  }
+  .scen-duk .lapp {
+    min-height: 0;
+    height: 100%;
+    overflow: hidden;
+    padding: clamp(10px, 1.1vmin, 18px) clamp(7px, 0.7vw, 12px) clamp(6px, 0.7vmin, 12px);
+  }
+  .scen-duk .lapp-rubrik {
+    font-size: clamp(12px, 1.15vmin, 18px);
+    line-height: 1.25;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .scen-duk .lapp-avs, .scen-duk .lapp-datum { font-size: clamp(9px, 0.9vmin, 13px); }
+  .scen-duk .lapp.nyast .lapp-rubrik { font-size: clamp(13px, 1.25vmin, 20px); }
+  .scen-duk .vykortshorna { grid-column: 1; }
+  .scen-duk .journalparm {
+    position: relative;
+    right: auto;
+    bottom: auto;
+    grid-column: 2;
+    width: min(100%, clamp(108px, 10vw, 160px));
+    height: clamp(96px, 13vh, 148px);
+    min-height: 0;
+    justify-self: center;
+  }
+  .scen-duk .flygbok {
+    grid-column: 3;
+    width: clamp(96px, 9vw, 140px);
+    height: clamp(124px, 16vh, 190px);
+  }
+  .scen-duk .flygbok-guld { font-size: clamp(16px, 1.7vmin, 26px); }
+  .scen-duk .karta-mini { grid-column: 4; width: 100%; }
+  .scen-duk .karta-mini figcaption { font-size: clamp(10px, 0.95vmin, 13px); }
+  .scen-duk .arkiv { grid-column: 1 / -1; }
+  .scen-duk .arkiv h2 { font-size: clamp(12px, 1.1vmin, 16px); }
+  .scen-duk .sida { min-height: 0; overflow: hidden; gap: clamp(6px, 0.7vh, 12px); align-content: stretch; }
+  .scen-duk .radio h2, .scen-duk .tv-enhet h2, .scen-duk .tidning h2 { font-size: clamp(13px, 1.25vmin, 18px); }
+  .scen-duk .radio p, .scen-duk .tidning, .scen-duk .lista button { font-size: clamp(11px, 1.05vmin, 15px); }
+  .scen-duk .tv-skarm { max-height: clamp(110px, 18vh, 220px); }
+  .scen-duk .radio-galler { height: clamp(36px, 5.5vh, 72px); }
+}
+
+@container tavla (max-aspect-ratio: 4/3) {
+  .scen { grid-template-columns: minmax(0, 1fr) clamp(180px, 24vw, 280px); }
+  .sida { gap: 6px; }
+  .tv-skarm { max-height: 14vh; }
+}
+
+@container tavla (min-aspect-ratio: 2/1) {
+  .scen { grid-template-columns: minmax(0, 1fr) clamp(280px, 18vw, 520px); }
+  .kork { grid-template-columns: repeat(auto-fit, minmax(clamp(150px, 9vw, 240px), 1fr)); }
+}
+
+@media (max-width: 1180px) and (min-width: 900px) and (orientation: landscape) and (not (pointer: coarse)) {
+  .scen-duk .scen { grid-template-columns: minmax(0, 1fr) clamp(176px, 24vw, 250px); }
+  .scen-duk .ram { grid-template-columns: minmax(0, 1fr) minmax(88px, 0.5fr) minmax(88px, 0.5fr) minmax(110px, 0.65fr); }
+  .scen-duk .verktyg { grid-template-columns: minmax(0, 1fr) clamp(96px, 12vw, 140px) clamp(100px, 12vw, 140px); }
+  .scen-duk .lage p { font-size: 11px; }
+  .scen-duk .tv-skarm { max-height: 12vh; }
+  .scen-duk .radio-galler { height: 32px; }
+}
+
+@media (max-height: 1100px) and (min-width: 900px) and (orientation: landscape) and (not (pointer: coarse)) {
+  .scen-duk .arkiv { max-height: 12vh; }
+  .scen-duk .arkiv-hog-knapp { height: 46px; }
+  .scen-duk .flygbok { height: clamp(108px, 14vh, 150px); }
+  .scen-duk .journalparm { height: clamp(92px, 12vh, 128px); }
+  .scen-duk .karta-mini img { max-height: 14vh; object-fit: contain; }
+}
+
+@media (max-height: 820px) and (min-width: 900px) and (orientation: landscape) and (not (pointer: coarse)) {
+  .scen-duk .topp { padding-top: 0; }
+  .scen-duk h1 { font-size: 22px; }
+  .scen-duk .filter { padding: 2px 0; }
+  .scen-duk .konsekvenser-filter { padding: 8px 10px; }
+  .scen-duk .verktyg { max-height: 22vh; }
+  .scen-duk .lage { overflow: hidden; }
+  .scen-duk .klocka { width: 58px; height: 58px; }
+  .scen-duk .foto { width: 48px; }
+  .scen-duk .vykort { width: min(120px, 100%); }
+  .scen-duk .flygbok { height: 88px; width: 72px; }
+  .scen-duk .journalparm { height: 78px; }
+  .scen-duk .karta-mini { max-height: 12vh; }
+  .scen-duk .arkiv { max-height: none; overflow: visible; }
+  .scen-duk .arkiv h2 { font-size: 11px; margin: 0 0 2px; }
+  .scen-duk .arkiv-hog-knapp { height: 36px; }
+  .scen-duk .arkiv-hog-blad { bottom: 14px; }
+  .scen-duk .ram { grid-template-rows: auto auto minmax(100px, 1fr) auto auto; }
+  .scen-duk .karta-mini img { max-height: 10vh; object-fit: contain; }
+  .scen-duk .dcs-bildtext { display: none; }
+  .scen-duk .sida { overflow: hidden; }
+  .scen-duk .tidning .lista { max-height: 9vh; overflow: auto; }
 }
