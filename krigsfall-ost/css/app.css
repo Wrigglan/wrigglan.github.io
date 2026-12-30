@@ -176,17 +176,18 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
   position: relative;
   padding: 22px;
   background:
-    linear-gradient(135deg, rgba(255,236,200,.28), transparent 30%, rgba(40,20,8,.34)),
+    linear-gradient(145deg, rgba(255,236,200,.34), transparent 28%, rgba(40,20,8,.28) 72%, rgba(20,8,4,.4)),
     image-set(
       url("../assets/anslagstavla/texturer/tra.webp") 1x,
       url("../assets/anslagstavla/texturer/tra-2x.webp") 2x
     ) center / 640px;
   box-shadow:
-    0 22px 46px rgba(0,0,0,.5),
-    inset 0 1px 0 rgba(255, 226, 180, .28),
+    0 24px 48px rgba(0,0,0,.52),
+    0 8px 14px rgba(0,0,0,.28),
+    inset 0 1px 0 rgba(255, 226, 180, .36),
     inset 0 0 0 3px rgba(90, 52, 28, .55),
     inset 0 0 0 14px rgba(40, 22, 12, .42),
-    inset 0 0 28px rgba(20, 8, 4, .35);
+    inset 0 0 32px rgba(20, 8, 4, .38);
 }
 .armatur {
   display: grid;
@@ -503,18 +504,18 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
   gap: 22px 18px;
   align-content: start;
   background:
-    radial-gradient(ellipse at 24% 6%, rgba(255, 236, 200, .34), transparent 42%),
-    radial-gradient(ellipse at 80% 90%, rgba(40, 16, 6, .22), transparent 46%),
-    linear-gradient(180deg, rgba(255, 220, 170, .1), rgba(40, 18, 8, .22)),
+    radial-gradient(ellipse at 22% 4%, rgba(255, 236, 200, .38), transparent 40%),
+    radial-gradient(ellipse at 86% 92%, rgba(40, 16, 6, .26), transparent 48%),
+    linear-gradient(165deg, rgba(255, 220, 170, .12), rgba(40, 18, 8, .24)),
     image-set(
       url("../assets/anslagstavla/texturer/kork.webp") 1x,
       url("../assets/anslagstavla/texturer/kork-2x.webp") 2x
-    ) center / 720px;
+    ) center / 680px;
   box-shadow:
-    inset 0 0 0 1px rgba(60, 32, 16, .5),
-    inset 0 22px 34px rgba(40, 18, 8, .34),
-    inset 0 -28px 40px rgba(20, 8, 4, .34),
-    inset 18px 0 28px rgba(30, 12, 4, .16);
+    inset 0 0 0 1px rgba(60, 32, 16, .52),
+    inset 0 24px 36px rgba(40, 18, 8, .36),
+    inset 0 -30px 42px rgba(20, 8, 4, .36),
+    inset 20px 0 30px rgba(30, 12, 4, .18);
 }
 
 .lapp {
@@ -537,8 +538,8 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
   box-shadow:
     0 1px 0 rgba(255,255,255,.5) inset,
     1px 1px 0 rgba(120, 90, 40, .12),
-    0 16px 22px rgba(30, 16, 8, .36),
-    0 4px 6px rgba(30, 16, 8, .24);
+    3px 8px 14px rgba(30, 16, 8, .34),
+    1px 3px 4px rgba(30, 16, 8, .22);
   transform: rotate(var(--rot, 0deg));
   clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 0 100%);
   transition: transform .18s ease, box-shadow .18s ease;
@@ -1048,29 +1049,83 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
   padding: 6px;
   box-shadow: 0 8px 14px rgba(0,0,0,.3);
 }
-.karta-mini img { display: block; width: 100%; height: auto; }
-.karta-mini svg {
-  position: absolute;
-  inset: 6px 6px 22px;
-  width: calc(100% - 12px);
-  height: calc(100% - 28px);
+.karta-oppna, .karta-stor {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
 }
-.karta-mini line { stroke: #9e1b1b; stroke-width: 0.6; }
+.karta-yta { position: relative; display: block; }
+.karta-mini img, .karta-stor img { display: block; width: 100%; height: auto; }
+.karta-yta svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.karta-mini line {
+  stroke: #b4231c;
+  stroke-width: 0.38;
+  stroke-linecap: round;
+  filter: drop-shadow(0.2px 0.3px 0.2px rgba(80, 10, 8, .35));
+}
 .kartnal {
   position: absolute;
-  width: 10px;
-  height: 10px;
-  margin: -5px 0 0 -5px;
-  border-radius: 50%;
-  background: #d23a2e;
-  box-shadow: 0 1px 2px rgba(0,0,0,.4);
+  width: 7px;
+  height: 13px;
+  margin: -7px 0 0 -3.5px;
+  background: none;
+  box-shadow: none;
+  border-radius: 0;
 }
-.kartnal.fred { background: #1f7a38; }
-.kartnal.grund { background: #0f6e6c; }
-.kartnal.lystring { background: #d4b42a; }
-.kartnal.givakt { background: #d06a12; }
-.kartnal.partiell { background: #b4231c; }
-.kartnal.allman { background: #5c0c0c; }
+.kartnal-huvud {
+  display: block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, #ffc2ba, #d23a2e 48%, #7a1410 78%);
+  box-shadow: 1px 2px 2px rgba(20, 8, 4, .42), inset 0 1px 1px rgba(255,255,255,.45);
+}
+.kartnal-nal {
+  position: absolute;
+  left: 3px;
+  top: 6px;
+  width: 1px;
+  height: 6px;
+  background: linear-gradient(180deg, #eef1f4, #8b9298 55%, #4e555a);
+  box-shadow: 0.6px 1px 0.6px rgba(20, 8, 4, .35);
+}
+.kartnal-etikett {
+  position: absolute;
+  left: 9px;
+  top: 8px;
+  color: #1c2c55;
+  font-family: "Caveat", "Segoe Script", cursive;
+  font-size: 11px;
+  line-height: 1;
+  white-space: nowrap;
+  text-shadow: 0 0 2px rgba(239, 230, 210, .95), 0 1px 0 rgba(239, 230, 210, .8);
+  pointer-events: none;
+}
+.kartnal.bas .kartnal-etikett { left: auto; right: 9px; top: -11px; text-align: right; }
+.karta-stor {
+  width: min(760px, 100%);
+  margin: 0 auto;
+}
+.karta-stor .kartnal { width: 11px; height: 18px; margin: -11px 0 0 -5.5px; }
+.karta-stor .kartnal-huvud { width: 11px; height: 11px; }
+.karta-stor .kartnal-nal { left: 5px; top: 10px; height: 8px; }
+.karta-stor .kartnal-etikett { left: 14px; top: 12px; font-size: 20px; }
+.karta-stor .kartnal.bas .kartnal-etikett { left: auto; right: 14px; top: -16px; }
+.karta-stor line { stroke-width: 0.28; }
+.kartnal.fred .kartnal-huvud { background: radial-gradient(circle at 32% 28%, #b6efc4, #1f7a38 48%, #0d3d1c 78%); }
+.kartnal.grund .kartnal-huvud { background: radial-gradient(circle at 32% 28%, #b7f3ef, #0f6e6c 48%, #083836 78%); }
+.kartnal.lystring .kartnal-huvud { background: radial-gradient(circle at 32% 28%, #fff1a8, #d4b42a 48%, #6a5610 78%); }
+.kartnal.givakt .kartnal-huvud { background: radial-gradient(circle at 32% 28%, #ffd0a0, #d06a12 48%, #6a3208 78%); }
+.kartnal.partiell .kartnal-huvud { background: radial-gradient(circle at 32% 28%, #ffc2ba, #b4231c 48%, #5c0e0c 78%); }
+.kartnal.allman .kartnal-huvud { background: radial-gradient(circle at 32% 28%, #e8a8a4, #5c0c0c 48%, #2a0606 78%); }
 .karta-mini figcaption { font-size: 11px; color: #241c14; padding-top: 4px; }
 .arkiv { margin-top: 14px; }
 .arkiv h2 { margin: 0 0 8px; font-size: 16px; color: #f4ead4; }
@@ -1135,9 +1190,8 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
   max-width: 100%;
   padding: 10px 10px 12px;
   background:
-    linear-gradient(180deg, rgba(255, 236, 200, .18), transparent 28%),
-    repeating-linear-gradient(90deg, #8a5a32 0 7px, #7a4e2a 7px 8px),
-    #8b5a34;
+    linear-gradient(180deg, rgba(255, 236, 200, .16), transparent 30%, rgba(40, 18, 6, .22)),
+    url("../assets/anslagstavla/texturer/kartong.webp") center / 220px;
   box-shadow:
     inset 0 0 0 3px #6a4224,
     inset 0 10px 16px rgba(40, 18, 6, .35),
@@ -1243,9 +1297,8 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
   max-width: 100%;
   padding: 10px 10px 12px;
   background:
-    linear-gradient(180deg, rgba(255, 236, 200, .16), transparent 28%),
-    repeating-linear-gradient(0deg, #9a6840 0 6px, #8a5a34 6px 7px),
-    #94643c;
+    linear-gradient(180deg, rgba(255, 236, 200, .14), transparent 30%, rgba(40, 18, 6, .2)),
+    url("../assets/anslagstavla/texturer/kartong.webp") center / 220px;
   box-shadow:
     inset 0 0 0 3px #6e4828,
     inset 0 10px 16px rgba(40, 18, 6, .32),
@@ -1345,13 +1398,17 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
 #arkiv-bekrafta-nej { background: #efe2b8; color: #241c14; border: 1px solid #8a6a3e; }
 .foto {
   position: relative;
-  width: 124px;
-  margin: 12px 0 0 auto;
-  padding: 6px 6px 14px;
-  background: #efe6d2;
-  box-shadow: 0 8px 14px rgba(0,0,0,.35);
-  transform: rotate(3deg);
+  width: 112px;
+  margin: 10px 0 0;
+  padding: 8px 6px 10px;
+  background:
+    linear-gradient(180deg, #f7f1e4, #e7dcc8);
+  box-shadow:
+    2px 7px 12px rgba(20, 10, 4, .34),
+    0 1px 0 rgba(255,255,255,.45) inset;
+  transform: rotate(-4.5deg);
 }
+.foto .nal { top: -8px; }
 .foto button {
   display: block;
   width: 100%;
@@ -1380,67 +1437,162 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
 
 .sida { display: grid; gap: 16px; }
 .radio, .tv-enhet, .tidning {
-  background: rgba(18, 14, 10, .55);
-  border: 1px solid rgba(226, 196, 138, .25);
+  background:
+    linear-gradient(180deg, rgba(255, 226, 180, .06), transparent 28%),
+    rgba(18, 14, 10, .58);
+  border: 1px solid rgba(226, 196, 138, .28);
   padding: 12px;
+  box-shadow: 0 10px 16px rgba(0,0,0,.28), inset 0 1px 0 rgba(255, 226, 180, .08);
 }
 .radio h2, .tv-enhet h2, .tidning h2 { margin: 0 0 8px; font-size: 18px; }
 .radio p { margin: 0; font-size: 14px; }
 .radio-apparat {
-  margin: 10px 0;
-  padding: 12px 12px 10px;
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.05fr .95fr;
+  gap: 8px 10px;
+  margin: 10px 0 8px;
+  padding: 16px 10px 8px;
   background:
-    linear-gradient(180deg, #6a4a30, #3a281c 42%, #24180f);
-  border: 10px solid #2a1c12;
-  outline: 2px solid #8a6844;
-  border-radius: 8px;
+    linear-gradient(180deg, rgba(255,255,255,.42), rgba(210, 204, 192, .28)),
+    url("../assets/anslagstavla/texturer/plast-vit.webp") center / 220px;
+  border: 1px solid #b7b1a6;
+  border-radius: 6px;
   box-shadow:
-    inset 0 1px 0 rgba(255, 220, 170, .22),
-    inset 0 0 18px rgba(0,0,0,.45),
-    0 10px 16px rgba(0,0,0,.35);
-  color: #f4ead4;
+    inset 0 1px 0 rgba(255,255,255,.85),
+    inset 0 -8px 12px rgba(80, 74, 64, .12),
+    0 10px 16px rgba(0,0,0,.32);
+  color: #2a2722;
+}
+.radio-antenn {
+  position: absolute;
+  top: -28px;
+  right: 18px;
+  width: 3px;
+  height: 34px;
+  background: linear-gradient(180deg, #d8dde2, #8d949a 40%, #5c6368);
+  box-shadow: 1px 0 0 rgba(255,255,255,.4);
+  transform: rotate(18deg);
+  transform-origin: bottom center;
+}
+.radio-antenn::after {
+  content: "";
+  position: absolute;
+  top: -3px;
+  left: -2px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #c5ccd1;
+}
+.radio-vanster, .radio-hoger { min-width: 0; }
+.radio-forval {
+  display: flex;
+  gap: 3px;
+  margin-bottom: 6px;
+}
+.radio-forval span {
+  flex: 1;
+  min-width: 0;
+  padding: 3px 0 2px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #f4f1ea, #cfc8bb);
+  box-shadow: inset 0 1px 0 #fff, 0 1px 1px rgba(0,0,0,.18);
+  color: #2c2822;
+  font-size: 9px;
+  text-align: center;
+  line-height: 1.1;
+}
+.radio-strom {
+  background: linear-gradient(180deg, #e24a3c, #9a1c16) !important;
+  color: #fff !important;
+}
+.radio-forval span.ned {
+  transform: translateY(1px);
+  box-shadow: inset 0 2px 3px rgba(0,0,0,.28);
+  background: linear-gradient(180deg, #d8d2c6, #b7b0a4);
 }
 .radio-galler {
-  height: 46px;
-  margin-bottom: 8px;
-  border-radius: 3px;
+  height: 78px;
+  border-radius: 2px;
   background:
-    repeating-linear-gradient(90deg, #1a120c 0 3px, #3a2a1c 3px 6px),
-    #24180f;
-  box-shadow: inset 0 0 0 1px rgba(255,220,170,.12), inset 0 8px 12px rgba(0,0,0,.35);
+    linear-gradient(180deg, rgba(255,255,255,.12), rgba(0,0,0,.18)),
+    url("../assets/anslagstavla/texturer/galler-metall.webp") center / 72px;
+  box-shadow: inset 0 0 0 1px #6e757a, inset 0 8px 10px rgba(255,255,255,.18);
 }
 .radio-skala {
   position: relative;
-  height: 18px;
-  margin-bottom: 8px;
-  background: linear-gradient(180deg, #f0e2b8, #d7c394);
-  border: 1px solid #8a7040;
-  box-shadow: inset 0 0 8px rgba(80, 50, 10, .25);
+  height: 34px;
+  margin: 0 28px 6px 0;
+  padding: 0 8px;
+  background: linear-gradient(180deg, #f7f1dc, #e4d7b0);
+  border: 1px solid #8a7a52;
+  box-shadow: inset 0 0 8px rgba(80, 50, 10, .18);
 }
-.radio-skala span {
+.radio-marke {
   position: absolute;
-  top: 1px;
-  bottom: 1px;
-  left: 38%;
+  top: 2px;
+  left: calc(8px + (var(--f) - 88) / 20 * (100% - 16px));
+  transform: translateX(-50%);
+  color: #3a3428;
+  font-size: 7px;
+  letter-spacing: 0;
+}
+.radio-visare {
+  position: absolute;
+  top: 12px;
+  bottom: 2px;
+  left: 8px;
   width: 2px;
-  background: #9e1b1b;
+  background: #e07a18;
+  box-shadow: 0 0 0 1px rgba(120, 50, 0, .25);
+  transition: left .45s ease;
 }
-.radio-rattar {
-  display: flex;
-  justify-content: flex-end;
-  gap: 10px;
-  margin-top: 8px;
+.radio-lampa {
+  position: absolute;
+  bottom: 2px;
+  color: #6a6254;
+  font-size: 6px;
+  letter-spacing: .04em;
 }
-.radio-rattar span, .tv-ratt {
-  width: 22px;
-  height: 22px;
+.radio-lampa.stereo { left: 4px; }
+.radio-lampa.tuning { right: 4px; }
+.radio-apparat.spelar .radio-lampa.tuning,
+.radio-apparat.spelar .radio-lampa.stereo { color: #1d7a32; text-shadow: 0 0 4px rgba(40, 180, 70, .7); }
+.radio-reglage {
+  display: grid;
+  grid-template-columns: auto 1fr 1fr;
+  gap: 4px;
+  align-items: end;
+}
+.radio-tuning, .radio-ratt {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  color: #3a342c;
+  font-size: 7px;
+  letter-spacing: .04em;
+}
+.radio-tuning i, .radio-ratt i {
+  display: block;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #d8c7a4, #6a5340 62%, #2a2118);
-  box-shadow: inset 0 1px 1px rgba(255,255,255,.35), 0 2px 3px rgba(0,0,0,.35);
+  background: radial-gradient(circle at 35% 30%, #5a5a58, #1a1a18 62%, #050505);
+  box-shadow: inset 0 1px 1px rgba(255,255,255,.28), 0 2px 3px rgba(0,0,0,.35);
 }
-.radio-kanal { letter-spacing: .16em; font-size: 12px; color: #d7c39a; }
+.radio-tuning i { width: 26px; height: 26px; }
+.radio-ratt i { width: 18px; height: 18px; }
+.radio-logo {
+  margin: 6px 0 0;
+  color: #2a2722;
+  font-family: "Caveat", "Segoe Script", cursive;
+  font-size: 18px;
+  font-style: italic;
+  text-align: right;
+  letter-spacing: .02em;
+}
+.radio-kanal { margin: 8px 0 0; letter-spacing: .16em; font-size: 11px; color: #d7c39a; }
 #radio-nu { margin-top: 6px; min-height: 1.4em; }
-#radio-ljud { width: 100%; margin-top: 8px; }
+#radio-ljud { grid-column: 1 / -1; width: 100%; margin-top: 8px; }
 #radio-ljud[hidden] { display: none; }
 #radio-lista li:not(:has(button)) {
   background: #f3e6c4;
@@ -1448,12 +1600,14 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
   padding: 10px 8px;
   box-shadow: 0 2px 0 rgba(0,0,0,.2);
 }
-#tv-spela, #radio-spela {
+#tv-spela, #radio-spela, .media-arkiv {
   margin: 0 0 8px;
-  background: #f3e6c4;
+  background:
+    linear-gradient(180deg, #f7f1e2, #e4d3ae);
   color: #241c14;
-  border: 0;
+  border: 1px solid #8a7048;
   padding: 8px 10px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.55), 0 2px 3px rgba(0,0,0,.22);
 }
 #radio-spela:disabled { opacity: .55; cursor: default; }
 .tv-vinjett {
@@ -1476,40 +1630,117 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
   margin-bottom: 8px;
 }
 .tv-apparat {
-  padding: 10px 10px 8px;
+  padding: 8px 8px 0;
   background:
-    linear-gradient(180deg, #5a3c28, #2c1c12 70%, #1a100c);
-  border-radius: 12px 12px 8px 8px;
+    linear-gradient(135deg, rgba(255, 214, 160, .18), transparent 34%, rgba(20, 8, 4, .28)),
+    url("../assets/anslagstavla/texturer/faner-valnot.webp") center / 280px;
+  border-radius: 8px 8px 2px 2px;
   box-shadow:
-    inset 0 1px 0 rgba(255, 220, 170, .2),
+    inset 0 1px 0 rgba(255, 220, 170, .28),
     0 12px 18px rgba(0,0,0,.4);
+}
+.tv-lada {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 78px;
+  gap: 8px;
+  align-items: stretch;
 }
 .tv-panel {
   display: grid;
-  grid-template-columns: 1fr auto auto;
-  gap: 8px;
-  align-items: center;
-  margin-top: 8px;
+  grid-template-rows: auto auto auto 1fr;
+  gap: 6px;
+  justify-items: center;
+  padding: 6px 4px;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.1), transparent 32%, rgba(0,0,0,.28)),
+    url("../assets/anslagstavla/texturer/metall-borstad.webp") center / 140px;
+  box-shadow: inset 0 0 0 1px rgba(220,220,220,.16);
 }
+.tv-smaknoppar { display: flex; gap: 8px; }
+.tv-smaknoppar span, .tv-ratt {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #f2f4f6, #9aa1a6 55%, #5c6368);
+  box-shadow: inset 0 1px 1px rgba(255,255,255,.55), 0 1px 2px rgba(0,0,0,.4);
+}
+.tv-valjare {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  width: 100%;
+}
+.tv-skala {
+  color: #d8dde0;
+  font-size: 6px;
+  letter-spacing: 0;
+  text-align: center;
+  line-height: 1.1;
+}
+.tv-ratt.stor {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  background:
+    radial-gradient(circle at 50% 50%, #2a2a28 0 28%, transparent 29%),
+    radial-gradient(circle at 35% 30%, #f4f6f8, #8e969c 52%, #4a5054);
+  transform: rotate(var(--vrid, 0deg));
+  transition: transform .35s ease;
+}
+.tv-ratt.stor::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 3px;
+  width: 2px;
+  height: 9px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: #1c1c1a;
+  box-shadow: 0 0 0 1px rgba(255,255,255,.25);
+}
+.tv-band { color: #c5ccd0; font-size: 7px; letter-spacing: .08em; }
 .tv-galler {
-  height: 28px;
-  border-radius: 2px;
-  background: repeating-linear-gradient(90deg, #140e0a 0 2px, #3a2a1c 2px 5px);
-  box-shadow: inset 0 0 8px rgba(0,0,0,.45);
+  width: 100%;
+  min-height: 36px;
+  align-self: stretch;
+  background:
+    repeating-linear-gradient(180deg, #6a4224 0 3px, #3e2412 3px 6px),
+    #5a381c;
+  box-shadow: inset 0 0 8px rgba(0,0,0,.35);
 }
-.tv-ratt.liten { width: 16px; height: 16px; }
+.tv-sockel {
+  display: flex;
+  justify-content: space-around;
+  gap: 4px;
+  margin: 6px -8px 0;
+  padding: 4px 6px 5px;
+  background: linear-gradient(180deg, #2a2a28, #111);
+  color: #d8d2c4;
+  font-size: 7px;
+  letter-spacing: .06em;
+}
 .tv-skarm {
   position: relative;
-  background: #1a120c;
-  border: 12px solid #1a120c;
-  border-radius: 18px 18px 10px 10px;
-  outline: 2px solid #6a5340;
+  background: #8d9a86;
+  border: 7px solid #d5dbe0;
+  border-radius: 28px / 22px;
+  outline: 2px solid #7a8288;
   box-shadow:
-    inset 0 0 0 1px #3a3a3a,
-    0 10px 18px rgba(0,0,0,.4);
+    inset 0 0 0 3px #2a2e28,
+    inset 0 0 28px rgba(0,0,0,.42),
+    0 1px 0 rgba(255,255,255,.55),
+    0 10px 16px rgba(0,0,0,.38);
   aspect-ratio: 4 / 3;
   overflow: hidden;
 }
+.tv-skarm.av {
+  background:
+    radial-gradient(ellipse at 36% 30%, #c5d0bc, #8d9a86 46%, #667264 100%);
+}
+.tv-skarm.av video,
+.tv-skarm.av .tv-plats,
+.tv-skarm.av .tv-vinjett { visibility: hidden; }
 .tv-skarm video, .tv-plats {
   width: 100%;
   height: 100%;
@@ -1533,10 +1764,12 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
   position: absolute;
   inset: 0;
   pointer-events: none;
+  border-radius: 22px / 16px;
   background:
-    linear-gradient(125deg, rgba(255,255,255,.22), transparent 28%, transparent 62%, rgba(255,255,255,.06)),
-    repeating-linear-gradient(180deg, rgba(255,255,255,.035) 0 1px, transparent 1px 3px);
-  box-shadow: inset 0 0 28px rgba(0,0,0,.45);
+    radial-gradient(ellipse at 50% 42%, transparent 48%, rgba(0,0,0,.28) 100%),
+    linear-gradient(125deg, rgba(255,255,255,.38), transparent 24%, transparent 62%, rgba(255,255,255,.1)),
+    repeating-linear-gradient(180deg, rgba(255,255,255,.04) 0 1px, transparent 1px 3px);
+  box-shadow: inset 0 0 32px rgba(0,0,0,.45);
 }
 .tv-kanal { margin: 0; letter-spacing: .16em; color: #d7c39a; font-size: 12px; }
 .tv-brus {
@@ -1723,7 +1956,7 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
   }
   .scen-duk .ram {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 150px 128px 96px;
+    grid-template-columns: minmax(0, 1fr) 150px 160px;
     grid-template-rows: auto auto minmax(0, 1fr) auto auto;
     gap: 8px;
     min-height: 0;
@@ -1791,12 +2024,13 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
   }
   .scen-duk .flygbok-under { font-size: 11px; }
   .scen-duk .karta-mini { grid-column: 3; width: auto; margin: 0; }
+  .scen-duk .kartnal { width: 7px; height: 13px; margin: -7px 0 0 -3.5px; }
+  .scen-duk .kartnal-huvud { width: 7px; height: 7px; }
+  .scen-duk .kartnal-etikett { font-size: 10px; left: 9px; top: 8px; }
+  .scen-duk .kartnal.bas .kartnal-etikett { left: auto; right: 9px; top: -10px; }
   .scen-duk .foto {
-    grid-column: 4;
-    width: 84px;
-    margin: 0;
-    align-self: end;
-    justify-self: end;
+    width: 78px;
+    margin: 6px 0 0;
   }
   .scen-duk .arkiv { grid-column: 1 / -1; margin: 0; }
   .scen-duk .arkiv h2 { font-size: 13px; margin-bottom: 4px; }
@@ -1815,11 +2049,15 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
   }
   .scen-duk .radio, .scen-duk .tv-enhet, .scen-duk .tidning { padding: 8px; min-height: 0; }
   .scen-duk .radio h2, .scen-duk .tv-enhet h2, .scen-duk .tidning h2 { font-size: 15px; margin-bottom: 4px; }
-  .scen-duk .radio-apparat { margin: 6px 0; padding: 8px; border-width: 6px; }
-  .scen-duk .radio-galler { height: 24px; }
-  .scen-duk .tv-apparat { padding: 6px; }
-  .scen-duk .tv-skarm { border-width: 8px; aspect-ratio: 16 / 9; max-height: 168px; }
-  .scen-duk .tv-galler { height: 14px; }
+  .scen-duk .radio-apparat { margin: 6px 0; padding: 12px 8px 6px; }
+  .scen-duk .radio-galler { height: 52px; }
+  .scen-duk .radio-antenn { height: 24px; top: -20px; }
+  .scen-duk .tv-apparat { padding: 6px 6px 0; }
+  .scen-duk .tv-lada { grid-template-columns: minmax(0, 1fr) 64px; gap: 6px; }
+  .scen-duk .tv-skarm { border-width: 5px; aspect-ratio: 4 / 3; max-height: 168px; }
+  .scen-duk .tv-ratt.stor { width: 28px; height: 28px; }
+  .scen-duk .tv-galler { min-height: 28px; }
+  .scen-duk .tv-sockel { margin-left: -6px; margin-right: -6px; }
   .scen-duk .tv-nu { margin: 4px 0; }
   .scen-duk .tidning-senaste { min-height: 72px; }
   .scen-duk .lista { gap: 4px; }
@@ -1855,7 +2093,7 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
   .lapp { transform: rotate(calc(var(--rot, 0deg) * .45)); }
   .lapp:hover, .lapp:focus-visible { transform: rotate(calc(var(--rot, 0deg) * .45)) translateY(-2px); }
   .lapp.nyast { grid-column: span 1; }
-  .foto { width: 103px; margin-top: 12px; }
+  .foto { width: 108px; margin-top: 8px; }
   .arkiv-hog { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .vhs-lada { --kolumner: min(var(--antal, 1), 4); }
   .kassett-lada { --kolumner: min(var(--antal, 1), 2); }
@@ -1866,7 +2104,8 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .lapp, .foto, .vykort, .lapp:hover, .lapp:focus-visible { transform: none; }
+  .lapp, .vykort, .lapp:hover, .lapp:focus-visible { transform: none; }
+  .foto { transform: rotate(-4.5deg); }
   .vykort-stor { transform: none; }
   .lapp, .vykort-inre, .ark, .arkiv-hog-blad, .vhs-band { transition: none; animation: none; }
   .vhs-band:hover, .vhs-band:focus-visible, .kassett:hover, .kassett:focus-visible { transform: none; }
