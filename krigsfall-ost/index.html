@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#2a2118">
   <meta name="description" content="Anslagstavla för Krigsfall Öst, Bas 90 Revinge.">
   <title>Krigsfall Öst – anslagstavla</title>
-  <link rel="stylesheet" href="css/app.css?v=20261230j">
+  <link rel="stylesheet" href="css/app.css?v=20261230k">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2324281f'/%3E%3Cpath d='M4 20 L16 8 L28 20 L22 20 L16 14 L10 20 Z' fill='%23c4b48a'/%3E%3C/svg%3E">
 </head>
 <body class="ljus-morgon">
@@ -79,9 +79,20 @@
         <ul class="lista vykort-aldre" id="vykort-aldre" hidden></ul>
       </section>
       <button type="button" class="flygbok" id="flygbok" aria-haspopup="dialog">
-        <span class="flygbok-marke" id="flygbok-marke" aria-hidden="true"></span>
-        <span class="flygbok-titel">Flygdagbok</span>
-        <span class="flygbok-under">Tjänstebok</span>
+        <span class="flygbok-rygg" aria-hidden="true"></span>
+        <span class="flygbok-sidor" aria-hidden="true"></span>
+        <span class="flygbok-parm">
+          <span class="flygbok-vapen" aria-hidden="true">
+            <svg viewBox="0 0 64 28" width="42" height="18">
+              <path d="M32 4 L36 12 L48 10 L40 16 L44 24 L32 18 L20 24 L24 16 L16 10 L28 12 Z" fill="none" stroke="#e4c56a" stroke-width="1.4"/>
+              <path d="M8 16 C16 10, 24 12, 32 16 C40 12, 48 10, 56 16" fill="none" stroke="#e4c56a" stroke-width="1.3"/>
+              <circle cx="32" cy="15" r="2.2" fill="#e4c56a"/>
+            </svg>
+          </span>
+          <span class="flygbok-guld" id="flygbok-namn">Löjt Zanders</span>
+          <span class="flygbok-titel">FLYGDAGBOK</span>
+          <span class="flygbok-marke" id="flygbok-marke" aria-hidden="true"></span>
+        </span>
       </button>
       <figure class="karta-mini" id="karta-mini"></figure>
       <section class="arkiv" aria-labelledby="arkiv-rubrik">
@@ -219,6 +230,6 @@
     </div>
   </div>
 
-  <script type="module" src="js/app.js?v=20261230j"></script>
+  <script type="module" src="js/app.js?v=20261230k"></script>
 </body>
 </html>

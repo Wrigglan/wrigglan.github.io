@@ -1,4 +1,4 @@
-import { escapeHtml, renderMarkdown } from "./markdown.js?v=20261230j";
+import { escapeHtml, renderMarkdown } from "./markdown.js?v=20261230k";
 
 const STORE = "krigsfall-ost-anslag";
 const SOUND = "krigsfall-ost-ljud";
@@ -79,7 +79,7 @@ window.matchMedia(SCEN_VILLKOR).addEventListener("change", () => {
 });
 
 async function hamtaAnslag() {
-  const res = await fetch(`data/anslagstavla.json?v=20261230j&t=${Date.now()}`, { cache: "no-store" });
+  const res = await fetch(`data/anslagstavla.json?v=20261230k&t=${Date.now()}`, { cache: "no-store" });
   if (!res.ok) throw new Error("data");
   return res.json();
 }
@@ -199,6 +199,11 @@ function bind() {
       return;
     }
     if (ev.key === "Escape" && state.oppen) stang();
+    if (state.oppen?.typ === "flygdagbok") {
+      if (ev.key === "ArrowRight") bladdraDagbok(1);
+      if (ev.key === "ArrowLeft") bladdraDagbok(-1);
+      return;
+    }
     if (!state.oppen || !Array.isArray(state.oppen.sidor) || !state.oppen.sidor.length) return;
     if (ev.key === "ArrowRight") bladdraTidning(1);
     if (ev.key === "ArrowLeft") bladdraTidning(-1);
@@ -1110,7 +1115,186 @@ function ritaFlygbok() {
   const knapp = document.getElementById("flygbok");
   if (!knapp) return;
   document.getElementById("flygbok-marke").innerHTML = gradMarke(bok.grad || "Löjtnant");
+  const namn = document.getElementById("flygbok-namn");
+  if (namn) namn.textContent = dagbokParmNamn(bok);
   knapp.setAttribute("aria-label", `Öppna flygdagbok, ${bok.grad || "Löjtnant"}`);
+}
+
+function dagbokParmNamn(bok) {
+  const efternamn = String(bok?.pilot || "Zanders").trim().split(/\s+/).pop() || "Zanders";
+  const grad = bok?.grad === "Löjtnant" || !bok?.grad ? "Löjt" : String(bok.grad);
+  return `${grad} ${efternamn}`;
+}
+
+function loggFlygtid(post) {
+  if (post?.flygtid_sek != null && Number.isFinite(Number(post.flygtid_sek))) {
+    const sek = Math.max(0, Math.round(Number(post.flygtid_sek)));
+    return `${Math.floor(sek / 60)}:${String(sek % 60).padStart(2, "0")}`;
+  }
+  if (post?.flygtid_min != null) return `${post.flygtid_min} min`;
+  return "";
+}
+
+function dagbokRader() {
+  return [...synligaLoggposter()].reverse();
+}
+
+function dagbokUppslagAntal() {
+  const rader = dagbokRader().length;
+  return 1 + Math.max(1, Math.ceil(rader / 6));
+}
+
+function dagbokLoggsida(sidaIndex, rader) {
+  const start = sidaIndex * 6;
+  const del = rader.slice(start, start + 6);
+  const raderHtml = del.length ? del.map((p) => `<tr>
+      <td>${escapeHtml(p.datum || "")}</td>
+      <td>${escapeHtml(p.individ || p.flygplan || "")}</td>
+      <td>${escapeHtml([p.op, p.uppdrag].filter(Boolean).join(" "))}</td>
+      <td>${escapeHtml(p.start || p.bas || "")}</td>
+      <td>${escapeHtml(p.landning || p.bas || "")}</td>
+      <td>${escapeHtml(loggFlygtid(p))}</td>
+      <td>${escapeHtml(String(p.landningar ?? ""))}</td>
+      <td>${escapeHtml([p.resultat, p.anteckning].filter(Boolean).join(" · "))}</td>
+    </tr>`).join("") : `<tr><td colspan="8">Inga genomförda flygningar införda.</td></tr>`;
+  const tomma = Math.max(0, 6 - Math.max(del.length, del.length ? 0 : 1));
+  const linjer = Array.from({ length: tomma }, () => `<tr class="tom">${"<td></td>".repeat(8)}</tr>`).join("");
+  return `<table class="dagbok-tabell">
+    <thead><tr><th>Datum</th><th>Flygplan/nr</th><th>Uppdrag</th><th>Start</th><th>Landning</th><th>Flygtid</th><th>Landningar</th><th>Anmärkning</th></tr></thead>
+    <tbody>${raderHtml}${linjer}</tbody>
+  </table>`;
+}
+
+function dagbokIdentitetHtml(bok, poster) {
+  const minuter = poster.reduce((sum, p) => sum + Number(p.flygtid_min || 0), 0);
+  const totalSekunder = poster.reduce((sum, p) => sum + (p.flygtid_sek != null ? Number(p.flygtid_sek) : Number(p.flygtid_min || 0) * 60), 0);
+  const totalMinuter = Math.floor(totalSekunder / 60);
+  const totalTid = `${Math.floor(totalMinuter / 60)}:${String(totalMinuter % 60).padStart(2, "0")}`;
+  const landningar = poster.reduce((sum, p) => sum + Number(p.landningar || 0), 0);
+  const utmarkelser = synligaUtmarkelser();
+  const medaljer = utmarkelser.length
+    ? utmarkelser.map((u) => `<li><strong>${escapeHtml(u.namn || u.rubrik || "Utmärkelse")}</strong> ${escapeHtml([u.datum, u.motivering || u.anteckning].filter(Boolean).join(" · "))}</li>`).join("")
+    : "<li>Inga utmärkelser införda.</li>";
+  return `<div class="dagbok-identitet">
+    <p class="dagbok-stampl">FLYGVAPNET</p>
+    <h3>Flygdagbok</h3>
+    <p>${escapeHtml(bok.pilot || "")}</p>
+    <p>${escapeHtml(bok.anrop || "")}</p>
+    <p>${escapeHtml(bok.forband || "")}</p>
+    <p class="gradrad">${gradMarke(bok.grad || "Löjtnant")} <strong>${escapeHtml(bok.grad || "Löjtnant")}</strong></p>
+    <p>Nästa grad: ${escapeHtml(bok.nasta_grad || "–")}</p>
+    <p>Flygtid ${escapeHtml(totalTid)} · Uppdrag ${poster.length} · Landningar ${landningar}</p>
+    <p>Flygtimmar ${(minuter / 60).toFixed(1).replace(".", ",")}</p>
+    <h4>Utmärkelser</h4>
+    <ul>${medaljer}</ul>
+  </div>`;
+}
+
+function dagbokSidaHtml(sidnummer, bok, rader) {
+  if (sidnummer === 0) return dagbokIdentitetHtml(bok, rader);
+  return dagbokLoggsida(sidnummer - 1, rader);
+}
+
+function dagbokUppslagHtml() {
+  const bok = state.data.flygdagbok || {};
+  const rader = dagbokRader();
+  const antal = dagbokUppslagAntal();
+  const i = Math.max(0, Math.min(state.dagbokUppslag || 0, antal - 1));
+  state.dagbokUppslag = i;
+  if (i === 0) {
+    return `<div class="dagbok-uppslag">
+      <article class="dagbok-sida">${dagbokIdentitetHtml(bok, rader)}<span class="dagbok-sidnr">1</span></article>
+      <article class="dagbok-sida"><p class="dagbok-forts">Flygningar införs på följande uppslag.</p><span class="dagbok-sidnr">2</span></article>
+    </div>`;
+  }
+  return `<div class="dagbok-uppslag dagbok-logguppslag">
+    <article class="dagbok-sida dagbok-hel">${dagbokLoggsida(i - 1, rader)}<span class="dagbok-sidnr">${i + 2}</span></article>
+  </div>`;
+}
+
+function ritaDagbokLasare() {
+  const scen = document.querySelector("[data-dagbok-scen]");
+  if (!scen) return;
+  scen.innerHTML = `<div class="dagbok-bok">${dagbokUppslagHtml()}</div>`;
+  const antal = dagbokUppslagAntal();
+  const raknare = document.querySelector("[data-dagbok-raknare]");
+  if (raknare) raknare.textContent = `Uppslag ${state.dagbokUppslag + 1} av ${antal}`;
+  document.querySelectorAll("[data-dagbok-steg]").forEach((knapp) => {
+    const steg = Number(knapp.dataset.dagbokSteg);
+    knapp.disabled = steg < 0 ? state.dagbokUppslag <= 0 : state.dagbokUppslag >= antal - 1;
+  });
+  startaDagbokZoom(scen, scen.querySelector(".dagbok-bok"));
+}
+
+function bladdraDagbok(steg) {
+  if (state.oppen?.typ !== "flygdagbok") return;
+  const antal = dagbokUppslagAntal();
+  const nasta = Math.max(0, Math.min(antal - 1, (state.dagbokUppslag || 0) + steg));
+  if (nasta === state.dagbokUppslag) return;
+  const bok = document.querySelector(".dagbok-bok");
+  state.dagbokUppslag = nasta;
+  if (!bok || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    ritaDagbokLasare();
+    return;
+  }
+  bok.classList.add(steg > 0 ? "vander-fram" : "vander-bak");
+  window.setTimeout(() => ritaDagbokLasare(), 280);
+}
+
+function startaDagbokZoom(scen, bok) {
+  if (!scen || !bok) return;
+  let skala = 1;
+  let tx = 0;
+  let ty = 0;
+  let drag = null;
+  let nyp = null;
+  let flyttad = false;
+  const applicera = () => { bok.style.transform = `translate(${tx}px, ${ty}px) scale(${skala})`; };
+  const sattSkala = (ny) => {
+    skala = Math.min(2.8, Math.max(1, ny));
+    if (skala === 1) { tx = 0; ty = 0; }
+    applicera();
+  };
+  applicera();
+  scen.addEventListener("wheel", (ev) => {
+    ev.preventDefault();
+    sattSkala(skala * (ev.deltaY < 0 ? 1.1 : 1 / 1.1));
+  }, { passive: false });
+  scen.addEventListener("pointerdown", (ev) => {
+    if (ev.pointerType === "mouse" && ev.button !== 0) return;
+    flyttad = false;
+    drag = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, tx, ty };
+    scen.setPointerCapture?.(ev.pointerId);
+  });
+  scen.addEventListener("pointermove", (ev) => {
+    if (!drag || drag.id !== ev.pointerId || skala === 1) return;
+    const dx = ev.clientX - drag.x;
+    const dy = ev.clientY - drag.y;
+    if (Math.hypot(dx, dy) > 6) flyttad = true;
+    tx = drag.tx + dx;
+    ty = drag.ty + dy;
+    applicera();
+  });
+  scen.addEventListener("pointerup", (ev) => {
+    if (!drag || drag.id !== ev.pointerId) return;
+    const dx = ev.clientX - drag.x;
+    drag = null;
+    if (!flyttad && Math.abs(dx) > 56) bladdraDagbok(dx < 0 ? 1 : -1);
+  });
+  scen.addEventListener("pointercancel", () => { drag = null; });
+  scen.addEventListener("touchstart", (ev) => {
+    if (ev.touches.length === 2) {
+      const [a, b] = ev.touches;
+      nyp = { avstand: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), skala };
+    }
+  }, { passive: true });
+  scen.addEventListener("touchmove", (ev) => {
+    if (ev.touches.length !== 2 || !nyp) return;
+    ev.preventDefault();
+    const [a, b] = ev.touches;
+    sattSkala(nyp.skala * (Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) / nyp.avstand));
+  }, { passive: false });
+  scen.addEventListener("touchend", () => { nyp = null; });
 }
 
 function oppnaFoto() {
@@ -1131,57 +1315,40 @@ function oppnaFoto() {
 
 function oppnaFlygbok() {
   const bok = state.data.flygdagbok || {};
-  const poster = synligaLoggposter();
-  const utmarkelser = synligaUtmarkelser();
-  const minuter = poster.reduce((sum, p) => sum + Number(p.flygtid_min || 0), 0);
-  const timmar = (minuter / 60).toFixed(1);
-  const totalSekunder = poster.reduce((sum, p) => sum + (p.flygtid_sek != null ? Number(p.flygtid_sek) : Number(p.flygtid_min || 0) * 60), 0);
-  const totalMinuter = Math.floor(totalSekunder / 60);
-  const totalTid = [Math.floor(totalMinuter / 60), String(totalMinuter % 60).padStart(2, "0")].join(":");
-  const landningar = poster.reduce((sum, p) => sum + Number(p.landningar || 0), 0);
   state.oppen = { typ: "flygdagbok", rubrik: "Flygdagbok" };
+  state.dagbokUppslag = 0;
   state.tidigareFokus = document.activeElement;
-  document.getElementById("lasare-rubrik").textContent = "Flygdagbok / Tjänstebok";
-  document.getElementById("lasare-meta").textContent = [bok.pilot, bok.anrop, bok.forband].filter(Boolean).join(" · ");
-  const grader = GRADER.map((g) => `<li class="${g === bok.grad ? "nu" : ""}">${escapeHtml(g)}</li>`).join("");
-  const rader = poster.length ? poster.map((p) => `<tr>
-      <td data-etikett="Datum">${escapeHtml(p.datum || "")}</td>
-      <td data-etikett="OP">${escapeHtml(p.op || "")}</td>
-      <td data-etikett="Individ">${escapeHtml(p.individ || "")}</td>
-      <td data-etikett="Uppdrag">${escapeHtml(p.uppdrag || "")}</td>
-      <td data-etikett="Min">${escapeHtml(String(p.flygtid_min ?? ""))}</td>
-      <td data-etikett="Resultat">${escapeHtml([p.resultat, p.anteckning].filter(Boolean).join(" · "))}</td>
-    </tr>`).join("") : `<tr><td colspan="6">Inga genomförda flygningar införda.</td></tr>`;
-  const medaljer = utmarkelser.length ? utmarkelser.map((u) => `<li>
-      <strong>${escapeHtml(u.namn || u.rubrik || "Utmärkelse")}</strong>
-      <span>${escapeHtml([u.datum, u.motivering || u.anteckning].filter(Boolean).join(" · "))}</span>
-    </li>`).join("") : "<li>Inga utmärkelser införda.</li>";
   state.oppenSektion = null;
+  document.getElementById("lasare-rubrik").textContent = "Flygdagbok";
+  document.getElementById("lasare-meta").textContent = [bok.pilot, bok.anrop, bok.forband].filter(Boolean).join(" · ");
   visaLasareArkiv(null);
+  document.getElementById("lasare").classList.add("dagbok-lasvy");
+  document.getElementById("lasare").classList.remove("tidning-lasvy", "karta-lasvy");
   document.querySelector("#lasare .ark")?.classList.remove("vykort-ark");
-  document.getElementById("lasare-kropp").innerHTML = `<div class="liggare">
-    <section>
-      <h3>Grad och befattning</h3>
-      <p class="gradrad">${gradMarke(bok.grad || "Löjtnant")} <strong>${escapeHtml(bok.grad || "Löjtnant")}</strong></p>
-      <p>Nästa grad: ${escapeHtml(bok.nasta_grad || "–")}</p>
-      <ol class="gradstege">${grader}</ol>
-      <p>Flygtimmar: ${escapeHtml(timmar.replace('.', ','))} (${escapeHtml(totalTid)}) · Uppdrag: ${poster.length} · Landningar: ${landningar}</p>
-    </section>
-    <section>
-      <h3>Utmärkelser och omnämnanden</h3>
-      <ul class="utmarkelser">${medaljer}</ul>
-    </section>
-    <section>
-      <h3>Flygdagbok</h3>
-      <div class="logg-rulla">
-        <table>
-          <thead><tr><th>Datum</th><th>OP</th><th>Individ</th><th>Uppdrag</th><th>Min</th><th>Resultat</th></tr></thead>
-          <tbody>${rader}</tbody>
-        </table>
+  const kropp = document.getElementById("lasare-kropp");
+  const visa = () => {
+    kropp.innerHTML = `<div class="dagbok-las">
+      <button type="button" class="dagbok-pil vanster" data-dagbok-steg="-1" aria-label="Föregående uppslag">‹</button>
+      <div class="dagbok-scen" data-dagbok-scen></div>
+      <button type="button" class="dagbok-pil hoger" data-dagbok-steg="1" aria-label="Nästa uppslag">›</button>
+      <div class="dagbok-bladdring">
+        <button type="button" data-dagbok-steg="-1">Föregående</button>
+        <span data-dagbok-raknare>Uppslag 1 av 1</span>
+        <button type="button" data-dagbok-steg="1">Nästa</button>
       </div>
-    </section>
-  </div>`;
+    </div>`;
+    document.querySelectorAll("[data-dagbok-steg]").forEach((knapp) => {
+      knapp.addEventListener("click", () => bladdraDagbok(Number(knapp.dataset.dagbokSteg)));
+    });
+    ritaDagbokLasare();
+  };
   document.getElementById("lasare").hidden = false;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    visa();
+  } else {
+    kropp.innerHTML = `<div class="dagbok-oppnare" aria-hidden="true"><span class="dagbok-parm-anim"></span></div>`;
+    window.setTimeout(visa, 720);
+  }
   document.getElementById("lasare-stang").focus();
 }
 
@@ -1492,7 +1659,7 @@ async function oppna(id, sektion) {
   document.getElementById("lasare-meta").textContent = [post.avsändare, post.datum, post.uppdrag].filter(Boolean).join(" · ");
   document.querySelector("#lasare .ark")?.classList.remove("vykort-ark");
   document.getElementById("lasare").classList.toggle("tidning-lasvy", sektion === "tidningar");
-  document.getElementById("lasare").classList.remove("karta-lasvy");
+  document.getElementById("lasare").classList.remove("karta-lasvy", "dagbok-lasvy");
   visaLasareArkiv(post);
   const kropp = document.getElementById("lasare-kropp");
   kropp.innerHTML = "<p>Öppnar…</p>";
@@ -1730,7 +1897,7 @@ function stang() {
     ark.style.opacity = "";
   }
   document.getElementById("lasare").hidden = true;
-  document.getElementById("lasare").classList.remove("tidning-lasvy", "karta-lasvy");
+  document.getElementById("lasare").classList.remove("tidning-lasvy", "karta-lasvy", "dagbok-lasvy");
   ark?.classList.remove("vykort-ark");
   visaLasareArkiv(null);
   state.oppen = null;

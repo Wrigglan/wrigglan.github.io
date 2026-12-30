@@ -115,7 +115,7 @@ Kartan visar basnålar från `karta.uppdrag` med `spelat: true` och datum på el
 
 ### Sektionen `flygdagbok`
 
-Flygdagboken ligger som en blågrå tjänstebok på tavlan. Klick öppnar grad, utmärkelser och logg.
+Flygdagboken ligger som en mörkblå inbunden bok på tavlan. Klick öppnar pärmen till ett uppslag med grad, utmärkelser och linjerade loggrader. Bläddra med pilar, piltangenter eller svep.
 
 | Fält | Betydelse |
 | --- | --- |
