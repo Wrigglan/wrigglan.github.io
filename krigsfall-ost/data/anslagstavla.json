@@ -9,11 +9,11 @@
     "tidszon": "Europe/Stockholm",
     "årBakåt": 40,
     "uppdragsklocka": {
-      "aktiv": false,
+      "aktiv": true,
       "op": "OP-001",
       "datum": "1987-01-01",
       "starttid": "09:00",
-      "verklig_start": null
+      "verklig_start": "2026-12-30T21:08:00+01:00"
     },
     "beredskap": {
       "krigsmakten": "GRUNDBEREDSKAP",
