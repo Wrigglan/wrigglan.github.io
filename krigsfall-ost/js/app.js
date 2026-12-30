@@ -1119,7 +1119,8 @@ async function klickLasareArkiv() {
   if (!post?.id || post.typ === "flygdagbok" || post.typ === "arkivhog" || post.typ === "foto") return;
   if (arArkiverad(post)) {
     sattArkiv(post.id, false);
-    visaLasareArkiv(post);
+    if (state.oppenSektion === "vykort") state.vykortValt = post.id;
+    stang();
     rita();
     return;
   }
