@@ -1,6 +1,6 @@
 {
   "titel": "Krigsfall Öst",
-  "plats": "Bas 90 Sjöbo",
+  "plats": "Bas 90 Revinge",
   "datum": "1986-12-30",
   "läge": {
     "datum": "1986-12-30",
@@ -33,12 +33,12 @@
     "höjd": 1680,
     "uppdrag": [
       {
-        "id": "Bas 90 Sjöbo",
-        "rubrik": "Bas 90 Sjöbo",
+        "id": "Bas 90 Revinge",
+        "rubrik": "Bas 90 Revinge",
         "datum": "1986-12-29",
         "klockslag": "08:00",
-        "lat": 55.58,
-        "lon": 13.28,
+        "lat": 55.7283,
+        "lon": 13.4267,
         "spelat": true
       },
       {
@@ -200,6 +200,44 @@
       "status": "aktiv",
       "fil": "assets/anslagstavla/lappar/order-op001.md",
       "stämpel": "ORDER"
+    },
+    {
+      "id": "divisionsorder-op001-r1",
+      "uppdrag": "OP001",
+      "avsändare": "Divisionschef",
+      "datum": "1986-12-30",
+      "klockslag": "10:15",
+      "ordning": 150,
+      "rubrik": "DIVISIONSORDER (OBU) — OP-001 — RÄTTELSE 1",
+      "typ": "divisionsorder",
+      "status": "aktiv",
+      "fil": "assets/anslagstavla/lappar/divisionsorder-op001-r1-1.webp",
+      "pdf": "assets/anslagstavla/lappar/divisionsorder-op001-r1.pdf",
+      "sidor": [
+        "assets/anslagstavla/lappar/divisionsorder-op001-r1-1.webp",
+        "assets/anslagstavla/lappar/divisionsorder-op001-r1-2.webp",
+        "assets/anslagstavla/lappar/divisionsorder-op001-r1-3.webp",
+        "assets/anslagstavla/lappar/divisionsorder-op001-r1-4.webp",
+        "assets/anslagstavla/lappar/divisionsorder-op001-r1-5.webp",
+        "assets/anslagstavla/lappar/divisionsorder-op001-r1-6.webp"
+      ],
+      "stämpel": "HEMLIG"
+    },
+    {
+      "id": "tjanstgoringslista-1987-01-01",
+      "uppdrag": "OP001",
+      "avsändare": "Divisionschef",
+      "datum": "1986-12-30",
+      "klockslag": "10:15",
+      "ordning": 140,
+      "rubrik": "TJÄNSTGÖRINGSLISTA 1. attackdivisionen 1 jan 1987",
+      "typ": "tjänstgöringslista",
+      "status": "aktiv",
+      "fil": "assets/anslagstavla/lappar/tjanstgoringslista-1987-01-01-1.webp",
+      "pdf": "assets/anslagstavla/lappar/tjanstgoringslista-1987-01-01.pdf",
+      "sidor": [
+        "assets/anslagstavla/lappar/tjanstgoringslista-1987-01-01-1.webp"
+      ]
     },
     {
       "id": "exempel-tjanst-1986-12-30",

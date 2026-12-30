@@ -1,5 +1,5 @@
 # Gruppering klar
 
-Skånska Gripen är grupperad på Bas 90 Sjöbo den 29 december 1986.
+OP000 är genomförd. I grundberedskap utgår divisionen från Bas 90 Revinge.
 
 Den här lappen har gjort sitt och ligger i arkivet.

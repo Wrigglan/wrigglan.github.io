@@ -1,6 +1,6 @@
 # Permissionslista
 
-**Bas 90 Sjöbo · 1986-12-30**
+**Bas 90 Revinge · 1986-12-30**
 
 | Namn | Från | Till | Ort | Åter |
 | --- | --- | --- | --- | --- |

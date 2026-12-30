@@ -1,6 +1,6 @@
 # Tjänstgöringslista
 
-**1. attackdivisionen · Bas 90 Sjöbo · 1986-12-30**
+**1. attackdivisionen · Bas 90 Revinge · 1986-12-30**
 
 | Tid | Befattning | Namn | Plats |
 | --- | --- | --- | --- |

@@ -1,6 +1,6 @@
 # Från staben
 
-Den 30 december 1986. Skånska Gripen står grupperad på Bas 90 Sjöbo.
+Den 30 december 1986. Skånska Gripen utgår från Bas 90 Revinge.
 
 Läget i Skåne är lugnt men vaksamt. GRUNDBEREDSKAP 24 TIM gäller.
 
