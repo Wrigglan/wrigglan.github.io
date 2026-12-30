@@ -96,7 +96,7 @@ export class BarracksScene {
       antialias: !this.mobile,
       powerPreference: "low-power",
     });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.mobile ? 1.2 : 1.5));
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.mobile ? 1 : 1.5));
     this.renderer.setSize(window.innerWidth, window.innerHeight, false);
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -109,7 +109,7 @@ export class BarracksScene {
     this.scene.background = new THREE.Color(0x10151c);
     this.scene.fog = new THREE.Fog(0x10151c, 9, 18);
 
-    this.camera = new THREE.PerspectiveCamera(52, window.innerWidth / window.innerHeight, 0.08, 40);
+    this.camera = new THREE.PerspectiveCamera(this.mobile ? 64 : 52, window.innerWidth / window.innerHeight, 0.08, 40);
     this.camera.position.set(...FOCUS.room.pos);
 
     this.controls = new OrbitControls(this.camera, canvas);
@@ -129,14 +129,14 @@ export class BarracksScene {
   }
 
   build() {
-    this.scene.add(new THREE.AmbientLight(0xffe6cc, this.mobile ? 0.34 : 0.16));
-    this.scene.add(new THREE.HemisphereLight(0xa9c0d6, 0x6a5844, this.mobile ? 0.55 : 0.28));
+    this.scene.add(new THREE.AmbientLight(0xffe6cc, this.mobile ? 0.38 : 0.22));
+    this.scene.add(new THREE.HemisphereLight(0xc5d4e4, 0x6a5844, this.mobile ? 0.62 : 0.38));
 
-    const bounce = new THREE.PointLight(0xffd7b0, 0.55, 8, 1.4);
+    const bounce = new THREE.PointLight(0xffd7b0, 0.7, 8, 1.4);
     bounce.position.set(-0.2, 1.7, 0.4);
     this.scene.add(bounce);
 
-    const fluoro = new THREE.PointLight(0xe4eef6, 0.72, 8, 1.35);
+    const fluoro = new THREE.PointLight(0xe4eef6, 0.95, 8, 1.35);
     fluoro.position.set(-0.1, 2.32, 0.05);
     fluoro.castShadow = !this.mobile;
     fluoro.shadow.mapSize.set(512, 512);
@@ -173,6 +173,10 @@ export class BarracksScene {
     evening.shadow.bias = -0.0004;
     evening.shadow.radius = 6;
     this.scene.add(evening);
+
+    const bedFill = new THREE.PointLight(0xffe2c4, 0.85, 4.2, 1.3);
+    bedFill.position.set(-2.3, 1.55, -0.7);
+    this.scene.add(bedFill);
 
     const wash = new THREE.SpotLight(0x9eb6d4, 2.6, 5.2, 0.78, 0.85, 1.1);
     wash.position.set(0.55, 1.85, -2.35);
@@ -1018,6 +1022,7 @@ export class BarracksScene {
     const jacket = makeFieldJacket(this.fabricMat);
     jacket.position.set(-2.42, 0.86, z1 + 0.1);
     jacket.rotation.y = Math.PI / 2;
+    jacket.rotation.z = -0.08;
     jacket.userData.tip = "jacka";
     this.scene.add(jacket);
     this.clickables.push(jacket);
