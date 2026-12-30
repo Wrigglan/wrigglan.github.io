@@ -91,13 +91,14 @@ Sortering inom samma dag: först `klockslag`, sedan `ordning`, sedan ORDER-stäm
 | `tidszon` | Tidszon för kampanjklockan. Standard `Europe/Stockholm`. |
 | `årBakåt` | Antal år som kampanjtiden ligger efter nutid. Standard `40`. |
 | `beredskap` | Objekt med `krigsmakten`, `krigsmaktenTid`, `division`, `divisionTid` och `incident`. Startläge: GRUNDBEREDSKAP (24 TIM) och TIDSBESTÄMD 60 MIN. Samma fält tänder lampan i armaturen ovanför tavlan. Incidentraden visas som `INCIDENTBEREDSKAP: upprätthålls`. |
+| `beredskapsnivaer` | Skalan från lugnt till larm. Varje nivå har `id`, `etikett` och `farg`: `fred`, `grund`, `lystring`, `givakt`, `partiell` eller `allman`. FRED är lägsta nivån, normal fredstid med fredsflottiljer och incidentberedskap. Samma färg används på lampan, lägesbrickan och basnålen. |
 | `väder` | Text på lägesbrädet. |
 | `viggen` | Antal flygbara Viggen. |
 | `senasteUppdrag` | Uppdrag som rings in på almanackan. |
 
 ### Sektionen `karta`
 
-Kartan visar bara uppdrag med `spelat: true` och datum på eller före kampanjdagen. Varje uppdrag har `id`, `rubrik`, `datum`, `lat` och `lon`. `klockslag` och `ordning` får användas här också. Projektionen står i samma sektion. I startläget 1986-12-30 sitter nålar på Bas 90 Revinge och OP000. I grundberedskap utgår divisionen från Revinge. Från LYSTRING omgrupperas den till Bas 90 Sjöbo.
+Kartan visar bara uppdrag med `spelat: true` och datum på eller före kampanjdagen. Varje uppdrag har `id`, `rubrik`, `datum`, `lat` och `lon`. En bas kan ha `typ: bas` och `beredskap`, så nålen får nivåns färg. `klockslag` och `ordning` får användas här också. Projektionen står i samma sektion. I startläget 1986-12-30 sitter nålar på Bas 90 Revinge och OP000. I grundberedskap utgår divisionen från Revinge. Från LYSTRING omgrupperas den till Bas 90 Sjöbo.
 
 ### Sektionen `flygdagbok`
 

@@ -170,40 +170,55 @@ function rita() {
 }
 
 const BEREDSKAPSNIVAER = [
-  { id: "GRUNDBEREDSKAP", etikett: "GRUNDBEREDSKAP", farg: "gron" },
-  { id: "LYSTRING", etikett: "LYSTRING", farg: "gul" },
-  { id: "GIVAKT", etikett: "GIVAKT", farg: "orange" },
-  { id: "PARTIELL MOBILISERING", etikett: "PARTIELL MOB", farg: "rod" },
-  { id: "ALLMÄN MOBILISERING", etikett: "ALLMÄN MOB", farg: "rod", blink: true },
+  { id: "FRED", etikett: "FRED", farg: "fred" },
+  { id: "GRUNDBEREDSKAP", etikett: "GRUNDBEREDSKAP", farg: "grund" },
+  { id: "LYSTRING", etikett: "LYSTRING", farg: "lystring" },
+  { id: "GIVAKT", etikett: "GIVAKT", farg: "givakt" },
+  { id: "PARTIELL MOBILISERING", etikett: "PARTIELL MOB", farg: "partiell" },
+  { id: "ALLMÄN MOBILISERING", etikett: "ALLMÄN MOB", farg: "allman", blink: true },
 ];
+
+function beredskapsnivaer() {
+  const lista = state.data?.läge?.beredskapsnivaer;
+  return Array.isArray(lista) && lista.length ? lista : BEREDSKAPSNIVAER;
+}
+
+function beredskapsniva(varde) {
+  const aktuell = String(varde || "").toUpperCase();
+  return beredskapsnivaer().find((niva) => aktuell === String(niva.id || "").toUpperCase() || aktuell.startsWith(String(niva.etikett || niva.id || "").toUpperCase())) || null;
+}
 
 function ritaArmatur() {
   const b = state.data.läge?.beredskap && typeof state.data.läge.beredskap === "object" ? state.data.läge.beredskap : {};
-  const aktuell = String(b.krigsmakten || "").toUpperCase();
+  const nivaer = beredskapsnivaer();
+  const tänd = beredskapsniva(b.krigsmakten);
   const start = [b.division, b.divisionTid].filter(Boolean).join(" ");
-  const lampor = BEREDSKAPSNIVAER.map((niva) => {
-    const tänd = aktuell === niva.id || aktuell.startsWith(niva.etikett);
-    return `<div class="lampa ${niva.farg}${tänd ? " tand" : ""}${tänd && niva.blink ? " blink" : ""}">
+  const lampor = nivaer.map((niva) => {
+    const lyser = tänd && niva.id === tänd.id;
+    return `<div class="lampa ${escapeHtml(niva.farg || "")}${lyser ? " tand" : ""}${lyser && niva.blink ? " blink" : ""}">
       <span class="glas" aria-hidden="true"></span>
-      <span class="dymo">${escapeHtml(niva.etikett)}</span>
+      <span class="dymo">${escapeHtml(niva.etikett || niva.id || "")}</span>
     </div>`;
   }).join("");
   document.getElementById("armatur").innerHTML = `
-    <div class="skena">${lampor}</div>
+    <div class="skena" style="--nivaer:${nivaer.length}">${lampor}</div>
     <div class="startskylt"><span>STARTBEREDSKAP</span><strong>${escapeHtml(start || "–")}</strong></div>`;
-  const tänd = BEREDSKAPSNIVAER.find((niva) => aktuell === niva.id || aktuell.startsWith(niva.etikett));
   document.getElementById("armatur").dataset.glod = tänd ? tänd.farg : "";
 }
 
 function ritaLage() {
   const lage = state.data.läge || {};
   const b = lage.beredskap && typeof lage.beredskap === "object" ? lage.beredskap : {};
+  const niva = beredskapsniva(b.krigsmakten);
   const krig = [b.krigsmakten, b.krigsmaktenTid ? `(${b.krigsmaktenTid})` : ""].filter(Boolean).join(" ");
   const div = [b.division, b.divisionTid].filter(Boolean).join(" ");
+  const bricka = niva
+    ? `<span class="beredskapsbricka ${escapeHtml(niva.farg || "")}">${escapeHtml(krig)}</span>`
+    : escapeHtml(krig || String(lage.beredskap || ""));
   document.getElementById("lage").innerHTML = `
     <p class="lage-rubrik">LÄGE</p>
     <p>${escapeHtml(state.kampanj?.datumText || state.idag || lage.datum || "")}</p>
-    <p>${escapeHtml(krig || String(lage.beredskap || ""))}</p>
+    <p>${bricka}</p>
     <p>${escapeHtml(div)}</p>
     <p>INCIDENTBEREDSKAP: ${escapeHtml(b.incident || "")}</p>
     <p>${escapeHtml(lage.väder || "")}</p>
@@ -315,7 +330,11 @@ function ritaKarta() {
   const uppdrag = (karta.uppdrag || []).filter((u) => u.spelat && synlig(u));
   const nalar = uppdrag.map((u) => {
     const p = proj(u, karta);
-    return `<span class="kartnal" style="left:${p.x}%;top:${p.y}%" title="${escapeHtml(u.id)}"></span>`;
+    const bas = u.typ === "bas" || String(u.id || "").startsWith("Bas");
+    const niva = bas ? beredskapsniva(u.beredskap || state.data.läge?.beredskap?.krigsmakten) : null;
+    const farg = niva ? ` ${niva.farg}` : "";
+    const titel = niva ? `${u.id} · ${niva.id}` : u.id;
+    return `<span class="kartnal${farg}" style="left:${p.x}%;top:${p.y}%" title="${escapeHtml(titel)}"></span>`;
   }).join("");
   const snoren = uppdrag.slice(1).map((u, i) => {
     const a = proj(uppdrag[i], karta);
