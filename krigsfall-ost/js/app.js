@@ -1,8 +1,9 @@
-import { escapeHtml, renderMarkdown } from "./markdown.js";
+import { escapeHtml, renderMarkdown } from "./markdown.js?v=20261230d";
 
 const STORE = "krigsfall-ost-anslag";
 const SOUND = "krigsfall-ost-ljud";
 const ARKIV = "krigsfall-ost-arkiv";
+const ARKIV_ALDRE = ["krigsfall-ost-arkiverade", "krigsfall-arkiv"];
 const TYPETIKETT = {
   text: "Meddelande",
   bild: "Karta",
@@ -67,11 +68,17 @@ function passaScen() {
 }
 
 passaScen();
-window.addEventListener("resize", passaScen);
-window.matchMedia(SCEN_VILLKOR).addEventListener("change", passaScen);
+window.addEventListener("resize", () => {
+  passaScen();
+  sakraKork();
+});
+window.matchMedia(SCEN_VILLKOR).addEventListener("change", () => {
+  passaScen();
+  sakraKork();
+});
 
 async function hamtaAnslag() {
-  const res = await fetch(`data/anslagstavla.json?v=${Date.now()}`, { cache: "no-store" });
+  const res = await fetch(`data/anslagstavla.json?v=20261230d&t=${Date.now()}`, { cache: "no-store" });
   if (!res.ok) throw new Error("data");
   return res.json();
 }
@@ -92,6 +99,8 @@ function ritaAllt() {
 
 async function init() {
   state.data = await hamtaAnslag();
+  state.arkiv = loadArkiv();
+  lasDataArkiv();
   state.kampanj = kampanjNu();
   state.idag = state.kampanj.datum;
   state.radio = ljudPaFranStart();
@@ -109,6 +118,7 @@ function startaDatahamtning() {
   window.setInterval(async () => {
     try {
       state.data = await hamtaAnslag();
+      lasDataArkiv();
       ritaAllt();
     } catch {
       /* Behåll senaste tavlan om hämtningen misslyckas. */
@@ -221,6 +231,17 @@ function rita() {
   ritaRadio();
   ritaTidning();
   ritaArkiveraAllt();
+  sakraKork();
+}
+
+function sakraKork() {
+  const kork = document.getElementById("tavla");
+  if (!kork || !window.matchMedia(SCEN_VILLKOR).matches) return;
+  kork.style.height = "100%";
+  kork.style.maxHeight = "100%";
+  kork.style.minHeight = "0";
+  kork.style.overflowX = "hidden";
+  kork.style.overflowY = "auto";
 }
 
 const BEREDSKAPSNIVAER = [
@@ -299,11 +320,11 @@ function ritaLage() {
   document.getElementById("lage").innerHTML = `
     <div class="lage-yta">
       <p class="lage-rubrik"><span>LÄGE</span></p>
-      <p class="lage-rad bla"><span>${escapeHtml(state.kampanj?.datumText || state.idag || lage.datum || "")}</span></p>
+      <p class="lage-rad bla"><span>${escapeHtml(kampanjNu().datumText)}</span></p>
       <p class="lage-rad"><span>${bricka}</span></p>
       <p class="lage-rad bla"><span>${escapeHtml(div)}</span></p>
       <p class="lage-rad"><span>INCIDENTBEREDSKAP: ${escapeHtml(b.incident || "")}</span></p>
-      <p class="lage-rad bla"><span>${escapeHtml(lage.väder || "")}</span></p>
+      <p class="lage-rad lage-vader"><span>${escapeHtml(lage.väder || "")}</span></p>
       <p class="lage-rad"><span>Flygbara Viggen: ${escapeHtml(String(state.flygbaraViggen ?? lage.viggen ?? "–"))}</span></p>
     </div>
     <div class="lage-bricka" aria-hidden="true">
@@ -390,7 +411,10 @@ function kampanjNu(nu = new Date()) {
   let månad = zon.månad;
   let dag = zon.dag;
   const pad = (n) => String(n).padStart(2, "0");
-  const valt = [lage.kampanjdatum, lage.datum, state.data?.datum].map((v) => String(v || "")).find((v) => /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(v));
+  const kampanjdatum = String(lage.kampanjdatum || "");
+  const valt = /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(kampanjdatum)
+    ? kampanjdatum
+    : [lage.datum, state.data?.datum].map((v) => String(v || "")).find((v) => /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(v));
   if (valt) {
     [år, månad, dag] = valt.split("-").map(Number);
   }
@@ -435,7 +459,7 @@ function ritaKlocka() {
   const min = (m + s / 60) * 6;
   document.getElementById("visare-tim").style.transform = `rotate(${tim}deg)`;
   document.getElementById("visare-min").style.transform = `rotate(${min}deg)`;
-  document.getElementById("klocka-datum").textContent = (state.kampanj || kampanjNu()).datumText;
+  document.getElementById("klocka-datum").textContent = kampanjNu().datumText;
   document.getElementById("klocka-tid").textContent = kampanj.klocka;
   const op = document.getElementById("klocka-op");
   if (kampanj.uppdrag && kampanj.op) {
@@ -445,7 +469,7 @@ function ritaKlocka() {
     op.hidden = true;
     op.textContent = "";
   }
-  document.getElementById("klocka").setAttribute("aria-label", `${(state.kampanj || kampanjNu()).datumText}, klockan ${kampanj.klocka}${kampanj.op ? ", " + kampanj.op : ""}`);
+  document.getElementById("klocka").setAttribute("aria-label", `${kampanjNu().datumText}, klockan ${kampanj.klocka}${kampanj.op ? ", " + kampanj.op : ""}`);
 }
 
 function ritaAlmanacka() {
@@ -1470,26 +1494,67 @@ function loadRead() {
   }
 }
 
-function loadArkiv() {
-  try {
-    const raw = JSON.parse(localStorage.getItem(ARKIV) || "{}");
-    return raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
-  } catch {
-    return {};
+function arkivFranVarde(raw) {
+  if (Array.isArray(raw)) {
+    return Object.fromEntries(raw.filter(Boolean).map((id) => [String(id), true]));
   }
+  if (!raw || typeof raw !== "object") return {};
+  const ut = {};
+  for (const [id, varde] of Object.entries(raw)) {
+    if (varde === true || varde === "true" || varde === 1) ut[id] = true;
+    else if (varde === false || varde === "false" || varde === 0) ut[id] = false;
+  }
+  return ut;
+}
+
+function loadArkiv() {
+  const samlat = {};
+  for (const nyckel of [ARKIV, ...ARKIV_ALDRE]) {
+    try {
+      const text = localStorage.getItem(nyckel);
+      if (!text) continue;
+      Object.assign(samlat, arkivFranVarde(JSON.parse(text)));
+    } catch {
+      /* Hoppa över en trasig arkivnyckel och behåll det som redan lästs. */
+    }
+  }
+  return samlat;
 }
 
 function saveArkiv() {
   localStorage.setItem(ARKIV, JSON.stringify(state.arkiv));
 }
 
+function dataArkiverad(post) {
+  return post?.arkiverad === true || post?.status === "utförd";
+}
+
+function lasDataArkiv() {
+  let andrad = false;
+  for (const sektion of ["lappar", "tidningar", "tv", "radio", "vykort"]) {
+    for (const post of state.data?.[sektion] || []) {
+      if (!post?.id || !dataArkiverad(post) || state.arkiv[post.id] === true) continue;
+      state.arkiv[post.id] = true;
+      andrad = true;
+    }
+  }
+  if (andrad || ARKIV_ALDRE.some((nyckel) => localStorage.getItem(nyckel))) saveArkiv();
+}
+
 function arArkiverad(post) {
   if (!post?.id) return false;
+  if (dataArkiverad(post)) return true;
   if (Object.prototype.hasOwnProperty.call(state.arkiv, post.id)) return Boolean(state.arkiv[post.id]);
-  return post.arkiverad === true || post.status === "utförd";
+  return false;
 }
 
 function sattArkiv(id, arkiverad) {
+  const post = arkiverbaraRader().find((rad) => rad.post.id === id)?.post;
+  if (!arkiverad && dataArkiverad(post)) {
+    state.arkiv[id] = true;
+    saveArkiv();
+    return;
+  }
   state.arkiv[id] = Boolean(arkiverad);
   saveArkiv();
 }
