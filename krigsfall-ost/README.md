@@ -165,7 +165,7 @@ Saknas `sidor` visas markdown från `fil` eller `text`. Lägg bara in nummer med
 
 ## Arkiv
 
-Varje öppnad lapp, tidning och vykort har knappen `Arkivera`. TV- och radioinslag arkiveras från respektive ruta. Arkiverade poster lämnar tavlan och hamnar i en hög per slag i arkivet: Order, Telex, Tidningar, TV/Radio, Väder, Underrättelser, Vykort och Övrigt. Klick på en hög visar posterna. Därifrån går de att läsa igen, och `Tillbaka till tavlan` lägger tillbaka dem.
+Varje öppnad lapp, tidning och vykort har knappen `Arkivera`. TV- och radioinslag arkiveras från respektive ruta. Arkiverade poster lämnar tavlan och hamnar i en hög per dokumenttyp, till exempel Telex, Divisionsorder, Verkstadskort, Väderprognos, FRA-utdrag, Tidning, TV, Radio och Vykort. En ny `typ` får automatiskt en egen hög. Klick på en hög visar posterna. Därifrån går de att läsa igen, och `Tillbaka till tavlan` lägger tillbaka dem.
 
 `Arkivera allt` sitter diskret vid filtren och frågar innan tavlan töms. Valet sparas i `localStorage` under nyckeln `krigsfall-ost-arkiv`, med postens `id` som nyckel. En ny post med nytt `id` syns på tavlan även om äldre poster är arkiverade.
 

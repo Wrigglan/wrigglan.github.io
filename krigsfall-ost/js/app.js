@@ -3,16 +3,26 @@ import { escapeHtml, renderMarkdown } from "./markdown.js";
 const STORE = "krigsfall-ost-anslag";
 const SOUND = "krigsfall-ost-ljud";
 const ARKIV = "krigsfall-ost-arkiv";
-const HOGAR = [
-  { id: "order", etikett: "Order" },
-  { id: "telex", etikett: "Telex" },
-  { id: "tidningar", etikett: "Tidningar" },
-  { id: "tvradio", etikett: "TV/Radio" },
-  { id: "vader", etikett: "Väder" },
-  { id: "underrattelser", etikett: "Underrättelser" },
-  { id: "vykort", etikett: "Vykort" },
-  { id: "ovrigt", etikett: "Övrigt" },
-];
+const TYPETIKETT = {
+  text: "Meddelande",
+  bild: "Karta",
+  pdf: "Dokument",
+  personlig: "Brev",
+  hemlig: "Kuvert",
+  "fjärrskrift": "Telex",
+  divisionsorder: "Divisionsorder",
+  "tjänstgöringslista": "Tjänstgöringslista",
+  permissionslista: "Permissionslista",
+  "väderprognos": "Väderprognos",
+  flygplansstatus: "Verkstadskort",
+  sambandsschema: "Sambandsschema",
+  spaningsfoto: "Spaningsfoto",
+  "fra-utdrag": "FRA-utdrag",
+  video: "TV",
+  radio: "Radio",
+  tidning: "Tidning",
+  vykort: "Vykort",
+};
 
 const state = {
   data: null,
@@ -438,10 +448,7 @@ function ritaTavla() {
 
 function ritaArkiv() {
   const hog = document.getElementById("arkiv");
-  const grupper = HOGAR.map((hogDef) => ({
-    ...hogDef,
-    poster: arkiveradePoster().filter((rad) => hogFor(rad.post, rad.sektion) === hogDef.id),
-  })).filter((grupp) => grupp.poster.length);
+  const grupper = arkivHogar();
   if (!grupper.length) {
     hog.innerHTML = "<p>Arkivet är tomt.</p>";
     return;
@@ -1107,17 +1114,27 @@ function sattArkiv(id, arkiverad) {
 
 function hogFor(post, sektion) {
   if (sektion === "vykort") return "vykort";
-  if (sektion === "tidningar") return "tidningar";
-  if (sektion === "tv" || sektion === "radio") return "tvradio";
-  const typ = String(post?.typ || "");
-  const stampel = String(post?.stämpel || "");
-  const rubrik = String(post?.rubrik || "");
-  const avsandare = String(post?.avsändare || "");
-  if (typ === "fjärrskrift") return "telex";
-  if (typ === "fra-utdrag" || typ === "spaningsfoto" || /underrättelse|^fra$/i.test(avsandare)) return "underrattelser";
-  if (typ === "väderprognos" || /väder|smhi/i.test(avsandare) || /väder/i.test(rubrik)) return "vader";
-  if (typ === "divisionsorder" || stampel === "ORDER" || /order/i.test(rubrik)) return "order";
-  return "ovrigt";
+  if (post?.typ) return String(post.typ);
+  if (sektion === "tidningar") return "tidning";
+  if (sektion === "tv") return "video";
+  if (sektion === "radio") return "radio";
+  return sektion || "text";
+}
+
+function typEtikett(typ) {
+  if (TYPETIKETT[typ]) return TYPETIKETT[typ];
+  const text = String(typ || "Dokument").replace(/[-_]+/g, " ");
+  return text.charAt(0).toLocaleUpperCase("sv") + text.slice(1);
+}
+
+function arkivHogar() {
+  const grupper = new Map();
+  for (const rad of arkiveradePoster()) {
+    const id = hogFor(rad.post, rad.sektion);
+    if (!grupper.has(id)) grupper.set(id, { id, etikett: typEtikett(id), poster: [] });
+    grupper.get(id).poster.push(rad);
+  }
+  return [...grupper.values()].sort((a, b) => a.etikett.localeCompare(b.etikett, "sv"));
 }
 
 function arkiverbaraRader() {
@@ -1149,8 +1166,8 @@ function visaLasareArkiv(post) {
 }
 
 function oppnaHog(hogId) {
-  const grupp = HOGAR.find((hog) => hog.id === hogId);
-  const poster = arkiveradePoster().filter((rad) => hogFor(rad.post, rad.sektion) === hogId);
+  const grupp = arkivHogar().find((hog) => hog.id === hogId);
+  const poster = grupp?.poster || [];
   if (!grupp || !poster.length) return;
   state.oppen = { typ: "arkivhog", id: hogId, rubrik: grupp.etikett };
   state.oppenSektion = null;
