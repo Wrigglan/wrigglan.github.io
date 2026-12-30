@@ -1,4 +1,4 @@
-import { escapeHtml, renderMarkdown } from "./markdown.js?v=20261230n";
+import { escapeHtml, renderMarkdown } from "./markdown.js?v=20261230o";
 
 const STORE = "krigsfall-ost-anslag";
 const SOUND = "krigsfall-ost-ljud";
@@ -88,7 +88,7 @@ window.matchMedia(SCEN_VILLKOR).addEventListener("change", () => {
 });
 
 async function hamtaAnslag() {
-  const res = await fetch(`data/anslagstavla.json?v=20261230n&t=${Date.now()}`, { cache: "no-store" });
+  const res = await fetch(`data/anslagstavla.json?v=20261230o&t=${Date.now()}`, { cache: "no-store" });
   if (!res.ok) throw new Error("data");
   return res.json();
 }
@@ -1158,7 +1158,7 @@ async function hamtaJournal() {
     state.journal = null;
     return;
   }
-  const res = await fetch(`${post.fil}?v=20261230n&t=${Date.now()}`, { cache: "no-store" });
+  const res = await fetch(`${post.fil}?v=20261230o&t=${Date.now()}`, { cache: "no-store" });
   if (!res.ok) throw new Error("journal");
   state.journal = await res.json();
 }
@@ -1355,7 +1355,7 @@ function ritaFlygbok() {
 
 function dagbokParmNamn(bok) {
   const efternamn = String(bok?.pilot || "Zanders").trim().split(/\s+/).pop() || "Zanders";
-  const grad = bok?.grad === "Löjtnant" || !bok?.grad ? "Löjt" : String(bok.grad);
+  const grad = bok?.grad === "Löjtnant" || !bok?.grad ? "Lt" : String(bok.grad);
   return `${grad} ${efternamn}`;
 }
 
