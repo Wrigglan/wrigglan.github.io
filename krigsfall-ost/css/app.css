@@ -1145,20 +1145,25 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
 }
 .karta-yta path.kartrutt-plan {
   fill: none;
-  stroke: #2a241c;
-  stroke-width: 0.16;
-  stroke-dasharray: 0.7 0.55;
+  stroke: #2c261e;
+  stroke-width: 0.13;
+  stroke-dasharray: 0.62 0.48;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 .karta-yta path.kartrutt-flugen,
-.karta-yta path.kartrutt-rote {
+.karta-yta path.kartrutt-rote,
+.karta-yta path.kartavvik {
   fill: none;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.karta-yta path.kartrutt-flugen { stroke: #b4231c; stroke-width: 0.2; }
-.karta-yta path.kartrutt-rote { stroke: #1d4f91; stroke-width: 0.16; }
+.karta-yta path.kartrutt-flugen { stroke: #b4231c; stroke-width: 0.16; }
+.karta-yta path.kartrutt-rote { stroke: #1d4f91; stroke-width: 0.13; }
+.karta-yta path.kartavvik {
+  stroke: #3a342c;
+  stroke-width: 0.16;
+}
 .karta-yta path.kartrutt-traff {
   fill: none;
   stroke: transparent;
@@ -1187,6 +1192,10 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
   text-shadow: 0 0 2px rgba(239, 230, 210, .95);
   pointer-events: none;
 }
+.karta-mini .kartbryt-etikett { display: none; }
+.kartbryt-etikett .kort { display: none; }
+.kartbryt.hoger .kartbryt-etikett { left: auto; right: 8px; }
+.kartbryt.nara .kartbryt-etikett { top: 8px; }
 .kartrutt-tips {
   position: absolute;
   z-index: 3;
@@ -1200,21 +1209,19 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
   white-space: nowrap;
 }
 .karta-ruttlapp {
-  position: absolute;
-  left: 8px;
-  bottom: 8px;
-  z-index: 2;
-  max-width: 46%;
+  justify-self: start;
+  max-width: 100%;
   padding: 6px 8px 5px;
   background: #f3e2b0;
   color: #1c2c55;
   font-family: "Caveat", "Segoe Script", cursive;
-  font-size: 16px;
+  font-size: 18px;
   line-height: 1.15;
   box-shadow: 1px 2px 0 rgba(40, 24, 10, .18);
-  transform: rotate(-1.2deg);
-  pointer-events: none;
+  transform: rotate(-0.6deg);
 }
+.karta-ruttlapp[hidden] { display: none; }
+.karta-ruttlapp p { margin: 0; }
 .kartnal.uppdrag .kartnal-huvud {
   background: radial-gradient(circle at 32% 28%, #ffc2ba, #c62828 48%, #6e1010 78%);
 }
@@ -1287,7 +1294,7 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
   min-width: 0;
   min-height: 0;
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
   gap: 8px;
 }
 .karta-val {
@@ -1311,6 +1318,9 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
   background: #f7edd0;
   box-shadow: inset 0 0 0 2px #b4231c, 1px 2px 0 rgba(60, 40, 16, .18);
 }
+.karta-flik.karta-rote.vald {
+  box-shadow: inset 0 0 0 2px #1d4f91, 1px 2px 0 rgba(60, 40, 16, .18);
+}
 .karta-scen {
   min-height: 0;
   overflow: hidden;
@@ -1323,6 +1333,20 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
 .karta-scen:active { cursor: grabbing; }
 .lasare.karta-lasvy .karta-stor {
   width: min(100%, 1100px);
+  height: 100%;
+  max-height: 100%;
+  display: grid;
+  place-items: center;
+}
+.karta-stor .karta-yta {
+  max-width: 100%;
+  max-height: 100%;
+}
+.karta-stor img {
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
 }
 @media (max-width: 700px) {
   .lasare.karta-lasvy .ark {
@@ -1331,6 +1355,13 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
     max-height: 100vh;
   }
   .karta-flik { font-size: 18px; }
+  .karta-stor .kartbryt { width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; }
+  .karta-stor .kartbryt-etikett { font-size: 12px; left: 8px; top: -7px; }
+  .karta-stor .kartbryt.hoger .kartbryt-etikett { right: 8px; }
+  .karta-stor .kartbryt.nara .kartbryt-etikett { top: 7px; }
+  .karta-stor .kartbryt-etikett .lang { display: none; }
+  .karta-stor .kartbryt-etikett .kort { display: inline; }
+  .karta-ruttlapp { font-size: 16px; }
 }
 .karta-stor .kartnal { width: 11px; height: 18px; margin: -11px 0 0 -5.5px; }
 .karta-stor .kartnal-huvud { width: 11px; height: 11px; }
@@ -1341,12 +1372,15 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
 .karta-stor .kartnal.hoger .kartnal-etikett { left: auto; right: 16px; top: 16px; }
 .karta-stor path.kartgarn { stroke-width: 0.17; }
 .karta-stor path.kartgarn-skugga { stroke-width: 0.23; }
-.karta-stor path.kartrutt-plan { stroke-width: 0.14; }
-.karta-stor path.kartrutt-flugen { stroke-width: 0.16; }
-.karta-stor path.kartrutt-rote { stroke-width: 0.13; }
+.karta-stor path.kartrutt-plan { stroke-width: 0.12; }
+.karta-stor path.kartrutt-flugen { stroke-width: 0.14; }
+.karta-stor path.kartrutt-rote { stroke-width: 0.11; }
+.karta-stor path.kartavvik { stroke-width: 0.18; }
 .karta-stor .kartbryt { width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; }
 .karta-stor .kartbryt-etikett { font-size: 18px; left: 11px; top: -10px; }
-.karta-stor .karta-ruttlapp { font-size: 20px; left: 14px; bottom: 14px; }
+.karta-stor .kartbryt.hoger .kartbryt-etikett { left: auto; right: 11px; }
+.karta-stor .kartbryt.nara .kartbryt-etikett { top: 10px; }
+.karta-stor .karta-ruttlapp { font-size: 20px; }
 .kartnal.fred .kartnal-huvud { background: radial-gradient(circle at 32% 28%, #b6efc4, #1f7a38 48%, #0d3d1c 78%); }
 .kartnal.grund .kartnal-huvud { background: radial-gradient(circle at 32% 28%, #b7f3ef, #0f6e6c 48%, #083836 78%); }
 .kartnal.lystring .kartnal-huvud { background: radial-gradient(circle at 32% 28%, #fff1a8, #d4b42a 48%, #6a5610 78%); }
