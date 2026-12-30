@@ -27,7 +27,8 @@ async function init() {
   document.getElementById("ljud-radio").checked = state.radio;
   const lage = state.data.läge || {};
   document.body.className = `ljus-${lage.tid || "dag"}`;
-  document.getElementById("underrad").textContent = `${state.data.plats || ""} · ${lage.datum || state.data.datum || ""}`;
+  state.idag = lage.datum || state.data.datum || "";
+  document.getElementById("underrad").textContent = `${state.data.plats || ""} · ${state.idag}`;
   fyllFilter();
   ritaLage();
   ritaKlocka();
@@ -65,7 +66,7 @@ function bind() {
 }
 
 function fyllFilter() {
-  const poster = state.data.lappar || [];
+  const poster = (state.data.lappar || []).filter(synlig);
   fyllSelect("filter-uppdrag", unique(poster.map((p) => p.uppdrag)));
   fyllSelect("filter-avsandare", unique(poster.map((p) => p.avsändare)));
 }
@@ -88,10 +89,15 @@ function rita() {
 
 function ritaLage() {
   const lage = state.data.läge || {};
+  const b = lage.beredskap && typeof lage.beredskap === "object" ? lage.beredskap : {};
+  const krig = [b.krigsmakten, b.krigsmaktenTid ? `(${b.krigsmaktenTid})` : ""].filter(Boolean).join(" ");
+  const div = [b.division, b.divisionTid].filter(Boolean).join(" ");
   document.getElementById("lage").innerHTML = `
     <p class="lage-rubrik">LÄGE</p>
     <p>${escapeHtml(lage.datum || "")}</p>
-    <p>${escapeHtml(lage.beredskap || "")}</p>
+    <p>${escapeHtml(krig || String(lage.beredskap || ""))}</p>
+    <p>${escapeHtml(div)}</p>
+    <p>INCIDENTBEREDSKAP: ${escapeHtml(b.incident || "")}</p>
     <p>${escapeHtml(lage.väder || "")}</p>
     <p>Flygbara Viggen: ${escapeHtml(String(lage.viggen ?? "–"))}</p>`;
 }
@@ -106,8 +112,9 @@ function ritaKlocka() {
 }
 
 function ritaAlmanacka() {
-  const datum = state.data.läge?.datum || state.data.datum || "1987-01-01";
+  const datum = state.idag || state.data.läge?.datum || state.data.datum || "";
   const [y, man, dag] = datum.split("-").map(Number);
+  const manader = ["JANUARI", "FEBRUARI", "MARS", "APRIL", "MAJ", "JUNI", "JULI", "AUGUSTI", "SEPTEMBER", "OKTOBER", "NOVEMBER", "DECEMBER"];
   const senaste = state.data.läge?.senasteUppdrag || "";
   const forsta = new Date(Date.UTC(y, man - 1, 1)).getUTCDay();
   const start = (forsta + 6) % 7;
@@ -119,7 +126,7 @@ function ritaAlmanacka() {
     celler += `<span class="${klass}">${d}</span>`;
   }
   document.getElementById("almanacka").innerHTML = `
-    <p>JANUARI ${y}</p>
+    <p>${manader[(man || 1) - 1]} ${y}</p>
     <div class="rutnat">${celler}</div>
     <p class="inringat">${escapeHtml(senaste)} inringat</p>`;
 }
@@ -131,7 +138,7 @@ function ritaKarta() {
     host.hidden = true;
     return;
   }
-  const uppdrag = (karta.uppdrag || []).filter((u) => u.spelat);
+  const uppdrag = (karta.uppdrag || []).filter((u) => u.spelat && synlig(u));
   const nalar = uppdrag.map((u) => {
     const p = proj(u, karta);
     return `<span class="kartnal" style="left:${p.x}%;top:${p.y}%" title="${escapeHtml(u.id)}"></span>`;
@@ -158,7 +165,7 @@ function proj(punkt, karta) {
 }
 
 function ritaTavla() {
-  const alla = sortera(state.data.lappar || []).filter(matchar);
+  const alla = sortera(state.data.lappar || []).filter((l) => synlig(l) && matchar(l));
   const aktiva = alla.filter((l) => l.status !== "utförd");
   const arkiv = alla.filter((l) => l.status === "utförd");
   const rot = document.getElementById("tavla");
@@ -179,6 +186,7 @@ function kort(lapp, nyast, arkiv = false) {
     olast ? "olast ny" : "",
     lapp.typ === "personlig" ? "personlig" : "",
     lapp.typ === "hemlig" ? "kuvert" : "",
+    lapp.typ === "fjärrskrift" ? "telex" : "",
     arkiv || lapp.status === "utförd" ? "utford" : "",
   ].filter(Boolean).join(" ");
   return `<button type="button" class="${klass}" data-oppna="${escapeHtml(lapp.id)}" style="--rot:${rot}deg">
@@ -192,7 +200,7 @@ function kort(lapp, nyast, arkiv = false) {
 }
 
 function ritaTv() {
-  const lista = sortera(state.data.tv || []);
+  const lista = sortera(state.data.tv || []).filter(synlig);
   const ul = document.getElementById("tv-lista");
   ul.innerHTML = lista.map((post) => `<li>
     <button type="button" data-tv="${escapeHtml(post.id)}">
@@ -253,11 +261,13 @@ function visaPlatshallare(post, baraOmTom = false) {
 }
 
 function ritaTidning() {
-  const lista = sortera(state.data.tidningar || []);
+  const lista = sortera(state.data.tidningar || []).filter(synlig);
   const senaste = lista[0];
   const knapp = document.getElementById("tidning-senaste");
   if (!senaste) {
-    knapp.textContent = "Ingen tidning inlagd.";
+    knapp.textContent = "Ingen tidning ännu.";
+    knapp.onclick = null;
+    document.getElementById("tidning-lista").innerHTML = "";
     return;
   }
   knapp.innerHTML = `<span class="kp-mast">KVÄLLSPOSTEN</span>
@@ -306,6 +316,9 @@ async function innehall(post) {
       <p><a href="${escapeHtml(post.fil)}" download>Ladda ned PDF</a></p>`;
   }
   const text = post.text || (post.fil ? await fetchText(post.fil) : "");
+  if (post.typ === "fjärrskrift") {
+    return `<div class="telexblad"><p class="stampel stor">HEMLIG</p><pre>${escapeHtml(text.trim())}</pre></div>`;
+  }
   const klass = post.typ === "tidning" ? "tidningsark" : post.typ === "hemlig" ? "hemligt-ark" : "pappersark";
   const stamp = post.typ === "hemlig" ? '<p class="stampel stor">HEMLIGT</p>' : "";
   return `${stamp}<div class="${klass}">${renderMarkdown(text)}</div>`;
@@ -315,6 +328,11 @@ function stang() {
   document.getElementById("lasare").hidden = true;
   state.oppen = null;
   state.tidigareFokus?.focus?.();
+}
+
+function synlig(post) {
+  if (!state.idag || !post?.datum) return true;
+  return String(post.datum) <= String(state.idag);
 }
 
 function matchar(post) {

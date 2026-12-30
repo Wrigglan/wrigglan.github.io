@@ -297,6 +297,26 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
 }
 .lapp.personlig { background-color: #f8e8ef; }
 .lapp.kuvert { background-color: #e0bc82; }
+.lapp.telex {
+  background-color: #f7f1d2;
+  font-family: "Courier Prime", "Courier New", monospace;
+  min-height: 120px;
+}
+.telexblad {
+  background: #f7f1d2;
+  border: 1px solid #cbb98a;
+  padding: 12px 14px 16px;
+  box-shadow: inset 0 0 0 6px #f3e7b8;
+}
+.telexblad pre {
+  margin: 8px 0 0;
+  white-space: pre-wrap;
+  font-family: "Courier Prime", "Courier New", monospace;
+  font-size: 16px;
+  line-height: 1.45;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
 .lapp.utford .lapp-rubrik { text-decoration: line-through; opacity: .78; }
 .lapp-rubrik, .lapp-avs, .lapp-datum {
   text-shadow: 0.4px 0 0 rgba(40, 28, 16, .18);
