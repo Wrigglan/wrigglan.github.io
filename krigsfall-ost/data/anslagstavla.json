@@ -13,7 +13,7 @@
       "divisionTid": "60 MIN",
       "incident": "upprätthålls"
     },
-    "väder": "Dimma vid Trelleborg, disigt inland",
+    "väder": "Västsydväst 5 m/s, sikt över 10 km, lokal morgondimma",
     "viggen": 12,
     "senasteUppdrag": "OP000"
   },
@@ -282,8 +282,8 @@
       "id": "vaderprognos-1987-01-01",
       "uppdrag": "OP001",
       "avsändare": "SMHI",
-      "datum": "1987-01-01",
-      "klockslag": "06:00",
+      "datum": "1986-12-30",
+      "klockslag": "18:00",
       "ordning": 10,
       "rubrik": "Flygväderprognos 1/1",
       "typ": "väderprognos",
@@ -375,7 +375,7 @@
       "ordning": 10,
       "rubrik": "Väderprognos julafton 1986, Skåne–Öresund–Blekinge",
       "typ": "väderprognos",
-      "status": "aktiv",
+      "status": "utförd",
       "fil": "assets/anslagstavla/lappar/vaderprognos-1986-12-24.md",
       "stämpel": "HEMLIG"
     },
