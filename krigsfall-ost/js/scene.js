@@ -1946,8 +1946,8 @@ function newspaperMesh() {
     new THREE.PlaneGeometry(0.34, 0.46),
     new THREE.MeshStandardMaterial({ color: 0xf4f0e4, roughness: 0.85 })
   );
-  front.rotation.x = -0.72;
-  front.position.set(0, 0.18, 0.04);
+  front.rotation.x = -0.95;
+  front.position.set(0, 0.2, 0.01);
   g.add(front);
   new THREE.TextureLoader().load("assets/tidning/kvallsposten-1986-12-25-sida-1.jpg", (tex) => {
     tex.colorSpace = THREE.SRGBColorSpace;
@@ -2113,10 +2113,11 @@ function thickCloth(width, height, depth, segsX, segsY, mat, amp) {
     const z = pos.getZ(i);
     const v = (y + height / 2) / height;
     const hang = 1 - v;
-    const fold = Math.sin(x * 26) * amp * (0.35 + hang) + Math.sin(x * 9 + y * 7) * amp * 0.4;
+    const fold = Math.sin(x * 22) * amp * (0.45 + hang) + Math.sin(x * 8 + y * 6) * amp * 0.55;
     const side = Math.sign(z || 1);
-    pos.setZ(i, z + side * Math.abs(fold));
-    pos.setX(i, x * (0.92 + v * 0.08));
+    pos.setZ(i, z + side * Math.abs(fold) + hang * 0.012);
+    pos.setX(i, x * (0.86 + v * 0.14));
+    pos.setY(i, y - hang * hang * 0.012);
   }
   geo.computeVertexNormals();
   const mesh = new THREE.Mesh(geo, mat);
