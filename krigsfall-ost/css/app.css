@@ -109,6 +109,59 @@ button { cursor: pointer; }
   background: #6d5a32;
 }
 
+#tip {
+  position: absolute;
+  z-index: 4;
+  display: none;
+  max-width: 240px;
+  background: #f4ecd4;
+  color: #1c1914;
+  border: 1px solid #6a5a38;
+  padding: 6px 8px;
+  font-size: 13px;
+  pointer-events: none;
+}
+#tip.open { display: block; }
+#crosshair {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border: 1px solid rgba(244, 236, 214, .8);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 3;
+  display: none;
+}
+#crosshair.on { display: block; }
+#stick {
+  position: absolute;
+  left: 16px;
+  bottom: 18px;
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  border: 1px solid #8d7a4e;
+  background: rgba(20, 22, 16, .45);
+  z-index: 4;
+  display: none;
+  touch-action: none;
+}
+#stick-knob {
+  position: absolute;
+  left: 36px;
+  top: 36px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #c4a15a;
+}
+@media (pointer: coarse) {
+  #stick { display: block; }
+}
+
 .hint {
   position: absolute;
   left: 12px;
