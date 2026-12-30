@@ -69,6 +69,7 @@ function bind() {
     const senaste = sortera(state.data.radio || []).filter(synlig)[0];
     if (senaste) startaRadio(senaste.id, true);
   });
+  document.getElementById("flygbok").addEventListener("click", oppnaFlygbok);
   document.getElementById("lasare-stang").addEventListener("click", stang);
   document.querySelector("[data-stang]").addEventListener("click", stang);
   document.addEventListener("keydown", (ev) => {
@@ -99,6 +100,7 @@ function fyllSelect(id, varden) {
 function rita() {
   ritaTavla();
   ritaVykort();
+  ritaFlygbok();
   ritaTv();
   ritaRadio();
   ritaTidning();
@@ -317,6 +319,97 @@ function vandVykort(id) {
   }
   el.classList.toggle("vand", state.vykortVanda.has(id));
   el.setAttribute("aria-pressed", String(state.vykortVanda.has(id)));
+}
+
+const GRADER = ["Löjtnant", "Kapten", "Major", "Överstelöjtnant"];
+
+function loggSynlig(post) {
+  if (!post?.datum) return false;
+  if (String(post.datum) < "1987-01-01") return false;
+  if (state.idag && String(post.datum) > String(state.idag)) return false;
+  if (String(post.resultat || "").toLowerCase() === "planerat") return false;
+  return true;
+}
+
+function synligaLoggposter() {
+  return [...(state.data.flygdagbok?.poster || [])]
+    .filter(loggSynlig)
+    .sort((a, b) => String(b.datum).localeCompare(String(a.datum), "sv"));
+}
+
+function synligaUtmarkelser() {
+  return [...(state.data.flygdagbok?.utmarkelser || [])].filter((u) => {
+    if (!u?.datum) return true;
+    if (String(u.datum) < "1987-01-01") return false;
+    return !state.idag || String(u.datum) <= String(state.idag);
+  });
+}
+
+function gradMarke(grad) {
+  const antal = { Löjtnant: 2, Kapten: 3, Major: 1, Överstelöjtnant: 2 }[grad] || 2;
+  const bredd = 8 + antal * 14;
+  const stjarnor = Array.from({ length: antal }, (_, i) => {
+    const x = 8 + i * 14;
+    return `<polygon points="${x},3 ${x + 2.4},8.4 ${x + 8},8.6 ${x + 3.6},12 ${x + 5},17.4 ${x},14.2 ${x - 5},17.4 ${x - 3.6},12 ${x - 8},8.6 ${x - 2.4},8.4" fill="#d4b15a"/>`;
+  }).join("");
+  return `<svg viewBox="0 0 ${bredd} 22" width="${bredd}" height="22" aria-hidden="true">${stjarnor}</svg>`;
+}
+
+function ritaFlygbok() {
+  const bok = state.data.flygdagbok || {};
+  const knapp = document.getElementById("flygbok");
+  if (!knapp) return;
+  document.getElementById("flygbok-marke").innerHTML = gradMarke(bok.grad || "Löjtnant");
+  knapp.setAttribute("aria-label", `Öppna flygdagbok, ${bok.grad || "Löjtnant"}`);
+}
+
+function oppnaFlygbok() {
+  const bok = state.data.flygdagbok || {};
+  const poster = synligaLoggposter();
+  const utmarkelser = synligaUtmarkelser();
+  const minuter = poster.reduce((sum, p) => sum + Number(p.flygtid_min || 0), 0);
+  const timmar = (minuter / 60).toFixed(1);
+  state.oppen = { typ: "flygdagbok", rubrik: "Flygdagbok" };
+  state.tidigareFokus = document.activeElement;
+  document.getElementById("lasare-rubrik").textContent = "Flygdagbok / Tjänstebok";
+  document.getElementById("lasare-meta").textContent = [bok.pilot, bok.anrop, bok.forband].filter(Boolean).join(" · ");
+  const grader = GRADER.map((g) => `<li class="${g === bok.grad ? "nu" : ""}">${escapeHtml(g)}</li>`).join("");
+  const rader = poster.length ? poster.map((p) => `<tr>
+      <td>${escapeHtml(p.datum || "")}</td>
+      <td>${escapeHtml(p.op || "")}</td>
+      <td>${escapeHtml(p.individ || "")}</td>
+      <td>${escapeHtml(p.uppdrag || "")}</td>
+      <td>${escapeHtml(String(p.flygtid_min ?? ""))}</td>
+      <td>${escapeHtml([p.resultat, p.anteckning].filter(Boolean).join(" · "))}</td>
+    </tr>`).join("") : `<tr><td colspan="6">Inga genomförda flygningar införda.</td></tr>`;
+  const medaljer = utmarkelser.length ? utmarkelser.map((u) => `<li>
+      <strong>${escapeHtml(u.namn || u.rubrik || "Utmärkelse")}</strong>
+      <span>${escapeHtml([u.datum, u.motivering || u.anteckning].filter(Boolean).join(" · "))}</span>
+    </li>`).join("") : "<li>Inga utmärkelser införda.</li>";
+  document.getElementById("lasare-kropp").innerHTML = `<div class="liggare">
+    <section>
+      <h3>Grad och befattning</h3>
+      <p class="gradrad">${gradMarke(bok.grad || "Löjtnant")} <strong>${escapeHtml(bok.grad || "Löjtnant")}</strong></p>
+      <p>Nästa grad: ${escapeHtml(bok.nasta_grad || "–")}</p>
+      <ol class="gradstege">${grader}</ol>
+      <p>Flygtimmar: ${escapeHtml(timmar)} · Uppdrag: ${poster.length}</p>
+    </section>
+    <section>
+      <h3>Utmärkelser och omnämnanden</h3>
+      <ul class="utmarkelser">${medaljer}</ul>
+    </section>
+    <section>
+      <h3>Flygdagbok</h3>
+      <div class="logg-rulla">
+        <table>
+          <thead><tr><th>Datum</th><th>OP</th><th>Individ</th><th>Uppdrag</th><th>Min</th><th>Resultat</th></tr></thead>
+          <tbody>${rader}</tbody>
+        </table>
+      </div>
+    </section>
+  </div>`;
+  document.getElementById("lasare").hidden = false;
+  document.getElementById("lasare-stang").focus();
 }
 
 function ritaTv() {

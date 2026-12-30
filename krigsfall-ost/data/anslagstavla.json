@@ -46,7 +46,7 @@
         "rubrik": "Gruppering Sjöbo",
         "datum": "1986-12-29",
         "klockslag": "16:00",
-        "lat": 55.70,
+        "lat": 55.7,
         "lon": 13.82,
         "spelat": true
       }
@@ -394,5 +394,16 @@
       "ordning": 20,
       "op": "OP000"
     }
-  ]
+  ],
+  "flygdagbok": {
+    "pilot": "Stefan Zanders",
+    "anrop": "Frost (Adam Ett)",
+    "forband": "1. attackdivisionen, F 10",
+    "grad": "Löjtnant",
+    "nasta_grad": "Kapten",
+    "flygtimmar_totalt": 0.0,
+    "uppdrag_totalt": 0,
+    "utmarkelser": [],
+    "poster": []
+  }
 }

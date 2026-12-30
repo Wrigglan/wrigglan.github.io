@@ -93,6 +93,21 @@ Sortering inom samma dag: först `klockslag`, sedan `ordning`, sedan ORDER-stäm
 
 Kartan visar bara uppdrag med `spelat: true` och datum på eller före `läge.datum`. Varje uppdrag har `id`, `rubrik`, `datum`, `lat` och `lon`. `klockslag` och `ordning` får användas här också. Projektionen står i samma sektion. I startläget 1986-12-30 sitter nålar på Bas 90 Revinge och OP000. I grundberedskap utgår divisionen från Revinge. Från LYSTRING omgrupperas den till Bas 90 Sjöbo.
 
+### Sektionen `flygdagbok`
+
+Flygdagboken ligger som en blågrå tjänstebok på tavlan. Klick öppnar grad, utmärkelser och logg.
+
+| Fält | Betydelse |
+| --- | --- |
+| `pilot`, `anrop`, `forband` | Namn, anrop och förband. |
+| `grad` | `Löjtnant`, `Kapten`, `Major` eller `Överstelöjtnant`. |
+| `nasta_grad` | Nästa grad i stegen. |
+| `flygtimmar_totalt`, `uppdrag_totalt` | Summering. Tavlan räknar om från synliga poster. |
+| `utmarkelser` | Lista med `namn`, `datum` och `motivering`. |
+| `poster` | Genomförda flygningar: `datum`, `op`, `individ`, `uppdrag`, `flygtid_min`, `resultat`, `anteckning`. |
+
+Startläget är en noll-loggbok. Bara poster från 1987-01-01 och framåt, med datum på eller före `läge.datum`, och som inte är märkta `Planerat`, visas. Oflugna uppdrag, hemliga dokument och slutvillkor hör inte hemma här. När `campaign_state.json` finns uppdateras grad, logg och omnämnanden därifrån efter genomfört uppdrag.
+
 ### TV, radio och tidningar
 
 TV-poster har `typ: video` och `fil` som pekar på en MP4. Första inslaget:
