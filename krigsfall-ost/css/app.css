@@ -1339,6 +1339,7 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
   text-align: center;
 }
 .arkiv-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.arkiv-rad { display: grid; gap: 6px; }
 .arkiv-lista button {
   width: 100%;
   text-align: left;
@@ -1347,6 +1348,13 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
   border: 1px solid #8a6a3e;
   padding: 8px 10px;
   font: inherit;
+}
+.arkiv-lista .arkiv-satt-upp {
+  text-align: center;
+  background: #2a2118;
+  color: #f4ead4;
+  border-color: #2a2118;
+  letter-spacing: .04em;
 }
 .media-arkiv {
   margin: 6px 0 0;
