@@ -113,6 +113,10 @@ Sortering inom samma dag: först `klockslag`, sedan `ordning`, sedan ORDER-stäm
 
 Kartan visar basnålar från `karta.uppdrag` med `spelat: true` och datum på eller före kampanjdagen. En bas kan ha `typ: bas` och `beredskap`, så nålen får nivåns färg. Basnålarna har inget garn sinsemellan. Flugna uppdrag kommer från `flygdagbok.poster`: en synlig post med `lat`, `lon` och `bas` får en liten nål och rött ullgarn från startbasen. Etiketten tas från `kartetikett`, annars från `op` och första ordet i `omrade` eller `uppdrag`. I den förstorade kartan väljer flikarna Alla, Senaste eller ett enskilt uppdrag vilka nålar och garn som syns. Valet sparas i webbläsaren. Standardvyn täcker ungefär 53,8–56,5°N och 12,2–16,2°O. Projektionen står i samma sektion och måste stämma med kartbilden. I startläget 1986-12-30 sitter nålar på Bas 90 Revinge och Sjöbo. I grundberedskap utgår divisionen från Revinge. Från LYSTRING omgrupperas den till Bas 90 Sjöbo.
 
+### Sektionen `journal`
+
+Patientjournalen ligger i `data/journal/patientjournal-zanders.json`. Nya anteckningar läggs till som nya poster i `sidor`. Tavlan visar bara blad med datum på eller före kampanjdagen. Pärmen kan arkiveras och sättas upp igen. Journalen finns också i arkivet.
+
 ### Sektionen `flygdagbok`
 
 Flygdagboken ligger som en mörkblå inbunden bok på tavlan. Klick öppnar pärmen till ett uppslag med grad, utmärkelser och linjerade loggrader. Bläddra med pilar, piltangenter eller svep.

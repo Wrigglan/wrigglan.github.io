@@ -2270,6 +2270,15 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
   }
   .scen-duk .vykort { width: min(168px, 100%); }
   .scen-duk .posthorn { min-height: 72px; }
+  .scen-duk .journalparm {
+    position: absolute;
+    right: 328px;
+    bottom: 88px;
+    z-index: 4;
+    width: 124px;
+    min-height: 112px;
+    margin: 0;
+  }
   .scen-duk .flygbok {
     grid-column: 2;
     width: 118px;
@@ -2523,6 +2532,193 @@ button.konsekvens { cursor: pointer; }
     flex: 0 0 5.2em;
     font-weight: 700;
   }
+}
+
+.journalparm {
+  position: relative;
+  display: grid;
+  align-content: end;
+  gap: 8px;
+  width: min(168px, 62%);
+  min-height: 196px;
+  margin: 16px 0 0;
+  padding: 28px 14px 16px;
+  border: 0;
+  text-align: left;
+  color: #2a241c;
+  background:
+    linear-gradient(160deg, rgba(255,255,255,.28), transparent 34%),
+    linear-gradient(180deg, #d9d0c0, #c4b8a4 58%, #b3a690);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.45),
+    7px 12px 14px rgba(24, 12, 6, .34);
+  transform: rotate(1.4deg);
+  filter: drop-shadow(6px 10px 8px rgba(18, 8, 4, .32));
+}
+.journalparm-flik {
+  position: absolute;
+  top: -12px;
+  right: 16px;
+  padding: 4px 10px 6px;
+  background: #cfc3ae;
+  color: #3a3024;
+  font-size: 12px;
+  letter-spacing: .08em;
+  box-shadow: 2px 2px 0 rgba(40, 24, 10, .16);
+}
+.journalparm-stift {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  width: 16px;
+  height: 16px;
+  margin-left: -8px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, #f4f7fa, #b7c0c8 46%, #6d767e 78%);
+  box-shadow: 2px 4px 3px rgba(20, 10, 4, .38);
+}
+.journalparm-stampel {
+  justify-self: start;
+  border: 2px solid #9e1b1b;
+  color: #9e1b1b;
+  font-size: 10px;
+  letter-spacing: .04em;
+  padding: 2px 5px;
+  transform: rotate(-7deg);
+}
+.journalparm-titel {
+  font-family: "Courier Prime", monospace;
+  font-size: 14px;
+  line-height: 1.25;
+}
+.journalparm[hidden] { display: none; }
+.journalparm:hover, .journalparm:focus-visible { outline: 2px solid #f0d7a2; outline-offset: 3px; }
+.scen-duk .journalparm { width: 132px; min-height: 148px; margin: 0; padding: 22px 8px 10px; }
+.scen-duk .journalparm-titel { font-size: 11px; }
+
+.lasare.journal-lasvy { padding: 0; place-items: center; }
+.lasare.journal-lasvy .lasare-bak { background: rgba(8, 6, 4, .78); }
+.lasare.journal-lasvy .ark {
+  width: 98vw;
+  height: 95vh;
+  max-height: 95vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #241c14;
+  color: #f4ead4;
+}
+.lasare.journal-lasvy .ark header { background: #ead9b0; color: #241c14; flex: none; }
+.lasare.journal-lasvy .ark-kropp { flex: 1; min-height: 0; padding: 0; display: flex; }
+.journal-las {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  background: #1a1612;
+}
+.journal-scen {
+  grid-column: 1;
+  grid-row: 1;
+  overflow: auto;
+  cursor: grab;
+  touch-action: none;
+  padding: 18px 52px;
+}
+.journal-bunt {
+  width: min(820px, 100%);
+  margin: 0 auto;
+  transform-origin: top center;
+  display: grid;
+  gap: 22px;
+}
+.journal-blad {
+  position: relative;
+  background:
+    repeating-linear-gradient(180deg, transparent 0 27px, rgba(90, 110, 130, .16) 27px 28px),
+    #f4efe4;
+  color: #1c1814;
+  padding: 28px 36px 32px 72px;
+  box-shadow: 0 10px 22px rgba(0,0,0,.28);
+  min-height: 70vh;
+}
+.journal-huvud {
+  border-bottom: 2px solid #1c2834;
+  margin-bottom: 12px;
+  padding-bottom: 6px;
+}
+.journal-huvud p { margin: 0; font-family: "Courier Prime", monospace; letter-spacing: .04em; }
+.journal-huvud p:first-child { font-size: 13px; }
+.journal-huvud p:last-child { font-size: 18px; font-weight: 700; }
+.journal-marginal {
+  position: absolute;
+  left: 10px;
+  top: 86px;
+  margin: 0;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-family: "Courier Prime", monospace;
+  font-size: 13px;
+  color: #5a4630;
+}
+.journal-blad h3 { margin: 0 0 10px; font-size: 18px; }
+.journal-personalia {
+  display: grid;
+  gap: 2px;
+  margin: 0 0 14px;
+  padding: 8px 10px;
+  border: 1px solid rgba(40, 50, 60, .35);
+  font-family: "Courier Prime", monospace;
+  font-size: 13px;
+}
+.journal-personalia div { display: grid; grid-template-columns: 9.5em 1fr; gap: 8px; }
+.journal-personalia dt { margin: 0; font-weight: 700; }
+.journal-personalia dd { margin: 0; }
+.journal-text {
+  margin: 0;
+  white-space: pre-wrap;
+  font-family: "Courier Prime", "Courier New", monospace;
+  font-size: 15px;
+  line-height: 1.45;
+}
+.journal-hand {
+  font-family: "Caveat", "Segoe Script", cursive;
+  font-size: 22px;
+  color: #1c3a68;
+}
+.journal-pil {
+  position: absolute;
+  top: 42%;
+  z-index: 2;
+  width: 42px;
+  height: 58px;
+  border: 0;
+  background: rgba(42, 33, 24, .82);
+  color: #f4ead4;
+  font-size: 34px;
+}
+.journal-pil.vanster { left: 8px; }
+.journal-pil.hoger { right: 8px; }
+.journal-pil:disabled { opacity: .28; }
+.journal-bladdring {
+  grid-column: 1;
+  grid-row: 2;
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  align-items: center;
+  padding: 8px 12px;
+  background: #ead9b0;
+  color: #241c14;
+}
+@media (max-width: 700px) {
+  .lasare.journal-lasvy .ark { width: 100vw; height: 100vh; max-height: 100vh; }
+  .journal-scen { padding: 12px 40px; }
+  .journal-blad { padding: 18px 14px 22px 42px; min-height: 0; }
+  .journal-text { font-size: 14px; }
+  .journal-personalia div { grid-template-columns: 1fr; gap: 0; }
 }
 
 /* Djup: gemensamt ljus snett ovanifrån vänster */

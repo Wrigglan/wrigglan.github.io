@@ -1,4 +1,4 @@
-import { escapeHtml, renderMarkdown } from "./markdown.js?v=20261230k";
+import { escapeHtml, renderMarkdown } from "./markdown.js?v=20261230m";
 
 const STORE = "krigsfall-ost-anslag";
 const SOUND = "krigsfall-ost-ljud";
@@ -24,6 +24,7 @@ const TYPETIKETT = {
   radio: "Radio",
   tidning: "Tidning",
   vykort: "Vykort",
+  journal: "Journal",
 };
 
 const state = {
@@ -79,7 +80,7 @@ window.matchMedia(SCEN_VILLKOR).addEventListener("change", () => {
 });
 
 async function hamtaAnslag() {
-  const res = await fetch(`data/anslagstavla.json?v=20261230k&t=${Date.now()}`, { cache: "no-store" });
+  const res = await fetch(`data/anslagstavla.json?v=20261230m&t=${Date.now()}`, { cache: "no-store" });
   if (!res.ok) throw new Error("data");
   return res.json();
 }
@@ -100,6 +101,7 @@ function ritaAllt() {
 
 async function init() {
   state.data = await hamtaAnslag();
+  await hamtaJournal();
   state.arkiv = loadArkiv();
   lasDataArkiv();
   state.kampanj = kampanjNu();
@@ -119,6 +121,7 @@ function startaDatahamtning() {
   window.setInterval(async () => {
     try {
       state.data = await hamtaAnslag();
+      await hamtaJournal();
       lasDataArkiv();
       ritaAllt();
     } catch {
@@ -186,6 +189,7 @@ function bind() {
     if (senaste) startaRadio(senaste.id, true);
   });
   document.getElementById("flygbok").addEventListener("click", oppnaFlygbok);
+  document.getElementById("journal-parm")?.addEventListener("click", () => oppnaJournal());
   document.getElementById("foto-oppna").addEventListener("click", oppnaFoto);
   document.getElementById("radio-ljud").addEventListener("play", stallRadioLage);
   document.getElementById("radio-ljud").addEventListener("pause", stallRadioLage);
@@ -202,6 +206,11 @@ function bind() {
     if (state.oppen?.typ === "flygdagbok") {
       if (ev.key === "ArrowRight") bladdraDagbok(1);
       if (ev.key === "ArrowLeft") bladdraDagbok(-1);
+      return;
+    }
+    if (state.oppen?.typ === "journal" && !state.journalHel) {
+      if (ev.key === "ArrowRight") bladdraJournal(1);
+      if (ev.key === "ArrowLeft") bladdraJournal(-1);
       return;
     }
     if (!state.oppen || !Array.isArray(state.oppen.sidor) || !state.oppen.sidor.length) return;
@@ -233,6 +242,7 @@ function rita() {
   ritaArkiv();
   ritaDcs();
   ritaFlygbok();
+  ritaJournal();
   ritaTv();
   ritaRadio();
   ritaTidning();
@@ -1110,6 +1120,197 @@ function gradMarke(grad) {
   return `<svg viewBox="0 0 ${bredd} 22" width="${bredd}" height="22" aria-hidden="true">${stjarnor}</svg>`;
 }
 
+async function hamtaJournal() {
+  const post = state.data?.journal;
+  if (!post?.fil) {
+    state.journal = null;
+    return;
+  }
+  const res = await fetch(`${post.fil}?v=20261230m&t=${Date.now()}`, { cache: "no-store" });
+  if (!res.ok) throw new Error("journal");
+  state.journal = await res.json();
+}
+
+function journalSidor() {
+  return (state.journal?.sidor || []).filter((sida) => !sida?.datum || String(sida.datum) <= String(state.idag || kampanjNu().datum));
+}
+
+function journalPaTavlan() {
+  const post = state.data?.journal;
+  return Boolean(post && synlig(post) && !arArkiverad(post) && journalSidor().length);
+}
+
+function ritaJournal() {
+  const knapp = document.getElementById("journal-parm");
+  if (!knapp) return;
+  knapp.hidden = !journalPaTavlan();
+}
+
+function journalPersonaliaHtml() {
+  const p = state.journal?.personalia || {};
+  const rader = [
+    ["Namn", p.namn],
+    ["Födelsedata", p.födelsedata],
+    ["Grad", p.grad],
+    ["Anrop", p.anrop],
+    ["Förband", p.förband],
+    ["Befattning", p.befattning],
+    ["Journal-nr", p["journal-nr"]],
+    ["Ansvarig läkare", p["ansvarig läkare"]],
+  ].filter(([, varde]) => varde);
+  return `<dl class="journal-personalia">${rader.map(([etikett, varde]) => `<div><dt>${escapeHtml(etikett)}</dt><dd>${escapeHtml(varde)}</dd></div>`).join("")}</dl>`;
+}
+
+function journalBladHtml(sida, index) {
+  const text = String(sida?.text || "");
+  const rader = text.split("\n");
+  const sista = rader.length - 1;
+  const kropp = rader.map((rad, i) => {
+    const hand = i === sista && /^M\.\s*Ekelund/.test(rad.trim());
+    return `<span class="${hand ? "journal-hand" : ""}">${escapeHtml(rad)}</span>`;
+  }).join("\n");
+  return `<article class="journal-blad">
+    <header class="journal-huvud">
+      <p>Malmöhus läns landsting</p>
+      <p>F 10 Flygläkarexpedition</p>
+    </header>
+    <p class="journal-marginal">${escapeHtml(sida?.datum || "")}</p>
+    <h3>${escapeHtml(sida?.rubrik || "")}</h3>
+    ${index === 0 ? journalPersonaliaHtml() : ""}
+    <pre class="journal-text">${kropp}</pre>
+  </article>`;
+}
+
+function ritaJournalLasare() {
+  const scen = document.querySelector("[data-journal-scen]");
+  if (!scen) return;
+  const sidor = journalSidor();
+  if (state.journalHel) {
+    scen.innerHTML = `<div class="journal-bunt">${sidor.map((sida, i) => journalBladHtml(sida, i)).join("")}</div>`;
+  } else {
+    const i = Math.max(0, Math.min(state.journalSida || 0, sidor.length - 1));
+    state.journalSida = i;
+    scen.innerHTML = `<div class="journal-bunt">${journalBladHtml(sidor[i], i)}</div>`;
+  }
+  const raknare = document.querySelector("[data-journal-raknare]");
+  if (raknare) raknare.textContent = state.journalHel ? `Hela journalen, ${sidor.length} blad` : `Blad ${state.journalSida + 1} av ${sidor.length}`;
+  document.querySelectorAll("[data-journal-steg]").forEach((knapp) => {
+    const steg = Number(knapp.dataset.journalSteg);
+    knapp.disabled = state.journalHel || (steg < 0 ? state.journalSida <= 0 : state.journalSida >= sidor.length - 1);
+  });
+  const hel = document.querySelector("[data-journal-hel]");
+  if (hel) hel.textContent = state.journalHel ? "Visa ett blad" : "Hela journalen";
+  startaJournalZoom(scen, scen.querySelector(".journal-bunt"));
+}
+
+function bladdraJournal(steg) {
+  if (state.oppen?.typ !== "journal" || state.journalHel) return;
+  const sidor = journalSidor();
+  const nasta = Math.max(0, Math.min(sidor.length - 1, (state.journalSida || 0) + steg));
+  if (nasta === state.journalSida) return;
+  state.journalSida = nasta;
+  ritaJournalLasare();
+}
+
+function oppnaJournal() {
+  const post = state.data?.journal;
+  if (!post || !journalSidor().length) return;
+  state.oppen = { ...post, typ: "journal" };
+  state.oppenSektion = "journal";
+  state.journalSida = 0;
+  state.journalHel = false;
+  state.tidigareFokus = document.activeElement;
+  markRead(post.id);
+  document.getElementById("lasare-rubrik").textContent = post.rubrik || "Patientjournal – Lt Zanders";
+  document.getElementById("lasare-meta").textContent = state.journal?.forfattare || post.avsändare || "";
+  visaLasareArkiv(post);
+  document.getElementById("lasare").classList.add("journal-lasvy");
+  document.getElementById("lasare").classList.remove("tidning-lasvy", "karta-lasvy", "dagbok-lasvy");
+  document.querySelector("#lasare .ark")?.classList.remove("vykort-ark");
+  document.getElementById("lasare-kropp").innerHTML = `<div class="journal-las">
+    <button type="button" class="journal-pil vanster" data-journal-steg="-1" aria-label="Föregående blad">‹</button>
+    <div class="journal-scen" data-journal-scen></div>
+    <button type="button" class="journal-pil hoger" data-journal-steg="1" aria-label="Nästa blad">›</button>
+    <div class="journal-bladdring">
+      <button type="button" data-journal-steg="-1">Föregående</button>
+      <span data-journal-raknare></span>
+      <button type="button" data-journal-hel>Hela journalen</button>
+      <button type="button" data-journal-steg="1">Nästa</button>
+    </div>
+  </div>`;
+  document.querySelectorAll("[data-journal-steg]").forEach((knapp) => {
+    knapp.addEventListener("click", () => bladdraJournal(Number(knapp.dataset.journalSteg)));
+  });
+  document.querySelector("[data-journal-hel]")?.addEventListener("click", () => {
+    state.journalHel = !state.journalHel;
+    ritaJournalLasare();
+  });
+  ritaJournalLasare();
+  document.getElementById("lasare").hidden = false;
+  document.getElementById("lasare-stang").focus();
+}
+
+function startaJournalZoom(scen, bunt) {
+  if (!scen || !bunt) return;
+  let skala = 1;
+  let tx = 0;
+  let ty = 0;
+  let drag = null;
+  let nyp = null;
+  let flyttad = false;
+  const applicera = () => { bunt.style.transform = `translate(${tx}px, ${ty}px) scale(${skala})`; };
+  const sattSkala = (ny) => {
+    skala = Math.min(2.6, Math.max(0.7, ny));
+    applicera();
+  };
+  applicera();
+  scen.addEventListener("wheel", (ev) => {
+    ev.preventDefault();
+    sattSkala(skala * (ev.deltaY < 0 ? 1.1 : 1 / 1.1));
+  }, { passive: false });
+  scen.addEventListener("pointerdown", (ev) => {
+    if (ev.pointerType === "mouse" && ev.button !== 0) return;
+    flyttad = false;
+    drag = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, tx, ty, sl: scen.scrollLeft, st: scen.scrollTop };
+    scen.setPointerCapture?.(ev.pointerId);
+  });
+  scen.addEventListener("pointermove", (ev) => {
+    if (!drag || drag.id !== ev.pointerId) return;
+    const dx = ev.clientX - drag.x;
+    const dy = ev.clientY - drag.y;
+    if (Math.hypot(dx, dy) > 6) flyttad = true;
+    if (skala > 1.02) {
+      tx = drag.tx + dx;
+      ty = drag.ty + dy;
+      applicera();
+    } else {
+      scen.scrollLeft = drag.sl - dx;
+      scen.scrollTop = drag.st - dy;
+    }
+  });
+  scen.addEventListener("pointerup", (ev) => {
+    if (!drag || drag.id !== ev.pointerId) return;
+    const dx = ev.clientX - drag.x;
+    const dy = ev.clientY - drag.y;
+    drag = null;
+    if (flyttad && Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy) * 1.3) bladdraJournal(dx < 0 ? 1 : -1);
+  });
+  scen.addEventListener("pointercancel", () => { drag = null; });
+  scen.addEventListener("touchstart", (ev) => {
+    if (ev.touches.length === 2) {
+      const [a, b] = ev.touches;
+      nyp = { avstand: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), skala };
+    }
+  }, { passive: true });
+  scen.addEventListener("touchmove", (ev) => {
+    if (ev.touches.length !== 2 || !nyp) return;
+    ev.preventDefault();
+    const [a, b] = ev.touches;
+    sattSkala(nyp.skala * (Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) / nyp.avstand));
+  }, { passive: false });
+  scen.addEventListener("touchend", () => { nyp = null; });
+}
+
 function ritaFlygbok() {
   const bok = state.data.flygdagbok || {};
   const knapp = document.getElementById("flygbok");
@@ -1659,7 +1860,7 @@ async function oppna(id, sektion) {
   document.getElementById("lasare-meta").textContent = [post.avsändare, post.datum, post.uppdrag].filter(Boolean).join(" · ");
   document.querySelector("#lasare .ark")?.classList.remove("vykort-ark");
   document.getElementById("lasare").classList.toggle("tidning-lasvy", sektion === "tidningar");
-  document.getElementById("lasare").classList.remove("karta-lasvy", "dagbok-lasvy");
+  document.getElementById("lasare").classList.remove("karta-lasvy", "dagbok-lasvy", "journal-lasvy");
   visaLasareArkiv(post);
   const kropp = document.getElementById("lasare-kropp");
   kropp.innerHTML = "<p>Öppnar…</p>";
@@ -1897,7 +2098,7 @@ function stang() {
     ark.style.opacity = "";
   }
   document.getElementById("lasare").hidden = true;
-  document.getElementById("lasare").classList.remove("tidning-lasvy", "karta-lasvy", "dagbok-lasvy");
+  document.getElementById("lasare").classList.remove("tidning-lasvy", "karta-lasvy", "dagbok-lasvy", "journal-lasvy");
   ark?.classList.remove("vykort-ark");
   visaLasareArkiv(null);
   state.oppen = null;
@@ -2012,8 +2213,8 @@ function dataArkiverad(post) {
 
 function lasDataArkiv() {
   let andrad = false;
-  for (const sektion of ["lappar", "tidningar", "tv", "radio", "vykort"]) {
-    for (const post of state.data?.[sektion] || []) {
+  for (const sektion of ["lappar", "tidningar", "tv", "radio", "vykort", "journal"]) {
+    for (const post of journalPoster(sektion)) {
       if (!post?.id || !dataArkiverad(post)) continue;
       if (Object.prototype.hasOwnProperty.call(state.arkiv, post.id)) continue;
       state.arkiv[post.id] = true;
@@ -2048,6 +2249,7 @@ function hogFor(post, sektion) {
   if (sektion === "tidningar") return "tidning";
   if (sektion === "tv") return "video";
   if (sektion === "radio") return "radio";
+  if (sektion === "journal") return "journal";
   return sektion || "text";
 }
 
@@ -2069,10 +2271,15 @@ function arkivHogar() {
 
 function arkiverbaraRader() {
   const rader = [];
-  for (const sektion of ["lappar", "tidningar", "tv", "radio", "vykort"]) {
-    for (const post of state.data?.[sektion] || []) rader.push({ post, sektion });
+  for (const sektion of ["lappar", "tidningar", "tv", "radio", "vykort", "journal"]) {
+    for (const post of journalPoster(sektion)) rader.push({ post, sektion });
   }
   return rader;
+}
+
+function journalPoster(sektion) {
+  if (sektion !== "journal") return state.data?.[sektion] || [];
+  return state.data?.journal ? [state.data.journal] : [];
 }
 
 function synligaOarkiverade() {
@@ -2125,6 +2332,10 @@ function oppnaHog(hogId) {
 function oppnaArkivpost(id, sektion) {
   if (sektion === "vykort") {
     oppnaVykort(id);
+    return;
+  }
+  if (sektion === "journal") {
+    oppnaJournal();
     return;
   }
   if (sektion === "tv" || sektion === "radio") {
