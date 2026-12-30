@@ -156,7 +156,7 @@ Saknas `sidor` visas markdown från `fil` eller `text`. Lägg bara in nummer med
 
 ## Ljud
 
-Ljud av/på är av som standard. Valet sparas i `localStorage`. Signalen är syntetiserad i webbläsaren.
+Radion är av som standard. Signalen är syntetiserad i webbläsaren.
 
 ## Foto
 
