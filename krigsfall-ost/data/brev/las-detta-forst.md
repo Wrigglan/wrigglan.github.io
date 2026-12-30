@@ -2,7 +2,7 @@
 
 ## Före
 
-Det är nyårsdagen 1987. Du är löjtnant vid F 10, men Skånska Gripen har grupperat på krigsbasen Bas 90 Sjöbo. En sovjetisk ubåt står på grund i Gåsefjärden och Warszawapaktens aktivitet ökar öster och sydost om Bornholm. Beredskapen är normal och i fred råder eldförbud. Major Wahlgren håller i hela kartan och ger varje sida bara det den själv rimligen vet. 
+Det är nyårsdagen 1987. Du är löjtnant vid F 10, men Skånska Gripen har grupperat på krigsbasen Bas 90 Sjöbo. Läget i Skåne är lugnt men vaksamt, och Warszawapaktens aktivitet ökar öster och sydost om Bornholm. Beredskapen är normal och i fred råder eldförbud. Major Wahlgren håller i hela kartan och ger varje sida bara det den själv rimligen vet. 
 
 Överstelöjtnant Rydbeck på E 1 utgår från den svenska lägesbilden och skriver en hemlig fempunktsorder för tre attackdivisioner: orientering, uppgift, genomförande, underhåll samt ledning och samband. Wallin och Jönsson kan begära flygunderstöd åt marinen eller armén. Nordin skriver radiomanus. Rydbeck bygger och provkör uppdraget och lägger .miz-filen i din DCS-mapp.
 

@@ -3,69 +3,105 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#1a1c14">
-  <meta name="description" content="Pilotlogement på Bas 90 Sjöbo, Krigsfall Öst, nyårsdagen 1987.">
-  <title>Krigsfall Öst – logement Sjöbo</title>
+  <meta name="theme-color" content="#2a2118">
+  <meta name="description" content="Anslagstavla för Krigsfall Öst, Bas 90 Sjöbo.">
+  <title>Krigsfall Öst – anslagstavla</title>
   <link rel="stylesheet" href="css/app.css">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2324281f'/%3E%3Cpath d='M4 20 L16 8 L28 20 L22 20 L16 14 L10 20 Z' fill='%23c4b48a'/%3E%3C/svg%3E">
 </head>
-<body>
-  <div id="app">
-    <canvas id="scene-canvas" aria-label="Pilotlogement i 3D"></canvas>
-    <div id="fallback" aria-live="polite"></div>
-
-    <div id="hud">
-      <div class="topbar">
-        <div class="brand">
-          <strong>KRIGSFALL ÖST</strong>
-          <span>Lt Zanders · F 10 · Bas 90 Sjöbo · 1987-01-01</span>
-        </div>
-        <div class="toolbar">
-          <button type="button" data-focus="desk">Skrivbord</button>
-          <button type="button" data-focus="map">Kartbord</button>
-          <button type="button" data-focus="locker">Skåp</button>
-          <button type="button" data-focus="bed">Säng</button>
-          <button type="button" id="btn-view" aria-pressed="false">2D-vy</button>
-        </div>
-      </div>
-      <p class="hint">WASD eller pilar för att gå. Dra eller klicka för att titta med musen. Peka på föremål för information.</p>
+<body class="ljus-morgon">
+  <a class="skip" href="#tavla">Hoppa till tavlan</a>
+  <header class="topp">
+    <div>
+      <p class="kicker">Krigsfall Öst</p>
+      <h1>Anslagstavla</h1>
+      <p class="underrad" id="underrad">Bas 90 Sjöbo</p>
     </div>
-    <div id="crosshair" aria-hidden="true"></div>
-    <div id="tip" role="status"></div>
-    <div id="stick" aria-hidden="true"><div id="stick-knob"></div></div>
-
-    <aside id="pin-card" aria-live="polite"></aside>
-
-    <div id="reader" role="dialog" aria-modal="true" aria-labelledby="reader-title">
-      <div class="sheet">
-        <div class="sheet-head">
-          <div>
-            <h2 id="reader-title">Dokument</h2>
-            <div class="meta" id="reader-meta"></div>
-          </div>
-          <button type="button" class="sheet-close" id="reader-close">Stäng</button>
-        </div>
-        <div class="sheet-body" id="reader-body"></div>
-      </div>
+    <div class="ljud">
+      <label><input type="checkbox" id="ljud-skrivmaskin"> Skrivmaskin</label>
+      <label><input type="checkbox" id="ljud-radio"> Radio</label>
     </div>
+  </header>
 
-    <div id="loader">
-      <div class="loader-card">
-        <strong>BAS 90 SJÖBO</strong>
-        <span>Logementet laddas</span>
-        <div class="loader-track"><div id="loader-bar"></div></div>
-      </div>
-    </div>
+  <div class="filter">
+    <label>Uppdrag
+      <select id="filter-uppdrag"><option value="">Alla</option></select>
+    </label>
+    <label>Avsändare
+      <select id="filter-avsandare"><option value="">Alla</option></select>
+    </label>
   </div>
 
-  <script src="js/vendor/pdf.min.js"></script>
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "./js/vendor/three.module.js"
-      }
-    }
-  </script>
+  <main class="scen">
+    <section class="ram" aria-labelledby="tavla-rubrik">
+      <h2 id="tavla-rubrik" class="sr">Anslagstavla</h2>
+      <div class="verktyg">
+        <aside class="lage" id="lage" aria-label="Lägesbräde"></aside>
+        <div class="klocka" id="klocka" aria-label="Klocka">
+          <span class="visare tim" id="visare-tim"></span>
+          <span class="visare min" id="visare-min"></span>
+          <span class="nav"></span>
+        </div>
+        <div class="almanacka" id="almanacka" aria-label="Almanacka"></div>
+      </div>
+      <div class="kork" id="tavla"></div>
+      <figure class="karta-mini" id="karta-mini"></figure>
+      <figure class="foto">
+        <img src="assets/madeleine.jpg" alt="Privat foto" width="450" height="800">
+      </figure>
+      <section class="arkiv" aria-labelledby="arkiv-rubrik">
+        <h2 id="arkiv-rubrik">Arkiv</h2>
+        <div id="arkiv" class="arkiv-hog"></div>
+      </section>
+    </section>
+
+    <aside class="sida">
+      <section class="radio" aria-labelledby="radio-rubrik">
+        <h2 id="radio-rubrik">Radio</h2>
+        <p id="radio-text">Inget nytt inslag.</p>
+      </section>
+
+      <section class="tv-enhet" aria-labelledby="tv-rubrik">
+        <h2 id="tv-rubrik">TV</h2>
+        <div class="tv-skarm">
+          <video id="tv-video" controls playsinline preload="metadata"></video>
+          <div id="tv-vinjett" class="tv-vinjett" hidden>
+            <p>AKTUELLT</p>
+            <span>19.30</span>
+          </div>
+          <div id="tv-plats" class="tv-plats" hidden>
+            <p class="tv-kanal">SVERIGES TELEVISION</p>
+            <p id="tv-plats-rubrik">Inslaget är inte inlagt än</p>
+            <p class="tv-brus" aria-hidden="true"></p>
+          </div>
+        </div>
+        <p class="tv-nu" id="tv-nu"></p>
+        <button type="button" id="tv-spela">Spela senaste</button>
+        <ul class="lista" id="tv-lista"></ul>
+      </section>
+
+      <section class="tidning" aria-labelledby="tidning-rubrik">
+        <h2 id="tidning-rubrik">Kvällsposten</h2>
+        <button type="button" class="tidning-senaste" id="tidning-senaste"></button>
+        <ul class="lista" id="tidning-lista"></ul>
+      </section>
+    </aside>
+  </main>
+
+  <div class="lasare" id="lasare" hidden>
+    <div class="lasare-bak" data-stang></div>
+    <article class="ark" role="dialog" aria-modal="true" aria-labelledby="lasare-rubrik">
+      <header>
+        <div>
+          <p class="meta" id="lasare-meta"></p>
+          <h2 id="lasare-rubrik">Dokument</h2>
+        </div>
+        <button type="button" class="stang" id="lasare-stang">Stäng</button>
+      </header>
+      <div class="ark-kropp" id="lasare-kropp"></div>
+    </article>
+  </div>
+
   <script type="module" src="js/app.js"></script>
 </body>
 </html>

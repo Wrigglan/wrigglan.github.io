@@ -1,77 +1,70 @@
-# Krigsfall Öst – pilotlogement Bas 90 Sjöbo
+# Krigsfall Öst – anslagstavla
 
-Fristående 3D-sajt för den turbaserade DCS-kampanjen **Krigsfall Öst**. Allt innehåll ligger i den här mappen och fungerar som statiska filer på GitHub Pages.
+Enkel anslagstavla för kampanjen. Allt styrs från `data/anslagstavla.json`. 3D-logementet finns kvar i git-historiken.
 
 Live: `https://wrigglan.github.io/krigsfall-ost/`
 
-## Lägg till ett dokument
+## Lägg till material
 
-1. Lägg filen under `data/`, till exempel `data/order/obu-002.md`.
-2. Lägg till en rad i `data/manifest.json` i listan `poster`.
+1. Lägg filen under `assets/anslagstavla/lappar/`, `tv/` eller `tidningar/`.
+2. Lägg en post i rätt sektion i `data/anslagstavla.json`.
 
-Ingen kodändring behövs. Läsvyn sorterar nyast överst inom varje kategori.
+Ingen kodändring behövs. Andra agenter kan göra båda stegen via GitHub-API:t.
 
-### Fält i varje post
+### Gemensamma fält
 
 | Fält | Krävs | Betydelse |
 | --- | --- | --- |
-| `id` | ja | Unikt id. Används för lässtatus i webbläsaren. |
-| `kategori` | ja | `order`, `efterflygning`, `must`, `tidning`, `brev` eller `telefon`. |
-| `titel` | ja | Rubrik i högen och i dagboken. |
-| `spelvarldsdatum` | ja | Datum i kampanjen, `ÅÅÅÅ-MM-DD`. Styr sorteringen. |
-| `publicerad` | nej | Verkligt datum då posten lades in. |
-| `typ` | ja | `markdown`, `html`, `pdf` eller `bild`. |
-| `fil` | ja | Sökväg relativt `krigsfall-ost/`, till exempel `data/order/obu-002.md`. |
-| `sidor` | nej | Lista med sidbilder för tidningar. Om fältet saknas bläddras PDF:en med den inbyggda läsaren. |
+| `id` | ja | Unikt id. Används för oläst-markering i `localStorage`. |
+| `uppdrag` | ja | Till exempel `OP000` eller `OP001`. |
+| `avsändare` | ja | Stab, Mekaniker, Flygläkare, Underrättelse, Hemvärn, Holm, Ekelund och så vidare. |
+| `datum` | ja | `ÅÅÅÅ-MM-DD`. Nyast syns först. |
+| `rubrik` | ja | Text på lappen. |
+| `typ` | ja | `text`, `bild`, `pdf`, `personlig`, `hemlig`, `video` eller `tidning`. |
+| `fil` | nej | Sökväg relativt `krigsfall-ost/`. |
+| `text` | nej | Innehåll direkt i JSON, om ingen fil används. |
+| `status` | nej | `aktiv` eller `utförd`. Utförda lappar får stämpeln UTFÖRT och hamnar i arkivet. |
+| `stämpel` | nej | Till exempel `ORDER`, `HEMLIGT` eller `UTFÖRT`. |
 
-Exempel:
+`typ: personlig` ger en egen lappton. `typ: hemlig` visas som kuvert stämplat HEMLIGT. Kuvertet är bara inramning och ska aldrig innehålla något som är hemligt för Stefan själv.
 
-```json
-{
-  "id": "order-obu-002",
-  "kategori": "order",
-  "titel": "Divisionsorder OP-002",
-  "spelvarldsdatum": "1987-01-08",
-  "publicerad": "2026-12-30",
-  "typ": "pdf",
-  "fil": "data/order/obu-002.pdf"
-}
-```
+### Sektionen `läge`
 
-Tidningar ska kunna bläddras sida för sida och PDF:en ska gå att visa och ladda ned. Ange `fil` som PDF. Lägg gärna till `sidor` om sidorna redan finns som bilder. Startnumret Kvällsposten 1986-12-25 har tre sidor i den levererade PDF:en, och läsvyn bläddrar det antal sidor som finns.
+| Fält | Betydelse |
+| --- | --- |
+| `datum` | Kampanjdag. Styr almanackan. |
+| `tid` | `morgon`, `dag` eller `natt`. Styr ljuset på tavlan. |
+| `klocka` | `TT:MM` på den analoga klockan. |
+| `beredskap` | Text på lägesbrädet. |
+| `väder` | Text på lägesbrädet. |
+| `viggen` | Antal flygbara Viggen. |
+| `senasteUppdrag` | Uppdrag som rings in på almanackan. |
 
-## Kartbordet
+### Sektionen `karta`
 
-Kartnålarna läses från `data/lagesbild_sv.json`. Varje post behöver `lat` och `lon`. Svenska förband ritas i blått, kända eller misstänkta fientliga eller okända i rött, civila i gult. Spelvärldsdatum och beredskapsnivå tas från samma fil och står på lappen på kartbordet.
+Kartan visar bara uppdrag med `spelat: true`. Varje uppdrag har `id`, `rubrik`, `datum`, `lat` och `lon`. Projektionen står i samma sektion.
 
-Kartbilden `assets/textures/karta-ostersjon.jpg` är ritad från Natural Earth 1:10m (public domain): Admin 0 – Countries, Lakes och Rivers. Källa: https://www.naturalearthdata.com/. Projektionen och kartans hörn står i `data/karta.json`.
+### TV och tidningar
 
-Ytmaterial i 3D-rummet använder CC0-texturer från Poly Haven, nedskalade till 1K och levererade som KTX2 med WebP som reserv: `painted_plaster_wall`, `concrete_floor_01`, `wood_table_worn`, `wool_boucle` och normalen från `fabric_pattern_07`. Papper kommer från ambientCG `Paper001`. Kvällsljuset använder HDRI `evening_road_01_puresky` från Poly Haven. Golv, tak och väggar har lightmaps bakade i Blender Cycles. Skrivbordslampan `industrial_pipe_lamp` och stolen `SchoolChair_01` är CC0-modeller från Poly Haven. Rutigt överkast, frost och enklare reservtexturer är procedurellt ritade. Källor: https://polyhaven.com/ och https://ambientcg.com/.
+TV-poster har `typ: video` och `fil` som pekar på en MP4. Första inslaget:
 
-Flygdräkt m/87, isolerdräkt m/87 och flyghjälm 113A är modellerade efter museifoton som förlaga. Fotona ligger inte i sajten. Förlagor: Flygvapenmuseum FVM.135412, FVM.158113, FVM.123449 och FVM.123444 samt Marinmuseum MM 23573, alla CC BY via DigitaltMuseum.
+`krigsfall-ost/assets/anslagstavla/tv/1986-11-15-barseback.mp4`
 
-## Foto i skåpet
+Saknas filen visas en platshållare. Tidningar har `typ: tidning` och en markdown-fil. Lägg bara in nummer med händelser som redan har spelats.
 
-Om `assets/madeleine.jpg` finns visas fotot på insidan av skåpdörren, som fotopapper med tejp i hörnen. Saknas filen visas en tom ram med texten `foto saknas`. Byt foto genom att lägga en ny fil på samma sökväg.
+## Ljud
+
+Skrivmaskin och radio är av som standard. Radiosignalen är syntetiserad i webbläsaren.
+
+## Foto
+
+`assets/madeleine.jpg` sitter som ett litet foto i hörnet. Byt inte ut filen om den ska vara orörd.
 
 ## Lokalt
-
-Öppna mappen via en enkel webbserver, eftersom sidan läser JSON och dokument med `fetch`:
 
 ```bash
 cd krigsfall-ost
 python3 -m http.server 8080
 ```
 
-Gå sedan till `http://localhost:8080/`.
-
-## Styrning
-
-- WASD eller piltangenter för att gå. Klicka i rummet för att titta med musen.
-- På mobil: styrplattan nere till vänster för att gå, dra på höger sida för att titta.
-- Peka på skåp, hjälm, dräkter, jacka, karta eller foto för en kort text. Texterna står i `foremal` i `data/manifest.json`.
-
-- Dra för att se dig om. Nyp eller skrolla för att zooma. Knapparna tar dig till skrivbord, kartbord, skåp och säng. `?fokus=bed` öppnar sänghörnan.
-- Klicka på föremål på skrivbordet, kartbordet eller skåpet.
-- **2D-vy** visar samma innehåll utan WebGL. Svaga enheter och webbläsare utan WebGL får 2D-vyn automatiskt.
-- Olästa poster markeras med rött gem. Lässtatus sparas i `localStorage`.
+Texturer: kork `Cork001`, trä `Wood049` och papper `Paper001` från ambientCG, CC0. Kartan är ritad från Natural Earth 1:10m.

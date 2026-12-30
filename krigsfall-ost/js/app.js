@@ -1,300 +1,433 @@
-import { Reader, loadReadIds, categoryLabel } from "./reader.js";
-import { BarracksScene, webglAvailable, deviceIsWeak, projectPin, pinClass } from "./scene.js";
-import { escapeHtml } from "./markdown.js";
+import { escapeHtml, renderMarkdown } from "./markdown.js";
 
-const CATS = ["order", "efterflygning", "must", "tidning", "brev", "telefon"];
+const STORE = "krigsfall-ost-anslag";
+const SOUND = "krigsfall-ost-ljud";
 
 const state = {
-  manifest: null,
-  lage: null,
-  karta: null,
-  readIds: loadReadIds(),
-  reader: null,
-  scene: null,
-  mode: "3d",
+  data: null,
+  lasta: loadRead(),
+  uppdrag: "",
+  avsandare: "",
+  tvId: null,
+  oppen: null,
+  tidigareFokus: null,
+  skrivmaskin: false,
+  radio: false,
 };
 
-init().catch((err) => {
-  document.getElementById("loader").textContent = "Logementet kunde inte laddas.";
-  console.error(err);
+init().catch(() => {
+  document.getElementById("tavla").textContent = "Anslagstavlan kunde inte laddas.";
 });
 
 async function init() {
-  const [manifest, lage, karta] = await Promise.all([
-    fetchJson("data/manifest.json"),
-    fetchJson("data/lagesbild_sv.json"),
-    fetchJson("data/karta.json"),
-  ]);
-  state.manifest = manifest;
-  state.lage = lage;
-  state.karta = karta;
-
-  state.reader = new Reader({
-    posts: manifest.poster || [],
-    readIds: state.readIds,
-    onChange: refreshUnread,
-  });
-
-  const want2d = !webglAvailable() || deviceIsWeak() || new URLSearchParams(location.search).has("2d");
-  buildFallback();
-  bindHud();
-
-  if (!want2d) {
-    try {
-      state.scene = new BarracksScene(document.getElementById("scene-canvas"), {
-        lage,
-        onCategory: (key) => openCategory(key),
-        onPin: (pin) => showPin(pin),
-        onMapReady: () => state.scene.setPins(lage.poster || [], karta),
-        onProgress: (value) => setLoadProgress(value),
-        onReady: () => finishLoad(),
-        onHover: (tip, x, y) => showTip(tip, x, y),
-        tips: Object.fromEntries((manifest.foremal || []).map((item) => [item.id, item.text])),
-      });
-      setMode("3d");
-    } catch (err) {
-      console.error(err);
-      setMode("2d");
-    }
-  } else {
-    setMode("2d");
-  }
-
-  refreshUnread();
-  if (state.mode === "2d" || !state.scene) finishLoad();
-  else setTimeout(finishLoad, 8000);
-
-  const fokus = new URLSearchParams(location.search).get("fokus");
-  if (fokus && state.scene && state.mode === "3d") {
-    const lockerViews = new Set(["locker", "plagg", "lockerOpen", "doorClosed", "doorInner", "doorLower", "doorSide", "doorPhoto"]);
-    if (lockerViews.has(fokus)) {
-      state.scene.lockerOpen = fokus !== "doorClosed";
-      if (state.scene.lockerOpen) {
-        if (state.scene.doorPivot) state.scene.doorPivot.rotation.y = state.scene.doorOpenAngle;
-        if (state.scene.doorPivotB) state.scene.doorPivotB.rotation.y = -state.scene.doorOpenAngle;
-      }
-      state.scene.focus(fokus === "locker" ? "lockerOpen" : fokus === "doorClosed" ? "locker" : fokus, true);
-    } else state.scene.focus(fokus, true);
-  }
-  const oppna = new URLSearchParams(location.search).get("oppna");
-  if (oppna) openCategory(oppna);
+  const res = await fetch("data/anslagstavla.json");
+  if (!res.ok) throw new Error("data");
+  state.data = await res.json();
+  const ljud = loadSound();
+  state.skrivmaskin = !!ljud.skrivmaskin;
+  state.radio = !!ljud.radio;
+  document.getElementById("ljud-skrivmaskin").checked = state.skrivmaskin;
+  document.getElementById("ljud-radio").checked = state.radio;
+  const lage = state.data.läge || {};
+  document.body.className = `ljus-${lage.tid || "dag"}`;
+  document.getElementById("underrad").textContent = `${state.data.plats || ""} · ${lage.datum || state.data.datum || ""}`;
+  fyllFilter();
+  ritaLage();
+  ritaKlocka();
+  ritaAlmanacka();
+  ritaKarta();
+  rita();
+  bind();
+  if (state.radio && harNyttTv()) spelaSignal();
+  uppdateraRadio();
 }
 
-function showTip(tip, x, y) {
-  const el = document.getElementById("tip");
-  const text = tip && state.scene?.hooks?.tips?.[tip];
-  if (!text) {
-    el.classList.remove("open");
+function bind() {
+  document.getElementById("filter-uppdrag").addEventListener("change", (ev) => {
+    state.uppdrag = ev.target.value;
+    ritaTavla();
+  });
+  document.getElementById("filter-avsandare").addEventListener("change", (ev) => {
+    state.avsandare = ev.target.value;
+    ritaTavla();
+  });
+  document.getElementById("ljud-skrivmaskin").addEventListener("change", (ev) => {
+    state.skrivmaskin = ev.target.checked;
+    saveSound();
+  });
+  document.getElementById("ljud-radio").addEventListener("change", (ev) => {
+    state.radio = ev.target.checked;
+    saveSound();
+    if (state.radio && harNyttTv()) spelaSignal();
+  });
+  document.getElementById("tv-spela").addEventListener("click", () => {
+    const senaste = sortera(state.data.tv || [])[0];
+    if (senaste) startaTv(senaste.id);
+  });
+  document.getElementById("lasare-stang").addEventListener("click", stang);
+  document.querySelector("[data-stang]").addEventListener("click", stang);
+  document.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape" && state.oppen) stang();
+  });
+}
+
+function fyllFilter() {
+  const poster = state.data.lappar || [];
+  fyllSelect("filter-uppdrag", unique(poster.map((p) => p.uppdrag)));
+  fyllSelect("filter-avsandare", unique(poster.map((p) => p.avsändare)));
+}
+
+function fyllSelect(id, varden) {
+  const el = document.getElementById(id);
+  for (const varde of varden) {
+    const opt = document.createElement("option");
+    opt.value = varde;
+    opt.textContent = varde;
+    el.appendChild(opt);
+  }
+}
+
+function rita() {
+  ritaTavla();
+  ritaTv();
+  ritaTidning();
+}
+
+function ritaLage() {
+  const lage = state.data.läge || {};
+  document.getElementById("lage").innerHTML = `
+    <p class="lage-rubrik">LÄGE</p>
+    <p>${escapeHtml(lage.datum || "")}</p>
+    <p>${escapeHtml(lage.beredskap || "")}</p>
+    <p>${escapeHtml(lage.väder || "")}</p>
+    <p>Flygbara Viggen: ${escapeHtml(String(lage.viggen ?? "–"))}</p>`;
+}
+
+function ritaKlocka() {
+  const [h, m] = String(state.data.läge?.klocka || "07:40").split(":").map(Number);
+  const tim = ((h % 12) + m / 60) * 30;
+  const min = m * 6;
+  document.getElementById("visare-tim").style.transform = `rotate(${tim}deg)`;
+  document.getElementById("visare-min").style.transform = `rotate(${min}deg)`;
+  document.getElementById("klocka").setAttribute("aria-label", `Klockan ${state.data.läge?.klocka || ""}`);
+}
+
+function ritaAlmanacka() {
+  const datum = state.data.läge?.datum || state.data.datum || "1987-01-01";
+  const [y, man, dag] = datum.split("-").map(Number);
+  const senaste = state.data.läge?.senasteUppdrag || "";
+  const forsta = new Date(Date.UTC(y, man - 1, 1)).getUTCDay();
+  const start = (forsta + 6) % 7;
+  const dagar = new Date(Date.UTC(y, man, 0)).getUTCDate();
+  let celler = ["M", "T", "O", "T", "F", "L", "S"].map((d) => `<span class="vecka">${d}</span>`).join("");
+  for (let i = 0; i < start; i++) celler += "<span></span>";
+  for (let d = 1; d <= dagar; d++) {
+    const klass = d === dag ? "idag" : "";
+    celler += `<span class="${klass}">${d}</span>`;
+  }
+  document.getElementById("almanacka").innerHTML = `
+    <p>JANUARI ${y}</p>
+    <div class="rutnat">${celler}</div>
+    <p class="inringat">${escapeHtml(senaste)} inringat</p>`;
+}
+
+function ritaKarta() {
+  const karta = state.data.karta;
+  const host = document.getElementById("karta-mini");
+  if (!karta) {
+    host.hidden = true;
     return;
   }
-  el.textContent = text;
-  el.style.left = `${Math.min(window.innerWidth - 250, x + 14)}px`;
-  el.style.top = `${Math.min(window.innerHeight - 48, y + 14)}px`;
-  el.classList.add("open");
-}
-
-function bindStick() {
-  const stick = document.getElementById("stick");
-  const knob = document.getElementById("stick-knob");
-  if (!stick) return;
-  const set = (ev) => {
-    const rect = stick.getBoundingClientRect();
-    const x = Math.max(-1, Math.min(1, (ev.clientX - rect.left - rect.width / 2) / 40));
-    const y = Math.max(-1, Math.min(1, (ev.clientY - rect.top - rect.height / 2) / 40));
-    knob.style.transform = `translate(${x * 22}px, ${y * 22}px)`;
-    if (state.scene) state.scene.moveAxis = { x, y };
-  };
-  stick.addEventListener("pointerdown", (ev) => {
-    stick.setPointerCapture(ev.pointerId);
-    set(ev);
-  });
-  stick.addEventListener("pointermove", (ev) => {
-    if (ev.buttons) set(ev);
-  });
-  const clear = () => {
-    knob.style.transform = "";
-    if (state.scene) state.scene.moveAxis = { x: 0, y: 0 };
-  };
-  stick.addEventListener("pointerup", clear);
-  stick.addEventListener("pointercancel", clear);
-}
-
-function bindHud() {
-  bindStick();
-  document.addEventListener("pointerlockchange", () => {
-    document.getElementById("crosshair")?.classList.toggle("on", document.pointerLockElement === document.getElementById("scene-canvas"));
-  });
-  document.getElementById("btn-view").addEventListener("click", () => {
-    setMode(state.mode === "3d" ? "2d" : "3d");
-  });
-  document.querySelectorAll("[data-focus]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const focus = btn.dataset.focus;
-      if (state.mode !== "3d" || !state.scene) {
-        setMode("2d");
-        document.getElementById(`panel-${focus}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
-        return;
-      }
-      if (focus === "locker") state.scene.toggleLocker();
-      else state.scene.focus(focus === "bed" ? "bed" : focus);
-    });
-  });
-}
-
-function setLoadProgress(value) {
-  const bar = document.getElementById("loader-bar");
-  if (bar) bar.style.width = `${Math.round(Math.min(1, value) * 100)}%`;
-}
-
-function finishLoad() {
-  document.getElementById("loader")?.classList.add("done");
-}
-
-function setMode(mode) {
-  if (mode === "3d" && !state.scene) {
-    if (!webglAvailable()) mode = "2d";
-    else {
-      try {
-        state.scene = new BarracksScene(document.getElementById("scene-canvas"), {
-          lage: state.lage,
-          onCategory: (key) => openCategory(key),
-          onPin: (pin) => showPin(pin),
-          onMapReady: () => state.scene.setPins(state.lage.poster || [], state.karta),
-        });
-        refreshUnread();
-      } catch {
-        mode = "2d";
-      }
-    }
-  }
-  state.mode = mode;
-  const fallback = document.getElementById("fallback");
-  const canvas = document.getElementById("scene-canvas");
-  const btn = document.getElementById("btn-view");
-  if (mode === "2d") {
-    fallback.classList.add("active");
-    canvas.classList.add("hidden");
-    state.scene?.setActive(false);
-    btn.textContent = "3D-vy";
-    btn.setAttribute("aria-pressed", "true");
-  } else {
-    fallback.classList.remove("active");
-    canvas.classList.remove("hidden");
-    state.scene?.setActive(true);
-    btn.textContent = "2D-vy";
-    btn.setAttribute("aria-pressed", "false");
-  }
-}
-
-function openCategory(key) {
-  if (key === "dagbok") state.reader.openDiary();
-  else state.reader.openCategory(key);
-}
-
-function refreshUnread() {
-  const unread = {};
-  for (const cat of CATS) {
-    unread[cat] = (state.manifest.poster || []).some((p) => p.kategori === cat && !state.readIds.has(p.id));
-  }
-  state.scene?.setUnread(unread);
-  document.querySelectorAll("[data-unread]").forEach((el) => {
-    el.classList.toggle("unread-dot", !!unread[el.dataset.unread]);
-  });
-}
-
-function buildFallback() {
-  const root = document.getElementById("fallback");
-  const posts = state.manifest.poster || [];
-  const buttons = [
-    ["order", "Ordermapp ORDER"],
-    ["efterflygning", "Efter flygning"],
-    ["must", "MUST-kuvert"],
-    ["tidning", "Kvällsposten"],
-    ["brev", "Brev och lappar"],
-    ["telefon", "Telefon"],
-    ["dagbok", "Dagboken"],
-  ].map(([key, label]) => {
-    const unreadAttr = key === "dagbok" ? "" : ` data-unread="${key}"`;
-    return `<button type="button" data-open-cat="${key}"${unreadAttr}>${label}</button>`;
+  const uppdrag = (karta.uppdrag || []).filter((u) => u.spelat);
+  const nalar = uppdrag.map((u) => {
+    const p = proj(u, karta);
+    return `<span class="kartnal" style="left:${p.x}%;top:${p.y}%" title="${escapeHtml(u.id)}"></span>`;
   }).join("");
-
-  const pins = (state.lage.poster || []).map((pin) => {
-    const uv = projectPin(pin.lon, pin.lat, state.karta);
-    return `<button type="button" class="pin ${pinClass(pin.sida)}" style="left:${(uv.u * 100).toFixed(2)}%;top:${(uv.v * 100).toFixed(2)}%" data-pin="${escapeHtml(pin.id)}" title="${escapeHtml(pin.namn)}" aria-label="${escapeHtml(pin.namn)}"></button>`;
+  const snoren = uppdrag.slice(1).map((u, i) => {
+    const a = proj(uppdrag[i], karta);
+    const b = proj(u, karta);
+    return `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" />`;
   }).join("");
+  host.innerHTML = `
+    <img src="${escapeHtml(karta.bild)}" alt="Karta över Skåne och södra Östersjön">
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${snoren}</svg>
+    ${nalar}
+    <figcaption>Flugna uppdrag</figcaption>`;
+}
 
-  root.innerHTML = `
-    <div class="room2d">
-      <section class="panel" id="panel-desk">
-        <h2>Skrivbordet</h2>
-        <p>Nyårsdagen 1987. Handlingarna ligger i högar, nyast överst.</p>
-        <div class="grid-btns">${buttons}</div>
-      </section>
-      <section class="panel" id="panel-map">
-        <h2>Kartbordet</h2>
-        <div class="map2d-wrap">
-          <img src="${escapeHtml(state.karta.bild)}" alt="Karta över södra Östersjön">
-          ${pins}
-        </div>
-        <div class="note-slip">
-          <strong>${escapeHtml(state.lage.spelvarldsdatum)}</strong><br>
-          ${escapeHtml(state.lage.beredskapsniva)}<br>
-          ${escapeHtml(state.lage.sammanfattning || "")}
-        </div>
-      </section>
-      <section class="panel" id="panel-locker">
-        <h2>Militärskåpet</h2>
-        <p>Grönt plåtskåp. Uniform, G-dräkt och hjälm.</p>
-        <div id="locker-photo"></div>
-      </section>
-      <p class="note-slip">${posts.length} handlingar i logementet. Kartunderlag: Natural Earth.</p>
-    </div>`;
+function proj(punkt, karta) {
+  const m = karta.marginal || {};
+  const u = (punkt.lon - karta.lonMin) / (karta.lonMax - karta.lonMin);
+  const v = (karta.latMax - punkt.lat) / (karta.latMax - karta.latMin);
+  const x = ((m.vänster || 0) + u * (karta.bredd - (m.vänster || 0) - (m.höger || 0))) / karta.bredd * 100;
+  const y = ((m.topp || 0) + v * (karta.höjd - (m.topp || 0) - (m.botten || 0))) / karta.höjd * 100;
+  return { x, y };
+}
 
-  root.querySelectorAll("[data-open-cat]").forEach((btn) => {
-    btn.addEventListener("click", () => openCategory(btn.dataset.openCat));
+function ritaTavla() {
+  const alla = sortera(state.data.lappar || []).filter(matchar);
+  const aktiva = alla.filter((l) => l.status !== "utförd");
+  const arkiv = alla.filter((l) => l.status === "utförd");
+  const rot = document.getElementById("tavla");
+  rot.innerHTML = aktiva.length ? aktiva.map((lapp, i) => kort(lapp, i === 0)).join("") : `<p class="tom">Inga lappar för det filtret.</p>`;
+  document.getElementById("arkiv").innerHTML = arkiv.map((lapp) => kort(lapp, false, true)).join("") || "<p>Arkivet är tomt.</p>";
+  document.querySelectorAll("[data-oppna]").forEach((btn) => {
+    btn.addEventListener("click", () => oppna(btn.dataset.oppna, "lappar"));
   });
-  root.querySelectorAll("[data-pin]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const pin = state.lage.poster.find((p) => p.id === btn.dataset.pin);
-      if (pin) showPin(pin);
-    });
+  if (state.skrivmaskin && aktiva.some((l) => !state.lasta.has(l.id))) skrivLjud();
+}
+
+function kort(lapp, nyast, arkiv = false) {
+  const olast = !state.lasta.has(lapp.id);
+  const rot = rotation(lapp.id);
+  const stampel = lapp.stämpel || (lapp.status === "utförd" ? "UTFÖRT" : "");
+  const klass = [
+    "lapp",
+    nyast ? "nyast" : "",
+    olast ? "olast ny" : "",
+    lapp.typ === "personlig" ? "personlig" : "",
+    lapp.typ === "hemlig" ? "kuvert" : "",
+    arkiv || lapp.status === "utförd" ? "utford" : "",
+  ].filter(Boolean).join(" ");
+  return `<button type="button" class="${klass}" data-oppna="${escapeHtml(lapp.id)}" style="--rot:${rot}deg">
+    <span class="nal" aria-hidden="true"></span>
+    ${olast ? '<span class="nytt">NYTT</span>' : ""}
+    ${stampel ? `<span class="stampel">${escapeHtml(stampel)}</span>` : ""}
+    <span class="lapp-avs">${escapeHtml(lapp.avsändare || "")}</span>
+    <span class="lapp-datum">${escapeHtml(lapp.datum || "")} · ${escapeHtml(lapp.uppdrag || "")}</span>
+    <span class="lapp-rubrik">${escapeHtml(lapp.rubrik || "")}</span>
+  </button>`;
+}
+
+function ritaTv() {
+  const lista = sortera(state.data.tv || []);
+  const ul = document.getElementById("tv-lista");
+  ul.innerHTML = lista.map((post) => `<li>
+    <button type="button" data-tv="${escapeHtml(post.id)}">
+      <span>${escapeHtml(post.datum)} · ${escapeHtml(post.rubrik)}</span>
+      ${state.lasta.has(post.id) ? "" : '<span class="prick">Oläst</span>'}
+    </button>
+  </li>`).join("") || "<li>Inga inslag.</li>";
+  ul.querySelectorAll("[data-tv]").forEach((btn) => {
+    btn.addEventListener("click", () => startaTv(btn.dataset.tv));
   });
-  mountLockerPhoto(document.getElementById("locker-photo"));
+  const visa = lista.find((p) => p.id === state.tvId) || lista[0];
+  if (visa) {
+    document.getElementById("tv-nu").textContent = `${visa.datum} · ${visa.rubrik}`;
+    visaPlatshallare(visa, true);
+  }
 }
 
-function mountLockerPhoto(host) {
-  const img = new Image();
-  img.alt = "";
-  img.onload = () => {
-    host.innerHTML = `<div class="photo-print" style="position:relative;display:inline-block;background:#e7e0d0;padding:10px 10px 16px;box-shadow:0 2px 0 #0003">
-      <img src="assets/madeleine.jpg" alt="" style="display:block;width:min(240px,70vw);height:auto">
-      <span style="position:absolute;left:4px;top:4px;width:28px;height:12px;background:#e6d7a2cc;transform:rotate(-18deg)"></span>
-      <span style="position:absolute;right:4px;top:4px;width:28px;height:12px;background:#e6d7a2cc;transform:rotate(16deg)"></span>
-      <span style="position:absolute;left:4px;bottom:8px;width:28px;height:12px;background:#e6d7a2cc;transform:rotate(14deg)"></span>
-      <span style="position:absolute;right:4px;bottom:8px;width:28px;height:12px;background:#e6d7a2cc;transform:rotate(-12deg)"></span>
-    </div>`;
-  };
-  img.onerror = () => {
-    host.innerHTML = `<div class="photo-missing">foto saknas</div>`;
-  };
-  img.src = "assets/madeleine.jpg";
+async function startaTv(id) {
+  const post = (state.data.tv || []).find((p) => p.id === id);
+  if (!post) return;
+  state.tvId = id;
+  markRead(id);
+  uppdateraRadio();
+  const video = document.getElementById("tv-video");
+  const vinjett = document.getElementById("tv-vinjett");
+  const plats = document.getElementById("tv-plats");
+  video.hidden = true;
+  plats.hidden = true;
+  vinjett.hidden = false;
+  document.getElementById("tv-nu").textContent = `${post.datum} · ${post.rubrik}`;
+  await paus(1400);
+  vinjett.hidden = true;
+  const finns = await filFinns(post.fil);
+  if (!finns) {
+    visaPlatshallare(post);
+    ritaTvLista();
+    return;
+  }
+  video.hidden = false;
+  video.src = post.fil;
+  video.play().catch(() => {});
+  ritaTvLista();
 }
 
-function showPin(pin) {
-  const card = document.getElementById("pin-card");
-  card.classList.add("open");
-  card.innerHTML = `
-    <h3>${escapeHtml(pin.namn)}</h3>
-    <p>${escapeHtml(pin.typ || "")} · ${escapeHtml(pin.sida || "")}</p>
-    <p>${escapeHtml(pin.notering || "")}</p>
-    ${pin.osakerhet ? `<p>Osäkerhet: ${escapeHtml(pin.osakerhet)}</p>` : ""}
-    ${pin.kalla ? `<p>Källa: ${escapeHtml(pin.kalla)}</p>` : ""}
-    <button type="button" id="pin-close">Stäng</button>`;
-  card.querySelector("#pin-close").onclick = () => card.classList.remove("open");
+function ritaTvLista() {
+  document.querySelectorAll("[data-tv]").forEach((btn) => {
+    btn.classList.toggle("vald", btn.dataset.tv === state.tvId);
+    if (state.lasta.has(btn.dataset.tv)) btn.querySelector(".prick")?.remove();
+  });
 }
 
-async function fetchJson(url) {
+function visaPlatshallare(post, baraOmTom = false) {
+  const video = document.getElementById("tv-video");
+  const plats = document.getElementById("tv-plats");
+  if (baraOmTom && video.getAttribute("src")) return;
+  video.hidden = true;
+  plats.hidden = false;
+  document.getElementById("tv-plats-rubrik").textContent = post?.rubrik || "Inget inslag";
+}
+
+function ritaTidning() {
+  const lista = sortera(state.data.tidningar || []);
+  const senaste = lista[0];
+  const knapp = document.getElementById("tidning-senaste");
+  if (!senaste) {
+    knapp.textContent = "Ingen tidning inlagd.";
+    return;
+  }
+  knapp.innerHTML = `<span class="kp-mast">KVÄLLSPOSTEN</span>
+    <span class="kp-datum">${escapeHtml(senaste.datum)}</span>
+    <strong>${escapeHtml(senaste.rubrik)}</strong>
+    ${state.lasta.has(senaste.id) ? "" : '<span class="nytt">NYTT</span>'}`;
+  knapp.onclick = () => oppna(senaste.id, "tidningar");
+  const ul = document.getElementById("tidning-lista");
+  ul.innerHTML = lista.map((post) => `<li>
+    <button type="button" data-tidning="${escapeHtml(post.id)}">
+      <span>${escapeHtml(post.datum)} · ${escapeHtml(post.rubrik)}</span>
+      ${state.lasta.has(post.id) ? "" : '<span class="prick">Oläst</span>'}
+    </button>
+  </li>`).join("");
+  ul.querySelectorAll("[data-tidning]").forEach((btn) => {
+    btn.addEventListener("click", () => oppna(btn.dataset.tidning, "tidningar"));
+  });
+}
+
+async function oppna(id, sektion) {
+  const post = (state.data[sektion] || []).find((p) => p.id === id);
+  if (!post) return;
+  state.oppen = post;
+  state.tidigareFokus = document.activeElement;
+  markRead(id);
+  if (state.skrivmaskin) skrivLjud();
+  document.getElementById("lasare-rubrik").textContent = post.rubrik;
+  document.getElementById("lasare-meta").textContent = [post.avsändare, post.datum, post.uppdrag].filter(Boolean).join(" · ");
+  const kropp = document.getElementById("lasare-kropp");
+  kropp.innerHTML = "<p>Öppnar…</p>";
+  document.getElementById("lasare").hidden = false;
+  document.getElementById("lasare-stang").focus();
+  try {
+    kropp.innerHTML = await innehall(post);
+  } catch {
+    kropp.innerHTML = "<p>Innehållet kunde inte öppnas.</p>";
+  }
+  rita();
+}
+
+async function innehall(post) {
+  if (post.typ === "bild") {
+    return `<img class="stor-bild" src="${escapeHtml(post.fil)}" alt="${escapeHtml(post.rubrik)}">`;
+  }
+  if (post.typ === "pdf") {
+    return `<iframe class="pdf" src="${escapeHtml(post.fil)}" title="${escapeHtml(post.rubrik)}"></iframe>
+      <p><a href="${escapeHtml(post.fil)}" download>Ladda ned PDF</a></p>`;
+  }
+  const text = post.text || (post.fil ? await fetchText(post.fil) : "");
+  const klass = post.typ === "tidning" ? "tidningsark" : post.typ === "hemlig" ? "hemligt-ark" : "pappersark";
+  const stamp = post.typ === "hemlig" ? '<p class="stampel stor">HEMLIGT</p>' : "";
+  return `${stamp}<div class="${klass}">${renderMarkdown(text)}</div>`;
+}
+
+function stang() {
+  document.getElementById("lasare").hidden = true;
+  state.oppen = null;
+  state.tidigareFokus?.focus?.();
+}
+
+function matchar(post) {
+  if (state.uppdrag && post.uppdrag !== state.uppdrag) return false;
+  if (state.avsandare && post.avsändare !== state.avsandare) return false;
+  return true;
+}
+
+function sortera(lista) {
+  return [...lista].sort((a, b) => {
+    const datum = String(b.datum || "").localeCompare(String(a.datum || ""), "sv");
+    if (datum) return datum;
+    const order = Number(String(b.stämpel || "") === "ORDER") - Number(String(a.stämpel || "") === "ORDER");
+    if (order) return order;
+    return String(a.id).localeCompare(String(b.id), "sv");
+  });
+}
+
+function unique(varden) {
+  return [...new Set(varden.filter(Boolean))].sort((a, b) => a.localeCompare(b, "sv"));
+}
+
+function rotation(id) {
+  let n = 0;
+  for (const ch of String(id)) n = (n * 33 + ch.charCodeAt(0)) % 97;
+  return ((n % 9) - 4) * 0.55;
+}
+
+function harNyttTv() {
+  return (state.data.tv || []).some((p) => !state.lasta.has(p.id));
+}
+
+function uppdateraRadio() {
+  document.getElementById("radio-text").textContent = harNyttTv()
+    ? "Nytt inslag har kommit. Ljudet är av tills du slår på radion."
+    : "Inget nytt inslag.";
+}
+
+function markRead(id) {
+  if (state.lasta.has(id)) return;
+  state.lasta.add(id);
+  localStorage.setItem(STORE, JSON.stringify([...state.lasta]));
+}
+
+function loadRead() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORE) || "[]");
+    return new Set(Array.isArray(raw) ? raw : []);
+  } catch {
+    return new Set();
+  }
+}
+
+function loadSound() {
+  try {
+    return JSON.parse(localStorage.getItem(SOUND) || "{}");
+  } catch {
+    return {};
+  }
+}
+
+function saveSound() {
+  localStorage.setItem(SOUND, JSON.stringify({ skrivmaskin: state.skrivmaskin, radio: state.radio }));
+}
+
+function skrivLjud() {
+  ton(180, 0.03, "square", 0.03);
+}
+
+function spelaSignal() {
+  ton(660, 0.12, "sine", 0.05);
+  setTimeout(() => ton(880, 0.16, "sine", 0.05), 140);
+  setTimeout(() => ton(660, 0.2, "sine", 0.04), 320);
+}
+
+function ton(freq, tid, typ, vol) {
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = typ;
+  osc.frequency.value = freq;
+  gain.gain.value = vol;
+  osc.connect(gain).connect(ctx.destination);
+  osc.start();
+  osc.stop(ctx.currentTime + tid);
+  osc.onended = () => ctx.close();
+}
+
+function paus(ms) {
+  return new Promise((r) => setTimeout(r, ms));
+}
+
+async function filFinns(url) {
+  try {
+    const res = await fetch(url, { method: "HEAD" });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
+async function fetchText(url) {
   const res = await fetch(url);
   if (!res.ok) throw new Error(url);
-  return res.json();
+  return res.text();
 }
