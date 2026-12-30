@@ -47,7 +47,7 @@ Ingen kodändring behövs. Andra agenter kan göra båda stegen via GitHub-API:t
 | `spaningsfoto` | Svartvitt foto med hörnfästen. `fil` är bilden, `textfil` är bildtexten. |
 | `fra-utdrag` | Fjärrskrift. |
 
-Tavlan har exempel på varje ny typ, daterade senast 1986-12-30. Innehållet är ofarligt övningsmaterial. Flygväderprognosen för OP-001 är daterad 1987-01-01 och syns först den dagen. Väderlappen från 30/12 står kvar.
+Tavlan har exempel på varje ny typ, daterade senast 1986-12-30. Innehållet är ofarligt övningsmaterial. Flygväderprognosen för OP-001 gäller 1 januari 1987 och visas som aktuellt väder från 30 december 1986. Julaftonsprognosen för OP-JUL86 ligger i arkivet. Väderlappen från 30/12 står kvar.
 
 ### Sektionen `vykort`
 
