@@ -66,11 +66,13 @@ async function init() {
 
   const fokus = new URLSearchParams(location.search).get("fokus");
   if (fokus && state.scene && state.mode === "3d") {
-    if (fokus === "locker") {
-      state.scene.lockerOpen = true;
-      if (state.scene.doorPivot) state.scene.doorPivot.rotation.y = state.scene.doorOpenAngle;
-      if (state.scene.doorPivotB) state.scene.doorPivotB.rotation.y = -state.scene.doorOpenAngle;
-      state.scene.focus("lockerOpen");
+    if (fokus === "locker" || fokus.startsWith("door")) {
+      state.scene.lockerOpen = fokus !== "doorClosed";
+      if (state.scene.lockerOpen) {
+        if (state.scene.doorPivot) state.scene.doorPivot.rotation.y = state.scene.doorOpenAngle;
+        if (state.scene.doorPivotB) state.scene.doorPivotB.rotation.y = -state.scene.doorOpenAngle;
+      }
+      state.scene.focus(fokus === "locker" ? "lockerOpen" : fokus === "doorClosed" ? "locker" : fokus);
     } else state.scene.focus(fokus);
   }
   const oppna = new URLSearchParams(location.search).get("oppna");

@@ -47,6 +47,10 @@ const FOCUS = {
   map: { pos: [0.38, 1.52, -0.18], target: [0.46, 0.9, -1.58] },
   locker: { pos: [1.55, 1.55, 1.35], target: [3.05, 1.05, 0.15] },
   lockerOpen: { pos: [1.85, 1.48, 0.15], target: [2.62, 1.52, 0.42] },
+  doorInner: { pos: [2.05, 1.38, -0.05], target: [2.55, 1.22, -0.42] },
+  doorLower: { pos: [2.08, 0.78, -0.02], target: [2.52, 0.52, -0.4] },
+  doorSide: { pos: [2.35, 1.32, 0.95], target: [2.7, 1.2, 0.48] },
+  doorPhoto: { pos: [1.95, 1.48, 0.72], target: [2.58, 1.42, 0.46] },
   bed: { pos: [-1.2, 1.48, 0.72], target: [-2.95, 0.95, -1.05] },
 };
 
@@ -728,9 +732,14 @@ export class BarracksScene {
       rod.rotation.x = Math.PI / 2;
       rod.position.set(-0.02, 1.38, z);
       this.locker.add(rod);
-      const seat = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.016, 0.26), steel);
-      seat.position.set(-0.02, 0.38, z);
+      const seat = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.014, 0.24), steel);
+      seat.position.set(-0.02, 0.4, z);
       this.locker.add(seat);
+      for (const dx of [-0.1, 0.1]) {
+        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.38, 0.012), steel);
+        leg.position.set(-0.02 + dx, 0.2, z);
+        this.locker.add(leg);
+      }
       const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.014, 0.34), steel);
       shoe.position.set(0.0, 0.12, z);
       this.locker.add(shoe);
@@ -743,13 +752,13 @@ export class BarracksScene {
     this.locker.add(helmet);
     this.clickables.push(helmet);
     const shirt = makeFlightSuitM87(this.fabricMat);
-    shirt.position.set(-0.02, 1.22, -0.22);
+    shirt.position.set(-0.02, 1.22, -0.16);
     shirt.rotation.y = Math.PI / 2;
     shirt.userData.tip = "flygdrakt";
     this.locker.add(shirt);
     this.clickables.push(shirt);
     const insulated = makeIsolerdraktM87(this.fabricMat);
-    insulated.position.set(-0.02, 1.18, 0.22);
+    insulated.position.set(-0.02, 1.18, 0.16);
     insulated.rotation.y = Math.PI / 2;
     insulated.userData.tip = "isolerdrakt";
     this.locker.add(insulated);
@@ -787,58 +796,67 @@ export class BarracksScene {
   makeLockerDoor(side, steel, dark) {
     const pivot = new THREE.Group();
     pivot.position.set(-0.25, 0.95, side * 0.45);
-    const door = new THREE.Mesh(new THREE.BoxGeometry(0.02, 1.86, 0.43), steel);
-    door.position.set(0, 0, -side * 0.215);
+    const door = new THREE.Mesh(new THREE.BoxGeometry(0.02, 1.86, 0.448), steel);
+    door.position.set(0, 0, -side * 0.224);
     door.castShadow = true;
     pivot.add(door);
 
     for (let i = 0; i < 3; i++) {
-      const vent = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.012, 0.22), dark);
-      vent.position.set(-0.012, 0.78 - i * 0.028, -side * 0.215);
+      const vent = new THREE.Mesh(new THREE.BoxGeometry(0.01, 0.01, 0.2), dark);
+      vent.position.set(-0.014, 0.8 - i * 0.026, -side * 0.215);
+      vent.rotation.z = -0.35;
       pivot.add(vent);
     }
-    const plate = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.035, 0.1), dark);
-    plate.position.set(-0.014, 0.66, -side * 0.215);
+    const plate = new THREE.Mesh(new THREE.BoxGeometry(0.006, 0.032, 0.09), dark);
+    plate.position.set(-0.014, 0.68, -side * 0.215);
     pivot.add(plate);
 
-    const braceMat = new THREE.MeshStandardMaterial({ color: 0xb7bbb4, roughness: 0.48, metalness: 0.28 });
+    const braceMat = new THREE.MeshStandardMaterial({ color: 0xb4b8b1, roughness: 0.5, metalness: 0.26 });
     const zc = -side * 0.215;
-    const face = 0.013;
-    const zL = zc - 0.175;
-    const zR = zc + 0.175;
-    doorBar(pivot, braceMat, face, 0.86, zL, 0.08, zR);
-    doorBar(pivot, braceMat, face, 0.86, zR, 0.08, zL);
-    doorBar(pivot, braceMat, face, 0.86, zc, -0.86, zc, 0.014);
-    doorBar(pivot, braceMat, face, -0.58, zc, -0.86, zL);
-    doorBar(pivot, braceMat, face, -0.58, zc, -0.86, zR);
-    for (const [y, z] of [[0.86, zL], [0.86, zR], [0.86, zc], [0.08, zL], [0.08, zR], [-0.86, zL], [-0.86, zR], [-0.86, zc]]) {
-      const pad = new THREE.Mesh(new THREE.BoxGeometry(0.006, 0.028, 0.028), braceMat);
-      pad.position.set(face, y, z);
+    const face = 0.015;
+    const zL = zc - 0.168;
+    const zR = zc + 0.168;
+    // INV 93156: V ovanför facket, lodrätt mittstag, spegelvänd V under facket. Diagonalerna korsar inte.
+    doorBar(pivot, braceMat, face, 0.74, zL, 0.1, zc, 0.022);
+    doorBar(pivot, braceMat, face, 0.74, zR, 0.1, zc, 0.022);
+    doorBar(pivot, braceMat, face, 0.82, zc, -0.86, zc, 0.016);
+    doorBar(pivot, braceMat, face, -0.54, zc, -0.86, zL, 0.022);
+    doorBar(pivot, braceMat, face, -0.54, zc, -0.86, zR, 0.022);
+    for (const [y, z] of [[0.74, zL], [0.74, zR], [0.82, zc], [0.1, zc], [-0.54, zc], [-0.86, zL], [-0.86, zR], [-0.86, zc]]) {
+      const pad = new THREE.Mesh(new THREE.BoxGeometry(0.005, 0.022, 0.022), braceMat);
+      pad.position.set(0.012, y, z);
       pivot.add(pad);
     }
 
-    const trayZ = 0.3;
-    const trayBack = new THREE.Mesh(new THREE.BoxGeometry(0.006, 0.4, trayZ), steel);
-    trayBack.position.set(0.012, -0.28, zc);
+    const trayW = 0.3;
+    const trayBack = new THREE.Mesh(new THREE.BoxGeometry(0.004, 0.42, trayW), steel);
+    trayBack.position.set(0.012, -0.22, zc);
     pivot.add(trayBack);
-    for (const dz of [-0.148, 0.148]) {
-      const wall = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.4, 0.008), steel);
-      wall.position.set(0.036, -0.28, zc + dz);
+    const trayTop = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.012, trayW), steel);
+    trayTop.position.set(0.028, -0.015, zc);
+    pivot.add(trayTop);
+    const trayBottom = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.01, trayW), steel);
+    trayBottom.position.set(0.03, -0.425, zc);
+    pivot.add(trayBottom);
+    for (const dz of [-0.147, 0.147]) {
+      const wall = new THREE.Mesh(new THREE.BoxGeometry(0.052, 0.42, 0.007), steel);
+      wall.position.set(0.034, -0.22, zc + dz);
       pivot.add(wall);
     }
     for (let i = 0; i < 4; i++) {
-      const shelf = new THREE.Mesh(new THREE.BoxGeometry(0.046, 0.008, 0.29), braceMat);
-      shelf.position.set(0.034, -0.46 + i * 0.1, zc);
-      shelf.rotation.z = -0.22;
+      const y = -0.385 + i * 0.092;
+      const shelf = new THREE.Mesh(new THREE.BoxGeometry(0.044, 0.006, 0.286), braceMat);
+      shelf.position.set(0.032, y, zc);
+      shelf.rotation.z = -0.32;
       pivot.add(shelf);
-      const lip = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.026, 0.29), braceMat);
-      lip.position.set(0.056, -0.448 + i * 0.1, zc);
+      const lip = new THREE.Mesh(new THREE.BoxGeometry(0.006, 0.048, 0.286), braceMat);
+      lip.position.set(0.054, y + 0.018, zc);
       pivot.add(lip);
     }
 
     if (side > 0) {
       this.photoGroup = new THREE.Group();
-      this.photoGroup.position.set(0.022, 0.62, zc);
+      this.photoGroup.position.set(0.024, 0.48, zc);
       this.photoGroup.userData.tip = "foto";
       pivot.add(this.photoGroup);
       this.clickables.push(this.photoGroup);
@@ -848,7 +866,7 @@ export class BarracksScene {
 
   loadDoorPhoto() {
     const paper = new THREE.Mesh(
-      new THREE.PlaneGeometry(0.28, 0.46),
+      new THREE.PlaneGeometry(0.22, 0.36),
       new THREE.MeshLambertMaterial({ color: 0xe8e0d0, side: THREE.DoubleSide })
     );
     paper.rotation.y = Math.PI / 2;
@@ -858,7 +876,7 @@ export class BarracksScene {
       tex.colorSpace = THREE.SRGBColorSpace;
       // Dörrens insida vänds mot kameran. Ingen spegling, så texten står rätt.
         const photo = new THREE.Mesh(
-          new THREE.PlaneGeometry(0.24, 0.42),
+          new THREE.PlaneGeometry(0.2, 0.34),
           new THREE.MeshBasicMaterial({
             map: tex,
             side: THREE.DoubleSide,
@@ -1877,11 +1895,17 @@ function doorBar(pivot, mat, x, y1, z1, y2, z2, thick = 0.016) {
   const dy = y2 - y1;
   const dz = z2 - z1;
   const len = Math.hypot(dy, dz);
-  const bar = new THREE.Mesh(new THREE.BoxGeometry(0.007, len, thick), mat);
-  bar.position.set(x, (y1 + y2) / 2, (z1 + z2) / 2);
-  bar.rotation.x = Math.atan2(dz, dy);
-  pivot.add(bar);
-  return bar;
+  const group = new THREE.Group();
+    const ridge = new THREE.Mesh(new THREE.BoxGeometry(0.009, len, thick * 0.5), mat);
+  const flangeA = new THREE.Mesh(new THREE.BoxGeometry(0.0035, len, 0.003), mat);
+  const flangeB = flangeA.clone();
+  flangeA.position.set(-0.002, 0, thick * 0.28);
+  flangeB.position.set(-0.002, 0, -thick * 0.28);
+  group.add(ridge, flangeA, flangeB);
+  group.position.set(x, (y1 + y2) / 2, (z1 + z2) / 2);
+  group.rotation.x = Math.atan2(dz, dy);
+  pivot.add(group);
+  return group;
 }
 
 function newspaperMesh() {
@@ -2268,7 +2292,7 @@ function makeIsolerdraktM87(baseMat) {
     const arm = hangingSleeve(cloth, side, 0.4);
     arm.position.set(side * 0.21, 0.16, 0.01);
     const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 0.035, 10), rubber);
-    cuff.position.set(side * 0.27, -0.06, 0.01);
+    cuff.position.set(side * 0.22, -0.06, 0.01);
     cuff.rotation.z = side * 0.22;
     return [arm, cuff];
   };
