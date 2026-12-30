@@ -1,0 +1,619 @@
+{
+  "schema_version": 1,
+  "datum": "1987-01-08",
+  "forband": "F 10 / Södra beredskapsgruppen, 1. attackdivisionen (Skånska Gripen)",
+  "beredskap": "GRUNDBEREDSKAP",
+  "ansvarig": "Fanjunkare Gösta Holm",
+  "sammanfattning": {
+    "antal": 14,
+    "flygbara": 14,
+    "verkstad": 0,
+    "AOG": 0
+  },
+  "gruppering": {
+    "GRUNDBEREDSKAP": "BAS-REVINGE",
+    "LYSTRING eller högre": "BAS-SJOBO",
+    "ovriga_vid_lystring": "2. attackdivisionen till Revinge; 3. attackdivisionen till Tågra",
+    "bas_90": "Bas 90 under utbyggnad (mellanvägen)"
+  },
+  "förklaring": {
+    "status": "flygbar = får flygas; verkstad = står för tillsyn eller reparation; AOG = står på marken i väntan på reservdel eller besked. Ett förlorat flygplan behålls i registret som AOG med förlorad=true och återgår aldrig i tjänst.",
+    "gangtid": "Timräknaren utgår från befintliga individuppgifter inför OP-001. OP-001 är tillagd för 37042 och 37058.",
+    "landningar": "Landningsräknaren är en uppskattad livstidssumma inför kampanjen plus dokumenterade landningar. landningar_dokumenterade_i_kampanjen visar endast dokumenterade kampanjlandningar.",
+    "tillsyn": "Från 1987-01-08: periodisk tillsyn var 25:e flygtimme. Tidigare tillsynstider som infaller förr behålls.",
+    "benämning": "Flygplanet heter AJ 37 i rollen; AJS 37 avser DCS-modulen och finns i kampanjens alternativa historia."
+  },
+  "flygplan": [
+    {
+      "nr": "37039",
+      "typ": "AJ 37",
+      "dcs_modul": "AJS 37",
+      "motor": "RM 8A",
+      "bas": "BAS-REVINGE",
+      "förare": "Divisionen",
+      "nr_status": "befintligt",
+      "status": "flygbar",
+      "gangtid_tim": 1340,
+      "landningar": 1449,
+      "landningar_dokumenterade_i_kampanjen": 0,
+      "senaste_tillsyn": {
+        "date": "1986-12-30",
+        "typ": "Periodisk tillsyn",
+        "tim": 1340
+      },
+      "nasta_tillsyn_vid_tim": 1365,
+      "anmarkningar": [
+        "Tillsyn och hydrauliköversyn 30/12. Inga öppna fel."
+      ],
+      "historik": [
+        {
+          "date": "1986-12-30",
+          "uppdrag": null,
+          "förare": null,
+          "händelse": "Servad och klargjord inför OP-001 enligt spelledningsbeslut. Planerad 200-timmarstillsyn och hydrauliköversyn utförda; åter i tjänst. Nästa tillsyn om 50 h."
+        },
+        {
+          "date": "1986-12-30",
+          "uppdrag": null,
+          "förare": null,
+          "händelse": "Planerad 200-timmarstillsyn och hydrauliköversyn på F 10 flygverkstad."
+        }
+      ]
+    },
+    {
+      "nr": "37042",
+      "typ": "AJ 37",
+      "dcs_modul": "AJS 37",
+      "motor": "RM 8A",
+      "bas": "BAS-REVINGE",
+      "förare": "Lt Stefan Zanders (Adam Ett)",
+      "nr_status": "befintligt",
+      "status": "flygbar",
+      "gangtid_tim": 1186.0714,
+      "landningar": 1281,
+      "landningar_dokumenterade_i_kampanjen": 3,
+      "senaste_tillsyn": {
+        "date": "1987-01-03",
+        "typ": "Extra landställskontroll efter hård landning",
+        "tim": 1186.0714
+      },
+      "nasta_tillsyn_vid_tim": 1200,
+      "reservindivid": "37045",
+      "slitageindex": 27,
+      "anmarkningar": [
+        "Ordinarie beredskapsindivid. RM8A-motor nykontrollerad dec 1986.",
+        "Stabil RM8A-motor; lätt bränslefukt vid kallstart under -5°C.",
+        "Hård landning OP-001, 3,53 G: landstället kontrollerat och flygplanet åter i tjänst 3/1. Bevaka landstället vid nästa dagsöversyner."
+      ],
+      "historik": [
+        {
+          "date": "1986-12-24",
+          "uppdrag": "OP-JUL86",
+          "förare": "Adam Ett (namn ej angivet i underlaget)",
+          "händelse": "OP-JUL86 (pappersövning 24 dec 86): 1.3 h, två landningar (F 17, Sjöbo). Bokfört 30/12."
+        },
+        {
+          "date": "1986-12-30",
+          "uppdrag": null,
+          "förare": null,
+          "händelse": "Ordinarie beredskapsindivid. RM8A-motor nykontrollerad dec 1986."
+        },
+        {
+          "date": "1987-01-01",
+          "uppdrag": "OP-001",
+          "session_id": "20261230T200819_113318000_1",
+          "förare": "Lt Stefan Zanders",
+          "flygtid_tim": 0.7714,
+          "landningar": 1,
+          "händelse": "Sjöspaning och ELINT Bornholm från Revinge. Start 09.04 och hård landning Revinge 09.50 med 3,53 G och 3,6 m/s sjunkhastighet. Flygtid 46 min 17 s. Högsta belastning i luften 7,2 G, utan G-överskridande. Tio bilder med SKa 24D. Inga vapen avfyrade. Markställd av Holm för fullständig kontroll av landställets stag, stötdämpare, hjul, däck, bromsar och fästen."
+        },
+        {
+          "date": "1987-01-03",
+          "uppdrag": null,
+          "förare": null,
+          "händelse": "Landställskontrollen efter den hårda landningen genomförd. Holm återförde 37042 i tjänst 3 januari 1987."
+        }
+      ]
+    },
+    {
+      "nr": "37045",
+      "typ": "AJ 37",
+      "dcs_modul": "AJS 37",
+      "motor": "RM 8A",
+      "bas": "BAS-REVINGE",
+      "förare": "Reserv / divisionen",
+      "nr_status": "befintligt",
+      "status": "flygbar",
+      "gangtid_tim": 1211.3,
+      "landningar": 1310,
+      "landningar_dokumenterade_i_kampanjen": 2,
+      "senaste_tillsyn": {
+        "date": "1986-12-30",
+        "typ": "Kontroll vid års- och beredskapsskifte",
+        "tim": 1211.3
+      },
+      "nasta_tillsyn_vid_tim": 1236.3,
+      "anmarkningar": [
+        "Klargjord reservmaskin.",
+        "Nyligen justerad CK37-kursgivare; drar aningen åt styrbord vid högfart på marken."
+      ],
+      "historik": [
+        {
+          "date": "1986-12-24",
+          "uppdrag": "OP-JUL86",
+          "förare": "Adam Tre (namn ej angivet i underlaget)",
+          "händelse": "OP-JUL86 (pappersövning 24 dec 86): 1.3 h, två landningar (F 17, Sjöbo). Bokfört 30/12."
+        },
+        {
+          "date": "1986-12-30",
+          "uppdrag": null,
+          "förare": null,
+          "händelse": "Klargjord reservmaskin."
+        },
+        {
+          "date": "1987-01-01",
+          "uppdrag": null,
+          "förare": null,
+          "händelse": "Utpekad som reserv för Lt Zanders medan 37042 var markställd."
+        },
+        {
+          "date": "1987-01-06",
+          "uppdrag": null,
+          "förare": null,
+          "händelse": "Otillgänglig på grund av hydraulikfel."
+        },
+        {
+          "date": "1987-01-07",
+          "uppdrag": null,
+          "förare": null,
+          "händelse": "Klar för flygning igen efter hydraulikfelet."
+        }
+      ]
+    },
+    {
+      "nr": "37049",
+      "typ": "AJ 37",
+      "dcs_modul": "AJS 37",
+      "motor": "RM 8A",
+      "bas": "BAS-REVINGE",
+      "förare": "Reserv / divisionen",
+      "nr_status": "befintligt",
+      "status": "flygbar",
+      "gangtid_tim": 1148,
+      "landningar": 1243,
+      "landningar_dokumenterade_i_kampanjen": 0,
+      "senaste_tillsyn": {
+        "date": "1986-12-30",
+        "typ": "Periodisk tillsyn",
+        "tim": 1148
+      },
+      "nasta_tillsyn_vid_tim": 1173,
+      "anmarkningar": [
+        "Klargjord reservmaskin.",
+        "Särskilt tät hydraulik; använd som reservmaskin utan anmärkning."
+      ],
+      "historik": [
+        {
+          "date": "1986-12-30",
+          "uppdrag": null,
+          "förare": null,
+          "händelse": "Servad och klargjord inför OP-001 enligt spelledningsbeslut. Tillsyn utförd. Nästa tillsyn om 50 h."
+        },
+        {
+          "date": "1986-12-30",
+          "uppdrag": null,
+          "förare": null,
+          "händelse": "Klargjord reservmaskin."
+        }
+      ]
+    },
+    {
+      "nr": "37051",
+      "typ": "AJ 37",
+      "dcs_modul": "AJS 37",
+      "motor": "RM 8A",
+      "bas": "BAS-REVINGE",
+      "förare": "Divisionen",
+      "nr_status": "befintligt",
+      "status": "flygbar",
+      "gangtid_tim": 1175,
+      "landningar": 1272,
+      "landningar_dokumenterade_i_kampanjen": 0,
+      "senaste_tillsyn": {
+        "date": "1986-12-30",
+        "typ": "Periodisk tillsyn",
+        "tim": 1175
+      },
+      "nasta_tillsyn_vid_tim": 1200,
+      "anmarkningar": [
+        "Radarindikator och PS-37/A kontrollerade 30/12. Inga öppna fel."
+      ],
+      "historik": [
+        {
+          "date": "1986-12-30",
+          "uppdrag": null,
+          "förare": null,
+          "händelse": "Servad och klargjord inför OP-001 enligt spelledningsbeslut. Radarindikator bytt, PS-37/A kalibrerad och motorkontroll utförd; åter i tjänst. Nästa tillsyn om 50 h."
+        },
+        {
+          "date": "1986-12-30",
+          "uppdrag": null,
+          "förare": null,
+          "händelse": "Byte av radarindikator och PS-37/A-kalibrering."
+        }
+      ]
+    },
+    {
+      "nr": "37053",
+      "typ": "AJ 37",
+      "dcs_modul": "AJS 37",
+      "motor": "RM 8A",
+      "bas": "BAS-REVINGE",
+      "förare": "Divisionen",
+      "nr_status": "befintligt",
+      "status": "flygbar",
+      "gangtid_tim": 1066.3,
+      "landningar": 1156,
+      "landningar_dokumenterade_i_kampanjen": 2,
+      "senaste_tillsyn": {
+        "date": "1986-12-30",
+        "typ": "Kontroll vid års- och beredskapsskifte",
+        "tim": 1066.3
+      },
+      "nasta_tillsyn_vid_tim": 1091.3,
+      "anmarkningar": [
+        "Bytt radom nov 1986; något högre tomgångstemp på RM8A."
+      ],
+      "historik": [
+        {
+          "date": "1986-12-24",
+          "uppdrag": "OP-JUL86",
+          "förare": "Adam Fyra (namn ej angivet i underlaget)",
+          "händelse": "OP-JUL86 (pappersövning 24 dec 86): 1.3 h, två landningar (F 17, Sjöbo). Bokfört 30/12."
+        },
+        {
+          "date": "1986-12-30",
+          "uppdrag": null,
+          "förare": null,
+          "händelse": "Genomgången inför års- och beredskapsskifte 1986/87."
+        }
+      ]
+    },
+    {
+      "nr": "37058",
+      "typ": "AJ 37",
+      "dcs_modul": "AJS 37",
+      "motor": "RM 8A",
+      "bas": "BAS-REVINGE",
+      "förare": "Fk Henrik Lindqvist (Adam Två)",
+      "nr_status": "befintligt",
+      "status": "flygbar",
+      "gangtid_tim": 1094.0714,
+      "landningar": 1183,
+      "landningar_dokumenterade_i_kampanjen": 3,
+      "senaste_tillsyn": {
+        "date": "1986-12-30",
+        "typ": "Periodisk tillsyn",
+        "tim": 1093.3
+      },
+      "nasta_tillsyn_vid_tim": 1119.0714,
+      "anmarkningar": [
+        "Ordinarie roteindivid.",
+        "Trög indikatorlampa för bukfälltank, i övrigt felfri."
+      ],
+      "historik": [
+        {
+          "date": "1986-12-24",
+          "uppdrag": "OP-JUL86",
+          "förare": "Adam Två (namn ej angivet i underlaget)",
+          "händelse": "OP-JUL86 (pappersövning 24 dec 86): 1.3 h, två landningar (F 17, Sjöbo). Bokfört 30/12."
+        },
+        {
+          "date": "1986-12-30",
+          "uppdrag": null,
+          "förare": null,
+          "händelse": "Servad och klargjord inför OP-001 enligt spelledningsbeslut. Tillsyn utförd. Nästa tillsyn om 50 h."
+        },
+        {
+          "date": "1986-12-30",
+          "uppdrag": null,
+          "förare": null,
+          "händelse": "Ordinarie roteindivid."
+        },
+        {
+          "date": "1987-01-01",
+          "uppdrag": "OP-001",
+          "session_id": "20261230T200819_113318000_1",
+          "förare": "Fk Henrik Lindqvist",
+          "flygtid_tim": 0.7714,
+          "landningar": 1,
+          "uppskattad_flygtid": true,
+          "händelse": "Flög som Adam Två vid sjöspaning och ELINT Bornholm. Åter Revinge utan anmärkning. Flygtiden är satt lika med rotchefens, eftersom ingen egen tid finns i underlaget."
+        }
+      ]
+    },
+    {
+      "nr": "37061",
+      "typ": "AJ 37",
+      "dcs_modul": "AJS 37",
+      "motor": "RM 8A",
+      "bas": "BAS-REVINGE",
+      "förare": "Divisionen",
+      "nr_status": "befintligt",
+      "status": "flygbar",
+      "gangtid_tim": 999.4,
+      "landningar": 1079,
+      "landningar_dokumenterade_i_kampanjen": 2,
+      "senaste_tillsyn": {
+        "date": "1986-12-30",
+        "typ": "Periodisk tillsyn",
+        "tim": 999.4
+      },
+      "nasta_tillsyn_vid_tim": 1024.4,
+      "anmarkningar": [
+        "Noshjulsvibrationen åtgärdad 30 dec 1986; inga öppna fel."
+      ],
+      "historik": [
+        {
+          "date": "1986-12-24",
+          "uppdrag": "OP-JUL86",
+          "förare": "Adam Elva (namn ej angivet i underlaget)",
+          "händelse": "OP-JUL86 (pappersövning 24 dec 86): 1.4 h, två landningar (F 17, Sjöbo). Bokfört 30/12. Noshjulsvibration vid utrullning; noshjul, däck och shimmydämpare kontrolleras och tillsynen dras fram (Holm 30/12)."
+        },
+        {
+          "date": "1986-12-30",
+          "uppdrag": null,
+          "förare": null,
+          "händelse": "Servad och klargjord inför OP-001 enligt spelledningsbeslut. Noshjulsvibration åtgärdad; noshjul, däck och shimmydämpare kontrollerade och tillsyn utförd; åter i tjänst. Nästa tillsyn om 50 h."
+        },
+        {
+          "date": "1986-12-30",
+          "uppdrag": null,
+          "förare": null,
+          "händelse": "Genomgången inför års- och beredskapsskifte 1986/87."
+        }
+      ]
+    },
+    {
+      "nr": "37064",
+      "typ": "AJ 37",
+      "dcs_modul": "AJS 37",
+      "motor": "RM 8A",
+      "bas": "BAS-REVINGE",
+      "förare": "Divisionen",
+      "nr_status": "befintligt",
+      "status": "flygbar",
+      "gangtid_tim": 955.4,
+      "landningar": 1033,
+      "landningar_dokumenterade_i_kampanjen": 2,
+      "senaste_tillsyn": {
+        "date": "1986-12-30",
+        "typ": "Kontroll vid års- och beredskapsskifte",
+        "tim": 955.4
+      },
+      "nasta_tillsyn_vid_tim": 980.4,
+      "anmarkningar": [
+        "Nykalibrerad FR22-radio; svagt knaster på kanal A6."
+      ],
+      "historik": [
+        {
+          "date": "1986-12-24",
+          "uppdrag": "OP-JUL86",
+          "förare": "Adam Fem (namn ej angivet i underlaget)",
+          "händelse": "OP-JUL86 (pappersövning 24 dec 86): 1.4 h, två landningar (F 17, Sjöbo). Bokfört 30/12."
+        },
+        {
+          "date": "1986-12-30",
+          "uppdrag": null,
+          "förare": null,
+          "händelse": "Genomgången inför års- och beredskapsskifte 1986/87."
+        }
+      ]
+    },
+    {
+      "nr": "37067",
+      "typ": "AJ 37",
+      "dcs_modul": "AJS 37",
+      "motor": "RM 8A",
+      "bas": "BAS-REVINGE",
+      "förare": "Divisionen",
+      "nr_status": "befintligt",
+      "status": "flygbar",
+      "gangtid_tim": 913.4,
+      "landningar": 988,
+      "landningar_dokumenterade_i_kampanjen": 2,
+      "senaste_tillsyn": {
+        "date": "1986-12-30",
+        "typ": "Periodisk tillsyn",
+        "tim": 913.4
+      },
+      "nasta_tillsyn_vid_tim": 938.4,
+      "anmarkningar": [
+        "Helt genomgången 100-timmarstillsyn dec 1986."
+      ],
+      "historik": [
+        {
+          "date": "1986-12-24",
+          "uppdrag": "OP-JUL86",
+          "förare": "Adam Sex (namn ej angivet i underlaget)",
+          "händelse": "OP-JUL86 (pappersövning 24 dec 86): 1.4 h, två landningar (F 17, Sjöbo). Bokfört 30/12. KB fällde inte över Karlskrona; Holm går igenom fällkretsen (säkring, balkkontakt, tändkrets) och provfäller på marken."
+        },
+        {
+          "date": "1986-12-30",
+          "uppdrag": null,
+          "förare": null,
+          "händelse": "Servad och klargjord inför OP-001 enligt spelledningsbeslut. KB-felet åtgärdat: säkring, balkkontakt och tändkrets kontrollerade och provfällning på marken utan anmärkning; åter i tjänst. Nästa tillsyn om 50 h."
+        },
+        {
+          "date": "1986-12-30",
+          "uppdrag": null,
+          "förare": null,
+          "händelse": "Genomgången inför års- och beredskapsskifte 1986/87."
+        }
+      ]
+    },
+    {
+      "nr": "37071",
+      "typ": "AJ 37",
+      "dcs_modul": "AJS 37",
+      "motor": "RM 8A",
+      "bas": "BAS-REVINGE",
+      "förare": "Divisionen",
+      "nr_status": "befintligt",
+      "status": "flygbar",
+      "gangtid_tim": 888.4,
+      "landningar": 962,
+      "landningar_dokumenterade_i_kampanjen": 2,
+      "senaste_tillsyn": {
+        "date": "1986-12-30",
+        "typ": "Kontroll vid års- och beredskapsskifte",
+        "tim": 888.4
+      },
+      "nasta_tillsyn_vid_tim": 900,
+      "anmarkningar": [
+        "Trög spak för reversering i sträng kyla; kräver bestämd hand."
+      ],
+      "historik": [
+        {
+          "date": "1986-12-24",
+          "uppdrag": "OP-JUL86",
+          "förare": "Adam Sju (namn ej angivet i underlaget)",
+          "händelse": "OP-JUL86 (pappersövning 24 dec 86): 1.4 h, två landningar (F 17, Sjöbo). Bokfört 30/12."
+        },
+        {
+          "date": "1986-12-30",
+          "uppdrag": null,
+          "förare": null,
+          "händelse": "Genomgången inför års- och beredskapsskifte 1986/87."
+        }
+      ]
+    },
+    {
+      "nr": "37074",
+      "typ": "AJ 37",
+      "dcs_modul": "AJS 37",
+      "motor": "RM 8A",
+      "bas": "BAS-REVINGE",
+      "förare": "Divisionen",
+      "nr_status": "befintligt",
+      "status": "flygbar",
+      "gangtid_tim": 842.4,
+      "landningar": 914,
+      "landningar_dokumenterade_i_kampanjen": 2,
+      "senaste_tillsyn": {
+        "date": "1986-12-30",
+        "typ": "Periodisk tillsyn",
+        "tim": 842.4
+      },
+      "nasta_tillsyn_vid_tim": 867.4,
+      "anmarkningar": [
+        "Nya däck, katapultstol nykontrollerad."
+      ],
+      "historik": [
+        {
+          "date": "1986-12-24",
+          "uppdrag": "OP-JUL86",
+          "förare": "Adam Åtta (namn ej angivet i underlaget)",
+          "händelse": "OP-JUL86 (pappersövning 24 dec 86): 1.4 h, två landningar (F 17, Sjöbo). Bokfört 30/12."
+        },
+        {
+          "date": "1986-12-30",
+          "uppdrag": null,
+          "förare": null,
+          "händelse": "Servad och klargjord inför OP-001 enligt spelledningsbeslut. Tillsyn utförd. Nästa tillsyn om 50 h."
+        },
+        {
+          "date": "1986-12-30",
+          "uppdrag": null,
+          "förare": null,
+          "händelse": "Genomgången inför års- och beredskapsskifte 1986/87."
+        }
+      ]
+    },
+    {
+      "nr": "37079",
+      "typ": "AJ 37",
+      "dcs_modul": "AJS 37",
+      "motor": "RM 8A",
+      "bas": "BAS-REVINGE",
+      "förare": "Divisionen",
+      "nr_status": "befintligt",
+      "status": "flygbar",
+      "gangtid_tim": 810.4,
+      "landningar": 875,
+      "landningar_dokumenterade_i_kampanjen": 2,
+      "senaste_tillsyn": {
+        "date": "1986-12-30",
+        "typ": "Kontroll vid års- och beredskapsskifte",
+        "tim": 810.4
+      },
+      "nasta_tillsyn_vid_tim": 835.4,
+      "anmarkningar": [
+        "Normal drift; smärre lagning av färgbortfall på vänster canard."
+      ],
+      "historik": [
+        {
+          "date": "1986-12-24",
+          "uppdrag": "OP-JUL86",
+          "förare": "Adam Nio (namn ej angivet i underlaget)",
+          "händelse": "OP-JUL86 (pappersövning 24 dec 86): 1.4 h, två landningar (F 17, Sjöbo). Bokfört 30/12."
+        },
+        {
+          "date": "1986-12-30",
+          "uppdrag": null,
+          "förare": null,
+          "händelse": "Genomgången inför års- och beredskapsskifte 1986/87."
+        }
+      ]
+    },
+    {
+      "nr": "37083",
+      "typ": "AJ 37",
+      "dcs_modul": "AJS 37",
+      "motor": "RM 8A",
+      "bas": "BAS-REVINGE",
+      "förare": "Divisionen",
+      "nr_status": "befintligt",
+      "status": "flygbar",
+      "gangtid_tim": 769.4,
+      "landningar": 832,
+      "landningar_dokumenterade_i_kampanjen": 2,
+      "senaste_tillsyn": {
+        "date": "1986-12-30",
+        "typ": "Kontroll vid års- och beredskapsskifte",
+        "tim": 769.4
+      },
+      "nasta_tillsyn_vid_tim": 794.4,
+      "anmarkningar": [
+        "Genomgången elsystemskontroll dec 1986.",
+        "Elsystemskontroll dec 86."
+      ],
+      "historik": [
+        {
+          "date": "1986-12-24",
+          "uppdrag": "OP-JUL86",
+          "förare": "Adam Tio (namn ej angivet i underlaget)",
+          "händelse": "OP-JUL86 (pappersövning 24 dec 86): 1.4 h, två landningar (F 17, Sjöbo). Bokfört 30/12."
+        },
+        {
+          "date": "1986-12-30",
+          "uppdrag": null,
+          "förare": null,
+          "händelse": "Genomgången inför års- och beredskapsskifte 1986/87."
+        }
+      ]
+    }
+  ],
+  "bokforda_uppdrag": [
+    {
+      "uppdrag": "OP-JUL86",
+      "session_id": "PAPPER-OPJUL86",
+      "anmärkning": "Ingår i utgångsvärdena."
+    },
+    {
+      "uppdrag": "OP-001",
+      "session_id": "20261230T200819_113318000_1",
+      "anmärkning": "Ingår i utgångsvärdena 1987-01-08."
+    }
+  ]
+}

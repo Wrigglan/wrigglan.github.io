@@ -1,0 +1,628 @@
+{
+  "schema_version": 1,
+  "datum": "1987-01-08",
+  "forband": "F 10 / Södra beredskapsgruppen, 1. attackdivisionen",
+  "beredskap": "GRUNDBEREDSKAP",
+  "krig": false,
+  "aktuell_bas": "BAS-REVINGE",
+  "ansvar": "Rydbeck beställer laster och drar av förbrukning; Holm anmäler reservdelsåtgång; Wahlgren för in leveranser och omgrupperingar.",
+  "anmärkning": "Läget 1987-01-08. Bas 90 är under utbyggnad (mellanvägen), med förråd delvis under presenningar, i tält och på fordon. Befintliga vapen- och bränslemängder är övertagna från kampanjens lager; övriga mängder och samtliga leveranstakter är kampanjens antaganden. Endast 1. attackdivisionens förråd redovisas.",
+  "bränsle": {
+    "densitet_kg_per_m3": 810.14,
+    "inre_bränsle_m3": 5.525,
+    "omräkning": "m³ = kg / densitet_kg_per_m3.",
+    "redovisning": "Behållningen omfattar basens bränsle och bränsle som finns kvar i återvändande flygplan. Endast förbrukat eller förlorat bränsle dras av, en gång, så att återtankning inte dubbelräknas."
+  },
+  "artiklar": {
+    "flygbransle_m3": {
+      "namn": "Flygfotogen",
+      "enhet": "m³",
+      "slag": "förbrukning",
+      "anmärkning": "Dra endast av verkligt förbrukat bränsle; kvarvarande bränsle i återvändande flygplan ingår fortfarande."
+    },
+    "rb04e": {
+      "namn": "Rb 04E",
+      "enhet": "st",
+      "slag": "förbrukning",
+      "anmärkning": "Sjömålsrobot.",
+      "gammal_nyckel": "rb04e"
+    },
+    "rb05a": {
+      "namn": "Rb 05A",
+      "enhet": "st",
+      "slag": "förbrukning",
+      "anmärkning": "Radiostyrd attackrobot.",
+      "gammal_nyckel": "rb05a"
+    },
+    "rb75": {
+      "namn": "Rb 75",
+      "enhet": "st",
+      "slag": "förbrukning",
+      "anmärkning": "Tv-styrd attackrobot (AGM-65A).",
+      "gammal_nyckel": "rb75"
+    },
+    "rb15f": {
+      "namn": "Rb 15F",
+      "enhet": "st",
+      "slag": "förbrukning",
+      "anmärkning": "Sjömålsrobot. Behålls som kampanjfiktion enligt Stefans tidigare beslut; historiskt operativ först 1989.",
+      "gammal_nyckel": "rb15f"
+    },
+    "rb24j": {
+      "namn": "Rb 24J",
+      "enhet": "st",
+      "slag": "förbrukning",
+      "anmärkning": "Infraröd jaktrobot för självförsvar.",
+      "gammal_nyckel": "rb24j"
+    },
+    "rb74": {
+      "namn": "Rb 74",
+      "enhet": "st",
+      "slag": "förbrukning",
+      "anmärkning": "Infraröd jaktrobot. Bevarad ur divisionens befintliga förråd; den är beställd till OP-002.",
+      "gammal_nyckel": "rb74"
+    },
+    "sprangbomb_120kg_m71": {
+      "namn": "120 kg sprängbomb m/71",
+      "enhet": "st",
+      "slag": "förbrukning",
+      "anmärkning": "Bärs på bombställ.",
+      "gammal_nyckel": "bomber_m71"
+    },
+    "lysbomb_80kg_m71": {
+      "namn": "80 kg lysbomb m/71",
+      "enhet": "st",
+      "slag": "förbrukning"
+    },
+    "bombstall": {
+      "namn": "Bombställ för bomber m/71",
+      "enhet": "st",
+      "slag": "återanvänds",
+      "anmärkning": "Fyra 120 kg bomber per ställ enligt förrådets spelregel."
+    },
+    "akan_30mm_m55": {
+      "namn": "Akankapsel 30 mm med akan m/55",
+      "enhet": "st",
+      "slag": "återanvänds",
+      "gammal_nyckel": "akan_m55"
+    },
+    "akan_30mm_patroner": {
+      "namn": "Ammunition 30 mm till akan m/55",
+      "enhet": "patroner",
+      "slag": "förbrukning",
+      "anmärkning": "150 patroner per full akankapsel."
+    },
+    "raketkapsel_m70": {
+      "namn": "Raketkapsel m/70",
+      "enhet": "st",
+      "slag": "återanvänds",
+      "anmärkning": "Sex attackraketer 13,5 cm per kapsel.",
+      "gammal_nyckel": "rakkapslar_m70"
+    },
+    "arak_135mm_m70b": {
+      "namn": "13,5 cm attackraketer ARAK m/70B",
+      "enhet": "st",
+      "slag": "förbrukning",
+      "anmärkning": "Spränghuvud (SHU70) eller pansarspränghuvud (PSHU70). Holms klargöring lastar vald sort ur gemensam mängd."
+    },
+    "u22a": {
+      "namn": "Störkapsel U22/A",
+      "enhet": "st",
+      "slag": "återanvänds",
+      "anmärkning": "Störning och passiv signalspaning. Bevarad eftersom befintliga kampanjuppdrag använder den.",
+      "gammal_nyckel": "storkapsel_u22a"
+    },
+    "kb_boz": {
+      "namn": "Motmedelskapsel KB (BOZ-100 i DCS)",
+      "enhet": "st",
+      "slag": "återanvänds",
+      "anmärkning": "Samma fysiska kapslar som divisionens tidigare KB-kapslar. Laddas med 36 patroner remsor och facklor.",
+      "gammal_nyckel": "motmedel_kb"
+    },
+    "kb_motmedelspatroner": {
+      "namn": "Motmedelspatroner till KB/BOZ, remsor och facklor",
+      "enhet": "patroner",
+      "slag": "förbrukning"
+    },
+    "ska24d_kassetter": {
+      "namn": "SKa 24D filmkassetter för fotospaning",
+      "enhet": "st",
+      "slag": "förbrukning",
+      "anmärkning": "Ny oexponerad kassett, 72 bilder. En kassett dras av per flygning där film exponerats och lämnas till framkallning."
+    },
+    "ska24d_kamerakapslar": {
+      "namn": "Kamerakapsel med SKa 24D",
+      "enhet": "st",
+      "slag": "återanvänds",
+      "anmärkning": "Sitter på höger sida av flygkroppen."
+    },
+    "falltank_1500l": {
+      "namn": "Fälltank 1500 l",
+      "enhet": "st",
+      "slag": "återanvänds",
+      "anmärkning": "Centralbalk C1. Dras av endast om tanken fälls eller flygplanet förloras. Bränslet räknas separat."
+    },
+    "dack": {
+      "namn": "Reservdäck till AJ 37",
+      "enhet": "st",
+      "slag": "reservdel"
+    },
+    "bromsskivor": {
+      "namn": "Bromsskivor till AJ 37",
+      "enhet": "st",
+      "slag": "reservdel"
+    },
+    "reservmotorer_rm8a": {
+      "namn": "Reservmotor RM 8A",
+      "enhet": "st",
+      "slag": "reservdel",
+      "anmärkning": "Passar divisionens AJ/AJS 37."
+    },
+    "reservmotorer_rm8b": {
+      "namn": "Reservmotor RM 8B",
+      "enhet": "st",
+      "slag": "reservdel",
+      "anmärkning": "JA 37:s motor. Passar inte divisionens AJ/AJS 37 med RM 8A och får inte beställas till dessa."
+    }
+  },
+  "uteslutet": [
+    "BK 90 Mjölner och annan materiel från 1990-talet eller senare finns inte i förrådet."
+  ],
+  "tidsavvikelser": "Rb 15F, U22/A och Rb 74 behålls enligt etablerad kampanj och Stefans val i den alternativa historien, även om Hoggit eller bildförteckningen anger senare införande för vissa av dem.",
+  "baser": {
+    "BAS-REVINGE": {
+      "namn": "Bas 90 Revinge",
+      "beskrivning": "1. attackdivisionens bas vid GRUNDBEREDSKAP. Två färdiga skyddsvärn och två rörliga klargöringstroppar; bränsle från tankbilar. Vid LYSTRING eller högre tar 2. attackdivisionen över basen.",
+      "behallning": {
+        "flygbransle_m3": 90.609,
+        "rb04e": 12,
+        "rb05a": 6,
+        "rb75": 10,
+        "rb15f": 8,
+        "rb24j": 24,
+        "rb74": 16,
+        "sprangbomb_120kg_m71": 32,
+        "lysbomb_80kg_m71": 12,
+        "bombstall": 8,
+        "akan_30mm_m55": 8,
+        "akan_30mm_patroner": 3600,
+        "raketkapsel_m70": 18,
+        "arak_135mm_m70b": 216,
+        "u22a": 5,
+        "kb_boz": 12,
+        "kb_motmedelspatroner": 720,
+        "ska24d_kassetter": 11,
+        "ska24d_kamerakapslar": 3,
+        "falltank_1500l": 16,
+        "dack": 12,
+        "bromsskivor": 8,
+        "reservmotorer_rm8a": 1,
+        "reservmotorer_rm8b": 0
+      },
+      "kapacitet": {
+        "flygbransle_m3": 220,
+        "rb04e": 14,
+        "rb05a": 8,
+        "rb75": 12,
+        "rb15f": 9,
+        "rb24j": 28,
+        "rb74": 18,
+        "sprangbomb_120kg_m71": 40,
+        "lysbomb_80kg_m71": 16,
+        "bombstall": 9,
+        "akan_30mm_m55": 9,
+        "akan_30mm_patroner": 4500,
+        "raketkapsel_m70": 20,
+        "arak_135mm_m70b": 264,
+        "u22a": 6,
+        "kb_boz": 24,
+        "kb_motmedelspatroner": 1368,
+        "ska24d_kassetter": 15,
+        "ska24d_kamerakapslar": 3,
+        "falltank_1500l": 20,
+        "dack": 18,
+        "bromsskivor": 12,
+        "reservmotorer_rm8a": 2,
+        "reservmotorer_rm8b": 1
+      }
+    },
+    "BAS-SJOBO": {
+      "namn": "Bas 90 Sjöbo",
+      "beskrivning": "Förhandsutlagt basförråd. 1. attackdivisionen går hit vid LYSTRING eller högre. Ett färdigt förråd, fyra skyddsvärn och tre rörliga klargöringstroppar.",
+      "behallning": {
+        "flygbransle_m3": 98.749,
+        "rb04e": 0,
+        "rb05a": 0,
+        "rb75": 0,
+        "rb15f": 0,
+        "rb24j": 0,
+        "rb74": 0,
+        "sprangbomb_120kg_m71": 0,
+        "lysbomb_80kg_m71": 0,
+        "bombstall": 0,
+        "akan_30mm_m55": 0,
+        "akan_30mm_patroner": 0,
+        "raketkapsel_m70": 0,
+        "arak_135mm_m70b": 0,
+        "u22a": 0,
+        "kb_boz": 12,
+        "kb_motmedelspatroner": 648,
+        "ska24d_kassetter": 4,
+        "ska24d_kamerakapslar": 0,
+        "falltank_1500l": 4,
+        "dack": 6,
+        "bromsskivor": 4,
+        "reservmotorer_rm8a": 1,
+        "reservmotorer_rm8b": 0
+      },
+      "kapacitet": {
+        "flygbransle_m3": 220,
+        "rb04e": 12,
+        "rb05a": 6,
+        "rb75": 10,
+        "rb15f": 8,
+        "rb24j": 24,
+        "rb74": 16,
+        "sprangbomb_120kg_m71": 32,
+        "lysbomb_80kg_m71": 12,
+        "bombstall": 8,
+        "akan_30mm_m55": 8,
+        "akan_30mm_patroner": 3600,
+        "raketkapsel_m70": 18,
+        "arak_135mm_m70b": 216,
+        "u22a": 5,
+        "kb_boz": 24,
+        "kb_motmedelspatroner": 1368,
+        "ska24d_kassetter": 15,
+        "ska24d_kamerakapslar": 3,
+        "falltank_1500l": 20,
+        "dack": 18,
+        "bromsskivor": 12,
+        "reservmotorer_rm8a": 2,
+        "reservmotorer_rm8b": 1
+      }
+    }
+  },
+  "övriga_förråd": {
+    "anmärkning": "F 10:s äldre huvudlager och Tågra ingår inte i dessa basers summor och får inte användas av Rydbeck utan dokumenterad överföring. Tågra används av 3. attackdivisionen vid LYSTRING eller högre."
+  },
+  "bristgrans_pa_aktuell_bas": {
+    "flygbransle_m3": 40,
+    "rb04e": 4,
+    "rb05a": 2,
+    "rb75": 4,
+    "rb15f": 2,
+    "rb24j": 8,
+    "rb74": 4,
+    "sprangbomb_120kg_m71": 8,
+    "lysbomb_80kg_m71": 4,
+    "bombstall": 2,
+    "akan_30mm_m55": 2,
+    "akan_30mm_patroner": 600,
+    "raketkapsel_m70": 4,
+    "arak_135mm_m70b": 48,
+    "u22a": 2,
+    "kb_boz": 4,
+    "kb_motmedelspatroner": 144,
+    "ska24d_kassetter": 3,
+    "ska24d_kamerakapslar": 1,
+    "falltank_1500l": 4,
+    "dack": 4,
+    "bromsskivor": 2,
+    "reservmotorer_rm8a": 0,
+    "reservmotorer_rm8b": 0
+  },
+  "reservdelar": {
+    "regler": "Holm anmäler byten av reservdelar till Stålhammar, som meddelar Rydbeck. Rydbeck drar av delarna. Normalt byte: 2 huvuddäck efter var 60:e landning och 2 bromsskivor efter var 100:e landning per flygplan, eller tidigare vid skada. Schablonbytena räknas från 1987-01-08.",
+    "motorbyte": "Saknas RM 8A när ett flygplan behöver motorbyte blir flygplanet AOG. RM 8B får inte monteras i divisionens flygplan."
+  },
+  "forbrukning_per_uppdragstyp": {
+    "anmärkning": "Normallaster per flygplan för planering. Flera flygplan = summan av deras laster. Efter uppdraget dras verklig förbrukning av; uppskattningen används endast när underlag saknas och märks då som uppskattning. Återanvändbar materiel står kvar i behallning även när den är monterad, men får inte tilldelas fler flygplan samtidigt än det finns exemplar av.",
+    "fotospaning_elint": {
+      "namn": "Fotospaning och ELINT",
+      "normal_last_per_flygplan": {
+        "u22a": 1,
+        "kb_boz": 1,
+        "kb_motmedelspatroner": 36,
+        "falltank_1500l": 1,
+        "rb24j": 2,
+        "ska24d_kamerakapslar": 1,
+        "ska24d_kassetter": 1
+      },
+      "typisk_förbrukning_per_flygplan": {
+        "flygbransle_m3": 4.1,
+        "ska24d_kassetter": 1,
+        "kb_motmedelspatroner": 0
+      },
+      "ersättning_vid_brist": "Rb 74 om Rb 24J saknas; spaning i fred kan ske utan jaktrobot. Roten kan dela fotospaning och signalspaning mellan flygplanen."
+    },
+    "sjoattack": {
+      "namn": "Sjömålsattack med Rb 04E",
+      "normal_last_per_flygplan": {
+        "u22a": 1,
+        "kb_boz": 1,
+        "kb_motmedelspatroner": 36,
+        "falltank_1500l": 1,
+        "rb24j": 2,
+        "rb04e": 2
+      },
+      "typisk_förbrukning_per_flygplan": {
+        "flygbransle_m3": 3.8,
+        "rb04e": 2,
+        "kb_motmedelspatroner": 12
+      },
+      "ersättning_vid_brist": "Rb 15F; därefter Rb 05A eller Rb 75."
+    },
+    "sjoattack_rb15f": {
+      "namn": "Sjömålsattack med Rb 15F",
+      "normal_last_per_flygplan": {
+        "u22a": 1,
+        "kb_boz": 1,
+        "kb_motmedelspatroner": 36,
+        "falltank_1500l": 1,
+        "rb24j": 2,
+        "rb15f": 2
+      },
+      "typisk_förbrukning_per_flygplan": {
+        "flygbransle_m3": 3.8,
+        "rb15f": 2,
+        "kb_motmedelspatroner": 12
+      },
+      "ersättning_vid_brist": "Rb 04E."
+    },
+    "robotattack": {
+      "namn": "Robotattack mot punktmål",
+      "normal_last_per_flygplan": {
+        "u22a": 1,
+        "kb_boz": 1,
+        "kb_motmedelspatroner": 36,
+        "falltank_1500l": 1,
+        "rb24j": 2,
+        "rb05a": 2
+      },
+      "typisk_förbrukning_per_flygplan": {
+        "flygbransle_m3": 3.5,
+        "rb05a": 2,
+        "kb_motmedelspatroner": 12
+      },
+      "ersättning_vid_brist": "Rb 75; därefter akan m/55 eller ARAK m/70B."
+    },
+    "pansarattack": {
+      "namn": "Attack mot pansar och fordon",
+      "normal_last_per_flygplan": {
+        "u22a": 1,
+        "kb_boz": 1,
+        "kb_motmedelspatroner": 36,
+        "falltank_1500l": 1,
+        "rb24j": 2,
+        "rb75": 2
+      },
+      "typisk_förbrukning_per_flygplan": {
+        "flygbransle_m3": 3.5,
+        "rb75": 2,
+        "kb_motmedelspatroner": 12
+      },
+      "ersättning_vid_brist": "Rb 05A, ARAK m/70B med pansarspränghuvud eller akan m/55."
+    },
+    "raketattack": {
+      "namn": "Raketattack",
+      "normal_last_per_flygplan": {
+        "u22a": 1,
+        "kb_boz": 1,
+        "kb_motmedelspatroner": 36,
+        "falltank_1500l": 1,
+        "rb24j": 2,
+        "raketkapsel_m70": 4,
+        "arak_135mm_m70b": 24
+      },
+      "typisk_förbrukning_per_flygplan": {
+        "flygbransle_m3": 3.3,
+        "arak_135mm_m70b": 24,
+        "kb_motmedelspatroner": 12
+      },
+      "ersättning_vid_brist": "Akan m/55 eller bomber m/71."
+    },
+    "bombattack": {
+      "namn": "Bombattack",
+      "normal_last_per_flygplan": {
+        "u22a": 1,
+        "kb_boz": 1,
+        "kb_motmedelspatroner": 36,
+        "falltank_1500l": 1,
+        "rb24j": 2,
+        "bombstall": 2,
+        "sprangbomb_120kg_m71": 8
+      },
+      "typisk_förbrukning_per_flygplan": {
+        "flygbransle_m3": 3.5,
+        "sprangbomb_120kg_m71": 8,
+        "kb_motmedelspatroner": 12
+      },
+      "ersättning_vid_brist": "ARAK m/70B eller akan m/55. I mörker kan lysbomber m/71 läggas till."
+    },
+    "akanattack": {
+      "namn": "Attack med akankapsel",
+      "normal_last_per_flygplan": {
+        "u22a": 1,
+        "kb_boz": 1,
+        "kb_motmedelspatroner": 36,
+        "falltank_1500l": 1,
+        "rb24j": 2,
+        "akan_30mm_m55": 2,
+        "akan_30mm_patroner": 300
+      },
+      "typisk_förbrukning_per_flygplan": {
+        "flygbransle_m3": 3.2,
+        "akan_30mm_patroner": 150,
+        "kb_motmedelspatroner": 12
+      },
+      "ersättning_vid_brist": "ARAK m/70B."
+    },
+    "ombasering_eller_ovning": {
+      "namn": "Ombasering, beredskapsflygning eller övning",
+      "normal_last_per_flygplan": {
+        "falltank_1500l": 1,
+        "kb_boz": 1,
+        "kb_motmedelspatroner": 36
+      },
+      "typisk_förbrukning_per_flygplan": {
+        "flygbransle_m3": 2.5,
+        "kb_motmedelspatroner": 0
+      },
+      "ersättning_vid_brist": "Kortare färdväg utan fälltank, om bränslereserven räcker."
+    }
+  },
+  "bokforingsregler": [
+    "Beställ endast ur behållningen på startbasen. Tillgängligt = behallning minus andra aktiva reservationer.",
+    "Rydbeck lägger beställd last för varje flygplan som en reservation innan ordern utfärdas. Avbrutet uppdrag före start frigör reservationen utan avdrag.",
+    "Efter fluget uppdrag dras avfyrade och fällda vapen, förbrukat bränsle, avfyrade motmedel och exponerade filmkassetter av. Oanvända hemförda vapen och återvända kapslar ligger kvar.",
+    "Förloras flygplanet dras all kvarvarande last och allt kvarvarande bränsle ombord av. Dokumenterade förrådsförluster vid basanfall dras av av Wahlgren.",
+    "Varje uppdragsavdrag identifieras med uppdrag och session_id. Reservdelar och leveranser får egna unika id. Samma id bokförs aldrig två gånger.",
+    "Behållningen får aldrig bli negativ. Provkörningar och fristående övningar utanför kampanjen påverkar inte förrådet; beslutade pappersövningar i kampanjen påverkar det som vanligt.",
+    "Överföring mellan baser är ingen ny leverans: samma mängd minskas på avsändande bas och ökas på mottagande bas.",
+    "Landar flygplanet på annan bas och tankas där, anger Rydbeck i loggen vilken bas som lämnade bränslet."
+  ],
+  "pafyllning": {
+    "ansvarig": "Major Karin Wahlgren",
+    "genomförande": "Wahlgren bestämmer leveransen vid varje veckodrag, för in den här och loggar även utebliven leverans. Dagsdrag ger ingen ordinarie leverans. Högst en ordinarie leverans per sju kampanjdagar.",
+    "kalla": "Centralförråd via F 10; ledtid anges i loggen.",
+    "nästa_möjliga_leverans": "1987-01-15",
+    "divisionsmålnivå": {
+      "flygbransle_m3": 197.498,
+      "rb04e": 12,
+      "rb05a": 6,
+      "rb75": 10,
+      "rb15f": 8,
+      "rb24j": 24,
+      "rb74": 16,
+      "sprangbomb_120kg_m71": 32,
+      "lysbomb_80kg_m71": 12,
+      "bombstall": 8,
+      "akan_30mm_m55": 8,
+      "akan_30mm_patroner": 3600,
+      "raketkapsel_m70": 18,
+      "arak_135mm_m70b": 216,
+      "u22a": 5,
+      "kb_boz": 24,
+      "kb_motmedelspatroner": 1368,
+      "ska24d_kassetter": 16,
+      "ska24d_kamerakapslar": 3,
+      "falltank_1500l": 20,
+      "dack": 18,
+      "bromsskivor": 12,
+      "reservmotorer_rm8a": 2,
+      "reservmotorer_rm8b": 0
+    },
+    "GRUNDBEREDSKAP": {
+      "beskrivning": "Veckovis leverans till divisionens aktuella bas. Ledtid 3 dagar från beställning; leveransen räknas som beställd under föregående vecka.",
+      "andel": 1,
+      "högsta_veckoleverans": {
+        "flygbransle_m3": 30,
+        "rb04e": 2,
+        "rb05a": 2,
+        "rb75": 2,
+        "rb15f": 1,
+        "rb24j": 4,
+        "rb74": 2,
+        "sprangbomb_120kg_m71": 8,
+        "lysbomb_80kg_m71": 4,
+        "bombstall": 1,
+        "akan_30mm_m55": 1,
+        "akan_30mm_patroner": 900,
+        "raketkapsel_m70": 2,
+        "arak_135mm_m70b": 48,
+        "u22a": 1,
+        "kb_boz": 1,
+        "kb_motmedelspatroner": 216,
+        "ska24d_kassetter": 4,
+        "ska24d_kamerakapslar": 0,
+        "falltank_1500l": 2,
+        "dack": 2,
+        "bromsskivor": 2,
+        "reservmotorer_rm8a": 0,
+        "reservmotorer_rm8b": 0
+      }
+    },
+    "höjd_beredskap": {
+      "gäller": [
+        "LYSTRING",
+        "GIVAKT",
+        "PARTIELL MOBILISERING",
+        "ALLMÄN MOBILISERING"
+      ],
+      "beskrivning": "Vid höjd beredskap men ännu inte krig: 75 procent av veckomängden, ledtid 5–7 dagar.",
+      "andel": 0.75
+    },
+    "KRIG": {
+      "beskrivning": "Vid öppet krig gäller detta före beredskapsnivån. Leverans endast vartannat veckodrag, med 50 procent av ordinarie mängd och ledtid 7–14 dagar. Ingen leverans om förbindelsen är avbruten, transportkolonnen slagits ut eller basen är avskuren.",
+      "andel": 0.5,
+      "intervall_veckodrag": 2
+    },
+    "reservmotorer": "RM 8A levereras endast efter särskild rekvisition och tidigast efter två veckodrag, aldrig under avbruten förbindelse. Högst en motor per leverans.",
+    "begränsning": "Leveransen får inte överstiga mottagande basens kapacitet eller divisionsmålnivån. Hela artiklar avrundas nedåt; bränsle anges med tre decimaler.",
+    "krigsveckoraknare": 0
+  },
+  "omgruppering": {
+    "LYSTRING": "När beredskapen höjs till LYSTRING eller högre flyttar 1. attackdivisionen från Revinge till Sjöbo i samma drag. Wahlgren överför Revinges kvarvarande divisionsförråd till Sjöbo, som redan har ett förhandsutlagt förråd. 2. attackdivisionen på Revinge och 3. på Tågra använder egna förråd.",
+    "återgång": "Återgår beredskapen till GRUNDBEREDSKAP flyttar 1. attackdivisionen tillbaka till Revinge. Wahlgren lämnar på Sjöbo per artikel det minsta av kvarvarande mängd och Sjöbos ingående mängd 1987-01-08 och flyttar resten till Revinge.",
+    "sjobo_ingående_grundförråd": {
+      "flygbransle_m3": 98.749,
+      "rb04e": 0,
+      "rb05a": 0,
+      "rb75": 0,
+      "rb15f": 0,
+      "rb24j": 0,
+      "rb74": 0,
+      "sprangbomb_120kg_m71": 0,
+      "lysbomb_80kg_m71": 0,
+      "bombstall": 0,
+      "akan_30mm_m55": 0,
+      "akan_30mm_patroner": 0,
+      "raketkapsel_m70": 0,
+      "arak_135mm_m70b": 0,
+      "u22a": 0,
+      "kb_boz": 12,
+      "kb_motmedelspatroner": 648,
+      "ska24d_kassetter": 4,
+      "ska24d_kamerakapslar": 0,
+      "falltank_1500l": 4,
+      "dack": 6,
+      "bromsskivor": 4,
+      "reservmotorer_rm8a": 1,
+      "reservmotorer_rm8b": 0
+    }
+  },
+  "reservationer": [],
+  "logg": [
+    {
+      "id": "OP-JUL86-PAPPER-OPJUL86",
+      "datum": "1986-12-24",
+      "typ": "historik",
+      "uppdrag": "OP-JUL86",
+      "session_id": "PAPPER-OPJUL86",
+      "förändringar": {},
+      "anmärkning": "Ingår redan i utgångsläget från 1986-12-30 och dras inte av igen. Då förbrukades 48 150 kg bränsle totalt, varav 35 700 kg tankades på F 17, samt 192 facklor."
+    },
+    {
+      "id": "OP-001-20261230T200819_113318000_1",
+      "datum": "1987-01-01",
+      "typ": "förbrukning",
+      "bas": "BAS-REVINGE",
+      "uppdrag": "OP-001",
+      "session_id": "20261230T200819_113318000_1",
+      "förändringar": {
+        "flygbransle_m3": -8.14,
+        "ska24d_kassetter": -1
+      },
+      "beräknad": true,
+      "anmärkning": "Avdraget ingår i behållningen 1987-01-08. Bränslet är uppskattat utifrån full tank med fälltank och cirka 2394 kg kvar i 37042; samma förbrukning antas för 37058. En filmkassett för tio bilder. Inga vapen avfyrade; kapslar och fälltankar återkom."
+    },
+    {
+      "id": "START-1987-01-08",
+      "datum": "1987-01-08",
+      "typ": "inventering",
+      "förändringar": {},
+      "anmärkning": "Förrådet fastställt inför OP-002. Ingen dokumenterad leverans under veckan 1–8 januari har lagts till."
+    }
+  ]
+}
