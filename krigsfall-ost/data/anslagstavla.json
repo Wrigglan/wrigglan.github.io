@@ -737,5 +737,13 @@
       }
     ],
     "landningar_totalt": 1
+  },
+  "journal": {
+    "id": "patientjournal-zanders",
+    "datum": "1986-10-14",
+    "rubrik": "Patientjournal – Lt Zanders",
+    "avsändare": "Dr M. Ekelund",
+    "typ": "journal",
+    "fil": "data/journal/patientjournal-zanders.json"
   }
 }
