@@ -26,13 +26,14 @@ Ingen kodändring behövs. Andra agenter kan göra båda stegen via GitHub-API:t
 | `fil` | nej | Sökväg relativt `krigsfall-ost/`. |
 | `text` | nej | Innehåll direkt i JSON, om ingen fil används. |
 | `textfil` | nej | Extra markdown, till exempel bildtext till `spaningsfoto`. |
-| `status` | nej | `aktiv` eller `utförd`. Utförda lappar får stämpeln UTFÖRT och hamnar i arkivet. |
+| `status` | nej | `aktiv` eller `utförd`. Utförda lappar får stämpeln UTFÖRT och räknas som arkiverade tills de läggs tillbaka. |
+| `arkiverad` | nej | `true` lägger posten i arkivet från början. Besökarens eget arkivval i `localStorage` går före. |
 | `stämpel` | nej | Till exempel `ORDER`, `HEMLIGT` eller `UTFÖRT`. |
 | `sidor` | nej | WebP-sidor, en bild per sida, med bläddring. Används för tidning och inskannade order. |
 | `pdf` | nej | Original-PDF. Visas som nedladdningslänk under sidorna. |
 | `exempel` | nej | `true` märker en exempellapp i data. Ordet exempel syns inte på tavlan. |
 
-`typ: personlig` ger en egen lappton. `typ: hemlig` visas som kuvert stämplat HEMLIGT. Kuvertet är bara inramning och ska aldrig innehålla något som är hemligt för Stefan själv. `typ: fjärrskrift` och `typ: fra-utdrag` visas som telexremsa i versaler. Poster med datum efter `läge.datum` syns inte.
+`typ: personlig` ger en egen lappton. `typ: hemlig` visas som kuvert stämplat HEMLIGT. Kuvertet är bara inramning och ska aldrig innehålla något som är hemligt för Stefan själv. `typ: fjärrskrift` och `typ: fra-utdrag` visas som telexremsa i versaler. Poster med datum efter kampanjdagen syns inte. Kampanjdagen är dagens datum i `läge.tidszon`, förskjutet `läge.årBakåt` år.
 
 ### Lapptyper med egen stil
 
@@ -51,7 +52,7 @@ Tavlan har exempel på varje ny typ, daterade senast 1986-12-30. Innehållet är
 
 ### Sektionen `vykort`
 
-Vykorten sitter i en egen hörna på tavlan. Klick vänder kortet mellan framsida och baksida. Äldre synliga kort hamnar i en lista under hörnan. Samma datumfilter som övriga poster gäller. Saknas kort visas en tom hörna med etiketten `Post`.
+Vykorten sitter i en egen hörna på tavlan. Första klick öppnar kortet förstorat med framsidan. Nästa klick vänder det till baksidan. Ett tredje klick stänger kortet och lägger tillbaka det på tavlan. X, Esc och klick utanför stänger när som helst. Baksidans text ligger i `meddelande` och adressen i `adress`, satt med det lokala typsnittet Caveat. Äldre synliga kort hamnar i en lista under hörnan. Samma datumfilter som övriga poster gäller. Saknas kort visas en tom hörna med etiketten `Post`.
 
 | Fält | Krävs | Betydelse |
 | --- | --- | --- |
@@ -63,6 +64,9 @@ Vykorten sitter i en egen hörna på tavlan. Klick vänder kortet mellan framsid
 | `op` | ja | Uppdrag, till exempel `OP000`. |
 | `klockslag` | nej | `TT:MM`. |
 | `ordning` | nej | Heltal för sortering samma dag. |
+| `meddelande` | nej | Rader med handskriven text på baksidan. |
+| `adress` | nej | Adressrader på baksidan. |
+| `arkiverad` | nej | `true` lägger kortet i arkivet från början. |
 
 ```json
 {
@@ -81,9 +85,11 @@ Sortering inom samma dag: först `klockslag`, sedan `ordning`, sedan ORDER-stäm
 
 | Fält | Betydelse |
 | --- | --- |
-| `datum` | Kampanjdag. Styr almanackan. |
+| `datum` | Reservdatum om kampanjklockan inte kan räknas fram. |
 | `tid` | `morgon`, `dag` eller `natt`. Styr ljuset på tavlan. |
-| `klocka` | `TT:MM` på den analoga klockan. |
+| `klocka` | Äldre fält. Tavlan visar inte längre en fast tid härifrån. |
+| `tidszon` | Tidszon för kampanjklockan. Standard `Europe/Stockholm`. |
+| `årBakåt` | Antal år som kampanjtiden ligger efter nutid. Standard `40`. |
 | `beredskap` | Objekt med `krigsmakten`, `krigsmaktenTid`, `division`, `divisionTid` och `incident`. Startläge: GRUNDBEREDSKAP (24 TIM) och TIDSBESTÄMD 60 MIN. Samma fält tänder lampan i armaturen ovanför tavlan. Incidentraden visas som `INCIDENTBEREDSKAP: upprätthålls`. |
 | `väder` | Text på lägesbrädet. |
 | `viggen` | Antal flygbara Viggen. |
@@ -91,7 +97,7 @@ Sortering inom samma dag: först `klockslag`, sedan `ordning`, sedan ORDER-stäm
 
 ### Sektionen `karta`
 
-Kartan visar bara uppdrag med `spelat: true` och datum på eller före `läge.datum`. Varje uppdrag har `id`, `rubrik`, `datum`, `lat` och `lon`. `klockslag` och `ordning` får användas här också. Projektionen står i samma sektion. I startläget 1986-12-30 sitter nålar på Bas 90 Revinge och OP000. I grundberedskap utgår divisionen från Revinge. Från LYSTRING omgrupperas den till Bas 90 Sjöbo.
+Kartan visar bara uppdrag med `spelat: true` och datum på eller före kampanjdagen. Varje uppdrag har `id`, `rubrik`, `datum`, `lat` och `lon`. `klockslag` och `ordning` får användas här också. Projektionen står i samma sektion. I startläget 1986-12-30 sitter nålar på Bas 90 Revinge och OP000. I grundberedskap utgår divisionen från Revinge. Från LYSTRING omgrupperas den till Bas 90 Sjöbo.
 
 ### Sektionen `flygdagbok`
 
@@ -106,7 +112,7 @@ Flygdagboken ligger som en blågrå tjänstebok på tavlan. Klick öppnar grad, 
 | `utmarkelser` | Lista med `namn`, `datum` och `motivering`. |
 | `poster` | Genomförda flygningar: `datum`, `op`, `individ`, `uppdrag`, `flygtid_min`, `resultat`, `anteckning`. |
 
-Startläget är en noll-loggbok. Bara poster från 1987-01-01 och framåt, med datum på eller före `läge.datum`, och som inte är märkta `Planerat`, visas. Oflugna uppdrag, hemliga dokument och slutvillkor hör inte hemma här. När `campaign_state.json` finns uppdateras grad, logg och omnämnanden därifrån efter genomfört uppdrag.
+Startläget är en noll-loggbok. Bara poster från 1987-01-01 och framåt, med datum på eller före kampanjdagen, och som inte är märkta `Planerat`, visas. Oflugna uppdrag, hemliga dokument och slutvillkor hör inte hemma här. När `campaign_state.json` finns uppdateras grad, logg och omnämnanden därifrån efter genomfört uppdrag.
 
 ### TV, radio och tidningar
 
@@ -132,7 +138,7 @@ Radioposter ligger i sektionen `radio` och har `typ: radio`. Ljudfilen läggs un
 }
 ```
 
-Tom lista visar `Inga sändningar än`. Texten `Nytt inslag har kommit` visas bara när ett TV- eller radioinslag daterat samma dag som `läge.datum` är oläst.
+Tom lista visar `Inga sändningar än`. Texten `Nytt inslag har kommit` visas bara när ett TV- eller radioinslag daterat samma dag som kampanjdagen är oläst.
 
 Tidningar har `typ: tidning`. Om `sidor` finns visas en WebP-bild per sida med bläddring:
 
@@ -154,13 +160,23 @@ Tidningar har `typ: tidning`. Om `sidor` finns visas en WebP-bild per sida med b
 
 Saknas `sidor` visas markdown från `fil` eller `text`. Lägg bara in nummer med händelser som redan har spelats. Om ingen tidning är tillåten för kampanjdagen visar tidningsdelen `Nästa nummer kommer efter första flygningen`.
 
+## Arkiv
+
+Varje öppnad lapp, tidning och vykort har knappen `Arkivera`. TV- och radioinslag arkiveras från respektive ruta. Arkiverade poster lämnar tavlan och hamnar i en hög per slag i arkivet: Order, Telex, Tidningar, TV/Radio, Väder, Underrättelser, Vykort och Övrigt. Klick på en hög visar posterna. Därifrån går de att läsa igen, och `Tillbaka till tavlan` lägger tillbaka dem.
+
+`Arkivera allt` sitter diskret vid filtren och frågar innan tavlan töms. Valet sparas i `localStorage` under nyckeln `krigsfall-ost-arkiv`, med postens `id` som nyckel. En ny post med nytt `id` syns på tavlan även om äldre poster är arkiverade.
+
+## Kampanjklocka
+
+Klockan på tavlan visar Krigsfall Öst-tid, inte besökarens egen klocka. Tiden räknas fram med `Intl` i `läge.tidszon` och flyttas sedan `läge.årBakåt` år bakåt. 30 december 2026 klockan 19.47 i Stockholm blir tisdag 30 december 1986 klockan 19.47. Veckodagen är den som gällde kampanjåret. Almanackan och vilka poster som syns följer samma kampanjdag.
+
 ## Ljud
 
 Ljudet är på som standard för besökare utan sparat val. Ett sparat val i `localStorage` under nyckeln `krigsfall-ost-ljud` gäller fortfarande, både på och av. Signalen är syntetiserad i webbläsaren och spelas efter första klick eller tryck om webbläsaren kräver en användargest.
 
 ## Foto
 
-`assets/madeleine.jpg` sitter som ett litet foto i hörnet. Byt inte ut filen om den ska vara orörd.
+`assets/madeleine.jpg` sitter på tavlan som ett privat foto. Klick öppnar det förstorat i samma läsare som övriga föremål. Det arkiveras inte. Byt inte ut filen, och ändra den inte.
 
 ## Lokalt
 
