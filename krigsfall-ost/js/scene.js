@@ -1020,9 +1020,9 @@ export class BarracksScene {
     }
 
     const jacket = makeFieldJacket(this.fabricMat);
-    jacket.position.set(-2.42, 0.86, z1 + 0.1);
-    jacket.rotation.y = Math.PI / 2;
-    jacket.rotation.z = -0.08;
+    jacket.position.set(-2.28, 0.92, z1 + 0.16);
+    jacket.rotation.y = 1.15;
+    jacket.rotation.z = -0.06;
     jacket.userData.tip = "jacka";
     this.scene.add(jacket);
     this.clickables.push(jacket);
@@ -2377,8 +2377,8 @@ function makeFieldJacket(mat) {
   const sleeveR = hangingSleeve(cloth, 1, 0.42);
   sleeveL.position.y = -0.02;
   sleeveR.position.y = -0.02;
-  const pocketL = thickCloth(0.1, 0.11, 0.02, 4, 4, pocketMat, 0.003);
-  pocketL.position.set(-0.09, -0.16, 0.055);
+  const pocketL = thickCloth(0.12, 0.13, 0.024, 4, 4, pocketMat, 0.003);
+  pocketL.position.set(-0.09, -0.16, 0.062);
   const pocketR = pocketL.clone();
   pocketR.position.x = 0.09;
   const zip = new THREE.Mesh(
@@ -2386,8 +2386,12 @@ function makeFieldJacket(mat) {
     new THREE.MeshStandardMaterial({ color: 0x2a2e28, roughness: 0.45 })
   );
   zip.position.set(0, -0.06, 0.055);
-  const chestL = thickCloth(0.09, 0.08, 0.018, 4, 3, pocketMat, 0.003);
-  chestL.position.set(-0.08, 0.02, 0.055);
+  const chestL = thickCloth(0.11, 0.09, 0.02, 4, 3, pocketMat, 0.003);
+  chestL.position.set(-0.08, 0.02, 0.064);
+  const strapL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.018, 0.04), pocketMat);
+  strapL.position.set(-0.12, 0.16, 0.02);
+  const strapR = strapL.clone();
+  strapR.position.x = 0.12;
   const chestR = chestL.clone();
   chestR.position.x = 0.08;
   const belt = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.03, 0.12), cloth);
@@ -2399,7 +2403,7 @@ function makeFieldJacket(mat) {
     button.position.set(0.03, y, 0.06);
     g.add(button);
   }
-  g.add(back, shoulders, collar, hem, sleeveL, sleeveR, pocketL, pocketR, zip, chestL, chestR, belt);
+  g.add(back, shoulders, collar, hem, sleeveL, sleeveR, pocketL, pocketR, zip, chestL, chestR, belt, strapL, strapR);
   g.traverse((child) => {
     if (child.isMesh) child.castShadow = true;
   });
