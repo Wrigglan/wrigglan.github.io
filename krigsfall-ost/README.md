@@ -111,7 +111,7 @@ Sortering inom samma dag: först `klockslag`, sedan `ordning`, sedan ORDER-stäm
 
 ### Sektionen `karta`
 
-Kartan visar bara uppdrag med `spelat: true` och datum på eller före kampanjdagen. Varje uppdrag har `id`, `rubrik`, `datum`, `lat` och `lon`. En bas kan ha `typ: bas` och `beredskap`, så nålen får nivåns färg. `klockslag` och `ordning` får användas här också. Projektionen står i samma sektion. I startläget 1986-12-30 sitter nålar på Bas 90 Revinge och OP000. I grundberedskap utgår divisionen från Revinge. Från LYSTRING omgrupperas den till Bas 90 Sjöbo.
+Kartan visar basnålar från `karta.uppdrag` med `spelat: true` och datum på eller före kampanjdagen. En bas kan ha `typ: bas` och `beredskap`, så nålen får nivåns färg. Basnålarna har inget garn sinsemellan. Flugna uppdrag kommer från `flygdagbok.poster`: en synlig post med `lat`, `lon` och `bas` får en liten nål och rött ullgarn från startbasen. Etiketten tas från `kartetikett`, annars från `op` och första ordet i `omrade` eller `uppdrag`. I den förstorade kartan väljer flikarna Alla, Senaste eller ett enskilt uppdrag vilka nålar och garn som syns. Valet sparas i webbläsaren. Standardvyn täcker ungefär 53,8–56,5°N och 12,2–16,2°O. Projektionen står i samma sektion och måste stämma med kartbilden. I startläget 1986-12-30 sitter nålar på Bas 90 Revinge och Sjöbo. I grundberedskap utgår divisionen från Revinge. Från LYSTRING omgrupperas den till Bas 90 Sjöbo.
 
 ### Sektionen `flygdagbok`
 
@@ -124,7 +124,7 @@ Flygdagboken ligger som en blågrå tjänstebok på tavlan. Klick öppnar grad, 
 | `nasta_grad` | Nästa grad i stegen. |
 | `flygtimmar_totalt`, `uppdrag_totalt` | Summering. Tavlan räknar om från synliga poster. |
 | `utmarkelser` | Lista med `namn`, `datum` och `motivering`. |
-| `poster` | Genomförda flygningar: `datum`, `op`, `individ`, `uppdrag`, `flygtid_min`, `resultat`, `anteckning`. Valfritt: `bas`, `flygplan`, `rote`, `landningar` och `flygtid_sek` (exakt flygtid i sekunder). Skriv det som ska synas i tabellen i `resultat` eller `anteckning`. |
+| `poster` | Genomförda flygningar: `datum`, `op`, `individ`, `uppdrag`, `flygtid_min`, `resultat`, `anteckning`. Valfritt: `bas`, `lat`, `lon`, `omrade`, `kartetikett`, `flygplan`, `rote`, `landningar` och `flygtid_sek` (exakt flygtid i sekunder). En post med koordinat och startbas ritas på kartan. Skriv det som ska synas i tabellen i `resultat` eller `anteckning`. |
 | `landningar_totalt` | Summa landningar. Tavlan räknar om från `landningar` i synliga poster. |
 
 Startläget är en noll-loggbok. Bara poster från 1987-01-01 och framåt, med datum på eller före kampanjdagen, och som inte är märkta `Planerat`, visas. Oflugna uppdrag, hemliga dokument och slutvillkor hör inte hemma här. När `campaign_state.json` finns uppdateras grad, logg och omnämnanden därifrån efter genomfört uppdrag.

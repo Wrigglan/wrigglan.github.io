@@ -38,27 +38,27 @@
     "senasteUppdrag": "OP001"
   },
   "karta": {
-    "bild": "assets/anslagstavla/lappar/karta-sodra-ostersjon.webp",
-    "lonMin": 10.55,
-    "lonMax": 21.55,
-    "latMin": 53.45,
-    "latMax": 58.95,
+    "bild": "assets/anslagstavla/lappar/karta-skane-bornholm.webp",
+    "lonMin": 12.2,
+    "lonMax": 16.2,
+    "latMin": 53.8,
+    "latMax": 56.5,
     "marginal": {
-      "vänster": 78,
-      "höger": 78,
-      "topp": 118,
-      "botten": 92
+      "vänster": 92,
+      "höger": 92,
+      "topp": 132,
+      "botten": 108
     },
-    "bredd": 1800,
-    "höjd": 1680,
+    "bredd": 3200,
+    "höjd": 2480,
     "uppdrag": [
       {
         "id": "Bas 90 Revinge",
         "rubrik": "Bas 90 Revinge",
         "datum": "1986-12-29",
         "klockslag": "08:00",
-        "lat": 55.7283,
-        "lon": 13.4267,
+        "lat": 55.728,
+        "lon": 13.427,
         "typ": "bas",
         "beredskap": "GRUNDBEREDSKAP",
         "spelat": true
@@ -726,6 +726,10 @@
         "resultat": "Uppgiften inte löst",
         "anteckning": "Start och landning Revinge. Flygtid 46 min 17 s (0:46). 1 landning. Rote Adam: Zanders (Adam Ett) och Lindqvist (Adam Två). Hård landning, 3,5 G.",
         "bas": "Revinge",
+        "lat": 55.35,
+        "lon": 14.9,
+        "omrade": "Sjöspaning",
+        "kartetikett": "OP-001 Sjöspaning",
         "flygplan": "AJS 37",
         "flygtid_sek": 2777,
         "landningar": 1,
