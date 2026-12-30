@@ -828,6 +828,7 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
   font-size: 16px;
   letter-spacing: .08em;
   text-transform: uppercase;
+  line-height: 1.15;
 }
 .flygbok-under { font-size: 12px; color: #d7c39a; }
 .liggare {
@@ -1416,7 +1417,26 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
   }
   .scen-duk .vykort { width: min(168px, 100%); }
   .scen-duk .posthorn { min-height: 72px; }
-  .scen-duk .flygbok { grid-column: 2; width: auto; align-self: stretch; }
+  .scen-duk .flygbok {
+    grid-column: 2;
+    width: auto;
+    align-self: stretch;
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto auto;
+    justify-items: center;
+    align-content: center;
+    row-gap: 4px;
+    column-gap: 0;
+    padding: 10px 8px 10px 14px;
+    text-align: center;
+  }
+  .scen-duk .flygbok-marke { grid-row: auto; }
+  .scen-duk .flygbok-titel {
+    font-size: 13px;
+    letter-spacing: .06em;
+    max-width: 100%;
+  }
+  .scen-duk .flygbok-under { font-size: 11px; }
   .scen-duk .karta-mini { grid-column: 3; width: auto; margin: 0; }
   .scen-duk .foto {
     grid-column: 4;
