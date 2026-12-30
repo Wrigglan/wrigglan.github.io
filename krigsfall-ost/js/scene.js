@@ -53,7 +53,7 @@ const FOCUS = {
   doorPhoto: { pos: [1.95, 1.48, 0.72], target: [2.58, 1.42, 0.46] },
   plagg: { pos: [1.95, 1.38, 0.08], target: [3.02, 1.12, 0.0] },
   jacka: { pos: [-1.72, 1.08, -0.02], target: [-2.5, 0.68, -0.18] },
-  tidning: { pos: [-2.42, 1.08, 0.92], target: [-2.42, 0.96, 0.36] },
+  tidning: { pos: [-2.42, 1.28, 0.62], target: [-2.42, 0.82, 0.34] },
   order: { pos: [-2.42, 1.02, 0.95], target: [-2.5, 0.84, 0.44] },
   bed: { pos: [-1.2, 1.48, 0.72], target: [-2.95, 0.95, -1.05] },
 };
@@ -145,7 +145,7 @@ export class BarracksScene {
     this.scene.add(fluoro);
 
     this.lamp = new THREE.SpotLight(0xffb56a, 6.2, 4.8, 0.62, 0.72, 1.15);
-    this.lamp.position.set(-2.38, 1.22, 0.4);
+    this.lamp.position.set(-2.54, 1.22, -0.22);
     this.lamp.target.position.set(-2.02, 0.78, 0.1);
     this.lamp.castShadow = true;
     const shadowSize = this.mobile ? 512 : 1024;
@@ -157,7 +157,7 @@ export class BarracksScene {
     this.scene.add(this.lamp, this.lamp.target);
 
     const bulb = new THREE.PointLight(0xffc890, 1.8, 3.1, 1.25);
-    bulb.position.set(-2.32, 1.12, 0.4);
+    bulb.position.set(-2.48, 1.12, -0.22);
     this.scene.add(bulb);
 
     const evening = new THREE.DirectionalLight(0x8eafd4, 0.85);
@@ -424,7 +424,7 @@ export class BarracksScene {
     pull2.position.set(-2.58, 0.58, 0.43);
     this.scene.add(pull2);
 
-    this.makeLamp(-2.52, 0.79, 0.4);
+    this.makeLamp(-2.68, 0.79, -0.22);
     this.makeTypewriter(-2.28, 0.8, -0.02);
     this.makeRadio(-1.58, 0.82, 0.4);
     this.makeCup(-1.86, 0.8, 0.32);
@@ -433,7 +433,8 @@ export class BarracksScene {
     this.addClickProp(orderEnvelopeMesh(), [-2.28, 0.8, 0.46], "order", [0.32, 0.08, 0.22]);
     this.addClickProp(folderMesh(0x6a7858, "EFTER"), [-2.16, 0.81, 0.22], "efterflygning", [0.38, 0.1, 0.28]);
     this.addClickProp(envelopeMesh(), [-1.74, 0.8, 0.18], "must", [0.32, 0.08, 0.24]);
-    this.addClickProp(newspaperMesh(), [-2.42, 0.8, 0.34], "tidning", [0.36, 0.16, 0.32]);
+    const paperProp = newspaperMesh();
+    this.addClickProp(paperProp, [-2.42, 0.8, 0.34], "tidning", [0.36, 0.16, 0.32]);
     this.addClickProp(paperStack(0xe8dcc0, 4), [-2.1, 0.8, -0.14], "brev", [0.32, 0.1, 0.24]);
     this.addClickProp(notebookMesh(), [-1.68, 0.8, -0.1], "dagbok", [0.26, 0.08, 0.3]);
     this.addClickProp(phoneMesh(), [-1.48, 0.86, 0.06], "telefon", [0.26, 0.18, 0.22]);
@@ -449,10 +450,10 @@ export class BarracksScene {
       this.unreadMarks[key] = gem;
     }
     const spots = {
-      order: [-2.42, 0.86, 0.2],
+      order: [-2.78, 0.86, 0.48],
       efterflygning: [-2.0, 0.86, 0.22],
       must: [-1.62, 0.85, 0.18],
-      tidning: [-2.4, 0.86, -0.12],
+      tidning: [-2.58, 0.86, 0.5],
       brev: [-1.96, 0.85, -0.14],
       telefon: [-1.4, 0.98, 0.06],
     };
@@ -463,7 +464,7 @@ export class BarracksScene {
     const loader = new GLTFLoader();
     loader.load("assets/models/lampa/industrial_pipe_lamp_1k.gltf", (gltf) => {
       const lamp = gltf.scene;
-      lamp.position.set(-2.52, 0.79, 0.4);
+      lamp.position.set(-2.68, 0.79, -0.22);
       lamp.scale.setScalar(0.9);
       lamp.rotation.y = 0.6;
       lamp.traverse((child) => {
@@ -1943,14 +1944,16 @@ function doorBar(pivot, mat, x, y1, z1, y2, z2, thick = 0.016) {
 function newspaperMesh() {
   const g = paperStack(0xe7e0cc, 3);
   const front = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.34, 0.46),
-    new THREE.MeshStandardMaterial({ color: 0xf4f0e4, roughness: 0.85 })
+    new THREE.PlaneGeometry(0.3, 0.4),
+    new THREE.MeshStandardMaterial({ color: 0xf4f0e4, roughness: 0.82 })
   );
-  front.rotation.x = -0.95;
-  front.position.set(0, 0.2, 0.01);
+  front.rotation.x = -Math.PI / 2;
+  front.position.set(0, 0.026, 0);
   g.add(front);
   new THREE.TextureLoader().load("assets/tidning/kvallsposten-1986-12-25-sida-1.jpg", (tex) => {
     tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 8;
+    tex.minFilter = THREE.LinearMipmapLinearFilter;
     front.material.map = tex;
     front.material.needsUpdate = true;
   });
