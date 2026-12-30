@@ -53,6 +53,21 @@
           <p class="klocka-datum" id="klocka-datum"></p>
           <p class="klocka-tid" id="klocka-tid"></p>
           <p class="klocka-op" id="klocka-op" hidden></p>
+          <figure class="foto">
+            <span class="nal" aria-hidden="true">
+              <svg viewBox="0 0 28 34" width="22" height="26">
+                <ellipse cx="14" cy="30" rx="8" ry="2.4" fill="rgba(28,14,6,.38)"/>
+                <rect x="12.2" y="14" width="3.4" height="13" rx="1.2" fill="#9aa1a8"/>
+                <rect x="12.6" y="14" width="1.1" height="13" fill="#e6eaee"/>
+                <circle cx="14" cy="12" r="8.2" fill="#7a1814"/>
+                <circle cx="14" cy="11.2" r="7.4" fill="#c4332a"/>
+                <ellipse cx="11.2" cy="8.4" rx="2.6" ry="1.8" fill="rgba(255,255,255,.62)"/>
+              </svg>
+            </span>
+            <button type="button" id="foto-oppna" aria-haspopup="dialog" aria-label="Öppna privat foto">
+              <img src="assets/madeleine.jpg" alt="Privat foto" width="450" height="800">
+            </button>
+          </figure>
         </div>
         <div class="almanacka" id="almanacka" aria-label="Almanacka"></div>
       </div>
@@ -68,11 +83,6 @@
         <span class="flygbok-under">Tjänstebok</span>
       </button>
       <figure class="karta-mini" id="karta-mini"></figure>
-      <figure class="foto">
-        <button type="button" id="foto-oppna" aria-haspopup="dialog" aria-label="Öppna privat foto">
-          <img src="assets/madeleine.jpg" alt="Privat foto" width="450" height="800">
-        </button>
-      </figure>
       <section class="arkiv" aria-labelledby="arkiv-rubrik">
         <h2 id="arkiv-rubrik">Arkiv</h2>
         <div id="arkiv" class="arkiv-hog"></div>
@@ -83,14 +93,43 @@
       <section class="radio" aria-labelledby="radio-rubrik">
         <h2 id="radio-rubrik">Radio</h2>
         <p id="radio-text">Inget nytt inslag.</p>
-        <div class="radio-apparat">
-          <div class="radio-galler" aria-hidden="true"></div>
-          <div class="radio-skala" aria-hidden="true"><span></span></div>
-          <p class="radio-kanal">SVERIGES RADIO</p>
-          <p id="radio-nu">Inga sändningar än</p>
+        <div class="radio-apparat" id="radio-apparat">
+          <span class="radio-antenn" aria-hidden="true"></span>
+          <div class="radio-vanster">
+            <div class="radio-forval" aria-hidden="true">
+              <span class="radio-strom">⏻</span>
+              <span data-forval="1">1</span>
+              <span data-forval="2">2</span>
+              <span data-forval="3">3</span>
+              <span data-forval="4">4</span>
+              <span data-forval="5">5</span>
+              <span class="radio-fm">FM</span>
+            </div>
+            <div class="radio-galler" aria-hidden="true"></div>
+          </div>
+          <div class="radio-hoger">
+            <div class="radio-skala" aria-hidden="true">
+              <span class="radio-marke" style="--f:88">88</span>
+              <span class="radio-marke" style="--f:92">92</span>
+              <span class="radio-marke" style="--f:96">96</span>
+              <span class="radio-marke" style="--f:100">100</span>
+              <span class="radio-marke" style="--f:104">104</span>
+              <span class="radio-marke" style="--f:108">108</span>
+              <span class="radio-visare" id="radio-visare"></span>
+              <span class="radio-lampa stereo">STEREO</span>
+              <span class="radio-lampa tuning">TUNING</span>
+            </div>
+            <div class="radio-reglage" aria-hidden="true">
+              <span class="radio-tuning"><i></i>FM TUNING</span>
+              <span class="radio-ratt tone"><i></i>TONE</span>
+              <span class="radio-ratt volym"><i></i>VOLUME</span>
+            </div>
+            <p class="radio-logo">Luxor</p>
+          </div>
           <audio id="radio-ljud" controls preload="metadata" hidden></audio>
-          <div class="radio-rattar" aria-hidden="true"><span></span><span></span></div>
         </div>
+        <p class="radio-kanal">SVERIGES RADIO</p>
+        <p id="radio-nu">Inga sändningar än</p>
         <button type="button" id="radio-spela" disabled>Spela senaste</button>
         <button type="button" class="media-arkiv" id="radio-arkivera" hidden>Arkivera</button>
         <button type="button" class="media-arkiv" id="radio-tillbaka" hidden>Tillbaka till tavlan</button>
@@ -99,24 +138,38 @@
 
       <section class="tv-enhet" aria-labelledby="tv-rubrik">
         <h2 id="tv-rubrik">TV</h2>
-        <div class="tv-apparat">
-          <div class="tv-skarm">
-            <video id="tv-video" controls playsinline preload="metadata"></video>
-            <span class="tv-glas" aria-hidden="true"></span>
-            <div id="tv-vinjett" class="tv-vinjett" hidden>
-              <p>AKTUELLT</p>
-              <span>19.30</span>
+        <div class="tv-apparat" id="tv-apparat">
+          <div class="tv-lada">
+            <div class="tv-skarm av" id="tv-skarm">
+              <video id="tv-video" controls playsinline preload="metadata"></video>
+              <span class="tv-glas" aria-hidden="true"></span>
+              <div id="tv-vinjett" class="tv-vinjett" hidden>
+                <p>AKTUELLT</p>
+                <span>19.30</span>
+              </div>
+              <div id="tv-plats" class="tv-plats" hidden>
+                <p class="tv-kanal">SVERIGES TELEVISION</p>
+                <p id="tv-plats-rubrik">Inslaget är inte inlagt än</p>
+                <p class="tv-brus" aria-hidden="true"></p>
+              </div>
             </div>
-            <div id="tv-plats" class="tv-plats" hidden>
-              <p class="tv-kanal">SVERIGES TELEVISION</p>
-              <p id="tv-plats-rubrik">Inslaget är inte inlagt än</p>
-              <p class="tv-brus" aria-hidden="true"></p>
+            <div class="tv-panel" aria-hidden="true">
+              <div class="tv-smaknoppar"><span></span><span></span></div>
+              <div class="tv-valjare vhf" id="tv-vhf">
+                <span class="tv-skala">2 · 4 · 6 · 8 · 10 · 12 · 13</span>
+                <span class="tv-ratt stor"></span>
+                <span class="tv-band">VHF</span>
+              </div>
+              <div class="tv-valjare uhf" id="tv-uhf">
+                <span class="tv-skala fin">14 · 20 · 30 · 40 · 50 · 60 · 69</span>
+                <span class="tv-ratt stor"></span>
+                <span class="tv-band">UHF</span>
+              </div>
+              <span class="tv-galler"></span>
             </div>
           </div>
-          <div class="tv-panel" aria-hidden="true">
-            <span class="tv-galler"></span>
-            <span class="tv-ratt"></span>
-            <span class="tv-ratt liten"></span>
+          <div class="tv-sockel" aria-hidden="true">
+            <span>FÄRG</span><span>KONTRAST</span><span>LJUSSTYRKA</span><span>BILD</span>
           </div>
         </div>
         <p class="tv-nu" id="tv-nu"></p>

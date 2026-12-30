@@ -181,7 +181,7 @@ Ljudet är på som standard för besökare utan sparat val. Ett sparat val i `lo
 
 ## Foto
 
-`assets/madeleine.jpg` sitter på tavlan som ett privat foto. Klick öppnar det förstorat i samma läsare som övriga föremål. Det arkiveras inte. Byt inte ut filen, och ändra den inte.
+`assets/madeleine.jpg` sitter snett under klockan som ett privat foto, fäst med ett häftstift. Klick öppnar det förstorat i samma läsare som övriga föremål. Det arkiveras inte. Byt inte ut filen, beskär den inte och ändra den inte. Bara placering och rotation får ändras.
 
 ## Lokalt
 
