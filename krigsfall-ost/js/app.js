@@ -42,6 +42,7 @@ const state = {
   tidigareFokus: null,
   radio: true,
   kampanj: null,
+  flygbaraViggen: null,
 };
 
 let ljudCtx = null;
@@ -81,6 +82,7 @@ function ritaAllt() {
   uppdateraKampanjtid(false);
   ritaLage();
   ritaArmatur();
+  uppdateraFlygbaraViggen();
   ritaKlocka();
   ritaAlmanacka();
   ritaKarta();
@@ -226,7 +228,9 @@ const BEREDSKAPSNIVAER = [
 
 function beredskapsnivaer() {
   const lista = state.data?.läge?.beredskapsnivaer;
-  return Array.isArray(lista) && lista.length ? lista : BEREDSKAPSNIVAER;
+  const nivaer = Array.isArray(lista) && lista.length ? lista : BEREDSKAPSNIVAER;
+  const harFred = nivaer.some((niva) => String(niva.id || niva.etikett || "").toUpperCase() === "FRED");
+  return harFred ? nivaer : [{ id: "FRED", etikett: "FRED", farg: "fred" }, ...nivaer];
 }
 
 function beredskapsniva(varde) {
@@ -252,6 +256,31 @@ function ritaArmatur() {
   document.getElementById("armatur").dataset.glod = tänd ? tänd.farg : "";
 }
 
+function flygbaraFranVerkstadskort(text) {
+  const kalla = String(text || "");
+  const angivet = kalla.match(/Flygbara:\s*(\d+)/i);
+  if (angivet) return Number(angivet[1]);
+  const rader = kalla.split("\n").filter((rad) => /^\|/.test(rad) && !/^\|\s*-+/.test(rad) && !/Individ/i.test(rad));
+  if (!rader.length) return null;
+  return rader.filter((rad) => /flygbar|klargjord/i.test(rad)).length;
+}
+
+async function uppdateraFlygbaraViggen() {
+  const kort = sortera(state.data?.lappar || []).find((post) => post.typ === "flygplansstatus" && synlig(post));
+  if (!kort?.fil) {
+    state.flygbaraViggen = null;
+    return;
+  }
+  try {
+    const antal = flygbaraFranVerkstadskort(await fetchText(kort.fil));
+    if (antal == null || state.flygbaraViggen === antal) return;
+    state.flygbaraViggen = antal;
+    ritaLage();
+  } catch {
+    /* Behåll senaste siffran om verkstadskortet inte kan läsas. */
+  }
+}
+
 function ritaLage() {
   const lage = state.data.läge || {};
   const b = lage.beredskap && typeof lage.beredskap === "object" ? lage.beredskap : {};
@@ -259,16 +288,23 @@ function ritaLage() {
   const krig = [b.krigsmakten, b.krigsmaktenTid ? `(${b.krigsmaktenTid})` : ""].filter(Boolean).join(" ");
   const div = [b.division, b.divisionTid].filter(Boolean).join(" ");
   const bricka = niva
-    ? `<span class="beredskapsbricka ${escapeHtml(niva.farg || "")}">${escapeHtml(krig)}</span>`
+    ? `<span class="lage-niva ${escapeHtml(niva.farg || "")}">${escapeHtml(krig)}</span>`
     : escapeHtml(krig || String(lage.beredskap || ""));
   document.getElementById("lage").innerHTML = `
-    <p class="lage-rubrik">LÄGE</p>
-    <p>${escapeHtml(state.kampanj?.datumText || state.idag || lage.datum || "")}</p>
-    <p>${bricka}</p>
-    <p>${escapeHtml(div)}</p>
-    <p>INCIDENTBEREDSKAP: ${escapeHtml(b.incident || "")}</p>
-    <p>${escapeHtml(lage.väder || "")}</p>
-    <p>Flygbara Viggen: ${escapeHtml(String(lage.viggen ?? "–"))}</p>`;
+    <div class="lage-yta">
+      <p class="lage-rubrik"><span>LÄGE</span></p>
+      <p class="lage-rad bla"><span>${escapeHtml(state.kampanj?.datumText || state.idag || lage.datum || "")}</span></p>
+      <p class="lage-rad"><span>${bricka}</span></p>
+      <p class="lage-rad bla"><span>${escapeHtml(div)}</span></p>
+      <p class="lage-rad"><span>INCIDENTBEREDSKAP: ${escapeHtml(b.incident || "")}</span></p>
+      <p class="lage-rad bla"><span>${escapeHtml(lage.väder || "")}</span></p>
+      <p class="lage-rad"><span>Flygbara Viggen: ${escapeHtml(String(state.flygbaraViggen ?? lage.viggen ?? "–"))}</span></p>
+    </div>
+    <div class="lage-bricka" aria-hidden="true">
+      <span class="lage-penna svart"></span>
+      <span class="lage-penna bla"></span>
+      <span class="lage-penna gron"></span>
+    </div>`;
 }
 
 const VECKODAGAR = ["söndag", "måndag", "tisdag", "onsdag", "torsdag", "fredag", "lördag"];

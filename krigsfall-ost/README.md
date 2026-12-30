@@ -93,9 +93,9 @@ Sortering inom samma dag: först `klockslag`, sedan `ordning`, sedan ORDER-stäm
 | `årBakåt` | Antal år som kampanjtiden ligger efter nutid. Standard `40`. |
 | `uppdragsklocka` | Uppdragsklocka. `aktiv: true` och ifylld `verklig_start` får tavlans klocka att visa uppdragstid. |
 | `beredskap` | Objekt med `krigsmakten`, `krigsmaktenTid`, `division`, `divisionTid` och `incident`. Startläge: GRUNDBEREDSKAP (24 TIM) och TIDSBESTÄMD 60 MIN. Samma fält tänder lampan i armaturen ovanför tavlan. Incidentraden visas som `INCIDENTBEREDSKAP: upprätthålls`. |
-| `beredskapsnivaer` | Skalan från lugnt till larm. Varje nivå har `id`, `etikett` och `farg`: `fred`, `grund`, `lystring`, `givakt`, `partiell` eller `allman`. FRED är lägsta nivån, normal fredstid med fredsflottiljer och incidentberedskap. Samma färg används på lampan, lägesbrickan och basnålen. |
-| `väder` | Text på lägesbrädet. |
-| `viggen` | Antal flygbara Viggen. |
+| `beredskapsnivaer` | Skalan från lugnt till larm. Varje nivå har `id`, `etikett` och `farg`: `fred`, `grund`, `lystring`, `givakt`, `partiell` eller `allman`. FRED är lägsta nivån, normal fredstid med fredsflottiljer och incidentberedskap. Samma färg används på lampan, whiteboardens beredskapsrad och basnålen. |
+| `väder` | Text på whiteboarden Läge. |
+| `viggen` | Reservtal för flygbara Viggen. Tavlan räknar i första hand från det synliga verkstadskortet, till exempel raden `Flygbara: 14 av 14 AJ 37`. |
 | `senasteUppdrag` | Uppdrag som rings in på almanackan. |
 
 ### Sektionen `karta`
