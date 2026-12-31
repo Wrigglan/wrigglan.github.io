@@ -560,7 +560,8 @@
     },
     "reservmotorer": "RM 8A levereras endast efter särskild rekvisition och tidigast efter två veckodrag, aldrig under avbruten förbindelse. Högst en motor per leverans.",
     "begränsning": "Leveransen får inte överstiga mottagande basens kapacitet eller divisionsmålnivån. Hela artiklar avrundas nedåt; bränsle anges med tre decimaler.",
-    "krigsveckoraknare": 0
+    "krigsveckoraknare": 0,
+    "bestallningsregel": "Påfyllning sker endast efter beställning i bestallningar.json som handläggs av Wahlgren vid veckodrag. Beviljad leverans dras från centrallager.json. Se GEMENSAMMA_REGLER.md, Beställningar och centrallager."
   },
   "omgruppering": {
     "LYSTRING": "När beredskapen höjs till LYSTRING eller högre flyttar 1. attackdivisionen från Revinge till Sjöbo i samma drag. Wahlgren överför Revinges kvarvarande divisionsförråd till Sjöbo, som redan har ett förhandsutlagt förråd. 2. attackdivisionen på Revinge och 3. på Tågra använder egna förråd.",

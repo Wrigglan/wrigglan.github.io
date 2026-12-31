@@ -697,6 +697,72 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
   padding: 14px 7px 6px;
   align-content: start;
 }
+.lapp.rekvisitionskort, .lapp.foljesedelkort {
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.3), transparent 34%),
+    #f4e7c8;
+  color: #2c2418;
+}
+.lapp.foljesedelkort { background-color: #e7efe4; }
+.rek-stampel {
+  display: inline-block;
+  margin-top: 2px;
+  padding: 0 5px;
+  border: 1.5px solid #8f211b;
+  color: #8f211b;
+  font-family: "Courier Prime", "Courier New", monospace;
+  font-size: 10px;
+  letter-spacing: .04em;
+  transform: rotate(-6deg);
+}
+.rekvisitionsblankett, .foljesedelblankett {
+  position: relative;
+  padding: 18px 18px 22px;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.35), transparent 28%),
+    #f7efd8;
+  color: #241c14;
+  font-family: "Courier Prime", "Courier New", monospace;
+}
+.foljesedelblankett { background-color: #eef4ea; }
+.rekvisitionsblankett h3, .foljesedelblankett h3 { margin: 0 0 8px; font-size: 24px; }
+.rek-stampel.stor {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  font-size: 16px;
+  padding: 3px 8px;
+}
+.rekvisitionsblankett table, .foljesedelblankett table { width: 100%; border-collapse: collapse; margin: 12px 0; }
+.rekvisitionsblankett th, .rekvisitionsblankett td,
+.foljesedelblankett th, .foljesedelblankett td {
+  border-bottom: 1px solid rgba(80, 50, 20, .22);
+  padding: 4px 6px;
+  text-align: left;
+}
+.rek-kommentar {
+  font-family: "Caveat", "Segoe Script", cursive;
+  font-size: 22px;
+  line-height: 1.2;
+  color: #1c2c55;
+}
+.lapp.rekvisitionskort .rek-stampel {
+  max-width: 100%;
+  white-space: normal;
+  line-height: 1.15;
+}
+@media (max-width: 700px) {
+  .lasare.materiel-lasvy { padding: 0; place-items: stretch; }
+  .lasare.materiel-lasvy .ark {
+    width: 100vw;
+    max-width: 100vw;
+    max-height: 100vh;
+  }
+  .rekvisitionsblankett, .foljesedelblankett { padding: 14px 12px 18px; }
+  .rek-stampel.stor { position: static; display: inline-block; margin-bottom: 8px; }
+  .rekvisitionsblankett .personakt-lista div,
+  .foljesedelblankett .personakt-lista div { grid-template-columns: 1fr; }
+}
 .lapp.forradskort {
   background:
     linear-gradient(180deg, rgba(255,255,255,.28), transparent 36%),
