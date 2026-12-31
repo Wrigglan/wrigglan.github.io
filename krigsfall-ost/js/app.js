@@ -2377,7 +2377,7 @@ function forarregisterLista() {
 }
 
 function forarregisterUppslagAntal() {
-  return 1 + forarregisterLista().length;
+  return 1 + forarregisterLista().length * 2;
 }
 
 function forarregisterOversiktHtml(grupper) {
@@ -2411,8 +2411,18 @@ function forarregisterForareHtml(post, sidnr) {
         <div><dt>Flygplan</dt><dd>${escapeHtml(post.flygplan || "–")}</dd></div>
       </dl>
       <p class="forarkort-text">${escapeHtml(post.presentation || "")}</p>
-      <h4 class="metod-rubrik">METODÖVNINGAR</h4>
-      ${metodovningListaHtml(post.id)}
+      <span class="dagbok-sidnr">${sidnr}</span>
+    </article>
+  </div>`;
+}
+
+function forarregisterMetodHtml(post, sidnr) {
+  return `<div class="dagbok-uppslag dagbok-logguppslag">
+    <article class="dagbok-sida dagbok-hel forarregister-sida">
+      <p class="historik-huvud">1. attackdivisionen · Adam Blå</p>
+      <h3>METODÖVNINGAR</h3>
+      <p>${escapeHtml(gradKort(post?.grad))} ${escapeHtml(post?.namn || "")}</p>
+      ${metodovningListaHtml(post?.id)}
       <span class="dagbok-sidnr">${sidnr}</span>
     </article>
   </div>`;
@@ -2425,9 +2435,12 @@ function ritaForarregisterLasare() {
   const antal = forarregisterUppslagAntal();
   const i = Math.max(0, Math.min(state.forarregisterUppslag || 0, antal - 1));
   state.forarregisterUppslag = i;
+  const pilot = i === 0 ? null : lista[Math.floor((i - 1) / 2)];
   const html = i === 0
     ? forarregisterOversiktHtml(bemanningGrupper())
-    : forarregisterForareHtml(lista[i - 1], i + 2);
+    : ((i - 1) % 2 === 0
+      ? forarregisterForareHtml(pilot, i + 2)
+      : forarregisterMetodHtml(pilot, i + 2));
   scen.innerHTML = `<div class="dagbok-bok">${html}</div>`;
   const raknare = document.querySelector("[data-forarregister-raknare]");
   if (raknare) raknare.textContent = `Uppslag ${i + 1} av ${antal}`;
@@ -2439,7 +2452,7 @@ function ritaForarregisterLasare() {
     knapp.addEventListener("click", () => {
       const index = lista.findIndex((post) => post.id === knapp.dataset.forare);
       if (index < 0) return;
-      state.forarregisterUppslag = index + 1;
+      state.forarregisterUppslag = index * 2 + 1;
       ritaForarregisterLasare();
     });
   });
