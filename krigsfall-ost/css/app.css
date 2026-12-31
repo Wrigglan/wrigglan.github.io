@@ -2067,6 +2067,7 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
     0 6px 8px rgba(0,0,0,.22);
 }
 .bokhylla-plan.ovre .bokrygg { flex: 1 1 0; min-width: 0; }
+.bokhylla-plan.ovre .bokrygg.metodovningar { flex: 1.45 1 0; }
 .bokhylla-plan.nedre .bokrygg { flex: 0 1 46%; min-width: 0; }
 .bokrygg {
   position: relative;
@@ -2098,6 +2099,7 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
 .bokrygg.resultatbok { background: linear-gradient(90deg, #3d4a28, #556338 46%, #2c361c); }
 .bokrygg.flygplansbok { background: linear-gradient(90deg, #5a4630, #7a6244 46%, #3e3020); }
 .bokrygg.forarregister { background: linear-gradient(90deg, #4a2430, #6a3844 46%, #341820); }
+.bokrygg.metodovningar { background: linear-gradient(90deg, #1c3d3a, #2d5c56 46%, #14302d); }
 .bokrygg.parm { background: linear-gradient(90deg, #8a7340, #c4a45a 46%, #6e5a2c); color: #2a2114; }
 .bokrygg.parm .bokrygg-etikett, .bokrygg.parm .bokrygg-undre { text-shadow: none; }
 .bokrygg:hover, .bokrygg:focus-visible { outline: 2px solid #f0d7a2; outline-offset: 2px; }
@@ -2161,6 +2163,15 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
 .forarregister-oversikt .namnbricka { margin-bottom: 6px; }
 .forarregister-sida .personakt-lista { margin-top: 8px; }
 .forarregister-oversikt, .forarregister-sida { padding-left: 52px; padding-right: 52px; }
+.dagbok-sida.forarregister-sida, .dagbok-sida.metod-sida { overflow: auto; }
+.metod-rubrik, .metod-etikett { margin: 12px 0 4px; font-size: 13px; letter-spacing: .04em; text-transform: uppercase; }
+.metod-sida h3 { margin: 4px 0 8px; font-family: "Courier Prime", monospace; }
+.metod-sida p { margin: 0 0 8px; line-height: 1.35; }
+.metod-uppgifter { margin-top: 12px; }
+.metod-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.metod-lista li { display: grid; grid-template-columns: 4.2em minmax(0, 1fr) minmax(7em, auto); gap: 8px; align-items: baseline; }
+.metod-lista em { font-style: normal; font-family: "Courier Prime", monospace; text-align: right; }
+.metod-kod { font-family: "Courier Prime", monospace; }
 @media (max-width: 1280px) {
   .bokrygg { min-height: 78px; }
   .bokrygg-etikett { font-size: 12px; }
@@ -3355,7 +3366,8 @@ button.konsekvens { cursor: pointer; }
 .betyg-punkt { fill: #1c2c55; }
 .betyg-skala, .betyg-op, .betyg-streck { fill: #3d2c18; font-size: 10px; font-family: "Courier Prime", monospace; }
 @media (max-width: 700px) {
-  .personakt-lista div, .personakt-krav li { grid-template-columns: 1fr; }
+  .personakt-lista div, .personakt-krav li, .metod-lista li { grid-template-columns: 1fr; }
+  .metod-lista em { text-align: left; }
   .personakt-las { grid-template-columns: 1fr; }
   .personakt-las .journal-pil { display: none; }
 }
