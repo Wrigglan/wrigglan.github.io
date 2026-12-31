@@ -2663,7 +2663,7 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
   .scen-duk .ram {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 150px 160px;
-    grid-template-rows: auto auto minmax(280px, 1fr) auto auto;
+    grid-template-rows: auto auto auto minmax(180px, 1fr) auto auto;
     gap: 8px;
     min-height: 0;
     padding: 12px;
@@ -2671,6 +2671,13 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
   }
   .scen-duk .armatur { grid-column: 1 / -1; margin: 0; padding: 6px 8px; }
   .scen-duk .verktyg { grid-column: 1 / -1; margin: 0; }
+  .scen-duk #bemanning { grid-column: 1 / -1; grid-row: 3; }
+  .scen-duk .kork { grid-row: 4; }
+  .scen-duk .vykortshorna,
+  .scen-duk .journalparm,
+  .scen-duk .flygbok,
+  .scen-duk .karta-mini { grid-row: 5; }
+  .scen-duk .arkiv { grid-row: 6; }
   .scen-duk .verktyg { grid-template-columns: 1.45fr 168px 150px; align-items: start; }
   .scen-duk .lage { min-height: 204px; }
   .scen-duk .lage p { font-size: 12px; line-height: 1.48; }
@@ -2793,6 +2800,9 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
 
 @media (max-width: 860px) {
   .scen { grid-template-columns: 1fr; }
+  .ram, .sida, .armatur, .skena, .lampa, .kork, #bemanning { min-width: 0; max-width: 100%; }
+  .dymo { overflow-wrap: anywhere; }
+  .kork { grid-template-columns: repeat(auto-fill, minmax(min(190px, 100%), 1fr)); }
   .topp { flex-direction: column; align-items: start; }
   .hjalp { max-width: none; }
   .kork { min-height: 0; }
@@ -3042,6 +3052,78 @@ button.konsekvens { cursor: pointer; }
   line-height: 1.25;
 }
 .journalparm[hidden] { display: none; }
+.bemanning {
+  position: relative;
+  z-index: 2;
+  padding: 18px 12px 12px;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.55), transparent 28%),
+    #f4f1ea;
+  color: #1c2430;
+  box-shadow:
+    0 12px 16px rgba(30, 16, 8, .28),
+    inset 0 0 0 2px #d5d0c6,
+    inset 0 0 0 6px #ece7dc;
+}
+.bemanning-rubrik {
+  margin: 0 0 8px;
+  font-family: "Courier Prime", "Courier New", monospace;
+  font-size: 13px;
+  letter-spacing: .12em;
+  text-align: center;
+}
+.bemanning-rutor {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+}
+.bemanning-rote h3 {
+  margin: 0 0 4px;
+  font-size: 11px;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.namnbricka {
+  display: grid;
+  width: 100%;
+  margin: 0 0 4px;
+  padding: 4px 6px;
+  border: 0;
+  background: linear-gradient(180deg, #fffef8, #efe6cf);
+  color: #1c2430;
+  text-align: left;
+  box-shadow: 0 1px 0 rgba(40, 30, 16, .25), inset 0 0 0 1px rgba(80, 60, 30, .18);
+  cursor: pointer;
+}
+.namnbricka-grad { font-size: 10px; letter-spacing: .08em; }
+.namnbricka-namn { font-family: "Courier Prime", "Courier New", monospace; font-size: 12px; }
+.namnbricka-anrop { font-size: 10px; color: #3d4a28; }
+.namnbricka:hover, .namnbricka:focus-visible { outline: 2px solid #6a4630; outline-offset: 1px; }
+.forarkort {
+  background: #f7f1de;
+  color: #241c14;
+  padding: 16px 18px 18px;
+  font-family: "Courier Prime", "Courier New", monospace;
+}
+.forarkort h3 { margin: 4px 0 10px; }
+.forarkort-text { margin: 12px 0 0; line-height: 1.4; }
+.lasare.forarkort-lasvy .ark { width: min(92vw, 460px); max-height: min(88vh, 640px); }
+@media (max-width: 600px) {
+  .lasare.forarkort-lasvy { padding: 8px; place-items: start center; }
+  .lasare.forarkort-lasvy .ark { width: 100%; max-height: calc(100vh - 16px); }
+  .lasare.forarkort-lasvy .ark header { flex-wrap: wrap; }
+}
+@media (max-width: 900px) {
+  .bemanning-rutor { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 520px) {
+  .bemanning-rutor { grid-template-columns: 1fr 1fr; }
+  .namnbricka-namn { font-size: 11px; }
+  .kork { grid-template-columns: minmax(0, 1fr); }
+  .lapp.personaktkort, .lapp.nyast { grid-column: auto; }
+}
 .lapp.personaktkort {
   grid-column: span 2;
   background:
@@ -3541,7 +3623,7 @@ button.konsekvens { cursor: pointer; }
   }
   .scen-duk .ram {
     grid-template-columns: minmax(0, 1.3fr) minmax(108px, 0.55fr) minmax(108px, 0.55fr) minmax(130px, 0.7fr);
-    grid-template-rows: auto auto minmax(160px, 1fr) auto auto;
+    grid-template-rows: auto auto auto minmax(120px, 1fr) auto auto;
     gap: clamp(4px, 0.6vmin, 10px);
     padding: clamp(8px, 0.9vmin, 16px);
     min-height: 0;
@@ -3549,12 +3631,13 @@ button.konsekvens { cursor: pointer; }
   }
   .scen-duk .armatur { grid-row: 1; }
   .scen-duk .verktyg { grid-row: 2; }
-  .scen-duk .kork { grid-row: 3; height: auto; max-height: none; align-self: stretch; }
+  .scen-duk #bemanning { grid-column: 1 / -1; grid-row: 3; }
+  .scen-duk .kork { grid-row: 4; height: auto; max-height: none; align-self: stretch; }
   .scen-duk .vykortshorna,
   .scen-duk .journalparm,
   .scen-duk .flygbok,
-  .scen-duk .karta-mini { grid-row: 4; align-self: center; }
-  .scen-duk .arkiv { grid-row: 5; }
+  .scen-duk .karta-mini { grid-row: 5; align-self: center; }
+  .scen-duk .arkiv { grid-row: 6; }
   .scen-duk .verktyg {
     grid-template-columns: minmax(0, 1.5fr) clamp(120px, 12vw, 190px) clamp(120px, 11vw, 180px);
     gap: clamp(6px, 0.7vw, 12px);
@@ -3666,7 +3749,7 @@ button.konsekvens { cursor: pointer; }
   .scen-duk .arkiv h2 { font-size: 11px; margin: 0 0 2px; }
   .scen-duk .arkiv-hog-knapp { height: 36px; }
   .scen-duk .arkiv-hog-blad { bottom: 14px; }
-  .scen-duk .ram { grid-template-rows: auto auto minmax(100px, 1fr) auto auto; }
+  .scen-duk .ram { grid-template-rows: auto auto auto minmax(80px, 1fr) auto auto; }
   .scen-duk .karta-mini img { max-height: 10vh; object-fit: contain; }
   .scen-duk .dcs-bildtext { display: none; }
   .scen-duk .sida { overflow: hidden; }

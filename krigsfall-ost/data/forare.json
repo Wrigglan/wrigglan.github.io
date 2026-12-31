@@ -1,0 +1,139 @@
+{
+  "datum": "1987-01-08",
+  "forband": "1. attackdivisionen, F 10",
+  "divisionsanrop": "Adam Blå",
+  "forare": [
+    {
+      "id": "zanders",
+      "namn": "Stefan Zanders",
+      "grad": "Lt",
+      "rote": "1. rote",
+      "anrop": "Adam Ett",
+      "flygplan": "37042",
+      "alder": null,
+      "hemort": "",
+      "flygtimmar": null,
+      "presentation": "Rotechef i 1. rote och kamrat till Fk Lindqvist. Ledde rote Adam under OP-001 den 1 januari 1987."
+    },
+    {
+      "id": "lindqvist",
+      "namn": "Henrik Lindqvist",
+      "grad": "Fk",
+      "rote": "1. rote",
+      "anrop": "Adam Två",
+      "flygplan": "37058",
+      "alder": 25,
+      "hemort": "Ängelholm (uppvuxen i Båstad, Skåne)",
+      "flygtimmar": null,
+      "presentation": "Lärde sig segla och läsa vädret i Skälderviken. Flyger som Zanders rotetvåa och gick igenom 37058 med Holm 1985."
+    },
+    {
+      "id": "stalhammar",
+      "namn": "Gunnar Stålhammar",
+      "grad": "Mj",
+      "rote": "2. rote",
+      "anrop": "Adam Tre",
+      "flygplan": "37039",
+      "alder": null,
+      "hemort": "Karlskrona, Blekinge",
+      "flygtimmar": null,
+      "presentation": "Divisionschef som tidigare flög J 35 Draken vid F 10 och A 32 Lansen vid F 7. Gjorde FN-tjänst i Sinai 1974–75 och för dagbok med reservoarpenna."
+    },
+    {
+      "id": "bengtsson",
+      "namn": "Mats Bengtsson",
+      "grad": "Lt",
+      "rote": "2. rote",
+      "anrop": "Adam Fyra",
+      "flygplan": "37064",
+      "alder": 30,
+      "hemort": "Helsingborg, Skåne",
+      "flygtimmar": 1380,
+      "presentation": "Rotetvåa i 2. rote, vald av Stålhammar för att han säger ifrån lugnt när något är fel. Går ibland igenom färdplaner med Zanders."
+    },
+    {
+      "id": "troedsson",
+      "namn": "Christer Troedsson",
+      "grad": "Kn",
+      "rote": "3. rote",
+      "anrop": "Adam Fem",
+      "flygplan": "37067",
+      "alder": 37,
+      "hemort": "Ystad, Skåne",
+      "flygtimmar": 2650,
+      "presentation": "Ställföreträdande divisionschef och rotechef i 3. rote. Jämför gärna väderiakttagelser med Zanders före sjöspaning."
+    },
+    {
+      "id": "palsson",
+      "namn": "Magnus Pålsson",
+      "grad": "Fk",
+      "rote": "3. rote",
+      "anrop": "Adam Sex",
+      "flygplan": "37074",
+      "alder": 23,
+      "hemort": "Eslöv, Skåne",
+      "flygtimmar": 520,
+      "presentation": "Ung rotetvåa i 3. rote under Troedsson. Spelar gärna pingis med Lindqvist och kräver revansch när han förlorar."
+    },
+    {
+      "id": "hedlund",
+      "namn": "Göran Hedlund",
+      "grad": "Kn",
+      "rote": "4. rote",
+      "anrop": "Adam Sju",
+      "flygplan": "37083",
+      "alder": 35,
+      "hemort": "Skövde, Västergötland",
+      "flygtimmar": 2180,
+      "presentation": "Rotechef i 4. rote som för bok över varje flygning med prydlig blyerts. Avbryter hellre ett övningsmoment än tar en onödig risk."
+    },
+    {
+      "id": "sjodin",
+      "namn": "Roger Sjödin",
+      "grad": "Lt",
+      "rote": "4. rote",
+      "anrop": "Adam Åtta",
+      "flygplan": "37051",
+      "alder": 28,
+      "hemort": "Piteå, Norrbotten",
+      "flygtimmar": 1120,
+      "presentation": "Rotetvåa i 4. rote från Piteå. Går igenom anfallet i lugn och ro med Hedlund före start och hjälper Tuvesson med fotospaning."
+    },
+    {
+      "id": "westerlund",
+      "namn": "Jan-Erik Westerlund",
+      "grad": "Lt",
+      "rote": "5. rote",
+      "anrop": "Adam Nio",
+      "flygplan": "37079",
+      "alder": 31,
+      "hemort": "Karlstad, Värmland",
+      "flygtimmar": 1540,
+      "presentation": "Rotechef i 5. rote som växte upp vid Vänern. Står gärna hos Holm när en motor öppnas och tävlar med Zanders om brytpunkterna."
+    },
+    {
+      "id": "tuvesson",
+      "namn": "Mikael Tuvesson",
+      "grad": "Fk",
+      "rote": "5. rote",
+      "anrop": "Adam Tio",
+      "flygplan": "",
+      "alder": 22,
+      "hemort": "Kristianstad, Skåne",
+      "flygtimmar": 340,
+      "presentation": "Divisionens yngste förare och rotetvåa i 5. rote. Lindqvist har visat honom flyglinjen, och han svarar mycket noggrant på Stålhammars frågor."
+    },
+    {
+      "id": "ryden",
+      "namn": "Claes Rydén",
+      "grad": "Lt",
+      "rote": "RESERV/DAGBEF",
+      "anrop": "Adam Elva",
+      "flygplan": "",
+      "alder": 33,
+      "hemort": "Jönköping, Småland",
+      "flygtimmar": 1660,
+      "presentation": "Reservförare och dagbefäl som för tjänstgöringslistan åt divisionschefen. Kan flyga med vilken rote som helst när någon blir sjuk."
+    }
+  ]
+}
