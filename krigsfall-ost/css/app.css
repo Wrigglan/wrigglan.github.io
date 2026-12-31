@@ -1917,10 +1917,16 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
 }
 .bokhylla-hylla {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  padding: 6px;
+  background: linear-gradient(180deg, #2c1a10, #1c100a);
+  box-shadow: inset 0 0 0 2px #3a2416, 0 8px 10px rgba(0,0,0,.28);
+}
+.bokhylla-plan {
+  display: flex;
+  align-items: flex-end;
   gap: 6px;
-  align-items: end;
-  min-height: 108px;
+  min-height: 118px;
   padding: 8px 8px 10px;
   background:
     linear-gradient(180deg, rgba(255, 214, 160, .12), transparent 28%),
@@ -1929,8 +1935,10 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
   box-shadow:
     inset 0 10px 12px rgba(0,0,0,.28),
     inset 0 -8px 0 #2c1a10,
-    0 8px 10px rgba(0,0,0,.28);
+    0 6px 8px rgba(0,0,0,.22);
 }
+.bokhylla-plan.ovre .bokrygg { flex: 1 1 0; min-width: 0; }
+.bokhylla-plan.nedre .bokrygg { flex: 0 1 46%; min-width: 0; }
 .bokrygg {
   position: relative;
   display: flex;
@@ -1955,11 +1963,12 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
   line-height: 1.05;
   text-shadow: 0 1px 0 rgba(0,0,0,.45);
 }
-.bokrygg-etikett { font-size: 11px; letter-spacing: .02em; font-weight: 700; overflow-wrap: anywhere; }
-.bokrygg-undre { font-size: 10px; overflow-wrap: anywhere; }
+.bokrygg-etikett { font-size: 11px; letter-spacing: .02em; font-weight: 700; overflow-wrap: break-word; }
+.bokrygg-undre { font-size: 10px; overflow-wrap: break-word; }
 .bokrygg.flygdagbok { background: linear-gradient(90deg, #1a2744, #24365c 46%, #152038); }
 .bokrygg.resultatbok { background: linear-gradient(90deg, #3d4a28, #556338 46%, #2c361c); }
 .bokrygg.flygplansbok { background: linear-gradient(90deg, #5a4630, #7a6244 46%, #3e3020); }
+.bokrygg.forarregister { background: linear-gradient(90deg, #4a2430, #6a3844 46%, #341820); }
 .bokrygg.parm { background: linear-gradient(90deg, #8a7340, #c4a45a 46%, #6e5a2c); color: #2a2114; }
 .bokrygg.parm .bokrygg-etikett, .bokrygg.parm .bokrygg-undre { text-shadow: none; }
 .bokrygg:hover, .bokrygg:focus-visible { outline: 2px solid #f0d7a2; outline-offset: 2px; }
@@ -2014,18 +2023,23 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
 .parm-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .parm-lista li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
 .parm-lista button { font: inherit; cursor: pointer; }
-.scen-duk .bokhylla { padding: 6px; }
+.scen-duk .bokhylla { padding: 6px; flex: none; }
 .scen-duk .bokhylla-hylla { min-height: 0; }
+.scen-duk .bokhylla-plan { min-height: 92px; padding: 6px 6px 8px; }
 .scen-duk .bokrygg { min-height: 84px; }
+.forarregister-oversikt h3, .forarregister-sida h3 { margin: 4px 0 8px; font-family: "Courier Prime", monospace; }
+.forarregister-oversikt h4 { margin: 10px 0 4px; font-size: 13px; letter-spacing: .04em; text-transform: uppercase; }
+.forarregister-oversikt .namnbricka { margin-bottom: 6px; }
+.forarregister-sida .personakt-lista { margin-top: 8px; }
+.forarregister-oversikt, .forarregister-sida { padding-left: 52px; padding-right: 52px; }
 @media (max-width: 1280px) {
-  .bokhylla-hylla { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .bokrygg { min-height: 72px; }
-  .bokrygg-etikett { font-size: 13px; }
-  .bokrygg-undre { font-size: 12px; }
+  .bokrygg { min-height: 78px; }
+  .bokrygg-etikett { font-size: 12px; }
+  .bokrygg-undre { font-size: 11px; }
 }
 @media (max-width: 700px) {
-  .bokhylla-hylla { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .bokrygg-etikett { font-size: 14px; }
+  .bokhylla-plan { min-height: 108px; }
+  .bokrygg-etikett { font-size: 13px; }
   .bokrygg-undre { font-size: 12px; }
   .flygplansbok-uppslag { grid-template-columns: 1fr; }
   .flygplansflikar { flex-direction: row; flex-wrap: wrap; }
@@ -2663,7 +2677,7 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
   .scen-duk .ram {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 150px 160px;
-    grid-template-rows: auto auto auto minmax(180px, 1fr) auto auto;
+    grid-template-rows: auto auto minmax(0, 1fr) auto minmax(92px, auto);
     gap: 8px;
     min-height: 0;
     padding: 12px;
@@ -2671,13 +2685,12 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
   }
   .scen-duk .armatur { grid-column: 1 / -1; margin: 0; padding: 6px 8px; }
   .scen-duk .verktyg { grid-column: 1 / -1; margin: 0; }
-  .scen-duk #bemanning { grid-column: 1 / -1; grid-row: 3; }
-  .scen-duk .kork { grid-row: 4; }
+  .scen-duk .kork { grid-row: 3; }
   .scen-duk .vykortshorna,
   .scen-duk .journalparm,
   .scen-duk .flygbok,
-  .scen-duk .karta-mini { grid-row: 5; }
-  .scen-duk .arkiv { grid-row: 6; }
+  .scen-duk .karta-mini { grid-row: 4; }
+  .scen-duk .arkiv { grid-row: 5; }
   .scen-duk .verktyg { grid-template-columns: 1.45fr 168px 150px; align-items: start; }
   .scen-duk .lage { min-height: 204px; }
   .scen-duk .lage p { font-size: 12px; line-height: 1.48; }
@@ -2800,7 +2813,7 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
 
 @media (max-width: 860px) {
   .scen { grid-template-columns: 1fr; }
-  .ram, .sida, .armatur, .skena, .lampa, .kork, #bemanning { min-width: 0; max-width: 100%; }
+  .ram, .sida, .armatur, .skena, .lampa, .kork { min-width: 0; max-width: 100%; }
   .dymo { overflow-wrap: anywhere; }
   .kork { grid-template-columns: repeat(auto-fill, minmax(min(190px, 100%), 1fr)); }
   .topp { flex-direction: column; align-items: start; }
@@ -3474,6 +3487,11 @@ button.konsekvens { cursor: pointer; }
   background: linear-gradient(90deg, rgba(40, 24, 10, .18), rgba(255,255,255,.18), rgba(40, 24, 10, .2));
   pointer-events: none;
 }
+.dagbok-sida.forarregister-oversikt,
+.dagbok-sida.forarregister-sida {
+  padding-left: 56px;
+  padding-right: 56px;
+}
 .dagbok-sida {
   position: relative;
   padding: 22px 22px 28px;
@@ -3623,7 +3641,7 @@ button.konsekvens { cursor: pointer; }
   }
   .scen-duk .ram {
     grid-template-columns: minmax(0, 1.3fr) minmax(108px, 0.55fr) minmax(108px, 0.55fr) minmax(130px, 0.7fr);
-    grid-template-rows: auto auto auto minmax(120px, 1fr) auto auto;
+    grid-template-rows: auto auto minmax(0, 1fr) auto minmax(84px, auto);
     gap: clamp(4px, 0.6vmin, 10px);
     padding: clamp(8px, 0.9vmin, 16px);
     min-height: 0;
@@ -3631,13 +3649,12 @@ button.konsekvens { cursor: pointer; }
   }
   .scen-duk .armatur { grid-row: 1; }
   .scen-duk .verktyg { grid-row: 2; }
-  .scen-duk #bemanning { grid-column: 1 / -1; grid-row: 3; }
-  .scen-duk .kork { grid-row: 4; height: auto; max-height: none; align-self: stretch; }
+  .scen-duk .kork { grid-row: 3; height: auto; max-height: none; align-self: stretch; }
   .scen-duk .vykortshorna,
   .scen-duk .journalparm,
   .scen-duk .flygbok,
-  .scen-duk .karta-mini { grid-row: 5; align-self: center; }
-  .scen-duk .arkiv { grid-row: 6; }
+  .scen-duk .karta-mini { grid-row: 4; align-self: center; }
+  .scen-duk .arkiv { grid-row: 5; }
   .scen-duk .verktyg {
     grid-template-columns: minmax(0, 1.5fr) clamp(120px, 12vw, 190px) clamp(120px, 11vw, 180px);
     gap: clamp(6px, 0.7vw, 12px);
@@ -3716,7 +3733,10 @@ button.konsekvens { cursor: pointer; }
 }
 
 @media (max-width: 1180px) and (min-width: 900px) and (orientation: landscape) and (not (pointer: coarse)) {
-  .scen-duk .scen { grid-template-columns: minmax(0, 1fr) clamp(176px, 24vw, 250px); }
+  .scen-duk .scen { grid-template-columns: minmax(0, 1fr) clamp(250px, 32vw, 320px); }
+  .scen-duk .bokrygg { min-height: 108px; }
+  .scen-duk .bokhylla-plan { min-height: 118px; }
+  .scen-duk .bokrygg-etikett { font-size: 10px; letter-spacing: 0; }
   .scen-duk .ram { grid-template-columns: minmax(0, 1fr) minmax(88px, 0.5fr) minmax(88px, 0.5fr) minmax(110px, 0.65fr); }
   .scen-duk .verktyg { grid-template-columns: minmax(0, 1fr) clamp(96px, 12vw, 140px) clamp(100px, 12vw, 140px); }
   .scen-duk .lage p { font-size: 11px; }
@@ -3725,7 +3745,7 @@ button.konsekvens { cursor: pointer; }
 }
 
 @media (max-height: 1100px) and (min-width: 900px) and (orientation: landscape) and (not (pointer: coarse)) {
-  .scen-duk .arkiv { max-height: 12vh; }
+  .scen-duk .arkiv { max-height: none; overflow: visible; }
   .scen-duk .arkiv-hog-knapp { height: 46px; }
   .scen-duk .flygbok { height: clamp(108px, 14vh, 150px); }
   .scen-duk .journalparm { height: clamp(92px, 12vh, 128px); }
@@ -3737,8 +3757,9 @@ button.konsekvens { cursor: pointer; }
   .scen-duk h1 { font-size: 22px; }
   .scen-duk .filter { padding: 2px 0; }
   .scen-duk .konsekvenser-filter { padding: 8px 10px; }
-  .scen-duk .verktyg { max-height: 22vh; }
-  .scen-duk .lage { overflow: hidden; }
+  .scen-duk .verktyg { max-height: 16vh; overflow: hidden; }
+  .scen-duk .lage { overflow: hidden; max-height: 16vh; }
+  .scen-duk .vykortshorna { max-height: 14vh; overflow: hidden; }
   .scen-duk .klocka { width: 58px; height: 58px; }
   .scen-duk .foto { width: 48px; }
   .scen-duk .vykort { width: min(120px, 100%); }
@@ -3749,7 +3770,7 @@ button.konsekvens { cursor: pointer; }
   .scen-duk .arkiv h2 { font-size: 11px; margin: 0 0 2px; }
   .scen-duk .arkiv-hog-knapp { height: 36px; }
   .scen-duk .arkiv-hog-blad { bottom: 14px; }
-  .scen-duk .ram { grid-template-rows: auto auto auto minmax(80px, 1fr) auto auto; }
+  .scen-duk .ram { grid-template-rows: auto auto minmax(118px, 1fr) auto minmax(58px, auto); }
   .scen-duk .karta-mini img { max-height: 10vh; object-fit: contain; }
   .scen-duk .dcs-bildtext { display: none; }
   .scen-duk .sida { overflow: hidden; }
