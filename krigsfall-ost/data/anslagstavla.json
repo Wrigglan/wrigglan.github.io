@@ -282,6 +282,7 @@
       "rubrik": "DIVISIONSORDER (OBU) — OP-002 — RÄTTELSE 1",
       "typ": "divisionsorder",
       "status": "aktiv",
+      "arkiverad": true,
       "fil": "assets/anslagstavla/lappar/divisionsorder-op002-r1-1.webp",
       "pdf": "assets/anslagstavla/lappar/divisionsorder-op002-r1.pdf",
       "sidor": [
@@ -290,6 +291,27 @@
         "assets/anslagstavla/lappar/divisionsorder-op002-r1-3.webp",
         "assets/anslagstavla/lappar/divisionsorder-op002-r1-4.webp",
         "assets/anslagstavla/lappar/divisionsorder-op002-r1-5.webp"
+      ],
+      "stämpel": "HEMLIG"
+    },
+    {
+      "id": "divisionsorder-op002-r2",
+      "uppdrag": "OP002",
+      "avsändare": "Divisionschef",
+      "datum": "1987-01-08",
+      "klockslag": "10:00",
+      "ordning": 190,
+      "rubrik": "DIVISIONSORDER (OBU) — OP-002 — RÄTTELSE 2",
+      "typ": "divisionsorder",
+      "status": "aktiv",
+      "fil": "assets/anslagstavla/lappar/divisionsorder-op002-r2-1.webp",
+      "pdf": "assets/anslagstavla/lappar/divisionsorder-op002-r2.pdf",
+      "sidor": [
+        "assets/anslagstavla/lappar/divisionsorder-op002-r2-1.webp",
+        "assets/anslagstavla/lappar/divisionsorder-op002-r2-2.webp",
+        "assets/anslagstavla/lappar/divisionsorder-op002-r2-3.webp",
+        "assets/anslagstavla/lappar/divisionsorder-op002-r2-4.webp",
+        "assets/anslagstavla/lappar/divisionsorder-op002-r2-5.webp"
       ],
       "stämpel": "HEMLIG"
     },
@@ -303,6 +325,23 @@
       "rubrik": "TJÄNSTGÖRINGSLISTA",
       "typ": "tjänstgöringslista",
       "status": "aktiv",
+      "fil": "assets/anslagstavla/lappar/tjanstgoringslista-1987-01-08-r2-1.webp",
+      "pdf": "assets/anslagstavla/lappar/tjanstgoringslista-1987-01-08-r2.pdf",
+      "sidor": [
+        "assets/anslagstavla/lappar/tjanstgoringslista-1987-01-08-r2-1.webp"
+      ]
+    },
+    {
+      "id": "tjanstgoringslista-1987-01-08-r1",
+      "uppdrag": "OP002",
+      "avsändare": "Divisionschef",
+      "datum": "1987-01-08",
+      "klockslag": "08:30",
+      "ordning": 168,
+      "rubrik": "TJÄNSTGÖRINGSLISTA 8 januari, indragen utgåva",
+      "typ": "tjänstgöringslista",
+      "status": "aktiv",
+      "arkiverad": true,
       "fil": "assets/anslagstavla/lappar/tjanstgoringslista-1987-01-08-1.webp",
       "pdf": "assets/anslagstavla/lappar/tjanstgoringslista-1987-01-08.pdf",
       "sidor": [
