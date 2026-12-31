@@ -2174,6 +2174,12 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
 .metod-mal { margin: 0; padding: 0 0 0 1.1em; }
 .metod-mal li { margin: 0 0 2px; line-height: 1.3; }
 .metod-uppgifter { margin-top: 12px; }
+.metod-sida.metod-order, .metod-order-sida { font-size: 12px; }
+.metod-order-meta { margin: 0 0 2px; font-size: 11px; line-height: 1.25; }
+.metod-rutt { list-style: none; margin: 0 0 4px; padding: 0; }
+.metod-rutt li { margin: 0 0 3px; line-height: 1.25; }
+.metod-rutt span { display: block; color: #3d4a58; font-size: 11px; }
+.metod-sida h3 { overflow-wrap: anywhere; }
 .metod-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 .metod-lista li { display: grid; grid-template-columns: 4.2em minmax(0, 1fr) minmax(7em, auto); gap: 8px; align-items: baseline; }
 .metod-lista em { font-style: normal; font-family: "Courier Prime", monospace; text-align: right; }
@@ -3765,6 +3771,9 @@ button.konsekvens { cursor: pointer; }
   .dagbok-tabell { font-size: 16px; min-width: 680px; }
   .dagbok-sida { padding: 14px 10px 22px; overflow-x: auto; }
   .dagbok-scen { overflow: auto; }
+  .metod-order-sida { font-size: 13px; }
+  .metod-order-sida h3 { font-size: 16px; }
+  .metod-rutt span, .metod-order-meta { font-size: 12px; }
   .forarregister-sida .metod-lista { font-size: 14px; gap: 1px; }
   .forarregister-sida .personakt-ingress { font-size: 13px; }
 }

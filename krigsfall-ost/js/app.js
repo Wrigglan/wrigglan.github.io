@@ -1,4 +1,4 @@
-import { escapeHtml, renderMarkdown } from "./markdown.js?v=20261231z";
+import { escapeHtml, renderMarkdown } from "./markdown.js?v=20261231aa";
 
 const STORE = "krigsfall-ost-anslag";
 const SETT = "krigsfall-ost-sett";
@@ -97,7 +97,7 @@ window.matchMedia(SCEN_VILLKOR).addEventListener("change", () => {
 });
 
 async function hamtaAnslag() {
-  const res = await fetch(`data/anslagstavla.json?v=20261231z&t=${Date.now()}`, { cache: "no-store" });
+  const res = await fetch(`data/anslagstavla.json?v=20261231aa&t=${Date.now()}`, { cache: "no-store" });
   if (!res.ok) throw new Error("data");
   return res.json();
 }
@@ -1120,9 +1120,9 @@ window.matchMedia(SCEN_VILLKOR).addEventListener("change", () => {
 async function hamtaMateriel() {
   try {
     const [flyg, forrad, bestallningar] = await Promise.all([
-      fetch(`data/materiel/flygplan.json?v=20261231z&t=${Date.now()}`, { cache: "no-store" }),
-      fetch(`data/materiel/forrad.json?v=20261231z&t=${Date.now()}`, { cache: "no-store" }),
-      fetch(`data/materiel/bestallningar.json?v=20261231z&t=${Date.now()}`, { cache: "no-store" }),
+      fetch(`data/materiel/flygplan.json?v=20261231aa&t=${Date.now()}`, { cache: "no-store" }),
+      fetch(`data/materiel/forrad.json?v=20261231aa&t=${Date.now()}`, { cache: "no-store" }),
+      fetch(`data/materiel/bestallningar.json?v=20261231aa&t=${Date.now()}`, { cache: "no-store" }),
     ]);
     state.flygplan = flyg.ok ? await flyg.json() : null;
     state.forrad = forrad.ok ? await forrad.json() : null;
@@ -1803,7 +1803,7 @@ async function hamtaRutter() {
   const ops = [...new Set(synligaLoggposter().map((post) => String(post.op || "").trim()).filter(Boolean))];
   await Promise.all(ops.map(async (op) => {
     try {
-      const res = await fetch(`data/rutter/${encodeURIComponent(String(op).trim().toLowerCase())}-rutt.json?v=20261231z&t=${Date.now()}`, { cache: "no-store" });
+      const res = await fetch(`data/rutter/${encodeURIComponent(String(op).trim().toLowerCase())}-rutt.json?v=20261231aa&t=${Date.now()}`, { cache: "no-store" });
       if (!res.ok) return;
       rutter[op] = await res.json();
     } catch {
@@ -1815,7 +1815,7 @@ async function hamtaRutter() {
 
 async function hamtaPersonakt() {
   try {
-    const res = await fetch(`data/personakt.json?v=20261231z&t=${Date.now()}`, { cache: "no-store" });
+    const res = await fetch(`data/personakt.json?v=20261231aa&t=${Date.now()}`, { cache: "no-store" });
     state.personakt = res.ok ? await res.json() : null;
   } catch {
     state.personakt = state.personakt || null;
@@ -2099,7 +2099,7 @@ async function hamtaJournal() {
     state.journal = null;
     return;
   }
-      const res = await fetch(`${post.fil}?v=20261231z&t=${Date.now()}`, { cache: "no-store" });
+      const res = await fetch(`${post.fil}?v=20261231aa&t=${Date.now()}`, { cache: "no-store" });
   if (!res.ok) throw new Error("journal");
   state.journal = await res.json();
 }
@@ -2286,7 +2286,7 @@ function startaJournalZoom(scen, bunt) {
 
 async function hamtaForare() {
   try {
-    const res = await fetch(`data/forare.json?v=20261231z&t=${Date.now()}`, { cache: "no-store" });
+    const res = await fetch(`data/forare.json?v=20261231aa&t=${Date.now()}`, { cache: "no-store" });
     state.forare = res.ok ? await res.json() : null;
   } catch {
     state.forare = state.forare || null;
@@ -2295,7 +2295,7 @@ async function hamtaForare() {
 
 async function hamtaMetodovningar() {
   try {
-    const res = await fetch(`data/metodovningar.json?v=20261231z&t=${Date.now()}`, { cache: "no-store" });
+    const res = await fetch(`data/metodovningar.json?v=20261231aa&t=${Date.now()}`, { cache: "no-store" });
     state.metodovningar = res.ok ? await res.json() : null;
   } catch {
     state.metodovningar = state.metodovningar || null;
@@ -2344,6 +2344,7 @@ function metodovningBokPost() {
     program: data.program,
     utfardat: data.utfardat,
     forfarande: data.forfarande,
+    vader: data.vader,
     ovningar: data.ovningar,
   };
 }
@@ -2529,6 +2530,12 @@ function metodovningUppslag() {
       <h3>FÖRFARANDE</h3>
       ${(data.forfarande || []).map((rad) => `<p>${escapeHtml(rad)}</p>`).join("")}`,
   });
+  if (data.vader) {
+    sidor.push({
+      vanster: metodovningVaderHtml(data.vader),
+      hoger: "",
+    });
+  }
   for (let i = 0; i < ovningar.length; i += 2) {
     sidor.push({
       vanster: metodovningSidaHtml(ovningar[i]),
@@ -2536,6 +2543,46 @@ function metodovningUppslag() {
     });
   }
   return sidor;
+}
+
+function metodovningVaderHtml(vader) {
+  if (!vader) return "";
+  return `<p class="historik-huvud">SMHI · Malmö</p>
+    <h3>${escapeHtml(vader.rubrik || "FLYGVÄDERPROGNOS")}</h3>
+    <p>${escapeHtml(vader.underrubrik || "")}</p>
+    <p>${escapeHtml(vader.omrade || "")}</p>
+    <p>${escapeHtml(vader.galler || "")}</p>
+    ${(vader.rader || []).map((rad) => `<p>${escapeHtml(rad)}</p>`).join("")}
+    <p>${escapeHtml(vader.utfardare || "")}</p>
+    <p>${escapeHtml(vader.anmarkning || "")}</p>`;
+}
+
+function metodovningOrderHtml(ovning) {
+  const rutt = (ovning.rutt || []).map((punkt) => {
+    const delar = [
+      punkt.kurs && punkt.kurs !== "—" ? `kurs ${punkt.kurs}` : "",
+      punkt.avst && punkt.avst !== "—" ? `${punkt.avst} mil` : "",
+      punkt.hojd ? `${punkt.hojd} m` : "",
+      punkt.fart ? (punkt.fart === "Start" ? "Start" : `${punkt.fart} km/h`) : "",
+    ].filter(Boolean).join(" · ");
+    return `<li><b>${escapeHtml(punkt.pkt || "")}</b> ${escapeHtml(punkt.namn || "")}<span>${escapeHtml(punkt.koord || "")}${delar ? ` · ${escapeHtml(delar)}` : ""}</span></li>`;
+  }).join("");
+  return `<p class="historik-huvud">${escapeHtml(ovning.kod || "")}</p>
+    <h3>${escapeHtml(ovning.namn || "")}</h3>
+    <p class="metod-order-meta">${escapeHtml(ovning.bas || "")}</p>
+    <p class="metod-order-meta">${escapeHtml(ovning.besattning || "")}</p>
+    <p class="metod-order-meta">${escapeHtml(ovning.vader || "")}</p>
+    <p class="metod-etikett">Uppgift</p>
+    <p>${escapeHtml(ovning.uppgift || "")}</p>
+    <p class="metod-etikett">Rutt${ovning.ruttLangd ? ` · ${escapeHtml(ovning.ruttLangd)}` : ""}</p>
+    <ol class="metod-rutt">${rutt}</ol>
+    <p class="metod-etikett">Last</p>
+    <p>${escapeHtml(ovning.last || "")}</p>
+    <p class="metod-etikett">Radio</p>
+    <p>${escapeHtml(ovning.radio || "")}</p>
+    <p class="metod-etikett">Mål för godkänt</p>
+    ${metodovningListaRader(ovning.mal)}
+    <p class="metod-order-meta">${escapeHtml(ovning.anmarkning || "")}</p>`;
 }
 
 function metodovningListaRader(varden) {
@@ -2546,6 +2593,7 @@ function metodovningListaRader(varden) {
 
 function metodovningSidaHtml(ovning) {
   if (!ovning) return "";
+  if (ovning.orderblad) return metodovningOrderHtml(ovning);
   const bryt = Array.isArray(ovning.brytpunkter) ? ovning.brytpunkter.filter(Boolean).join(" – ") : String(ovning.brytpunkter || ovning.rutt || "");
   return `<p class="historik-huvud">${escapeHtml(ovning.kod || "")}</p>
     <h3>${escapeHtml(ovning.namn || "")}</h3>
@@ -2569,8 +2617,8 @@ function ritaMetodovningarLasare() {
   state.metodovningarUppslag = i;
   const sida = sidor[i];
   scen.innerHTML = `<div class="dagbok-bok"><div class="dagbok-uppslag metod-uppslag">
-    <article class="dagbok-sida metod-sida">${sida.vanster}<span class="dagbok-sidnr">${i * 2 + 1}</span></article>
-    <article class="dagbok-sida metod-sida">${sida.hoger}<span class="dagbok-sidnr">${i * 2 + 2}</span></article>
+    <article class="dagbok-sida metod-sida${sida.vanster.includes("metod-rutt") || sida.vanster.includes("FLYGVÄDERPROGNOS") ? " metod-order-sida" : ""}">${sida.vanster}<span class="dagbok-sidnr">${i * 2 + 1}</span></article>
+    <article class="dagbok-sida metod-sida${sida.hoger.includes("metod-rutt") ? " metod-order-sida" : ""}">${sida.hoger}<span class="dagbok-sidnr">${i * 2 + 2}</span></article>
   </div></div>`;
   const raknare = document.querySelector("[data-metodovningar-raknare]");
   if (raknare) raknare.textContent = `Uppslag ${i + 1} av ${sidor.length}`;
@@ -2636,7 +2684,7 @@ function oppnaMetodovningar() {
 
 async function hamtaResultat() {
   try {
-    const res = await fetch(`data/resultat.json?v=20261231z&t=${Date.now()}`, { cache: "no-store" });
+    const res = await fetch(`data/resultat.json?v=20261231aa&t=${Date.now()}`, { cache: "no-store" });
     state.resultat = res.ok ? await res.json() : null;
   } catch {
     state.resultat = state.resultat || null;

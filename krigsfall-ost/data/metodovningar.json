@@ -14,76 +14,334 @@
     "Divisionschefen fastställer övningen och utvärderar mot målen.",
     "Vid godkänt förs GENOMFÖRD in i förarens personakt."
   ],
+  "vader": {
+    "rubrik": "FLYGVÄDERPROGNOS",
+    "underrubrik": "METODÖVNINGAR MÖ-1 TILL MÖ-4",
+    "omrade": "Södra Skåne och södra Östersjön",
+    "galler": "Vinterväder, baserat på prognos torsdag 8 januari 1987",
+    "rader": [
+      "Allmänt läge: Utbrett vinterhögtryck över södra Sverige och södra Östersjön. Torr, kall ostlig till ostnordostlig luft. Klart till halvklart, morgondis och rimfrost.",
+      "Vind vid marken: Ostnordostlig, 065 grader, 4 meter per sekund.",
+      "Vind på 2 000 meter: Ostlig, 090 grader, 8 meter per sekund.",
+      "Vind på 8 000 meter: Ostlig, 095 grader, 12 meter per sekund.",
+      "Moln: Klart till halvklart, spridda höga och medelhöga moln med bas omkring 2 500 meter. Ingen nederbörd.",
+      "Sikt: 0,6 till 1 svenska mil i dis under morgonen; gradvis bättring under förmiddagen till över 1 mil över land och öppen sjö.",
+      "Temperatur: Omkring −6 grader vid marken. Ytvatten i södra Östersjön omkring +2 till +3 grader.",
+      "QNH: 1 026 hektopascal.",
+      "Mark och bana: Rimfrost. Banan på Revinge snöröjd med fläckvis frost; bromsverkan god till måttlig på frostfläckar.",
+      "Turbulens: Ingen till obetydlig.",
+      "Ljus: Dagsljus under övningen."
+    ],
+    "utfardare": "SMHI flygvädertjänst, Malmö",
+    "anmarkning": "Gemensam prognos för MÖ-1–MÖ-4. Fristående övningar, kan upprepas."
+  },
   "ovningar": [
     {
       "id": "MO-1",
       "kod": "MÖ-1",
-      "namn": "Sjöspaning SKa 24D, grunder",
-      "uppgift": "Fotografera fartyg i Hanöbukten eller längs sydkusten.",
-      "brytpunkter": ["LS Revinge", "Ystad", "Hanöbukten", "L1 Revinge"],
-      "last": "SKa 24D, fälltank",
-      "radio": "GRIPEN A, STRIL SYD B",
+      "namn": "Sjöspaning SKa 24D (grunder)",
+      "uppgift": "Öva inflygning, fotoläge, plana vingar och rätt sidavstånd med kamerakapsel SKa 24D mot marinens stationära målfartyg i Hanöbukten (M1) och ett stationärt handelsfartyg i farleden (M2).",
+      "brytpunkter": [
+        "LS Revinge (9052)",
+        "B1 FIX Stenshuvud",
+        "F1 Fotopunkt M1 Målfartyg",
+        "F2 Fotopunkt M2 Handelsfartyg",
+        "L1 Revinge (9052)"
+      ],
+      "last": "Fälltank 1 500 l, U22/A, KB (36 patr), SKa 24D. Inga skarpa robotar. BINGO 2 800 kg vid F2, reservbas Sturup.",
+      "radio": "FR 22 special 1: 315,70 AM (Roten). Gr 10 kn 1: 142,90 AM (Puman Lfc S1). Gr 10 kn 2: 122,10 AM (Revinge torn). Gr 10 kn 3: 118,80 AM (Sturup).",
       "mal": [
-        "Minst en godkänd bild med fartyget i bild",
-        "Plana vingar, höjd 150–250 m, fart 630–670 km/h",
-        "Rätt sidoavstånd",
-        "Anmälan KLAR BILD",
-        "Landning med minst lägsta landningsbränsle"
-      ]
+        "SKa 24D mot M1 och M2 (mål snett framför): höjd 150–250 m, fart 630–670 km/h, bank < 5°, sidavstånd 0,20–0,45 mil.",
+        "Aldrig närmare än 0,20 mil till något målfartyg.",
+        "Anmälan KLAR BILD lämnad i anmälningsmenyn.",
+        "Hel landning på Revinge med minst 1 500 kg bränsle."
+      ],
+      "bas": "Revinge (9052), start när föraren är klar",
+      "besattning": "Rote ADAM BLÅ — Adam Ett Lt Zanders (37042), Adam Två Fk Lindqvist (37058)",
+      "vader": "Vinterhögtryck −6 °C, ONO 4 m/s, QNH 1026",
+      "ruttLangd": "22,76 mil",
+      "rutt": [
+        {
+          "pkt": "LS",
+          "namn": "Revinge (9052)",
+          "koord": "N 55°43,7' E 013°25,6'",
+          "kurs": "—",
+          "avst": "—",
+          "hojd": "30",
+          "fart": "Start"
+        },
+        {
+          "pkt": "B1",
+          "namn": "FIX Stenshuvud",
+          "koord": "N 55°39,6' E 014°16,6'",
+          "kurs": "098°",
+          "avst": "5,38",
+          "hojd": "150",
+          "fart": "750"
+        },
+        {
+          "pkt": "F1",
+          "namn": "Fotopunkt M1 Målfartyg",
+          "koord": "N 55°43,1' E 014°55,0'",
+          "kurs": "080°",
+          "avst": "4,06",
+          "hojd": "200",
+          "fart": "650"
+        },
+        {
+          "pkt": "F2",
+          "namn": "Fotopunkt M2 Handelsfartyg",
+          "koord": "N 55°17,9' E 014°14,0'",
+          "kurs": "223°",
+          "avst": "6,35",
+          "hojd": "200",
+          "fart": "650"
+        },
+        {
+          "pkt": "L1",
+          "namn": "Revinge (9052)",
+          "koord": "N 55°43,7' E 013°25,6'",
+          "kurs": "314°",
+          "avst": "6,97",
+          "hojd": "300",
+          "fart": "550"
+        }
+      ],
+      "anmarkning": "Fredsregler, eldförbud. Förs som övningsflygning. Bilder sparas som övningsbilder.",
+      "orderblad": true
     },
     {
       "id": "MO-2",
       "kod": "MÖ-2",
-      "namn": "Sjöspaning med SKa 24D och Handkamera 101B",
-      "uppgift": "Sidopassage och fotografering tvärs. Identifieringsrapport.",
-      "brytpunkter": ["LS Revinge", "Sydkusten", "L1 Revinge"],
-      "last": "SKa 24D, Handkamera 101B",
-      "radio": "GRIPEN A, STRIL SYD B",
+      "namn": "Sjöspaning SKa 24D och Handkamera 101B",
+      "uppgift": "Öva fartygsidentifiering med både kamerakapsel SKa 24D (inflygning) och Handkamera 101B (sidopassage tvärs) mot ett svenskt örlogsfartyg (M1) och ett handelsfartyg (M2), följt av anmälan KLAR BILD.",
+      "brytpunkter": [
+        "LS Revinge (9052)",
+        "B1 FIX Stenshuvud",
+        "F1 M1 Örlogsfartyg (2 kameror)",
+        "F2 M2 Handelsfartyg (2 kameror)",
+        "L1 Revinge (9052)"
+      ],
+      "last": "Fälltank 1 500 l, U22/A, KB (36 patr), SKa 24D + Handkamera 101B (1 rulle). Inga skarpa robotar. BINGO 2 800 kg vid F2, reservbas Sturup.",
+      "radio": "FR 22 special 1: 315,70 AM (Roten). Gr 10 kn 1: 142,90 AM (Puman Lfc S1). Gr 10 kn 2: 122,10 AM (Revinge torn). Gr 10 kn 3: 118,80 AM (Sturup).",
       "mal": [
-        "Godkända bilder med SKa 24D",
-        "Godkända bilder med Handkamera 101B",
-        "Korrekt identifieringsrapport",
-        "Ingen gissad klass"
-      ]
+        "SKa 24D mot M1 och M2: 150–250 m, 630–670 km/h, bank < 5°, sidavstånd 0,20–0,45 mil.",
+        "Handkamera 101B sidopassage tvärs (M1 eller M2): 200–350 m, 500–650 km/h, avstånd 0,15–0,40 mil, mål tvärs 65°–115°.",
+        "Aldrig närmare än 0,15 mil till målfartyg; anmälan KLAR BILD i menyn.",
+        "Hel landning på Revinge med minst 1 500 kg bränsle."
+      ],
+      "bas": "Revinge (9052), start när föraren är klar",
+      "besattning": "Rote ADAM BLÅ — Adam Ett Lt Zanders (37042), Adam Två Fk Lindqvist (37058)",
+      "vader": "Vinterhögtryck −6 °C, ONO 4 m/s, QNH 1026",
+      "ruttLangd": "22,1 mil",
+      "rutt": [
+        {
+          "pkt": "LS",
+          "namn": "Revinge (9052)",
+          "koord": "N 55°43,7' E 013°25,6'",
+          "kurs": "—",
+          "avst": "—",
+          "hojd": "30",
+          "fart": "Start"
+        },
+        {
+          "pkt": "B1",
+          "namn": "FIX Stenshuvud",
+          "koord": "N 55°39,6' E 014°16,6'",
+          "kurs": "098°",
+          "avst": "5,38",
+          "hojd": "150",
+          "fart": "750"
+        },
+        {
+          "pkt": "F1",
+          "namn": "M1 Örlogsfartyg (2 kameror)",
+          "koord": "N 55°34,0' E 014°49,3'",
+          "kurs": "107°",
+          "avst": "3,58",
+          "hojd": "200",
+          "fart": "650"
+        },
+        {
+          "pkt": "F2",
+          "namn": "M2 Handelsfartyg (2 kameror)",
+          "koord": "N 55°13,7' E 013°57,0'",
+          "kurs": "236°",
+          "avst": "6,67",
+          "hojd": "200",
+          "fart": "650"
+        },
+        {
+          "pkt": "L1",
+          "namn": "Revinge (9052)",
+          "koord": "N 55°43,7' E 013°25,6'",
+          "kurs": "330°",
+          "avst": "6,47",
+          "hojd": "300",
+          "fart": "550"
+        }
+      ],
+      "anmarkning": "Fredsregler, eldförbud. Förs som övningsflygning. Bilder sparas som övningsbilder.",
+      "orderblad": true
     },
     {
       "id": "MO-3",
       "kod": "MÖ-3",
-      "namn": "Rotefotografering mot marin förbandsövning",
-      "uppgift": "Fotografera i samlad rote mot marin förbandsövning.",
-      "brytpunkter": ["LS Revinge", "Hanöbukten", "L1 Revinge"],
-      "last": "SKa 24D",
-      "radio": "GRIPEN A, Puman",
+      "namn": "Rotefotografering marin förbandsövning",
+      "uppgift": "Öva samlad rotefotografering med SKa 24D mot tre stationära svenska örlogsfartyg i formation till ankars på svenskt vatten (M), med skärpt kontroll av minimiavstånd, BINGO och anmälan till Puman på Lfc S1.",
+      "brytpunkter": [
+        "LS Revinge (9052)",
+        "B1 FIX Stenshuvud",
+        "B2 Inflygning Förband N",
+        "F Fotopunkt Förbandsövning M",
+        "L1 Revinge (9052)"
+      ],
+      "last": "Fälltank 1 500 l, U22/A, KB (36 patr), SKa 24D. Inga skarpa robotar. BINGO 3 000 kg vid F, reservbas Sturup.",
+      "radio": "FR 22 special 1: 315,70 AM (Roten). Gr 10 kn 1: 142,90 AM (Puman Lfc S1). Gr 10 kn 2: 122,10 AM (Revinge torn). Gr 10 kn 3: 118,80 AM (Sturup).",
       "mal": [
-        "Samlad rote",
-        "Minimiavstånd hållna",
-        "Bränslekontroll och BINGO",
-        "Anmälan till Puman",
-        "Godkända bilder"
-      ]
+        "Samlad rote (Adam Två inom 0,30 mil) vid fotopassagen: 150–250 m, 630–670 km/h, bank < 5°, sidavstånd 0,25–0,45 mil.",
+        "Aldrig närmare än 0,25 mil till något örlogsfartyg; håll svenskt vatten (Christiansø ≥ 2,8 mil).",
+        "Anmälan KLAR BILD och GRIPEN lämnade till Puman i menyn.",
+        "Hel landning på Revinge med minst 1 500 kg bränsle."
+      ],
+      "bas": "Revinge (9052), start när föraren är klar",
+      "besattning": "Rote ADAM BLÅ — Adam Ett Lt Zanders (37042), Adam Två Fk Lindqvist (37058)",
+      "vader": "Vinterhögtryck −6 °C, ONO 4 m/s, QNH 1026",
+      "ruttLangd": "29,25 mil",
+      "rutt": [
+        {
+          "pkt": "LS",
+          "namn": "Revinge (9052)",
+          "koord": "N 55°43,7' E 013°25,6'",
+          "kurs": "—",
+          "avst": "—",
+          "hojd": "30",
+          "fart": "Start"
+        },
+        {
+          "pkt": "B1",
+          "namn": "FIX Stenshuvud",
+          "koord": "N 55°39,6' E 014°16,6'",
+          "kurs": "098°",
+          "avst": "5,38",
+          "hojd": "150",
+          "fart": "750"
+        },
+        {
+          "pkt": "B2",
+          "namn": "Inflygning Förband N",
+          "koord": "N 55°51,0' E 015°34,8'",
+          "kurs": "075°",
+          "avst": "8,42",
+          "hojd": "150",
+          "fart": "700"
+        },
+        {
+          "pkt": "F",
+          "namn": "Fotopunkt Förbandsövning M",
+          "koord": "N 55°38,5' E 015°30,6'",
+          "kurs": "191°",
+          "avst": "2,35",
+          "hojd": "200",
+          "fart": "650"
+        },
+        {
+          "pkt": "L1",
+          "namn": "Revinge (9052)",
+          "koord": "N 55°43,7' E 013°25,6'",
+          "kurs": "275°",
+          "avst": "13,10",
+          "hojd": "300",
+          "fart": "550"
+        }
+      ],
+      "anmarkning": "Fredsregler, eldförbud. Förs som övningsflygning. Bilder sparas som övningsbilder.",
+      "orderblad": true
     },
     {
       "id": "MO-4",
       "kod": "MÖ-4",
       "namn": "Skuggning och anmälan SKUGGA",
-      "uppgift": "Skugga ett svenskt flygplan som spelar främmande flyg.",
-      "brytpunkter": ["LS Revinge", "Sydkusten", "L1 Revinge"],
-      "last": "SKa 24D",
-      "radio": "GRIPEN A, STRIL SYD B",
+      "uppgift": "På stridsledning från Puman (Lfc S1) söka upp, identifiera och skugga svenskt målflygplan Tp 84 (roll Tu-16) med svensk J 35-eskort (roll MiG-23) utanför territorialgränsen, anmäla SKUGGA vid kontakt och kurs-/höjdändring samt avbryta vid avvikning.",
+      "brytpunkter": [
+        "LS Revinge (9052)",
+        "B1 FIX Kåseberga udde",
+        "B2 Skuggning S Ystad",
+        "B3 Skuggning S Trelleborg",
+        "L1 Revinge (9052)"
+      ],
+      "last": "Fälltank 1 500 l, U22/A, KB (36 patr), SKa 24D. Inga skarpa robotar. BINGO 2 800 kg vid B3, reservbas Sturup.",
+      "radio": "FR 22 special 1: 315,70 AM (Roten). Gr 10 kn 1: 142,90 AM (Puman Lfc S1). Gr 10 kn 2: 122,10 AM (Revinge torn). Gr 10 kn 3: 118,80 AM (Sturup).",
       "mal": [
-        "Visuell identifiering på säkert avstånd",
-        "Korrekt SKUGGA med typ och riktning",
-        "Anmälan vid ändrad kurs eller höjd",
-        "Ingen passage av territorialgränsen",
-        "Ingen förföljning"
-      ]
+        "Visuell kontakt inom 1,0 mil från målflygplanet och anmälan SKUGGA (typ och riktning) i menyn.",
+        "Ny anmälan SKUGGA efter målflygplanets kurs- och höjdändring (stigning 2 200 → 3 000 m, vridning VSV).",
+        "Aldrig närmare än 300 m till målflygplan eller eskort; aldrig över främmande 12 M-gräns / sydgräns.",
+        "Avbrott med anmälan GRIPEN när målet viker av söderut (eller vid BINGO) samt landning på Revinge med minst 1 500 kg."
+      ],
+      "bas": "Revinge (9052), start när föraren är klar",
+      "besattning": "Rote ADAM BLÅ — Adam Ett Lt Zanders (37042), Adam Två Fk Lindqvist (37058)",
+      "vader": "Vinterhögtryck −6 °C, ONO 4 m/s, QNH 1026",
+      "ruttLangd": "20,34 mil",
+      "rutt": [
+        {
+          "pkt": "LS",
+          "namn": "Revinge (9052)",
+          "koord": "N 55°43,7' E 013°25,6'",
+          "kurs": "—",
+          "avst": "—",
+          "hojd": "30",
+          "fart": "Start"
+        },
+        {
+          "pkt": "B1",
+          "namn": "FIX Kåseberga udde",
+          "koord": "N 55°23,0' E 014°03,6'",
+          "kurs": "134°",
+          "avst": "5,53",
+          "hojd": "500",
+          "fart": "750"
+        },
+        {
+          "pkt": "B2",
+          "namn": "Skuggning S Ystad",
+          "koord": "N 55°08,4' E 013°51,0'",
+          "kurs": "206°",
+          "avst": "3,01",
+          "hojd": "2200",
+          "fart": "620"
+        },
+        {
+          "pkt": "B3",
+          "namn": "Skuggning S Trelleborg",
+          "koord": "N 55°05,4' E 013°09,0'",
+          "kurs": "263°",
+          "avst": "4,49",
+          "hojd": "3000",
+          "fart": "620"
+        },
+        {
+          "pkt": "L1",
+          "namn": "Revinge (9052)",
+          "koord": "N 55°43,7' E 013°25,6'",
+          "kurs": "014°",
+          "avst": "7,31",
+          "hojd": "300",
+          "fart": "550"
+        }
+      ],
+      "anmarkning": "Fredsregler, eldförbud. Förs som övningsflygning. Bilder sparas som övningsbilder.",
+      "orderblad": true
     },
     {
       "id": "MO-5",
       "kod": "MÖ-5",
       "namn": "Radarspaning PS-371",
       "uppgift": "Finn och mät in sjömål med radar.",
-      "brytpunkter": ["LS Revinge", "Hanöbukten", "L1 Revinge"],
+      "brytpunkter": [
+        "LS Revinge",
+        "Hanöbukten",
+        "L1 Revinge"
+      ],
       "last": "Fälltank",
       "radio": "GRIPEN A, STRIL SYD B",
       "mal": [
@@ -97,7 +355,11 @@
       "kod": "MÖ-6",
       "namn": "ELINT mot egna radarstationer",
       "uppgift": "Spela in och identifiera egna radarstationer.",
-      "brytpunkter": ["LS Revinge", "Sydkusten", "L1 Revinge"],
+      "brytpunkter": [
+        "LS Revinge",
+        "Sydkusten",
+        "L1 Revinge"
+      ],
       "last": "U22/A",
       "radio": "GRIPEN A, STRIL SYD B",
       "mal": [
@@ -111,7 +373,11 @@
       "kod": "MÖ-7",
       "namn": "Fartygsigenkänning",
       "uppgift": "Identifiera fartyg och lämna identifieringsrapport.",
-      "brytpunkter": ["LS Revinge", "Hanöbukten", "L1 Revinge"],
+      "brytpunkter": [
+        "LS Revinge",
+        "Hanöbukten",
+        "L1 Revinge"
+      ],
       "last": "SKa 24D, Handkamera 101B",
       "radio": "GRIPEN A, STRIL SYD B",
       "mal": [
@@ -125,7 +391,12 @@
       "kod": "MÖ-8",
       "namn": "Låghöjdsnavigering CK37",
       "uppgift": "Navigera på låg höjd med CK37.",
-      "brytpunkter": ["LS Revinge", "Ystad", "Simrishamn", "L1 Revinge"],
+      "brytpunkter": [
+        "LS Revinge",
+        "Ystad",
+        "Simrishamn",
+        "L1 Revinge"
+      ],
       "last": "Fälltank",
       "radio": "GRIPEN A, TORNET C",
       "mal": [
@@ -140,7 +411,11 @@
       "kod": "MÖ-9",
       "namn": "Instrumentflygning och TILS",
       "uppgift": "Instrumentflygning, TILS-inflygning och omdirigering.",
-      "brytpunkter": ["LS Revinge", "TILS Revinge", "Reservbas"],
+      "brytpunkter": [
+        "LS Revinge",
+        "TILS Revinge",
+        "Reservbas"
+      ],
       "last": "Fälltank",
       "radio": "TORNET C, STRIL SYD B",
       "mal": [
@@ -154,7 +429,11 @@
       "kod": "MÖ-10",
       "namn": "Vägbas Bas 90 Sjöbo",
       "uppgift": "Start och landning på vägbas.",
-      "brytpunkter": ["LS Sjöbo", "Vägbasen", "L1 Sjöbo"],
+      "brytpunkter": [
+        "LS Sjöbo",
+        "Vägbasen",
+        "L1 Sjöbo"
+      ],
       "last": "Fälltank",
       "radio": "TORNET C",
       "mal": [
@@ -168,7 +447,11 @@
       "kod": "MÖ-11",
       "namn": "Utbrytning och motmedel",
       "uppgift": "Reagera på radarvarning, fäll motmedel och bryt ut.",
-      "brytpunkter": ["LS Revinge", "Övningsområdet", "L1 Revinge"],
+      "brytpunkter": [
+        "LS Revinge",
+        "Övningsområdet",
+        "L1 Revinge"
+      ],
       "last": "KB, motmedel",
       "radio": "GRIPEN A, STRIL SYD B",
       "mal": [
@@ -182,7 +465,11 @@
       "kod": "MÖ-12",
       "namn": "Förlorad rotekontakt",
       "uppgift": "Anmäl och återta rote när kontakten förloras.",
-      "brytpunkter": ["LS Revinge", "Övningsområdet", "L1 Revinge"],
+      "brytpunkter": [
+        "LS Revinge",
+        "Övningsområdet",
+        "L1 Revinge"
+      ],
       "last": "Fälltank",
       "radio": "GRIPEN A",
       "mal": [
@@ -196,7 +483,11 @@
       "kod": "MÖ-13",
       "namn": "Skjutövning RB 04E",
       "uppgift": "Fäll RB 04E mot målfartyg inom skjutområdet.",
-      "brytpunkter": ["LS Revinge", "Skjutområdet", "L1 Revinge"],
+      "brytpunkter": [
+        "LS Revinge",
+        "Skjutområdet",
+        "L1 Revinge"
+      ],
       "last": "RB 04E",
       "radio": "GRIPEN A, STRIL SYD B",
       "mal": [
@@ -210,7 +501,11 @@
       "kod": "MÖ-14",
       "namn": "Attackraketer och bomber, Ravlunda skjutfält",
       "uppgift": "Fäll attackraketer och bomber på Ravlunda.",
-      "brytpunkter": ["LS Revinge", "Ravlunda", "L1 Revinge"],
+      "brytpunkter": [
+        "LS Revinge",
+        "Ravlunda",
+        "L1 Revinge"
+      ],
       "last": "ARAK m/70B, 120 kg sprängbomb m/71",
       "radio": "GRIPEN A, Ravlunda",
       "mal": [
@@ -225,7 +520,10 @@
       "kod": "MÖ-15",
       "namn": "Kallstart och klargöring enligt checklista",
       "uppgift": "Kallstart, sambandsprov och start enligt checklista.",
-      "brytpunkter": ["Uppställningsplats Revinge", "LS Revinge"],
+      "brytpunkter": [
+        "Uppställningsplats Revinge",
+        "LS Revinge"
+      ],
       "last": "Enligt klargöring",
       "radio": "KLARGÖRING D, TORNET C",
       "mal": [
@@ -240,7 +538,10 @@
       "kod": "MÖ-16",
       "namn": "Nödprocedurer",
       "uppgift": "Genomför nödprocedur och landa på reservbas.",
-      "brytpunkter": ["LS Revinge", "Reservbas"],
+      "brytpunkter": [
+        "LS Revinge",
+        "Reservbas"
+      ],
       "last": "Fälltank",
       "radio": "GRIPEN A, TORNET C",
       "mal": [
