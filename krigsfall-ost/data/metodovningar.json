@@ -18,112 +18,192 @@
       "kod": "MÖ-1",
       "namn": "Sjöspaning SKa 24D, grunder",
       "syfte": "Fotografering av fartyg i Hanöbukten eller längs sydkusten under inflygning.",
-      "mal": "Minst en godkänd bild med fartyget i bild, plana vingar, höjd 150–250 m, fart 630–670 km/h, rätt sidoavstånd, anmälan KLAR BILD och landning med minst lägsta landningsbränsle."
+      "mal": "Minst en godkänd bild med fartyget i bild, plana vingar, höjd 150–250 m, fart 630–670 km/h, rätt sidoavstånd, anmälan KLAR BILD och landning med minst lägsta landningsbränsle.",
+      "uppgift": "Fotografering av fartyg i Hanöbukten eller längs sydkusten under inflygning.",
+      "rutt": "",
+      "hojderFarter": "",
+      "last": "",
+      "radioplan": ""
     },
     {
       "id": "MO-2",
       "kod": "MÖ-2",
       "namn": "Sjöspaning med SKa 24D och Handkamera 101B",
       "syfte": "Sidopassage och fotografering tvärs med handkameran samt identifieringsrapport.",
-      "mal": "Godkända bilder med båda kamerorna, korrekt rapport och aldrig gissad klass."
+      "mal": "Godkända bilder med båda kamerorna, korrekt rapport och aldrig gissad klass.",
+      "uppgift": "Sidopassage och fotografering tvärs med handkameran samt identifieringsrapport.",
+      "rutt": "",
+      "hojderFarter": "",
+      "last": "",
+      "radioplan": ""
     },
     {
       "id": "MO-3",
       "kod": "MÖ-3",
       "namn": "Rotefotografering mot marin förbandsövning",
       "syfte": "Fotografering i samlad rote mot marin förbandsövning.",
-      "mal": "Samlad rote, minimiavstånd hållna, bränslekontroller och BINGO, anmälan till Puman (Lfc S1) och godkända bilder."
+      "mal": "Samlad rote, minimiavstånd hållna, bränslekontroller och BINGO, anmälan till Puman (Lfc S1) och godkända bilder.",
+      "uppgift": "Fotografering i samlad rote mot marin förbandsövning.",
+      "rutt": "",
+      "hojderFarter": "",
+      "last": "",
+      "radioplan": ""
     },
     {
       "id": "MO-4",
       "kod": "MÖ-4",
       "namn": "Skuggning och anmälan SKUGGA",
       "syfte": "Ett svenskt flygplan spelar främmande flyg längs sydkusten.",
-      "mal": "Visuell identifiering på säkert avstånd, korrekt SKUGGA med typ och riktning, anmälan av ändrad kurs eller höjd, ingen passage av territorialgränsen och ingen förföljning."
+      "mal": "Visuell identifiering på säkert avstånd, korrekt SKUGGA med typ och riktning, anmälan av ändrad kurs eller höjd, ingen passage av territorialgränsen och ingen förföljning.",
+      "uppgift": "Ett svenskt flygplan spelar främmande flyg längs sydkusten.",
+      "rutt": "",
+      "hojderFarter": "",
+      "last": "",
+      "radioplan": ""
     },
     {
       "id": "MO-5",
       "kod": "MÖ-5",
       "namn": "Radarspaning PS-371",
       "syfte": "Finna och mäta in sjömål med radar.",
-      "mal": "Sjömålen funna och inmätta på radar innan de syns, med rapport och position."
+      "mal": "Sjömålen funna och inmätta på radar innan de syns, med rapport och position.",
+      "uppgift": "Finna och mäta in sjömål med radar.",
+      "rutt": "",
+      "hojderFarter": "",
+      "last": "",
+      "radioplan": ""
     },
     {
       "id": "MO-6",
       "kod": "MÖ-6",
       "namn": "ELINT mot egna radarstationer",
       "syfte": "Inspelning och identifiering av egna radarstationer.",
-      "mal": "U22/A-inspelning från start till slut. Emittrar med bäring överensstämmer med facit."
+      "mal": "U22/A-inspelning från start till slut. Emittrar med bäring överensstämmer med facit.",
+      "uppgift": "Inspelning och identifiering av egna radarstationer.",
+      "rutt": "",
+      "hojderFarter": "",
+      "last": "",
+      "radioplan": ""
     },
     {
       "id": "MO-7",
       "kod": "MÖ-7",
       "namn": "Fartygsigenkänning",
       "syfte": "Identifiera fartyg och lämna identifieringsrapport.",
-      "mal": "Korrekt identifieringsrapport för samtliga fartyg och ingen gissad klass."
+      "mal": "Korrekt identifieringsrapport för samtliga fartyg och ingen gissad klass.",
+      "uppgift": "Identifiera fartyg och lämna identifieringsrapport.",
+      "rutt": "",
+      "hojderFarter": "",
+      "last": "",
+      "radioplan": ""
     },
     {
       "id": "MO-8",
       "kod": "MÖ-8",
       "namn": "Låghöjdsnavigering CK37",
       "syfte": "Navigering på låg höjd med CK37.",
-      "mal": "Alla fixar tagna och tid över målpunkten inom ±30 s."
+      "mal": "Alla fixar tagna och tid över målpunkten inom ±30 s.",
+      "uppgift": "Navigering på låg höjd med CK37.",
+      "rutt": "",
+      "hojderFarter": "",
+      "last": "",
+      "radioplan": ""
     },
     {
       "id": "MO-9",
       "kod": "MÖ-9",
       "namn": "Instrumentflygning och TILS",
       "syfte": "Instrumentflygning, TILS-inflygning och omdirigering.",
-      "mal": "Godkänd TILS-inflygning och korrekt omdirigering till reservbas."
+      "mal": "Godkänd TILS-inflygning och korrekt omdirigering till reservbas.",
+      "uppgift": "Instrumentflygning, TILS-inflygning och omdirigering.",
+      "rutt": "",
+      "hojderFarter": "",
+      "last": "",
+      "radioplan": ""
     },
     {
       "id": "MO-10",
       "kod": "MÖ-10",
       "namn": "Vägbas Bas 90 Sjöbo",
       "syfte": "Start och landning på vägbas.",
-      "mal": "Start och landning på vägbasen utan skada."
+      "mal": "Start och landning på vägbasen utan skada.",
+      "uppgift": "Start och landning på vägbas.",
+      "rutt": "",
+      "hojderFarter": "",
+      "last": "",
+      "radioplan": ""
     },
     {
       "id": "MO-11",
       "kod": "MÖ-11",
       "namn": "Utbrytning och motmedel",
       "syfte": "Reaktion på radarvarning, motmedel och utbrytning.",
-      "mal": "Rätt reaktion på radarvarning, motmedel fällda och utbrytning på låg höjd."
+      "mal": "Rätt reaktion på radarvarning, motmedel fällda och utbrytning på låg höjd.",
+      "uppgift": "Reaktion på radarvarning, motmedel och utbrytning.",
+      "rutt": "",
+      "hojderFarter": "",
+      "last": "",
+      "radioplan": ""
     },
     {
       "id": "MO-12",
       "kod": "MÖ-12",
       "namn": "Förlorad rotekontakt",
       "syfte": "Anmälan och återtagande av rote när kontakten förloras.",
-      "mal": "Korrekt anmälan, återsamling eller rotebyte enligt procedur."
+      "mal": "Korrekt anmälan, återsamling eller rotebyte enligt procedur.",
+      "uppgift": "Anmälan och återtagande av rote när kontakten förloras.",
+      "rutt": "",
+      "hojderFarter": "",
+      "last": "",
+      "radioplan": ""
     },
     {
       "id": "MO-13",
       "kod": "MÖ-13",
       "namn": "Skjutövning RB 04E",
       "syfte": "Fällning av RB 04E mot målfartyg inom skjutområdet.",
-      "mal": "Robot fälld inom skjutområdet mot målfartyget, och träff."
+      "mal": "Robot fälld inom skjutområdet mot målfartyget, och träff.",
+      "uppgift": "Fällning av RB 04E mot målfartyg inom skjutområdet.",
+      "rutt": "",
+      "hojderFarter": "",
+      "last": "",
+      "radioplan": ""
     },
     {
       "id": "MO-14",
       "kod": "MÖ-14",
       "namn": "Attackraketer och bomber, Ravlunda skjutfält",
       "syfte": "Fällning av attackraketer och bomber på Ravlunda skjutfält.",
-      "mal": "Godkänd träffbild."
+      "mal": "Godkänd träffbild.",
+      "uppgift": "Fällning av attackraketer och bomber på Ravlunda skjutfält.",
+      "rutt": "",
+      "hojderFarter": "",
+      "last": "",
+      "radioplan": ""
     },
     {
       "id": "MO-15",
       "kod": "MÖ-15",
       "namn": "Larmövning",
       "syfte": "Beredskapshöjning och start på larm.",
-      "mal": "Beredskapshöjning och start inom befalld tid."
+      "mal": "Beredskapshöjning och start inom befalld tid.",
+      "uppgift": "Beredskapshöjning och start på larm.",
+      "rutt": "",
+      "hojderFarter": "",
+      "last": "",
+      "radioplan": ""
     },
     {
       "id": "MO-16",
       "kod": "MÖ-16",
       "namn": "Nödprocedurer",
       "syfte": "Nödprocedur och landning på reservbas.",
-      "mal": "Korrekt nödprocedur och landning på reservbas utan ytterligare skada."
+      "mal": "Korrekt nödprocedur och landning på reservbas utan ytterligare skada.",
+      "uppgift": "Nödprocedur och landning på reservbas.",
+      "rutt": "",
+      "hojderFarter": "",
+      "last": "",
+      "radioplan": ""
     }
   ],
   "forare": {
@@ -138,5 +218,11 @@
     "westerlund": {},
     "tuvesson": {},
     "ryden": {}
-  }
+  },
+  "forfarande": [
+    "Förfarandet är detsamma som för övriga flygningar, med klargöring, start och landning, men ordern står i denna bok och ingen särskild order delas ut.",
+    "Efter landning anmäler föraren till divisionschefen att han har övat.",
+    "Divisionschefen fastställer själv vilken övning som genomförts och utvärderar den mot målen.",
+    "Vid godkänt förs GENOMFÖRD in i förarens personakt."
+  ]
 }

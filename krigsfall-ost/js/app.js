@@ -1,4 +1,4 @@
-import { escapeHtml, renderMarkdown } from "./markdown.js?v=20261231x";
+import { escapeHtml, renderMarkdown } from "./markdown.js?v=20261231y";
 
 const STORE = "krigsfall-ost-anslag";
 const SETT = "krigsfall-ost-sett";
@@ -97,7 +97,7 @@ window.matchMedia(SCEN_VILLKOR).addEventListener("change", () => {
 });
 
 async function hamtaAnslag() {
-  const res = await fetch(`data/anslagstavla.json?v=20261231x&t=${Date.now()}`, { cache: "no-store" });
+  const res = await fetch(`data/anslagstavla.json?v=20261231y&t=${Date.now()}`, { cache: "no-store" });
   if (!res.ok) throw new Error("data");
   return res.json();
 }
@@ -1120,9 +1120,9 @@ window.matchMedia(SCEN_VILLKOR).addEventListener("change", () => {
 async function hamtaMateriel() {
   try {
     const [flyg, forrad, bestallningar] = await Promise.all([
-      fetch(`data/materiel/flygplan.json?v=20261231x&t=${Date.now()}`, { cache: "no-store" }),
-      fetch(`data/materiel/forrad.json?v=20261231x&t=${Date.now()}`, { cache: "no-store" }),
-      fetch(`data/materiel/bestallningar.json?v=20261231x&t=${Date.now()}`, { cache: "no-store" }),
+      fetch(`data/materiel/flygplan.json?v=20261231y&t=${Date.now()}`, { cache: "no-store" }),
+      fetch(`data/materiel/forrad.json?v=20261231y&t=${Date.now()}`, { cache: "no-store" }),
+      fetch(`data/materiel/bestallningar.json?v=20261231y&t=${Date.now()}`, { cache: "no-store" }),
     ]);
     state.flygplan = flyg.ok ? await flyg.json() : null;
     state.forrad = forrad.ok ? await forrad.json() : null;
@@ -1803,7 +1803,7 @@ async function hamtaRutter() {
   const ops = [...new Set(synligaLoggposter().map((post) => String(post.op || "").trim()).filter(Boolean))];
   await Promise.all(ops.map(async (op) => {
     try {
-      const res = await fetch(`data/rutter/${encodeURIComponent(String(op).trim().toLowerCase())}-rutt.json?v=20261231x&t=${Date.now()}`, { cache: "no-store" });
+      const res = await fetch(`data/rutter/${encodeURIComponent(String(op).trim().toLowerCase())}-rutt.json?v=20261231y&t=${Date.now()}`, { cache: "no-store" });
       if (!res.ok) return;
       rutter[op] = await res.json();
     } catch {
@@ -1815,7 +1815,7 @@ async function hamtaRutter() {
 
 async function hamtaPersonakt() {
   try {
-    const res = await fetch(`data/personakt.json?v=20261231x&t=${Date.now()}`, { cache: "no-store" });
+    const res = await fetch(`data/personakt.json?v=20261231y&t=${Date.now()}`, { cache: "no-store" });
     state.personakt = res.ok ? await res.json() : null;
   } catch {
     state.personakt = state.personakt || null;
@@ -2099,7 +2099,7 @@ async function hamtaJournal() {
     state.journal = null;
     return;
   }
-      const res = await fetch(`${post.fil}?v=20261231x&t=${Date.now()}`, { cache: "no-store" });
+      const res = await fetch(`${post.fil}?v=20261231y&t=${Date.now()}`, { cache: "no-store" });
   if (!res.ok) throw new Error("journal");
   state.journal = await res.json();
 }
@@ -2286,7 +2286,7 @@ function startaJournalZoom(scen, bunt) {
 
 async function hamtaForare() {
   try {
-    const res = await fetch(`data/forare.json?v=20261231x&t=${Date.now()}`, { cache: "no-store" });
+    const res = await fetch(`data/forare.json?v=20261231y&t=${Date.now()}`, { cache: "no-store" });
     state.forare = res.ok ? await res.json() : null;
   } catch {
     state.forare = state.forare || null;
@@ -2295,7 +2295,7 @@ async function hamtaForare() {
 
 async function hamtaMetodovningar() {
   try {
-    const res = await fetch(`data/metodovningar.json?v=20261231x&t=${Date.now()}`, { cache: "no-store" });
+    const res = await fetch(`data/metodovningar.json?v=20261231y&t=${Date.now()}`, { cache: "no-store" });
     state.metodovningar = res.ok ? await res.json() : null;
   } catch {
     state.metodovningar = state.metodovningar || null;
@@ -2344,6 +2344,7 @@ function metodovningBokPost() {
     program: data.program,
     utfardat: data.utfardat,
     allmant: data.allmant,
+    forfarande: data.forfarande,
     ovningar: data.ovningar,
   };
 }
@@ -2529,23 +2530,42 @@ function metodovningUppslag() {
       <h3>Genomförande</h3>
       ${(data.allmant || []).map((rad) => `<p>${escapeHtml(rad)}</p>`).join("")}`,
   });
-  for (let i = 0; i < ovningar.length; i += 2) {
+  sidor.push({
+    vanster: `<p class="historik-huvud">Flygvapnet · F 10</p>
+      <h3>FÖRFARANDE</h3>
+      ${(data.forfarande || []).map((rad) => `<p>${escapeHtml(rad)}</p>`).join("")}`,
+    hoger: "",
+  });
+  ovningar.forEach((ovning) => {
     sidor.push({
-      vanster: metodovningSidaHtml(ovningar[i]),
-      hoger: ovningar[i + 1] ? metodovningSidaHtml(ovningar[i + 1]) : "",
+      vanster: metodovningKapitelVanster(ovning),
+      hoger: metodovningKapitelHoger(ovning),
     });
-  }
+  });
   return sidor;
 }
 
-function metodovningSidaHtml(ovning) {
+function metodovningAvsnitt(rubrik, text) {
+  const kropp = String(text || "").trim();
+  return `<p class="metod-etikett">${escapeHtml(rubrik)}</p>${kropp ? `<p>${escapeHtml(kropp)}</p>` : `<p class="metod-tom"></p>`}`;
+}
+
+function metodovningKapitelVanster(ovning) {
   if (!ovning) return "";
   return `<p class="historik-huvud">${escapeHtml(ovning.kod || "")}</p>
     <h3>${escapeHtml(ovning.namn || "")}</h3>
-    <p class="metod-etikett">Syfte</p>
-    <p>${escapeHtml(ovning.syfte || "")}</p>
-    <p class="metod-etikett">Mål för godkänt</p>
-    <p>${escapeHtml(ovning.mal || "")}</p>`;
+    ${metodovningAvsnitt("Uppgift", ovning.uppgift || ovning.syfte)}
+    ${metodovningAvsnitt("Rutt", ovning.rutt)}
+    ${metodovningAvsnitt("Höjder och farter", ovning.hojderFarter)}`;
+}
+
+function metodovningKapitelHoger(ovning) {
+  if (!ovning) return "";
+  return `<p class="historik-huvud">${escapeHtml(ovning.kod || "")}</p>
+    <h3>${escapeHtml(ovning.namn || "")}</h3>
+    ${metodovningAvsnitt("Last", ovning.last)}
+    ${metodovningAvsnitt("Radioplan", ovning.radioplan)}
+    ${metodovningAvsnitt("Mål för godkänt", ovning.mal)}`;
 }
 
 function ritaMetodovningarLasare() {
@@ -2623,7 +2643,7 @@ function oppnaMetodovningar() {
 
 async function hamtaResultat() {
   try {
-    const res = await fetch(`data/resultat.json?v=20261231x&t=${Date.now()}`, { cache: "no-store" });
+    const res = await fetch(`data/resultat.json?v=20261231y&t=${Date.now()}`, { cache: "no-store" });
     state.resultat = res.ok ? await res.json() : null;
   } catch {
     state.resultat = state.resultat || null;
@@ -3921,8 +3941,10 @@ function forberedSett() {
     state.sett = sparat;
     let andrad = false;
     for (const rad of allaSettPoster()) {
-      if (!rad.post?.sedanDagEtt || Object.prototype.hasOwnProperty.call(state.sett, rad.id)) continue;
-      state.sett[rad.id] = postStampel(rad.post);
+      if (!rad.post?.sedanDagEtt) continue;
+      const stampel = postStampel(rad.post);
+      if (state.sett[rad.id] === stampel) continue;
+      state.sett[rad.id] = stampel;
       andrad = true;
     }
     if (andrad) saveSett();
