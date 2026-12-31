@@ -1,4 +1,4 @@
-import { escapeHtml, renderMarkdown } from "./markdown.js?v=20261230t";
+import { escapeHtml, renderMarkdown } from "./markdown.js?v=20261230u";
 
 const STORE = "krigsfall-ost-anslag";
 const SOUND = "krigsfall-ost-ljud";
@@ -26,6 +26,8 @@ const TYPETIKETT = {
   vykort: "Vykort",
   journal: "Journal",
   personakt: "Personakt",
+  rekvisition: "Rekvisition",
+  foljesedel: "Följesedel",
   verkstadskort: "Verkstadskort",
   forrad: "Förrådskort",
 };
@@ -93,7 +95,7 @@ window.matchMedia(SCEN_VILLKOR).addEventListener("change", () => {
 });
 
 async function hamtaAnslag() {
-  const res = await fetch(`data/anslagstavla.json?v=20261230t&t=${Date.now()}`, { cache: "no-store" });
+  const res = await fetch(`data/anslagstavla.json?v=20261230u&t=${Date.now()}`, { cache: "no-store" });
   if (!res.ok) throw new Error("data");
   return res.json();
 }
@@ -1088,15 +1090,18 @@ window.matchMedia(SCEN_VILLKOR).addEventListener("change", () => {
 
 async function hamtaMateriel() {
   try {
-    const [flyg, forrad] = await Promise.all([
-      fetch(`data/materiel/flygplan.json?v=20261230t&t=${Date.now()}`, { cache: "no-store" }),
-      fetch(`data/materiel/forrad.json?v=20261230t&t=${Date.now()}`, { cache: "no-store" }),
+    const [flyg, forrad, bestallningar] = await Promise.all([
+      fetch(`data/materiel/flygplan.json?v=20261230u&t=${Date.now()}`, { cache: "no-store" }),
+      fetch(`data/materiel/forrad.json?v=20261230u&t=${Date.now()}`, { cache: "no-store" }),
+      fetch(`data/materiel/bestallningar.json?v=20261230u&t=${Date.now()}`, { cache: "no-store" }),
     ]);
     state.flygplan = flyg.ok ? await flyg.json() : null;
     state.forrad = forrad.ok ? await forrad.json() : null;
+    state.bestallningar = bestallningar.ok ? await bestallningar.json() : null;
   } catch {
     state.flygplan = state.flygplan || null;
     state.forrad = state.forrad || null;
+    state.bestallningar = state.bestallningar || null;
   }
 }
 
@@ -1138,10 +1143,41 @@ function forradPost() {
   };
 }
 
+function bestallningslista() {
+  return (state.bestallningar?.bestallningar || []).filter((post) => materielSynlig(post.datum));
+}
+
+function rekvisitionPost(order) {
+  return {
+    id: `rekvisition-${order.nr}`,
+    typ: "rekvisition",
+    datum: order.datum || "",
+    rubrik: `Rekvisition ${order.nr}`,
+    avsändare: order.fran || "",
+    nr: order.nr,
+  };
+}
+
+function foljesedelPost(order) {
+  return {
+    id: `foljesedel-${order.nr}`,
+    typ: "foljesedel",
+    datum: order.beraknad_leverans || order.datum || "",
+    rubrik: `Följesedel ${order.leverans_id || order.nr}`,
+    avsändare: order.levererad_fran || order.till || "",
+    nr: order.nr,
+  };
+}
+
 function materielPoster() {
   const kort = flygplansregister().map(verkstadPost);
   const forrad = forradPost();
-  return forrad ? [...kort, forrad] : kort;
+  const order = bestallningslista().flatMap((post) => {
+    const rader = [rekvisitionPost(post)];
+    if (String(post.status || "").toLowerCase() === "levererad") rader.push(foljesedelPost(post));
+    return rader;
+  });
+  return [...kort, ...(forrad ? [forrad] : []), ...order];
 }
 
 function timText(varde) {
@@ -1172,7 +1208,8 @@ function materielKortHtml() {
   const plan = flygplansregister().filter((post) => !arArkiverad(verkstadPost(post)));
   const forrad = forradPost();
   const visaForrad = forrad && !arArkiverad(forrad);
-  if (!plan.length && !visaForrad) return "";
+  const order = bestallningslista();
+  if (!plan.length && !visaForrad && !order.length) return "";
   const kort = plan.map((post) => {
     const verkstad = verkstadPost(post);
     const olast = !state.lasta.has(verkstad.id);
@@ -1193,7 +1230,176 @@ function materielKortHtml() {
     <span class="individ-rad">Revinge · Sjöbo</span>
     <span class="individ-rad">${escapeHtml(forrad.datum)}</span>
   </button>` : "";
-  return `${kort}${lager}`;
+  const blanketter = order.flatMap((post) => {
+    const rek = rekvisitionPost(post);
+    const sedel = foljesedelPost(post);
+    const rader = [];
+    if (!arArkiverad(rek)) {
+      rader.push(`<button type="button" class="lapp rekvisitionskort${state.lasta.has(rek.id) ? "" : " olast ny"}" data-rekvisition="${escapeHtml(post.nr)}" style="--rot:${rotation(rek.id)}deg">
+        <span class="nal" aria-hidden="true">${stiftSvg(!state.lasta.has(rek.id))}</span>
+        <span class="forrad-kopia">Karbonkopia</span>
+        <span class="lapp-avs">Rekvisition</span>
+        <span class="lapp-rubrik">${escapeHtml(post.nr)}</span>
+        <span class="rek-stampel">${escapeHtml(statusStampel(post.status))}</span>
+        <span class="individ-rad">${escapeHtml(post.datum || "")}</span>
+      </button>`);
+    }
+    if (String(post.status || "").toLowerCase() === "levererad" && !arArkiverad(sedel)) {
+      rader.push(`<button type="button" class="lapp foljesedelkort${state.lasta.has(sedel.id) ? "" : " olast ny"}" data-foljesedel="${escapeHtml(post.nr)}" style="--rot:${rotation(sedel.id)}deg">
+        <span class="nal" aria-hidden="true">${stiftSvg(!state.lasta.has(sedel.id))}</span>
+        <span class="lapp-avs">Följesedel</span>
+        <span class="lapp-rubrik">${escapeHtml(post.leverans_id || post.nr)}</span>
+        <span class="individ-rad">${escapeHtml(post.nr)}</span>
+      </button>`);
+    }
+    return rader;
+  }).join("");
+  return `${kort}${lager}${blanketter}`;
+}
+
+function statusStampel(status) {
+  const nyckel = String(status || "").toLowerCase();
+  return {
+    skickad: "SKICKAD",
+    mottagen: "MOTTAGEN",
+    beviljad: "BEVILJAD",
+    delvis: "DELVIS BEVILJAD",
+    avslagen: "AVSLAGEN",
+    levererad: "LEVERERAD",
+  }[nyckel] || statusEtikett(status);
+}
+
+function artikelNamn(nyckel) {
+  const namn = state.forrad?.artiklar?.[nyckel]?.namn;
+  if (namn) return namn;
+  if (nyckel === "landstall_kontrollsats") return "Landställskontrollsats";
+  return String(nyckel || "").replaceAll("_", " ");
+}
+
+function antalText(varde) {
+  const n = Number(varde);
+  if (!Number.isFinite(n)) return "–";
+  return n.toLocaleString("sv-SE", { maximumFractionDigits: 3 });
+}
+
+function artikelEnhet(nyckel) {
+  return state.forrad?.artiklar?.[nyckel]?.enhet || "";
+}
+
+function prioritetsText(varde) {
+  const text = String(varde || "").trim();
+  if (!text) return "–";
+  return text.charAt(0).toLocaleUpperCase("sv") + text.slice(1);
+}
+
+function orderArtikelRader(order, falt) {
+  return (order.artiklar || []).map((rad) => {
+    const antal = rad[falt];
+    const enhet = artikelEnhet(rad.artikel);
+    return `<tr>
+      <td>${escapeHtml(artikelNamn(rad.artikel))}</td>
+      <td>${escapeHtml(saldoText(rad.antal, rad.artikel))}${enhet ? ` ${escapeHtml(enhet)}` : ""}</td>
+      <td>${escapeHtml(saldoText(rad.beviljat, rad.artikel))}</td>
+      <td>${escapeHtml(saldoText(falt === "levererat" ? rad.levererat : rad.beviljat, rad.artikel))}</td>
+    </tr>`;
+  }).join("");
+}
+
+function rekvisitionHtml(order) {
+  const steg = (order.handlaggning || []).filter((rad) => materielSynlig(rad.datum)).map((rad) => `<li>${escapeHtml([rad.datum, rad.fran, rad.till, statusStampel(rad.status)].filter(Boolean).join(" · "))}</li>`).join("");
+  return `<article class="rekvisitionsblankett">
+    <p class="forrad-kopia">Karbonkopia</p>
+    <p class="historik-huvud">Flygvapnet · F 10</p>
+    <h3>Rekvisition</h3>
+    <p class="rek-stampel stor">${escapeHtml(statusStampel(order.status))}</p>
+    <dl class="personakt-lista">
+      <div><dt>Nr</dt><dd>${escapeHtml(order.nr || "–")}</dd></div>
+      <div><dt>Datum</dt><dd>${escapeHtml(order.datum || "–")}</dd></div>
+      <div><dt>Från</dt><dd>${escapeHtml(order.fran || "–")}</dd></div>
+      <div><dt>Till</dt><dd>${escapeHtml(order.till || "–")}</dd></div>
+      <div><dt>Prioritet</dt><dd>${escapeHtml(prioritetsText(order.prioritet))}</dd></div>
+      <div><dt>Beräknad leverans</dt><dd>${escapeHtml(order.beraknad_leverans || "–")}</dd></div>
+    </dl>
+    <table>
+      <thead><tr><th>Artikel</th><th>Antal</th><th>Begärt</th><th>Beviljat</th></tr></thead>
+      <tbody>${(order.artiklar || []).map((rad) => `<tr>
+        <td>${escapeHtml(artikelNamn(rad.artikel))}</td>
+        <td>${escapeHtml(antalText(rad.antal))}${artikelEnhet(rad.artikel) ? ` ${escapeHtml(artikelEnhet(rad.artikel))}` : ""}</td>
+        <td>${escapeHtml(antalText(rad.antal))}</td>
+        <td>${escapeHtml(antalText(rad.beviljat))}</td>
+      </tr>`).join("")}</tbody>
+    </table>
+    <p class="rek-kommentar">${escapeHtml(order.kommentar || "")}</p>
+    ${order.underlag ? `<p>Underlag: ${escapeHtml(order.underlag)}</p>` : ""}
+    ${steg ? `<p class="historik-rubrik">Handläggning</p><ol>${steg}</ol>` : ""}
+  </article>`;
+}
+
+function foljesedelHtml(order) {
+  return `<article class="foljesedelblankett">
+    <p class="historik-huvud">Flygvapnet · F 10</p>
+    <h3>Följesedel</h3>
+    <p class="rek-stampel stor">LEVERERAD</p>
+    <dl class="personakt-lista">
+      <div><dt>Leverans</dt><dd>${escapeHtml(order.leverans_id || "–")}</dd></div>
+      <div><dt>Beställning</dt><dd>${escapeHtml(order.nr || "–")}</dd></div>
+      <div><dt>Från</dt><dd>${escapeHtml(order.levererad_fran || order.till || "–")}</dd></div>
+      <div><dt>Till</dt><dd>${escapeHtml(order.fran || "–")}</dd></div>
+      <div><dt>Datum</dt><dd>${escapeHtml(order.beraknad_leverans || order.datum || "–")}</dd></div>
+    </dl>
+    <table>
+      <thead><tr><th>Artikel</th><th>Levererat</th></tr></thead>
+      <tbody>${(order.artiklar || []).map((rad) => `<tr>
+        <td>${escapeHtml(artikelNamn(rad.artikel))}</td>
+        <td>${escapeHtml(antalText(rad.levererat))}${artikelEnhet(rad.artikel) ? ` ${escapeHtml(artikelEnhet(rad.artikel))}` : ""}</td>
+      </tr>`).join("")}</tbody>
+    </table>
+    <p class="rek-kommentar">${escapeHtml(order.kommentar || "")}</p>
+  </article>`;
+}
+
+function hittaBestallning(nr) {
+  return bestallningslista().find((post) => String(post.nr) === String(nr)) || null;
+}
+
+function oppnaRekvisition(nr) {
+  const order = hittaBestallning(nr);
+  if (!order) return;
+  const post = rekvisitionPost(order);
+  state.oppen = post;
+  state.oppenSektion = "materiel";
+  state.tidigareFokus = document.activeElement;
+  markRead(post.id);
+  document.getElementById("lasare-rubrik").textContent = post.rubrik;
+  document.getElementById("lasare-meta").textContent = [post.datum, statusStampel(order.status)].filter(Boolean).join(" · ");
+  document.querySelector("#lasare .ark")?.classList.remove("vykort-ark");
+  document.getElementById("lasare").classList.remove("tidning-lasvy", "karta-lasvy", "dagbok-lasvy", "journal-lasvy", "materiel-lasvy", "personakt-lasvy");
+  document.getElementById("lasare").classList.add("materiel-lasvy");
+  visaLasareArkiv(post);
+  document.getElementById("lasare-kropp").innerHTML = rekvisitionHtml(order);
+  document.getElementById("lasare").hidden = false;
+  document.getElementById("lasare-stang").focus();
+  rita();
+}
+
+function oppnaFoljesedel(nr) {
+  const order = hittaBestallning(nr);
+  if (!order || String(order.status || "").toLowerCase() !== "levererad") return;
+  const post = foljesedelPost(order);
+  state.oppen = post;
+  state.oppenSektion = "materiel";
+  state.tidigareFokus = document.activeElement;
+  markRead(post.id);
+  document.getElementById("lasare-rubrik").textContent = post.rubrik;
+  document.getElementById("lasare-meta").textContent = [post.datum, post.avsändare].filter(Boolean).join(" · ");
+  document.querySelector("#lasare .ark")?.classList.remove("vykort-ark");
+  document.getElementById("lasare").classList.remove("tidning-lasvy", "karta-lasvy", "dagbok-lasvy", "journal-lasvy", "materiel-lasvy", "personakt-lasvy");
+  document.getElementById("lasare").classList.add("materiel-lasvy");
+  visaLasareArkiv(post);
+  document.getElementById("lasare-kropp").innerHTML = foljesedelHtml(order);
+  document.getElementById("lasare").hidden = false;
+  document.getElementById("lasare-stang").focus();
+  rita();
 }
 
 function oppnaVerkstad(nr) {
@@ -1323,6 +1529,12 @@ function ritaTavla() {
   });
   document.querySelector("[data-forrad]")?.addEventListener("click", () => oppnaForrad());
   document.querySelector("[data-personakt]")?.addEventListener("click", () => oppnaPersonakt());
+  document.querySelectorAll("[data-rekvisition]").forEach((btn) => {
+    btn.addEventListener("click", () => oppnaRekvisition(btn.dataset.rekvisition));
+  });
+  document.querySelectorAll("[data-foljesedel]").forEach((btn) => {
+    btn.addEventListener("click", () => oppnaFoljesedel(btn.dataset.foljesedel));
+  });
   sakraKork();
 }
 
@@ -1595,7 +1807,7 @@ async function hamtaRutter() {
   const ops = [...new Set(synligaLoggposter().map((post) => String(post.op || "").trim()).filter(Boolean))];
   await Promise.all(ops.map(async (op) => {
     try {
-      const res = await fetch(`data/rutter/${encodeURIComponent(String(op).trim().toLowerCase())}-rutt.json?v=20261230t&t=${Date.now()}`, { cache: "no-store" });
+      const res = await fetch(`data/rutter/${encodeURIComponent(String(op).trim().toLowerCase())}-rutt.json?v=20261230u&t=${Date.now()}`, { cache: "no-store" });
       if (!res.ok) return;
       rutter[op] = await res.json();
     } catch {
@@ -1607,7 +1819,7 @@ async function hamtaRutter() {
 
 async function hamtaPersonakt() {
   try {
-    const res = await fetch(`data/personakt.json?v=20261230t&t=${Date.now()}`, { cache: "no-store" });
+    const res = await fetch(`data/personakt.json?v=20261230u&t=${Date.now()}`, { cache: "no-store" });
     state.personakt = res.ok ? await res.json() : null;
   } catch {
     state.personakt = state.personakt || null;
@@ -1884,7 +2096,7 @@ async function hamtaJournal() {
     state.journal = null;
     return;
   }
-      const res = await fetch(`${post.fil}?v=20261230t&t=${Date.now()}`, { cache: "no-store" });
+      const res = await fetch(`${post.fil}?v=20261230u&t=${Date.now()}`, { cache: "no-store" });
   if (!res.ok) throw new Error("journal");
   state.journal = await res.json();
 }
@@ -3111,6 +3323,8 @@ function oppnaArkivpost(id, sektion) {
   }
   if (sektion === "materiel") {
     if (String(id).startsWith("verkstad-")) oppnaVerkstad(String(id).slice("verkstad-".length));
+    else if (String(id).startsWith("rekvisition-")) oppnaRekvisition(String(id).slice("rekvisition-".length));
+    else if (String(id).startsWith("foljesedel-")) oppnaFoljesedel(String(id).slice("foljesedel-".length));
     else oppnaForrad();
     return;
   }

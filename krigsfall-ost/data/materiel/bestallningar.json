@@ -1,0 +1,160 @@
+{
+  "schema_version": 1,
+  "datum": "1987-01-08",
+  "beskrivning": "Beställningsliggare för ersättningsmateriel till 1. attackdivisionen. En beställning behåller samma nummer när den går uppåt i kedjan.",
+  "schema": {
+    "nr": "Löpnummer, t.ex. BEST-1987-001",
+    "datum": "Datum då beställningen skrevs, kampanjdatum",
+    "fran": "Avsändare",
+    "till": "Nuvarande mottagare",
+    "niva": "division | flottilj | milo | central",
+    "artiklar": "Lista med {artikel, antal, beviljat, levererat}",
+    "prioritet": "normal | angelägen | brådskande",
+    "status": "skickad | mottagen | beviljad | delvis | avslagen | levererad",
+    "beraknad_leverans": "Kampanjdatum eller null om avslagen",
+    "kommentar": "Skäl, beslut och hänvisning till underlag",
+    "handlaggning": "Kedjan uppåt med datum, från, till, nivå och status",
+    "underlag": "Felrapport, verkstadsrapport eller förrådsinventering",
+    "leverans_id": "Unikt id när leveransen bokförts, annars null"
+  },
+  "kedja": [
+    "Divisionens förrådsansvarige och Holm skriver rekvisition eller ersättningsbeställning.",
+    "F 10 flottiljförråd och underhållsavdelning prövar om flottiljens eget förråd räcker.",
+    "Milo S i Kristianstad samordnar regional tilldelning och prioritet. Detta steg är kampanjens antagande.",
+    "Central nivå: FMV och centralförrådet i Arboga för materiel; central verkstad i Arboga för motorer och utbytesenheter, Malmslätt för flygplansreparationer."
+  ],
+  "blanketter": {
+    "rekvisition": "Benämning som används i kampanjen för begäran om materiel. Exakt blankettnummer är inte belagt.",
+    "ersattningsbestallning": "Benämning som används i kampanjen när förbrukad materiel ska ersättas. Exakt blankettnummer är inte belagt.",
+    "felrapport": "Felrapporteringsblankett är belagd i Flygvapnets underhållshistorik.",
+    "foljesedel": "Följesedel följer leveransen. Benämningen är allmän; särskild blankett för Flygvapnet är inte belagd."
+  },
+  "bestallningar": [
+    {
+      "nr": "BEST-1987-001",
+      "datum": "1987-01-02",
+      "fran": "Fanjunkare Gösta Holm, klargöringstroppen, 1. attackdivisionen",
+      "till": "F 10 flottiljförråd",
+      "niva": "flottilj",
+      "artiklar": [
+        {
+          "artikel": "landstall_kontrollsats",
+          "antal": 1,
+          "beviljat": 1,
+          "levererat": 1
+        }
+      ],
+      "prioritet": "brådskande",
+      "status": "levererad",
+      "beraknad_leverans": "1987-01-02",
+      "kommentar": "Kontrollsats för landstället på 37042 efter hård landning 3,53 G under OP-001. Lämnad ur F 10 flottiljförråd samma dag. Kontrollen avslutad och flygplanet åter i tjänst 3 januari. Satsen fanns på flottiljen och belastade inte centrallagret.",
+      "underlag": "Klargöringsprotokoll OP-001 – 37042",
+      "leverans_id": "LEV-1987-001",
+      "levererad_fran": "F 10 flottiljförråd",
+      "handlaggning": [
+        {
+          "datum": "1987-01-02",
+          "fran": "Holm",
+          "till": "F 10 flottiljförråd",
+          "niva": "flottilj",
+          "status": "skickad"
+        },
+        {
+          "datum": "1987-01-02",
+          "fran": "F 10 flottiljförråd",
+          "till": "Holm",
+          "niva": "flottilj",
+          "status": "levererad"
+        }
+      ]
+    },
+    {
+      "nr": "BEST-1987-002",
+      "datum": "1987-01-03",
+      "fran": "Divisionens förrådsansvarige, 1. attackdivisionen",
+      "till": "Centrala flygmaterielförrådet, Arboga",
+      "niva": "central",
+      "artiklar": [
+        {
+          "artikel": "ska24d_kassetter",
+          "antal": 2,
+          "beviljat": 2,
+          "levererat": 0
+        }
+      ],
+      "prioritet": "normal",
+      "status": "beviljad",
+      "beraknad_leverans": "1987-01-15",
+      "kommentar": "Ersättning för filmkassetten som exponerades under OP-001 samt en kassett för att återställa divisionens reserv. Två kassetter beviljade. Leverans planerad till veckodraget 15 januari. Ännu inte levererad och därför inte införd i forrad.json.",
+      "underlag": "Förrådsinventering efter OP-001",
+      "leverans_id": null,
+      "handlaggning": [
+        {
+          "datum": "1987-01-03",
+          "fran": "Divisionens förrådsansvarige",
+          "till": "F 10 flottiljförråd",
+          "niva": "flottilj",
+          "status": "skickad"
+        },
+        {
+          "datum": "1987-01-05",
+          "fran": "F 10 flottiljförråd",
+          "till": "Milo S, Kristianstad",
+          "niva": "milo",
+          "status": "mottagen"
+        },
+        {
+          "datum": "1987-01-07",
+          "fran": "Milo S, Kristianstad",
+          "till": "Centrala flygmaterielförrådet, Arboga",
+          "niva": "central",
+          "status": "beviljad"
+        }
+      ]
+    },
+    {
+      "nr": "BEST-1987-003",
+      "datum": "1987-01-03",
+      "fran": "Divisionens förrådsansvarige, 1. attackdivisionen",
+      "till": "Milo S, Kristianstad",
+      "niva": "milo",
+      "artiklar": [
+        {
+          "artikel": "flygbransle_m3",
+          "antal": 10,
+          "beviljat": 8,
+          "levererat": 0
+        }
+      ],
+      "prioritet": "normal",
+      "status": "delvis",
+      "beraknad_leverans": "1987-01-15",
+      "kommentar": "Ersättning för uppskattningsvis 8,14 m³ flygbränsle som förbrukades av roten under OP-001. 8 m³ beviljade, 2 m³ avslagna eftersom begäran översteg den bokförda förbrukningen. Leverans planerad till 15 januari. Ännu inte levererad.",
+      "underlag": "Förrådsinventering efter OP-001",
+      "leverans_id": null,
+      "handlaggning": [
+        {
+          "datum": "1987-01-03",
+          "fran": "Divisionens förrådsansvarige",
+          "till": "F 10 flottiljförråd",
+          "niva": "flottilj",
+          "status": "skickad"
+        },
+        {
+          "datum": "1987-01-05",
+          "fran": "F 10 flottiljförråd",
+          "till": "Milo S, Kristianstad",
+          "niva": "milo",
+          "status": "mottagen"
+        },
+        {
+          "datum": "1987-01-07",
+          "fran": "Milo S, Kristianstad",
+          "till": "Central flygbränsledepå",
+          "niva": "central",
+          "status": "delvis"
+        }
+      ]
+    }
+  ]
+}
