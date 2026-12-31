@@ -1,4 +1,4 @@
-import { escapeHtml, renderMarkdown } from "./markdown.js?v=20261231w";
+import { escapeHtml, renderMarkdown } from "./markdown.js?v=20261231x";
 
 const STORE = "krigsfall-ost-anslag";
 const SETT = "krigsfall-ost-sett";
@@ -97,7 +97,7 @@ window.matchMedia(SCEN_VILLKOR).addEventListener("change", () => {
 });
 
 async function hamtaAnslag() {
-  const res = await fetch(`data/anslagstavla.json?v=20261231w&t=${Date.now()}`, { cache: "no-store" });
+  const res = await fetch(`data/anslagstavla.json?v=20261231x&t=${Date.now()}`, { cache: "no-store" });
   if (!res.ok) throw new Error("data");
   return res.json();
 }
@@ -123,6 +123,7 @@ async function init() {
   await hamtaMateriel();
   await hamtaResultat();
   await hamtaForare();
+  await hamtaMetodovningar();
   state.arkiv = loadArkiv();
   lasDataArkiv();
   state.kampanj = kampanjNu();
@@ -149,6 +150,7 @@ function startaDatahamtning() {
       await hamtaMateriel();
       await hamtaResultat();
       await hamtaForare();
+      await hamtaMetodovningar();
       await hamtaRutter();
       lasDataArkiv();
       ritaAllt();
@@ -261,6 +263,11 @@ function bind() {
     if (state.oppen?.typ === "forarregister") {
       if (ev.key === "ArrowRight") bladdraForarregister(1);
       if (ev.key === "ArrowLeft") bladdraForarregister(-1);
+      return;
+    }
+    if (state.oppen?.typ === "metodovningar") {
+      if (ev.key === "ArrowRight") bladdraMetodovningar(1);
+      if (ev.key === "ArrowLeft") bladdraMetodovningar(-1);
       return;
     }
     if (!state.oppen || !Array.isArray(state.oppen.sidor) || !state.oppen.sidor.length) return;
@@ -1113,9 +1120,9 @@ window.matchMedia(SCEN_VILLKOR).addEventListener("change", () => {
 async function hamtaMateriel() {
   try {
     const [flyg, forrad, bestallningar] = await Promise.all([
-      fetch(`data/materiel/flygplan.json?v=20261231w&t=${Date.now()}`, { cache: "no-store" }),
-      fetch(`data/materiel/forrad.json?v=20261231w&t=${Date.now()}`, { cache: "no-store" }),
-      fetch(`data/materiel/bestallningar.json?v=20261231w&t=${Date.now()}`, { cache: "no-store" }),
+      fetch(`data/materiel/flygplan.json?v=20261231x&t=${Date.now()}`, { cache: "no-store" }),
+      fetch(`data/materiel/forrad.json?v=20261231x&t=${Date.now()}`, { cache: "no-store" }),
+      fetch(`data/materiel/bestallningar.json?v=20261231x&t=${Date.now()}`, { cache: "no-store" }),
     ]);
     state.flygplan = flyg.ok ? await flyg.json() : null;
     state.forrad = forrad.ok ? await forrad.json() : null;
@@ -1796,7 +1803,7 @@ async function hamtaRutter() {
   const ops = [...new Set(synligaLoggposter().map((post) => String(post.op || "").trim()).filter(Boolean))];
   await Promise.all(ops.map(async (op) => {
     try {
-      const res = await fetch(`data/rutter/${encodeURIComponent(String(op).trim().toLowerCase())}-rutt.json?v=20261231w&t=${Date.now()}`, { cache: "no-store" });
+      const res = await fetch(`data/rutter/${encodeURIComponent(String(op).trim().toLowerCase())}-rutt.json?v=20261231x&t=${Date.now()}`, { cache: "no-store" });
       if (!res.ok) return;
       rutter[op] = await res.json();
     } catch {
@@ -1808,7 +1815,7 @@ async function hamtaRutter() {
 
 async function hamtaPersonakt() {
   try {
-    const res = await fetch(`data/personakt.json?v=20261231w&t=${Date.now()}`, { cache: "no-store" });
+    const res = await fetch(`data/personakt.json?v=20261231x&t=${Date.now()}`, { cache: "no-store" });
     state.personakt = res.ok ? await res.json() : null;
   } catch {
     state.personakt = state.personakt || null;
@@ -2017,6 +2024,10 @@ function personaktSidor() {
         <p class="personakt-ingress">Befordringar</p>${bef.length ? `<ul>${bef.map((rad) => `<li>${escapeHtml(typeof rad === "string" ? rad : rad.text || rad.namn || "")}</li>`).join("")}</ul>` : "<p>Inga befordringar införda</p>"}
         <p class="personakt-ingress">Anteckningar</p>${ant.length ? `<ul>${ant.map((rad) => `<li>${escapeHtml(typeof rad === "string" ? rad : rad.text || "")}</li>`).join("")}</ul>` : "<p>Inga anteckningar</p>"}`,
     },
+    {
+      rubrik: "METODÖVNINGAR",
+      html: metodovningListaHtml("zanders"),
+    },
   ];
 }
 
@@ -2088,7 +2099,7 @@ async function hamtaJournal() {
     state.journal = null;
     return;
   }
-      const res = await fetch(`${post.fil}?v=20261231w&t=${Date.now()}`, { cache: "no-store" });
+      const res = await fetch(`${post.fil}?v=20261231x&t=${Date.now()}`, { cache: "no-store" });
   if (!res.ok) throw new Error("journal");
   state.journal = await res.json();
 }
@@ -2275,11 +2286,66 @@ function startaJournalZoom(scen, bunt) {
 
 async function hamtaForare() {
   try {
-    const res = await fetch(`data/forare.json?v=20261231w&t=${Date.now()}`, { cache: "no-store" });
+    const res = await fetch(`data/forare.json?v=20261231x&t=${Date.now()}`, { cache: "no-store" });
     state.forare = res.ok ? await res.json() : null;
   } catch {
     state.forare = state.forare || null;
   }
+}
+
+async function hamtaMetodovningar() {
+  try {
+    const res = await fetch(`data/metodovningar.json?v=20261231x&t=${Date.now()}`, { cache: "no-store" });
+    state.metodovningar = res.ok ? await res.json() : null;
+  } catch {
+    state.metodovningar = state.metodovningar || null;
+  }
+}
+
+function metodovningPoster() {
+  return state.metodovningar?.ovningar || [];
+}
+
+function metodovningDatum(varde) {
+  const text = String(varde || "").trim();
+  const delar = text.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!delar) return text;
+  const manader = ["jan", "feb", "mar", "apr", "maj", "jun", "jul", "aug", "sep", "okt", "nov", "dec"];
+  return `${Number(delar[3])} ${manader[Number(delar[2]) - 1]} ${delar[1]}`;
+}
+
+function metodovningResultat(forareId, ovningId) {
+  const rad = state.metodovningar?.forare?.[forareId]?.[ovningId];
+  if (!rad) return "";
+  if (typeof rad === "string") return rad;
+  const status = String(rad.status || "").trim();
+  if (status !== "GENOMFÖRD") return "";
+  const datum = metodovningDatum(rad.datum);
+  return datum ? `GENOMFÖRD ${datum}` : "GENOMFÖRD";
+}
+
+function metodovningListaHtml(forareId) {
+  const rader = metodovningPoster().map((ovning) => {
+    const lage = metodovningResultat(forareId, ovning.id);
+    return `<li><span class="metod-kod">${escapeHtml(ovning.kod || "")}</span><span>${escapeHtml(ovning.namn || "")}</span><em>${escapeHtml(lage)}</em></li>`;
+  }).join("");
+  return `<p class="personakt-ingress">Endast GENOMFÖRD förs in, med datum. Tom rad betyder att övningen inte är genomförd.</p>
+    <ul class="metod-lista">${rader || "<li>Inga övningar införda.</li>"}</ul>`;
+}
+
+function metodovningBokPost() {
+  const data = state.metodovningar;
+  if (!data) return null;
+  return {
+    id: "bok:metodovningar",
+    datum: data.datum || "1987-01-01",
+    sedanDagEtt: true,
+    rubrik: data.rubrik,
+    program: data.program,
+    utfardat: data.utfardat,
+    allmant: data.allmant,
+    ovningar: data.ovningar,
+  };
 }
 
 function bemanningGrupper() {
@@ -2311,7 +2377,7 @@ function forarregisterLista() {
 }
 
 function forarregisterUppslagAntal() {
-  return 1 + forarregisterLista().length;
+  return 1 + forarregisterLista().length * 2;
 }
 
 function forarregisterOversiktHtml(grupper) {
@@ -2350,6 +2416,18 @@ function forarregisterForareHtml(post, sidnr) {
   </div>`;
 }
 
+function forarregisterMetodHtml(post, sidnr) {
+  return `<div class="dagbok-uppslag dagbok-logguppslag">
+    <article class="dagbok-sida dagbok-hel forarregister-sida">
+      <p class="historik-huvud">1. attackdivisionen · Adam Blå</p>
+      <h3>METODÖVNINGAR</h3>
+      <p>${escapeHtml(gradKort(post?.grad))} ${escapeHtml(post?.namn || "")}</p>
+      ${metodovningListaHtml(post?.id)}
+      <span class="dagbok-sidnr">${sidnr}</span>
+    </article>
+  </div>`;
+}
+
 function ritaForarregisterLasare() {
   const scen = document.querySelector("[data-forarregister-scen]");
   if (!scen) return;
@@ -2357,9 +2435,12 @@ function ritaForarregisterLasare() {
   const antal = forarregisterUppslagAntal();
   const i = Math.max(0, Math.min(state.forarregisterUppslag || 0, antal - 1));
   state.forarregisterUppslag = i;
+  const pilot = i === 0 ? null : lista[Math.floor((i - 1) / 2)];
   const html = i === 0
     ? forarregisterOversiktHtml(bemanningGrupper())
-    : forarregisterForareHtml(lista[i - 1], i + 2);
+    : ((i - 1) % 2 === 0
+      ? forarregisterForareHtml(pilot, i + 2)
+      : forarregisterMetodHtml(pilot, i + 2));
   scen.innerHTML = `<div class="dagbok-bok">${html}</div>`;
   const raknare = document.querySelector("[data-forarregister-raknare]");
   if (raknare) raknare.textContent = `Uppslag ${i + 1} av ${antal}`;
@@ -2371,7 +2452,7 @@ function ritaForarregisterLasare() {
     knapp.addEventListener("click", () => {
       const index = lista.findIndex((post) => post.id === knapp.dataset.forare);
       if (index < 0) return;
-      state.forarregisterUppslag = index + 1;
+      state.forarregisterUppslag = index * 2 + 1;
       ritaForarregisterLasare();
     });
   });
@@ -2431,9 +2512,118 @@ function oppnaForarregister() {
   document.getElementById("lasare-stang").focus();
 }
 
+function metodovningUppslag() {
+  const data = state.metodovningar || {};
+  const ovningar = metodovningPoster();
+  const sidor = [];
+  sidor.push({
+    vanster: `<p class="historik-huvud">Flygvapnet · F 10</p>
+      <h3>${escapeHtml(data.rubrik || "METODÖVNINGAR VIGGEN")}</h3>
+      <p>${escapeHtml(data.program || "METODÖVNINGSPROGRAM 1987")}</p>
+      <dl class="personakt-lista metod-uppgifter">
+        <div><dt>Utfärdat</dt><dd>${escapeHtml(data.utfardat || "1 JAN 1987")}</dd></div>
+        <div><dt>Utfärdare</dt><dd>${escapeHtml(data.utfardare || "")}</dd></div>
+        <div><dt>Plats</dt><dd>${escapeHtml(data.plats || "")}</dd></div>
+      </dl>`,
+    hoger: `<p class="historik-huvud">Allmänt</p>
+      <h3>Genomförande</h3>
+      ${(data.allmant || []).map((rad) => `<p>${escapeHtml(rad)}</p>`).join("")}`,
+  });
+  for (let i = 0; i < ovningar.length; i += 2) {
+    sidor.push({
+      vanster: metodovningSidaHtml(ovningar[i]),
+      hoger: ovningar[i + 1] ? metodovningSidaHtml(ovningar[i + 1]) : "",
+    });
+  }
+  return sidor;
+}
+
+function metodovningSidaHtml(ovning) {
+  if (!ovning) return "";
+  return `<p class="historik-huvud">${escapeHtml(ovning.kod || "")}</p>
+    <h3>${escapeHtml(ovning.namn || "")}</h3>
+    <p class="metod-etikett">Syfte</p>
+    <p>${escapeHtml(ovning.syfte || "")}</p>
+    <p class="metod-etikett">Mål för godkänt</p>
+    <p>${escapeHtml(ovning.mal || "")}</p>`;
+}
+
+function ritaMetodovningarLasare() {
+  const scen = document.querySelector("[data-metodovningar-scen]");
+  if (!scen) return;
+  const sidor = metodovningUppslag();
+  const i = Math.max(0, Math.min(state.metodovningarUppslag || 0, sidor.length - 1));
+  state.metodovningarUppslag = i;
+  const sida = sidor[i];
+  scen.innerHTML = `<div class="dagbok-bok"><div class="dagbok-uppslag metod-uppslag">
+    <article class="dagbok-sida metod-sida">${sida.vanster}<span class="dagbok-sidnr">${i * 2 + 1}</span></article>
+    <article class="dagbok-sida metod-sida">${sida.hoger}<span class="dagbok-sidnr">${i * 2 + 2}</span></article>
+  </div></div>`;
+  const raknare = document.querySelector("[data-metodovningar-raknare]");
+  if (raknare) raknare.textContent = `Uppslag ${i + 1} av ${sidor.length}`;
+  document.querySelectorAll("[data-metodovningar-steg]").forEach((knapp) => {
+    const steg = Number(knapp.dataset.metodovningarSteg);
+    knapp.disabled = steg < 0 ? i <= 0 : i >= sidor.length - 1;
+  });
+  startaDagbokZoom(scen, scen.querySelector(".dagbok-bok"), bladdraMetodovningar);
+}
+
+function bladdraMetodovningar(steg) {
+  if (state.oppen?.typ !== "metodovningar") return;
+  const antal = metodovningUppslag().length;
+  const nasta = Math.max(0, Math.min(antal - 1, (state.metodovningarUppslag || 0) + steg));
+  if (nasta === state.metodovningarUppslag) return;
+  const bok = document.querySelector("[data-metodovningar-scen] .dagbok-bok");
+  state.metodovningarUppslag = nasta;
+  if (!bok || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    ritaMetodovningarLasare();
+    return;
+  }
+  bok.classList.add(steg > 0 ? "vander-fram" : "vander-bak");
+  window.setTimeout(() => ritaMetodovningarLasare(), 280);
+}
+
+function oppnaMetodovningar() {
+  state.oppen = { typ: "metodovningar", rubrik: "METODÖVNINGAR VIGGEN" };
+  state.metodovningarUppslag = 0;
+  state.tidigareFokus = document.activeElement;
+  state.oppenSektion = null;
+  document.getElementById("lasare-rubrik").textContent = "METODÖVNINGAR VIGGEN";
+  document.getElementById("lasare-meta").textContent = state.metodovningar?.utfardat || "1 JAN 1987";
+  visaLasareArkiv(null);
+  document.getElementById("lasare").classList.add("dagbok-lasvy");
+  document.getElementById("lasare").classList.remove("tidning-lasvy", "karta-lasvy", "materiel-lasvy", "hylla-lasvy", "forarkort-lasvy", "personakt-lasvy");
+  document.querySelector("#lasare .ark")?.classList.remove("vykort-ark");
+  const kropp = document.getElementById("lasare-kropp");
+  const visa = () => {
+    kropp.innerHTML = `<div class="dagbok-las">
+      <button type="button" class="dagbok-pil vanster" data-metodovningar-steg="-1" aria-label="Föregående uppslag">‹</button>
+      <div class="dagbok-scen" data-metodovningar-scen></div>
+      <button type="button" class="dagbok-pil hoger" data-metodovningar-steg="1" aria-label="Nästa uppslag">›</button>
+      <div class="dagbok-bladdring">
+        <button type="button" data-metodovningar-steg="-1">Föregående</button>
+        <span data-metodovningar-raknare>Uppslag 1 av 1</span>
+        <button type="button" data-metodovningar-steg="1">Nästa</button>
+      </div>
+    </div>`;
+    document.querySelectorAll("[data-metodovningar-steg]").forEach((knapp) => {
+      knapp.addEventListener("click", () => bladdraMetodovningar(Number(knapp.dataset.metodovningarSteg)));
+    });
+    ritaMetodovningarLasare();
+  };
+  document.getElementById("lasare").hidden = false;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    visa();
+  } else {
+    kropp.innerHTML = `<div class="dagbok-oppnare" aria-hidden="true"><span class="dagbok-parm-anim"></span></div>`;
+    window.setTimeout(visa, 720);
+  }
+  document.getElementById("lasare-stang").focus();
+}
+
 async function hamtaResultat() {
   try {
-    const res = await fetch(`data/resultat.json?v=20261231w&t=${Date.now()}`, { cache: "no-store" });
+    const res = await fetch(`data/resultat.json?v=20261231x&t=${Date.now()}`, { cache: "no-store" });
     state.resultat = res.ok ? await res.json() : null;
   } catch {
     state.resultat = state.resultat || null;
@@ -2466,6 +2656,7 @@ function ritaBokhylla() {
   hylla.innerHTML = `<div class="bokhylla-plan ovre">
     ${rygg("flygdagbok", "flygdagbok", "FLYGDAGBOK", "Lt S. Zanders")}
     ${rygg("forarregister", "forarregister", "FÖRARREGISTER – 1. att.div ADAM BLÅ", "")}
+    ${rygg("metodovningar", "metodovningar", "METODÖVNINGAR VIGGEN", "1 JAN 1987")}
     ${rygg("resultatbok", "resultatbok", "RESULTATBOK", "1. attackdiv F 10")}
   </div>
   <div class="bokhylla-plan nedre">
@@ -2485,6 +2676,7 @@ function draUtBok(knapp) {
     else if (id === "flygplansbok") oppnaFlygplansbok();
     else if (id === "parm") oppnaParm();
     else if (id === "forarregister") oppnaForarregister();
+    else if (id === "metodovningar") oppnaMetodovningar();
     if (id) {
       markeraSett(`bok:${id}`);
       ritaBokhylla();
@@ -3704,6 +3896,7 @@ function allaSettPoster() {
   lagg(state.data?.flygdagbok, "bok:flygdagbok");
   lagg(state.resultat, "bok:resultatbok");
   lagg(state.forare, "bok:forarregister");
+  lagg(metodovningBokPost(), "bok:metodovningar");
   lagg(state.flygplan, "bok:flygplansbok");
   lagg({ id: "bok:parm", bestallningar: state.bestallningar, forrad: state.forrad }, "bok:parm");
   return poster;
@@ -3726,6 +3919,13 @@ function forberedSett() {
   const sparat = loadSett();
   if (sparat) {
     state.sett = sparat;
+    let andrad = false;
+    for (const rad of allaSettPoster()) {
+      if (!rad.post?.sedanDagEtt || Object.prototype.hasOwnProperty.call(state.sett, rad.id)) continue;
+      state.sett[rad.id] = postStampel(rad.post);
+      andrad = true;
+    }
+    if (andrad) saveSett();
     return;
   }
   state.sett = {};

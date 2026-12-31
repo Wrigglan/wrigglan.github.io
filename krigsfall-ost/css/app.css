@@ -2066,7 +2066,10 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
     inset 0 -8px 0 #2c1a10,
     0 6px 8px rgba(0,0,0,.22);
 }
+.bokhylla-plan.ovre { flex-wrap: wrap; }
 .bokhylla-plan.ovre .bokrygg { flex: 1 1 0; min-width: 0; }
+.bokhylla-plan.ovre .bokrygg.metodovningar { flex: 1.45 1 0; }
+.bokhylla, .bokhylla-hylla, .bokhylla-plan { min-width: 0; max-width: 100%; }
 .bokhylla-plan.nedre .bokrygg { flex: 0 1 46%; min-width: 0; }
 .bokrygg {
   position: relative;
@@ -2098,6 +2101,7 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
 .bokrygg.resultatbok { background: linear-gradient(90deg, #3d4a28, #556338 46%, #2c361c); }
 .bokrygg.flygplansbok { background: linear-gradient(90deg, #5a4630, #7a6244 46%, #3e3020); }
 .bokrygg.forarregister { background: linear-gradient(90deg, #4a2430, #6a3844 46%, #341820); }
+.bokrygg.metodovningar { background: linear-gradient(90deg, #1c3d3a, #2d5c56 46%, #14302d); }
 .bokrygg.parm { background: linear-gradient(90deg, #8a7340, #c4a45a 46%, #6e5a2c); color: #2a2114; }
 .bokrygg.parm .bokrygg-etikett, .bokrygg.parm .bokrygg-undre { text-shadow: none; }
 .bokrygg:hover, .bokrygg:focus-visible { outline: 2px solid #f0d7a2; outline-offset: 2px; }
@@ -2161,10 +2165,25 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
 .forarregister-oversikt .namnbricka { margin-bottom: 6px; }
 .forarregister-sida .personakt-lista { margin-top: 8px; }
 .forarregister-oversikt, .forarregister-sida { padding-left: 52px; padding-right: 52px; }
+.dagbok-sida.forarregister-sida, .dagbok-sida.metod-sida { overflow: auto; }
+.forarregister-sida .metod-lista { gap: 2px; }
+.forarregister-sida .personakt-ingress { margin-top: 4px; }
+.metod-rubrik, .metod-etikett { margin: 12px 0 4px; font-size: 13px; letter-spacing: .04em; text-transform: uppercase; }
+.metod-sida h3 { margin: 4px 0 8px; font-family: "Courier Prime", monospace; }
+.metod-sida p { margin: 0 0 8px; line-height: 1.35; }
+.metod-uppgifter { margin-top: 12px; }
+.metod-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.metod-lista li { display: grid; grid-template-columns: 4.2em minmax(0, 1fr) minmax(7em, auto); gap: 8px; align-items: baseline; }
+.metod-lista em { font-style: normal; font-family: "Courier Prime", monospace; text-align: right; }
+.metod-kod { font-family: "Courier Prime", monospace; }
 @media (max-width: 1280px) {
   .bokrygg { min-height: 78px; }
   .bokrygg-etikett { font-size: 12px; }
   .bokrygg-undre { font-size: 11px; }
+}
+@media (max-width: 1180px) {
+  .bokhylla-plan.ovre .bokrygg,
+  .bokhylla-plan.ovre .bokrygg.metodovningar { flex: 1 1 calc(50% - 6px); }
 }
 @media (max-width: 700px) {
   .bokhylla-plan { min-height: 108px; }
@@ -3356,7 +3375,11 @@ button.konsekvens { cursor: pointer; }
 .betyg-skala, .betyg-op, .betyg-streck { fill: #3d2c18; font-size: 10px; font-family: "Courier Prime", monospace; }
 @media (max-width: 700px) {
   .personakt-lista div, .personakt-krav li { grid-template-columns: 1fr; }
+  .metod-lista li { grid-template-columns: 3.4em minmax(0, 1fr); }
+  .metod-lista em { grid-column: 2; text-align: left; }
+  .metod-lista em:empty { display: none; }
   .personakt-las { grid-template-columns: 1fr; }
+  .personakt-las .personakt-scen { grid-column: 1; }
   .personakt-las .journal-pil { display: none; }
 }
 .journalparm:hover, .journalparm:focus-visible { outline: 2px solid #f0d7a2; outline-offset: 3px; }
@@ -3730,13 +3753,18 @@ button.konsekvens { cursor: pointer; }
   to { transform: perspective(1200px) rotateY(12deg); opacity: .55; }
 }
 @media (max-width: 800px) {
-  .lasare.dagbok-lasvy .ark { width: 100vw; height: 100vh; max-height: 100vh; }
+  .lasare.dagbok-lasvy .ark { width: 100%; max-width: 100vw; height: 100vh; max-height: 100vh; box-sizing: border-box; }
+  .lasare.dagbok-lasvy .ark header { flex-wrap: wrap; }
+  .lasare.dagbok-lasvy .lasare-atgarder { margin-left: auto; }
   .dagbok-bok { width: 96%; }
   .dagbok-uppslag { grid-template-columns: 1fr; min-height: 0; }
   .dagbok-hel { min-height: 0; }
   .dagbok-uppslag::before { display: none; }
   .dagbok-tabell { font-size: 16px; min-width: 680px; }
   .dagbok-sida { padding: 14px 10px 22px; overflow-x: auto; }
+  .dagbok-scen { overflow: auto; }
+  .forarregister-sida .metod-lista { font-size: 14px; gap: 1px; }
+  .forarregister-sida .personakt-ingress { font-size: 13px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .dagbok-parm-anim, .dagbok-bok.vander-fram, .dagbok-bok.vander-bak { animation: none; }

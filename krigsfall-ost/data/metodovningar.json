@@ -1,0 +1,142 @@
+{
+  "id": "metodovningar-viggen",
+  "datum": "1987-01-01",
+  "rubrik": "METODÖVNINGAR VIGGEN",
+  "program": "METODÖVNINGSPROGRAM 1987",
+  "utfardat": "1 JAN 1987",
+  "utfardare": "C 1. attackdiv, Mj Stålhammar",
+  "plats": "F 10 Revinge",
+  "allmant": [
+    "Övningarna flygs i fred över svenskt vatten och får flygas hur många gånger som helst.",
+    "I förarhandlingarna förs endast GENOMFÖRD in, när samtliga mål för godkänt är uppnådda. Inga andra betyg.",
+    "Eldförbud och fredsregler gäller.",
+    "Skador på flygplan hanteras av klargöringen som vanligt."
+  ],
+  "ovningar": [
+    {
+      "id": "MO-1",
+      "kod": "MÖ-1",
+      "namn": "Sjöspaning SKa 24D, grunder",
+      "syfte": "Fotografering av fartyg i Hanöbukten eller längs sydkusten under inflygning.",
+      "mal": "Minst en godkänd bild med fartyget i bild, plana vingar, höjd 150–250 m, fart 630–670 km/h, rätt sidoavstånd, anmälan KLAR BILD och landning med minst lägsta landningsbränsle."
+    },
+    {
+      "id": "MO-2",
+      "kod": "MÖ-2",
+      "namn": "Sjöspaning med SKa 24D och Handkamera 101B",
+      "syfte": "Sidopassage och fotografering tvärs med handkameran samt identifieringsrapport.",
+      "mal": "Godkända bilder med båda kamerorna, korrekt rapport och aldrig gissad klass."
+    },
+    {
+      "id": "MO-3",
+      "kod": "MÖ-3",
+      "namn": "Rotefotografering mot marin förbandsövning",
+      "syfte": "Fotografering i samlad rote mot marin förbandsövning.",
+      "mal": "Samlad rote, minimiavstånd hållna, bränslekontroller och BINGO, anmälan till Puman (Lfc S1) och godkända bilder."
+    },
+    {
+      "id": "MO-4",
+      "kod": "MÖ-4",
+      "namn": "Skuggning och anmälan SKUGGA",
+      "syfte": "Ett svenskt flygplan spelar främmande flyg längs sydkusten.",
+      "mal": "Visuell identifiering på säkert avstånd, korrekt SKUGGA med typ och riktning, anmälan av ändrad kurs eller höjd, ingen passage av territorialgränsen och ingen förföljning."
+    },
+    {
+      "id": "MO-5",
+      "kod": "MÖ-5",
+      "namn": "Radarspaning PS-371",
+      "syfte": "Finna och mäta in sjömål med radar.",
+      "mal": "Sjömålen funna och inmätta på radar innan de syns, med rapport och position."
+    },
+    {
+      "id": "MO-6",
+      "kod": "MÖ-6",
+      "namn": "ELINT mot egna radarstationer",
+      "syfte": "Inspelning och identifiering av egna radarstationer.",
+      "mal": "U22/A-inspelning från start till slut. Emittrar med bäring överensstämmer med facit."
+    },
+    {
+      "id": "MO-7",
+      "kod": "MÖ-7",
+      "namn": "Fartygsigenkänning",
+      "syfte": "Identifiera fartyg och lämna identifieringsrapport.",
+      "mal": "Korrekt identifieringsrapport för samtliga fartyg och ingen gissad klass."
+    },
+    {
+      "id": "MO-8",
+      "kod": "MÖ-8",
+      "namn": "Låghöjdsnavigering CK37",
+      "syfte": "Navigering på låg höjd med CK37.",
+      "mal": "Alla fixar tagna och tid över målpunkten inom ±30 s."
+    },
+    {
+      "id": "MO-9",
+      "kod": "MÖ-9",
+      "namn": "Instrumentflygning och TILS",
+      "syfte": "Instrumentflygning, TILS-inflygning och omdirigering.",
+      "mal": "Godkänd TILS-inflygning och korrekt omdirigering till reservbas."
+    },
+    {
+      "id": "MO-10",
+      "kod": "MÖ-10",
+      "namn": "Vägbas Bas 90 Sjöbo",
+      "syfte": "Start och landning på vägbas.",
+      "mal": "Start och landning på vägbasen utan skada."
+    },
+    {
+      "id": "MO-11",
+      "kod": "MÖ-11",
+      "namn": "Utbrytning och motmedel",
+      "syfte": "Reaktion på radarvarning, motmedel och utbrytning.",
+      "mal": "Rätt reaktion på radarvarning, motmedel fällda och utbrytning på låg höjd."
+    },
+    {
+      "id": "MO-12",
+      "kod": "MÖ-12",
+      "namn": "Förlorad rotekontakt",
+      "syfte": "Anmälan och återtagande av rote när kontakten förloras.",
+      "mal": "Korrekt anmälan, återsamling eller rotebyte enligt procedur."
+    },
+    {
+      "id": "MO-13",
+      "kod": "MÖ-13",
+      "namn": "Skjutövning RB 04E",
+      "syfte": "Fällning av RB 04E mot målfartyg inom skjutområdet.",
+      "mal": "Robot fälld inom skjutområdet mot målfartyget, och träff."
+    },
+    {
+      "id": "MO-14",
+      "kod": "MÖ-14",
+      "namn": "Attackraketer och bomber, Ravlunda skjutfält",
+      "syfte": "Fällning av attackraketer och bomber på Ravlunda skjutfält.",
+      "mal": "Godkänd träffbild."
+    },
+    {
+      "id": "MO-15",
+      "kod": "MÖ-15",
+      "namn": "Larmövning",
+      "syfte": "Beredskapshöjning och start på larm.",
+      "mal": "Beredskapshöjning och start inom befalld tid."
+    },
+    {
+      "id": "MO-16",
+      "kod": "MÖ-16",
+      "namn": "Nödprocedurer",
+      "syfte": "Nödprocedur och landning på reservbas.",
+      "mal": "Korrekt nödprocedur och landning på reservbas utan ytterligare skada."
+    }
+  ],
+  "forare": {
+    "zanders": {},
+    "lindqvist": {},
+    "stalhammar": {},
+    "bengtsson": {},
+    "troedsson": {},
+    "palsson": {},
+    "hedlund": {},
+    "sjodin": {},
+    "westerlund": {},
+    "tuvesson": {},
+    "ryden": {}
+  }
+}
