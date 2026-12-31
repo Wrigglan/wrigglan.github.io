@@ -1,4 +1,4 @@
-import { escapeHtml, renderMarkdown } from "./markdown.js?v=20261231u";
+import { escapeHtml, renderMarkdown } from "./markdown.js?v=20261231w";
 
 const STORE = "krigsfall-ost-anslag";
 const SETT = "krigsfall-ost-sett";
@@ -97,7 +97,7 @@ window.matchMedia(SCEN_VILLKOR).addEventListener("change", () => {
 });
 
 async function hamtaAnslag() {
-  const res = await fetch(`data/anslagstavla.json?v=20261231u&t=${Date.now()}`, { cache: "no-store" });
+  const res = await fetch(`data/anslagstavla.json?v=20261231w&t=${Date.now()}`, { cache: "no-store" });
   if (!res.ok) throw new Error("data");
   return res.json();
 }
@@ -323,7 +323,7 @@ function sakraKork() {
   const bredd = Math.max(kork.clientWidth, 320);
   const hojd = Math.max(kork.clientHeight, 120);
   const kolumner = Math.max(3, Math.min(8, Math.floor(bredd / 168)));
-  const rader = Math.max(1, Math.ceil(Math.max(lappar, 1) / kolumner));
+  const rader = Math.max(1, Math.ceil(Math.max(lappar, 1) / kolumner) + (kork.querySelector(".dagslista") ? 1 : 0));
   const minRad = Math.max(156, kork.querySelector(".personaktkort")
     ? (hojd < 220 ? 92 : 108)
     : kork.querySelector(".individkort, .forradskort")
@@ -1113,9 +1113,9 @@ window.matchMedia(SCEN_VILLKOR).addEventListener("change", () => {
 async function hamtaMateriel() {
   try {
     const [flyg, forrad, bestallningar] = await Promise.all([
-      fetch(`data/materiel/flygplan.json?v=20261231u&t=${Date.now()}`, { cache: "no-store" }),
-      fetch(`data/materiel/forrad.json?v=20261231u&t=${Date.now()}`, { cache: "no-store" }),
-      fetch(`data/materiel/bestallningar.json?v=20261231u&t=${Date.now()}`, { cache: "no-store" }),
+      fetch(`data/materiel/flygplan.json?v=20261231w&t=${Date.now()}`, { cache: "no-store" }),
+      fetch(`data/materiel/forrad.json?v=20261231w&t=${Date.now()}`, { cache: "no-store" }),
+      fetch(`data/materiel/bestallningar.json?v=20261231w&t=${Date.now()}`, { cache: "no-store" }),
     ]);
     state.flygplan = flyg.ok ? await flyg.json() : null;
     state.forrad = forrad.ok ? await forrad.json() : null;
@@ -1491,7 +1491,7 @@ function ritaTavla() {
   const filtrerat = Boolean(state.uppdrag || state.avsandare);
   const materiel = filtrerat ? "" : `${personaktKortHtml()}${materielKortHtml()}`;
   rot.innerHTML = (materiel || alla.length)
-    ? `${materiel}${alla.map((lapp, i) => kort(lapp, i === 0)).join("")}`
+    ? `${materiel}${tavlaLapparHtml(alla)}`
     : `<p class="tom">${filtrerat ? "Inga lappar för det filtret." : "Tavlan är tom."}</p>`;
   ritaKonsekvenser(rot);
   document.querySelectorAll("[data-oppna]").forEach((btn) => {
@@ -1597,6 +1597,18 @@ async function spelaArkivTv(id) {
 function ritaArkiveraAllt() {
   const knapp = document.getElementById("arkivera-allt");
   knapp.hidden = !synligaOarkiverade().length;
+}
+
+function tavlaLapparHtml(alla) {
+  const dag = "1987-01-08";
+  const listor = alla.filter((lapp) => lapp.datum === dag && (lapp.typ === "tjänstgöringslista" || lapp.typ === "permissionslista"));
+  const ovriga = alla.filter((lapp) => !listor.includes(lapp));
+  const grupp = listor.length ? `<section class="dagslista" aria-label="Dagslista 8 januari 1987">
+    <span class="dagslista-klammer" aria-hidden="true"></span>
+    <p class="dagslista-rubrik">Dagslista 8 januari 1987</p>
+    <div class="dagslista-lappar">${listor.map((lapp) => kort(lapp, false)).join("")}</div>
+  </section>` : "";
+  return `${grupp}${ovriga.map((lapp, i) => kort(lapp, i === 0 && !listor.length)).join("")}`;
 }
 
 function kort(lapp, nyast, arkiv = false) {
@@ -1784,7 +1796,7 @@ async function hamtaRutter() {
   const ops = [...new Set(synligaLoggposter().map((post) => String(post.op || "").trim()).filter(Boolean))];
   await Promise.all(ops.map(async (op) => {
     try {
-      const res = await fetch(`data/rutter/${encodeURIComponent(String(op).trim().toLowerCase())}-rutt.json?v=20261231u&t=${Date.now()}`, { cache: "no-store" });
+      const res = await fetch(`data/rutter/${encodeURIComponent(String(op).trim().toLowerCase())}-rutt.json?v=20261231w&t=${Date.now()}`, { cache: "no-store" });
       if (!res.ok) return;
       rutter[op] = await res.json();
     } catch {
@@ -1796,7 +1808,7 @@ async function hamtaRutter() {
 
 async function hamtaPersonakt() {
   try {
-    const res = await fetch(`data/personakt.json?v=20261231u&t=${Date.now()}`, { cache: "no-store" });
+    const res = await fetch(`data/personakt.json?v=20261231w&t=${Date.now()}`, { cache: "no-store" });
     state.personakt = res.ok ? await res.json() : null;
   } catch {
     state.personakt = state.personakt || null;
@@ -2076,7 +2088,7 @@ async function hamtaJournal() {
     state.journal = null;
     return;
   }
-      const res = await fetch(`${post.fil}?v=20261231u&t=${Date.now()}`, { cache: "no-store" });
+      const res = await fetch(`${post.fil}?v=20261231w&t=${Date.now()}`, { cache: "no-store" });
   if (!res.ok) throw new Error("journal");
   state.journal = await res.json();
 }
@@ -2263,7 +2275,7 @@ function startaJournalZoom(scen, bunt) {
 
 async function hamtaForare() {
   try {
-    const res = await fetch(`data/forare.json?v=20261231u&t=${Date.now()}`, { cache: "no-store" });
+    const res = await fetch(`data/forare.json?v=20261231w&t=${Date.now()}`, { cache: "no-store" });
     state.forare = res.ok ? await res.json() : null;
   } catch {
     state.forare = state.forare || null;
@@ -2421,7 +2433,7 @@ function oppnaForarregister() {
 
 async function hamtaResultat() {
   try {
-    const res = await fetch(`data/resultat.json?v=20261231u&t=${Date.now()}`, { cache: "no-store" });
+    const res = await fetch(`data/resultat.json?v=20261231w&t=${Date.now()}`, { cache: "no-store" });
     state.resultat = res.ok ? await res.json() : null;
   } catch {
     state.resultat = state.resultat || null;
@@ -3332,7 +3344,7 @@ async function oppna(id, sektion) {
   document.getElementById("lasare-rubrik").textContent = post.rubrik;
   document.getElementById("lasare-meta").textContent = [post.avsändare, post.datum, post.uppdrag].filter(Boolean).join(" · ");
   document.querySelector("#lasare .ark")?.classList.remove("vykort-ark");
-  document.getElementById("lasare").classList.toggle("tidning-lasvy", sektion === "tidningar");
+  document.getElementById("lasare").classList.toggle("tidning-lasvy", sektion === "tidningar" || (Array.isArray(post.sidor) && post.sidor.length > 0));
   document.getElementById("lasare").classList.remove("karta-lasvy", "dagbok-lasvy", "journal-lasvy", "materiel-lasvy");
   visaLasareArkiv(post);
   const kropp = document.getElementById("lasare-kropp");
@@ -3436,7 +3448,7 @@ function tidningssidor(post) {
   const sidor = post.sidor;
   const i = Math.max(0, Math.min(state.tidningSida, sidor.length - 1));
   state.tidningSida = i;
-  if (post.typ === "tidning" || state.oppenSektion === "tidningar") {
+  if (post.typ === "tidning" || state.oppenSektion === "tidningar" || (Array.isArray(post.sidor) && post.sidor.length)) {
     const pdf = post.pdf ? `<a class="tidning-pdf" href="${escapeHtml(post.pdf)}" download>Ladda ned PDF</a>` : "";
     return `<div class="tidning-las">
       <button type="button" class="tidning-pil vanster" data-sida="-1"${i === 0 ? " disabled" : ""} aria-label="Föregående sida">‹</button>
