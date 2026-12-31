@@ -1997,6 +1997,8 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
 .resultat-blad h3, .parm-las h3 { margin: 4px 0 8px; font-family: "Courier Prime", monospace; }
 .resultat-tabell { width: 100%; border-collapse: collapse; font-family: "Courier Prime", monospace; font-size: 14px; }
 .resultat-tabell th, .resultat-tabell td { border-bottom: 1px solid rgba(40, 30, 20, .18); padding: 3px 6px; text-align: left; }
+.resultat-grupp th { padding-top: 10px; font-size: 13px; letter-spacing: .04em; text-transform: uppercase; }
+.resultat-anm { margin: 8px 0 14px; padding-left: 1.2em; }
 .resultat-tabell td { text-align: right; font-family: "Caveat", "Segoe Script", cursive; font-size: 20px; }
 .flygplansbok-uppslag { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 10px; width: min(100%, 920px); background: transparent; box-shadow: none; padding: 0; }
 .flygplansflikar { display: flex; flex-direction: column; gap: 4px; }

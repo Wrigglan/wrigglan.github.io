@@ -1,4 +1,4 @@
-import { escapeHtml, renderMarkdown } from "./markdown.js?v=20261230v";
+import { escapeHtml, renderMarkdown } from "./markdown.js?v=20261230w";
 
 const STORE = "krigsfall-ost-anslag";
 const SOUND = "krigsfall-ost-ljud";
@@ -95,7 +95,7 @@ window.matchMedia(SCEN_VILLKOR).addEventListener("change", () => {
 });
 
 async function hamtaAnslag() {
-  const res = await fetch(`data/anslagstavla.json?v=20261230v&t=${Date.now()}`, { cache: "no-store" });
+  const res = await fetch(`data/anslagstavla.json?v=20261230w&t=${Date.now()}`, { cache: "no-store" });
   if (!res.ok) throw new Error("data");
   return res.json();
 }
@@ -1104,9 +1104,9 @@ window.matchMedia(SCEN_VILLKOR).addEventListener("change", () => {
 async function hamtaMateriel() {
   try {
     const [flyg, forrad, bestallningar] = await Promise.all([
-      fetch(`data/materiel/flygplan.json?v=20261230v&t=${Date.now()}`, { cache: "no-store" }),
-      fetch(`data/materiel/forrad.json?v=20261230v&t=${Date.now()}`, { cache: "no-store" }),
-      fetch(`data/materiel/bestallningar.json?v=20261230v&t=${Date.now()}`, { cache: "no-store" }),
+      fetch(`data/materiel/flygplan.json?v=20261230w&t=${Date.now()}`, { cache: "no-store" }),
+      fetch(`data/materiel/forrad.json?v=20261230w&t=${Date.now()}`, { cache: "no-store" }),
+      fetch(`data/materiel/bestallningar.json?v=20261230w&t=${Date.now()}`, { cache: "no-store" }),
     ]);
     state.flygplan = flyg.ok ? await flyg.json() : null;
     state.forrad = forrad.ok ? await forrad.json() : null;
@@ -1771,7 +1771,7 @@ async function hamtaRutter() {
   const ops = [...new Set(synligaLoggposter().map((post) => String(post.op || "").trim()).filter(Boolean))];
   await Promise.all(ops.map(async (op) => {
     try {
-      const res = await fetch(`data/rutter/${encodeURIComponent(String(op).trim().toLowerCase())}-rutt.json?v=20261230v&t=${Date.now()}`, { cache: "no-store" });
+      const res = await fetch(`data/rutter/${encodeURIComponent(String(op).trim().toLowerCase())}-rutt.json?v=20261230w&t=${Date.now()}`, { cache: "no-store" });
       if (!res.ok) return;
       rutter[op] = await res.json();
     } catch {
@@ -1783,7 +1783,7 @@ async function hamtaRutter() {
 
 async function hamtaPersonakt() {
   try {
-    const res = await fetch(`data/personakt.json?v=20261230v&t=${Date.now()}`, { cache: "no-store" });
+    const res = await fetch(`data/personakt.json?v=20261230w&t=${Date.now()}`, { cache: "no-store" });
     state.personakt = res.ok ? await res.json() : null;
   } catch {
     state.personakt = state.personakt || null;
@@ -2060,7 +2060,7 @@ async function hamtaJournal() {
     state.journal = null;
     return;
   }
-      const res = await fetch(`${post.fil}?v=20261230v&t=${Date.now()}`, { cache: "no-store" });
+      const res = await fetch(`${post.fil}?v=20261230w&t=${Date.now()}`, { cache: "no-store" });
   if (!res.ok) throw new Error("journal");
   state.journal = await res.json();
 }
@@ -2247,7 +2247,7 @@ function startaJournalZoom(scen, bunt) {
 
 async function hamtaResultat() {
   try {
-    const res = await fetch(`data/resultat.json?v=20261230v&t=${Date.now()}`, { cache: "no-store" });
+    const res = await fetch(`data/resultat.json?v=20261230w&t=${Date.now()}`, { cache: "no-store" });
     state.resultat = res.ok ? await res.json() : null;
   } catch {
     state.resultat = state.resultat || null;
@@ -2306,60 +2306,133 @@ function draUtBok(knapp) {
   }, 220);
 }
 
-const RESULTATFALT = [
-  ["uppdrag_flugna", "Uppdrag flugna"],
-  ["uppdrag_losta", "Uppdrag lösta"],
-  ["flygtid", "Flygtid"],
-  ["landningar", "Landningar"],
-  ["luftfartyg_nedskjutna", "Luftfartyg nedskjutna"],
-  ["luftfartyg_delade", "Nedskjutna, delade"],
-  ["luftfartyg_obekraftade", "Nedskjutna, obekr."],
-  ["fartyg_sankta", "Fartyg sänkta"],
-  ["fartyg_skadade", "Fartyg skadade"],
-  ["markmal_forstorda", "Markmål förstörda"],
-  ["luftvarn_nedkampade", "Luftvärn nedkämpade"],
-  ["radar_nedkampade", "Radar nedkämpad"],
-  ["industri_forstord", "Industri förstörd"],
-  ["industri_skadad", "Industri skadad"],
-  ["infrastruktur_forstord", "Infrastruktur förstörd"],
-  ["infrastruktur_skadad", "Infrastruktur skadad"],
-  ["vapen_fallda", "Vapen fällda"],
-  ["traff_procent", "Träff-%"],
-  ["spaningsbilder_godkanda", "Spaningsbilder godkända"],
-  ["identifieringar_klar_bild", "Identifieringar, KLAR BILD"],
-  ["skugga_anmalningar", "SKUGGA-anmälningar"],
-  ["elint_sandare", "ELINT-sändare kartlagda"],
-  ["radarvarningar", "Radarvarningar"],
-  ["egna_skador", "Egna skador"],
-  ["egna_forluster", "Egna förluster"],
-  ["vadabekampning", "Vådabekämpning"],
-];
-
-function resultatVarde(varde) {
+function resultatTal(varde) {
   if (varde == null || varde === "") return "–";
+  if (typeof varde === "number") return varde.toLocaleString("sv-SE");
   return String(varde);
 }
 
+function resultatRad(etikett, varde, obekraftad = false) {
+  const mark = obekraftad && Number(varde) > 0 ? " obekr." : "";
+  return `<tr><th>${escapeHtml(etikett)}</th><td>${escapeHtml(resultatTal(varde) + mark)}</td></tr>`;
+}
+
+function resultatGrupp(rubrik) {
+  return `<tr class="resultat-grupp"><th colspan="2">${escapeHtml(rubrik)}</th></tr>`;
+}
+
 function resultatTabellHtml(data) {
-  const rader = RESULTATFALT.map(([nyckel, etikett]) => `<tr><th>${escapeHtml(etikett)}</th><td>${escapeHtml(resultatVarde(data?.[nyckel]))}</td></tr>`).join("");
+  const d = data || {};
+  const luft = d.luftfartyg_nedskjutna || {};
+  const fartyg = d.fartyg || {};
+  const mark = d.markmal_forstorda || {};
+  const luftvarn = d.luftvarn_radar_nedkampade || {};
+  const industri = d.industri_infrastruktur || {};
+  const vapen = d.vapen_fallda || {};
+  const ident = d.identifierade || {};
+  const skador = d.egna_skador || {};
+  const vada = d.vadabekampning || {};
+  const obekr = d.obekraftade || {};
+  const under = (namn, post) => [
+    resultatRad(`${namn}, förstörda`, post?.forstorda),
+    resultatRad(`${namn}, skadade`, post?.skadade),
+  ].join("");
+  const rader = [
+    resultatRad("Uppdrag flugna", d.uppdrag_flugna),
+    resultatRad("Uppdrag lösta", d.uppdrag_losta),
+    resultatRad("Flygtid", d.flygtid),
+    resultatRad("Landningar", d.landningar),
+    resultatGrupp("Luftfartyg nedskjutna"),
+    resultatRad("Totalt", luft.totalt),
+    resultatRad("Flygplan", luft.flygplan),
+    resultatRad("Helikoptrar", luft.helikoptrar),
+    resultatRad("Delade", luft.delade ?? d.delade),
+    resultatGrupp("Fartyg"),
+    resultatRad("Sänkta", fartyg.sankta),
+    resultatRad("Skadade", fartyg.skadade),
+    resultatGrupp("Markmål förstörda"),
+    resultatRad("Totalt", mark.totalt),
+    resultatRad("Fordon", mark.fordon),
+    resultatRad("Stridsvagnar", mark.stridsvagnar),
+    resultatRad("Artilleri", mark.artilleri),
+    resultatRad("Övriga", mark.ovriga),
+    resultatGrupp("Luftvärn och radar nedkämpade"),
+    resultatRad("Totalt", luftvarn.totalt),
+    resultatRad("Luftvärn", luftvarn.luftvarn),
+    resultatRad("Radar", luftvarn.radar),
+    resultatGrupp("Industri och infrastruktur"),
+    resultatRad("Förstörda", industri.forstorda),
+    resultatRad("Skadade", industri.skadade),
+    under("Hamnar", industri.hamnar),
+    under("Broar", industri.broar),
+    under("Depåer", industri.depaer),
+    under("Fabriker", industri.fabriker),
+    under("Övriga", industri.ovriga),
+    resultatGrupp("Vapen"),
+    resultatRad("Fällda totalt", vapen.totalt),
+    resultatRad("Robot", vapen.robot),
+    resultatRad("Bomb", vapen.bomb),
+    resultatRad("Raket", vapen.raket),
+    resultatRad("Akan", vapen.akan),
+    resultatRad("Övrigt", vapen.ovrigt),
+    resultatRad("Akansalvor", vapen.akan_salvor),
+    resultatRad("Vapen med träff", d.vapen_med_traff),
+    resultatRad("Träff-%", d.traffprocent == null ? null : `${resultatTal(d.traffprocent)} %`),
+    resultatGrupp("Spaning"),
+    resultatRad("Spaningsbilder tagna", d.spaningsbilder_tagna),
+    resultatRad("Spaningsbilder godkända", d.spaningsbilder_godkanda),
+    resultatRad("Identifierade, totalt", ident.totalt),
+    resultatRad("Identifierade fartyg", ident.fartyg),
+    resultatRad("Identifierade flyg", ident.flyg),
+    resultatRad("Identifierade, övriga", ident.ospecificerade),
+    resultatRad("SKUGGA-anmälningar", d.skugga_anmalningar),
+    resultatRad("ELINT-sändare kartlagda", d.elint_sandare),
+    resultatRad("Radarvarningar", d.radarvarningar),
+    resultatGrupp("Egna skador"),
+    resultatRad("Flygplan skadat", skador.flygplan_skadat),
+    resultatRad("Hårda landningar", skador.harda_landningar),
+    resultatRad("Haveri", skador.haveri),
+    resultatRad("Förare skadad", skador.forare_skadad),
+    resultatRad("Förare omkommen", skador.forare_dod),
+    resultatGrupp("Vådabekämpning"),
+    resultatRad("Totalt", vada.totalt),
+    resultatRad("Förstörda", vada.forstorda),
+    resultatRad("Skadade", vada.skadade),
+    resultatGrupp("Obekräftade bekämpningar"),
+    resultatRad("Totalt", obekr.totalt, true),
+    resultatRad("Förstörda", obekr.forstorda, true),
+    resultatRad("Skadade", obekr.skadade, true),
+  ].join("");
   return `<table class="resultat-tabell"><tbody>${rader}</tbody></table>`;
+}
+
+function forarRubrik(forare) {
+  const delar = String(forare?.namn || "").trim().split(/\s+/).filter(Boolean);
+  const initial = delar[0] ? `${delar[0][0]}.` : "";
+  const efter = delar.slice(1).join(" ");
+  const namn = [forare?.grad, initial, efter].filter(Boolean).join(" ");
+  return [namn, forare?.anrop].filter(Boolean).join(" · ");
 }
 
 function resultatUppslag() {
   const data = state.resultat || {};
   const sidor = (data.forare || []).map((forare) => ({
-    rubrik: [forare.namn, forare.anrop].filter(Boolean).join(" · "),
+    rubrik: forarRubrik(forare),
     html: resultatTabellHtml(forare.totalt),
   }));
-  sidor.push({ rubrik: "Divisionens summa", html: resultatTabellHtml(data.division) });
-  const uppdrag = [...new Set((data.forare || []).flatMap((forare) => (forare.per_uppdrag || []).map((rad) => rad.uppdrag).filter(Boolean)))];
-  uppdrag.forEach((op) => {
+  sidor.push({ rubrik: data.division?.namn ? `Divisionens summa · ${data.division.namn}` : "Divisionens summa", html: resultatTabellHtml(data.division?.totalt || data.division) });
+  const uppdrag = Array.isArray(data.uppdrag) && data.uppdrag.length
+    ? data.uppdrag
+    : [...new Set((data.forare || []).flatMap((forare) => (forare.per_uppdrag || []).map((rad) => rad.uppdrag).filter(Boolean)))].map((op) => ({ uppdrag: op }));
+  uppdrag.forEach((post) => {
+    const op = post.uppdrag;
     const block = (data.forare || []).map((forare) => {
-      const rad = (forare.per_uppdrag || []).find((post) => post.uppdrag === op);
+      const rad = (forare.per_uppdrag || []).find((rad) => rad.uppdrag === op);
       if (!rad) return "";
-      return `<section><h4>${escapeHtml([forare.namn, rad.datum].filter(Boolean).join(" · "))}</h4>${resultatTabellHtml(rad)}</section>`;
+      const anm = (rad.anmarkningar || []).map((text) => `<li>${escapeHtml(text)}</li>`).join("");
+      return `<section><h4>${escapeHtml([forarRubrik(forare), rad.datum].filter(Boolean).join(" · "))}</h4>${resultatTabellHtml(rad)}${anm ? `<ul class="resultat-anm">${anm}</ul>` : ""}</section>`;
     }).join("");
-    sidor.push({ rubrik: op, html: block || "<p>Inga siffror införda.</p>" });
+    sidor.push({ rubrik: [op, post.namn, post.datum].filter(Boolean).join(" · "), html: block || "<p>Inga siffror införda.</p>" });
   });
   return sidor.length ? sidor : [{ rubrik: "Resultatbok", html: "<p>Inga resultat införda.</p>" }];
 }

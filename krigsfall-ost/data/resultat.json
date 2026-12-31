@@ -3,36 +3,103 @@
   "forare": [
     {
       "id": "zanders",
-      "namn": "Lt S. Zanders",
+      "namn": "Stefan Zanders",
       "grad": "Lt",
-      "anrop": "Adam Ett",
+      "anrop": "Adam Ett / Frost",
       "totalt": {
         "uppdrag_flugna": 1,
         "uppdrag_losta": 0,
         "flygtid": "0:46",
+        "flygtid_sek": 2777,
         "landningar": 1,
-        "luftfartyg_nedskjutna": 0,
-        "luftfartyg_delade": 0,
-        "luftfartyg_obekraftade": 0,
-        "fartyg_sankta": 0,
-        "fartyg_skadade": 0,
-        "markmal_forstorda": 0,
-        "luftvarn_nedkampade": 0,
-        "radar_nedkampade": 0,
-        "industri_forstord": 0,
-        "industri_skadad": 0,
-        "infrastruktur_forstord": 0,
-        "infrastruktur_skadad": 0,
-        "vapen_fallda": 0,
-        "traff_procent": 0,
+        "luftfartyg_nedskjutna": {
+          "totalt": 0,
+          "flygplan": 0,
+          "helikoptrar": 0,
+          "delade": 0
+        },
+        "delade": 0,
+        "fartyg": {
+          "sankta": 0,
+          "skadade": 0
+        },
+        "markmal_forstorda": {
+          "totalt": 0,
+          "fordon": 0,
+          "stridsvagnar": 0,
+          "artilleri": 0,
+          "ovriga": 0
+        },
+        "luftvarn_radar_nedkampade": {
+          "totalt": 0,
+          "luftvarn": 0,
+          "radar": 0
+        },
+        "industri_infrastruktur": {
+          "forstorda": 0,
+          "skadade": 0,
+          "hamnar": {
+            "forstorda": 0,
+            "skadade": 0
+          },
+          "broar": {
+            "forstorda": 0,
+            "skadade": 0
+          },
+          "depaer": {
+            "forstorda": 0,
+            "skadade": 0
+          },
+          "fabriker": {
+            "forstorda": 0,
+            "skadade": 0
+          },
+          "ovriga": {
+            "forstorda": 0,
+            "skadade": 0
+          }
+        },
+        "vapen_fallda": {
+          "totalt": 0,
+          "robot": 0,
+          "bomb": 0,
+          "raket": 0,
+          "akan": 0,
+          "ovrigt": 0,
+          "akan_salvor": 0
+        },
+        "vapen_med_traff": 0,
+        "vapen_underlag_traffprocent": 0,
+        "traffprocent": null,
+        "spaningsbilder_tagna": 10,
         "spaningsbilder_godkanda": 0,
-        "identifieringar_klar_bild": 0,
+        "identifierade": {
+          "totalt": 0,
+          "fartyg": 0,
+          "flyg": 0,
+          "ospecificerade": 0
+        },
         "skugga_anmalningar": 0,
         "elint_sandare": 2,
         "radarvarningar": 20,
-        "egna_skador": 0,
-        "egna_forluster": 0,
-        "vadabekampning": 0
+        "egna_skador": {
+          "flygplan_skadat": 0,
+          "harda_landningar": 1,
+          "haveri": 0,
+          "forare_skadad": 1,
+          "forare_dod": 0
+        },
+        "vadabekampning": {
+          "totalt": 0,
+          "forstorda": 0,
+          "skadade": 0
+        },
+        "obekraftade": {
+          "totalt": 0,
+          "forstorda": 0,
+          "skadade": 0,
+          "markning": "obekr."
+        }
       },
       "per_uppdrag": [
         {
@@ -41,64 +108,203 @@
           "uppdrag_flugna": 1,
           "uppdrag_losta": 0,
           "flygtid": "0:46",
+          "flygtid_sek": 2777,
           "landningar": 1,
-          "luftfartyg_nedskjutna": 0,
-          "luftfartyg_delade": 0,
-          "luftfartyg_obekraftade": 0,
-          "fartyg_sankta": 0,
-          "fartyg_skadade": 0,
-          "markmal_forstorda": 0,
-          "luftvarn_nedkampade": 0,
-          "radar_nedkampade": 0,
-          "industri_forstord": 0,
-          "industri_skadad": 0,
-          "infrastruktur_forstord": 0,
-          "infrastruktur_skadad": 0,
-          "vapen_fallda": 0,
-          "traff_procent": 0,
+          "luftfartyg_nedskjutna": {
+            "totalt": 0,
+            "flygplan": 0,
+            "helikoptrar": 0,
+            "delade": 0
+          },
+          "delade": 0,
+          "fartyg": {
+            "sankta": 0,
+            "skadade": 0
+          },
+          "markmal_forstorda": {
+            "totalt": 0,
+            "fordon": 0,
+            "stridsvagnar": 0,
+            "artilleri": 0,
+            "ovriga": 0
+          },
+          "luftvarn_radar_nedkampade": {
+            "totalt": 0,
+            "luftvarn": 0,
+            "radar": 0
+          },
+          "industri_infrastruktur": {
+            "forstorda": 0,
+            "skadade": 0,
+            "hamnar": {
+              "forstorda": 0,
+              "skadade": 0
+            },
+            "broar": {
+              "forstorda": 0,
+              "skadade": 0
+            },
+            "depaer": {
+              "forstorda": 0,
+              "skadade": 0
+            },
+            "fabriker": {
+              "forstorda": 0,
+              "skadade": 0
+            },
+            "ovriga": {
+              "forstorda": 0,
+              "skadade": 0
+            }
+          },
+          "vapen_fallda": {
+            "totalt": 0,
+            "robot": 0,
+            "bomb": 0,
+            "raket": 0,
+            "akan": 0,
+            "ovrigt": 0,
+            "akan_salvor": 0
+          },
+          "vapen_med_traff": 0,
+          "vapen_underlag_traffprocent": 0,
+          "traffprocent": null,
+          "spaningsbilder_tagna": 10,
           "spaningsbilder_godkanda": 0,
-          "identifieringar_klar_bild": 0,
+          "identifierade": {
+            "totalt": 0,
+            "fartyg": 0,
+            "flyg": 0,
+            "ospecificerade": 0
+          },
           "skugga_anmalningar": 0,
           "elint_sandare": 2,
           "radarvarningar": 20,
-          "egna_skador": 0,
-          "egna_forluster": 0,
-          "vadabekampning": 0
+          "egna_skador": {
+            "flygplan_skadat": 0,
+            "harda_landningar": 1,
+            "haveri": 0,
+            "forare_skadad": 1,
+            "forare_dod": 0
+          },
+          "vadabekampning": {
+            "totalt": 0,
+            "forstorda": 0,
+            "skadade": 0
+          },
+          "obekraftade": {
+            "totalt": 0,
+            "forstorda": 0,
+            "skadade": 0,
+            "markning": "obekr."
+          },
+          "anmarkningar": [
+            "Zanders: max 7,2 G under passet, hård landning Revinge (sjunkhastighet 3,6 m/s, 3,5 G), anmälde ryggont.",
+            "Ländryggsdistorsion utan fraktur",
+            "sjukskriven 7 dagar."
+          ]
         }
       ]
     },
     {
-      "id": "adam-tva",
-      "namn": "Adam Två",
-      "grad": "",
+      "id": "lindqvist",
+      "namn": "Henrik Lindqvist",
+      "grad": "Fk",
       "anrop": "Adam Två",
       "totalt": {
         "uppdrag_flugna": 1,
         "uppdrag_losta": 0,
-        "flygtid": "0:46",
+        "flygtid": "0:42",
+        "flygtid_sek": 2572,
         "landningar": 1,
-        "luftfartyg_nedskjutna": 0,
-        "luftfartyg_delade": 0,
-        "luftfartyg_obekraftade": 0,
-        "fartyg_sankta": 0,
-        "fartyg_skadade": 0,
-        "markmal_forstorda": 0,
-        "luftvarn_nedkampade": 0,
-        "radar_nedkampade": 0,
-        "industri_forstord": 0,
-        "industri_skadad": 0,
-        "infrastruktur_forstord": 0,
-        "infrastruktur_skadad": 0,
-        "vapen_fallda": 0,
-        "traff_procent": 0,
+        "luftfartyg_nedskjutna": {
+          "totalt": 0,
+          "flygplan": 0,
+          "helikoptrar": 0,
+          "delade": 0
+        },
+        "delade": 0,
+        "fartyg": {
+          "sankta": 0,
+          "skadade": 0
+        },
+        "markmal_forstorda": {
+          "totalt": 0,
+          "fordon": 0,
+          "stridsvagnar": 0,
+          "artilleri": 0,
+          "ovriga": 0
+        },
+        "luftvarn_radar_nedkampade": {
+          "totalt": 0,
+          "luftvarn": 0,
+          "radar": 0
+        },
+        "industri_infrastruktur": {
+          "forstorda": 0,
+          "skadade": 0,
+          "hamnar": {
+            "forstorda": 0,
+            "skadade": 0
+          },
+          "broar": {
+            "forstorda": 0,
+            "skadade": 0
+          },
+          "depaer": {
+            "forstorda": 0,
+            "skadade": 0
+          },
+          "fabriker": {
+            "forstorda": 0,
+            "skadade": 0
+          },
+          "ovriga": {
+            "forstorda": 0,
+            "skadade": 0
+          }
+        },
+        "vapen_fallda": {
+          "totalt": 0,
+          "robot": 0,
+          "bomb": 0,
+          "raket": 0,
+          "akan": 0,
+          "ovrigt": 0,
+          "akan_salvor": 0
+        },
+        "vapen_med_traff": 0,
+        "vapen_underlag_traffprocent": 0,
+        "traffprocent": null,
+        "spaningsbilder_tagna": 0,
         "spaningsbilder_godkanda": 0,
-        "identifieringar_klar_bild": 0,
+        "identifierade": {
+          "totalt": 0,
+          "fartyg": 0,
+          "flyg": 0,
+          "ospecificerade": 0
+        },
         "skugga_anmalningar": 0,
-        "elint_sandare": 2,
+        "elint_sandare": 0,
         "radarvarningar": 21,
-        "egna_skador": 0,
-        "egna_forluster": 0,
-        "vadabekampning": 0
+        "egna_skador": {
+          "flygplan_skadat": 0,
+          "harda_landningar": 0,
+          "haveri": 0,
+          "forare_skadad": 0,
+          "forare_dod": 0
+        },
+        "vadabekampning": {
+          "totalt": 0,
+          "forstorda": 0,
+          "skadade": 0
+        },
+        "obekraftade": {
+          "totalt": 0,
+          "forstorda": 0,
+          "skadade": 0,
+          "markning": "obekr."
+        }
       },
       "per_uppdrag": [
         {
@@ -106,60 +312,662 @@
           "datum": "1987-01-01",
           "uppdrag_flugna": 1,
           "uppdrag_losta": 0,
-          "flygtid": "0:46",
+          "flygtid": "0:42",
+          "flygtid_sek": 2572,
           "landningar": 1,
-          "luftfartyg_nedskjutna": 0,
-          "luftfartyg_delade": 0,
-          "luftfartyg_obekraftade": 0,
-          "fartyg_sankta": 0,
-          "fartyg_skadade": 0,
-          "markmal_forstorda": 0,
-          "luftvarn_nedkampade": 0,
-          "radar_nedkampade": 0,
-          "industri_forstord": 0,
-          "industri_skadad": 0,
-          "infrastruktur_forstord": 0,
-          "infrastruktur_skadad": 0,
-          "vapen_fallda": 0,
-          "traff_procent": 0,
+          "luftfartyg_nedskjutna": {
+            "totalt": 0,
+            "flygplan": 0,
+            "helikoptrar": 0,
+            "delade": 0
+          },
+          "delade": 0,
+          "fartyg": {
+            "sankta": 0,
+            "skadade": 0
+          },
+          "markmal_forstorda": {
+            "totalt": 0,
+            "fordon": 0,
+            "stridsvagnar": 0,
+            "artilleri": 0,
+            "ovriga": 0
+          },
+          "luftvarn_radar_nedkampade": {
+            "totalt": 0,
+            "luftvarn": 0,
+            "radar": 0
+          },
+          "industri_infrastruktur": {
+            "forstorda": 0,
+            "skadade": 0,
+            "hamnar": {
+              "forstorda": 0,
+              "skadade": 0
+            },
+            "broar": {
+              "forstorda": 0,
+              "skadade": 0
+            },
+            "depaer": {
+              "forstorda": 0,
+              "skadade": 0
+            },
+            "fabriker": {
+              "forstorda": 0,
+              "skadade": 0
+            },
+            "ovriga": {
+              "forstorda": 0,
+              "skadade": 0
+            }
+          },
+          "vapen_fallda": {
+            "totalt": 0,
+            "robot": 0,
+            "bomb": 0,
+            "raket": 0,
+            "akan": 0,
+            "ovrigt": 0,
+            "akan_salvor": 0
+          },
+          "vapen_med_traff": 0,
+          "vapen_underlag_traffprocent": 0,
+          "traffprocent": null,
+          "spaningsbilder_tagna": 0,
           "spaningsbilder_godkanda": 0,
-          "identifieringar_klar_bild": 0,
+          "identifierade": {
+            "totalt": 0,
+            "fartyg": 0,
+            "flyg": 0,
+            "ospecificerade": 0
+          },
           "skugga_anmalningar": 0,
-          "elint_sandare": 2,
+          "elint_sandare": 0,
           "radarvarningar": 21,
-          "egna_skador": 0,
-          "egna_forluster": 0,
-          "vadabekampning": 0
+          "egna_skador": {
+            "flygplan_skadat": 0,
+            "harda_landningar": 0,
+            "haveri": 0,
+            "forare_skadad": 0,
+            "forare_dod": 0
+          },
+          "vadabekampning": {
+            "totalt": 0,
+            "forstorda": 0,
+            "skadade": 0
+          },
+          "obekraftade": {
+            "totalt": 0,
+            "forstorda": 0,
+            "skadade": 0,
+            "markning": "obekr."
+          }
         }
       ]
+    },
+    {
+      "id": "stalhammar",
+      "namn": "Gunnar Stålhammar",
+      "grad": "Major",
+      "anrop": "",
+      "totalt": {
+        "uppdrag_flugna": 0,
+        "uppdrag_losta": 0,
+        "flygtid": "0:00",
+        "flygtid_sek": 0,
+        "landningar": 0,
+        "luftfartyg_nedskjutna": {
+          "totalt": 0,
+          "flygplan": 0,
+          "helikoptrar": 0,
+          "delade": 0
+        },
+        "delade": 0,
+        "fartyg": {
+          "sankta": 0,
+          "skadade": 0
+        },
+        "markmal_forstorda": {
+          "totalt": 0,
+          "fordon": 0,
+          "stridsvagnar": 0,
+          "artilleri": 0,
+          "ovriga": 0
+        },
+        "luftvarn_radar_nedkampade": {
+          "totalt": 0,
+          "luftvarn": 0,
+          "radar": 0
+        },
+        "industri_infrastruktur": {
+          "forstorda": 0,
+          "skadade": 0,
+          "hamnar": {
+            "forstorda": 0,
+            "skadade": 0
+          },
+          "broar": {
+            "forstorda": 0,
+            "skadade": 0
+          },
+          "depaer": {
+            "forstorda": 0,
+            "skadade": 0
+          },
+          "fabriker": {
+            "forstorda": 0,
+            "skadade": 0
+          },
+          "ovriga": {
+            "forstorda": 0,
+            "skadade": 0
+          }
+        },
+        "vapen_fallda": {
+          "totalt": 0,
+          "robot": 0,
+          "bomb": 0,
+          "raket": 0,
+          "akan": 0,
+          "ovrigt": 0,
+          "akan_salvor": 0
+        },
+        "vapen_med_traff": 0,
+        "vapen_underlag_traffprocent": 0,
+        "traffprocent": null,
+        "spaningsbilder_tagna": 0,
+        "spaningsbilder_godkanda": 0,
+        "identifierade": {
+          "totalt": 0,
+          "fartyg": 0,
+          "flyg": 0,
+          "ospecificerade": 0
+        },
+        "skugga_anmalningar": 0,
+        "elint_sandare": 0,
+        "radarvarningar": 0,
+        "egna_skador": {
+          "flygplan_skadat": 0,
+          "harda_landningar": 0,
+          "haveri": 0,
+          "forare_skadad": 0,
+          "forare_dod": 0
+        },
+        "vadabekampning": {
+          "totalt": 0,
+          "forstorda": 0,
+          "skadade": 0
+        },
+        "obekraftade": {
+          "totalt": 0,
+          "forstorda": 0,
+          "skadade": 0,
+          "markning": "obekr."
+        }
+      },
+      "per_uppdrag": []
     }
   ],
   "division": {
-    "uppdrag_flugna": 2,
-    "uppdrag_losta": 0,
-    "flygtid": "1:32",
-    "landningar": 2,
-    "luftfartyg_nedskjutna": 0,
-    "luftfartyg_delade": 0,
-    "luftfartyg_obekraftade": 0,
-    "fartyg_sankta": 0,
-    "fartyg_skadade": 0,
-    "markmal_forstorda": 0,
-    "luftvarn_nedkampade": 0,
-    "radar_nedkampade": 0,
-    "industri_forstord": 0,
-    "industri_skadad": 0,
-    "infrastruktur_forstord": 0,
-    "infrastruktur_skadad": 0,
-    "vapen_fallda": 0,
-    "traff_procent": 0,
-    "spaningsbilder_godkanda": 0,
-    "identifieringar_klar_bild": 0,
-    "skugga_anmalningar": 0,
-    "elint_sandare": 4,
-    "radarvarningar": 41,
-    "egna_skador": 0,
-    "egna_forluster": 0,
-    "vadabekampning": 0
+    "id": "1-attackdivisionen",
+    "namn": "1. attackdivisionen, F 10",
+    "totalt": {
+      "uppdrag_flugna": 1,
+      "uppdrag_losta": 0,
+      "flygtid": "1:29",
+      "flygtid_sek": 5349,
+      "landningar": 2,
+      "luftfartyg_nedskjutna": {
+        "totalt": 0,
+        "flygplan": 0,
+        "helikoptrar": 0,
+        "delade": 0
+      },
+      "delade": 0,
+      "fartyg": {
+        "sankta": 0,
+        "skadade": 0
+      },
+      "markmal_forstorda": {
+        "totalt": 0,
+        "fordon": 0,
+        "stridsvagnar": 0,
+        "artilleri": 0,
+        "ovriga": 0
+      },
+      "luftvarn_radar_nedkampade": {
+        "totalt": 0,
+        "luftvarn": 0,
+        "radar": 0
+      },
+      "industri_infrastruktur": {
+        "forstorda": 0,
+        "skadade": 0,
+        "hamnar": {
+          "forstorda": 0,
+          "skadade": 0
+        },
+        "broar": {
+          "forstorda": 0,
+          "skadade": 0
+        },
+        "depaer": {
+          "forstorda": 0,
+          "skadade": 0
+        },
+        "fabriker": {
+          "forstorda": 0,
+          "skadade": 0
+        },
+        "ovriga": {
+          "forstorda": 0,
+          "skadade": 0
+        }
+      },
+      "vapen_fallda": {
+        "totalt": 0,
+        "robot": 0,
+        "bomb": 0,
+        "raket": 0,
+        "akan": 0,
+        "ovrigt": 0,
+        "akan_salvor": 0
+      },
+      "vapen_med_traff": 0,
+      "vapen_underlag_traffprocent": 0,
+      "traffprocent": null,
+      "spaningsbilder_tagna": 10,
+      "spaningsbilder_godkanda": 0,
+      "identifierade": {
+        "totalt": 0,
+        "fartyg": 0,
+        "flyg": 0,
+        "ospecificerade": 0
+      },
+      "skugga_anmalningar": 0,
+      "elint_sandare": 2,
+      "radarvarningar": 41,
+      "egna_skador": {
+        "flygplan_skadat": 0,
+        "harda_landningar": 1,
+        "haveri": 0,
+        "forare_skadad": 1,
+        "forare_dod": 0
+      },
+      "vadabekampning": {
+        "totalt": 0,
+        "forstorda": 0,
+        "skadade": 0
+      },
+      "obekraftade": {
+        "totalt": 0,
+        "forstorda": 0,
+        "skadade": 0,
+        "markning": "obekr."
+      },
+      "flygningar": 2
+    },
+    "per_uppdrag": [
+      {
+        "uppdrag": "OP-001",
+        "datum": "1987-01-01",
+        "uppdrag_flugna": 1,
+        "uppdrag_losta": 0,
+        "flygtid": "1:29",
+        "flygtid_sek": 5349,
+        "landningar": 2,
+        "luftfartyg_nedskjutna": {
+          "totalt": 0,
+          "flygplan": 0,
+          "helikoptrar": 0,
+          "delade": 0
+        },
+        "delade": 0,
+        "fartyg": {
+          "sankta": 0,
+          "skadade": 0
+        },
+        "markmal_forstorda": {
+          "totalt": 0,
+          "fordon": 0,
+          "stridsvagnar": 0,
+          "artilleri": 0,
+          "ovriga": 0
+        },
+        "luftvarn_radar_nedkampade": {
+          "totalt": 0,
+          "luftvarn": 0,
+          "radar": 0
+        },
+        "industri_infrastruktur": {
+          "forstorda": 0,
+          "skadade": 0,
+          "hamnar": {
+            "forstorda": 0,
+            "skadade": 0
+          },
+          "broar": {
+            "forstorda": 0,
+            "skadade": 0
+          },
+          "depaer": {
+            "forstorda": 0,
+            "skadade": 0
+          },
+          "fabriker": {
+            "forstorda": 0,
+            "skadade": 0
+          },
+          "ovriga": {
+            "forstorda": 0,
+            "skadade": 0
+          }
+        },
+        "vapen_fallda": {
+          "totalt": 0,
+          "robot": 0,
+          "bomb": 0,
+          "raket": 0,
+          "akan": 0,
+          "ovrigt": 0,
+          "akan_salvor": 0
+        },
+        "vapen_med_traff": 0,
+        "vapen_underlag_traffprocent": 0,
+        "traffprocent": null,
+        "spaningsbilder_tagna": 10,
+        "spaningsbilder_godkanda": 0,
+        "identifierade": {
+          "totalt": 0,
+          "fartyg": 0,
+          "flyg": 0,
+          "ospecificerade": 0
+        },
+        "skugga_anmalningar": 0,
+        "elint_sandare": 2,
+        "radarvarningar": 41,
+        "egna_skador": {
+          "flygplan_skadat": 0,
+          "harda_landningar": 1,
+          "haveri": 0,
+          "forare_skadad": 1,
+          "forare_dod": 0
+        },
+        "vadabekampning": {
+          "totalt": 0,
+          "forstorda": 0,
+          "skadade": 0
+        },
+        "obekraftade": {
+          "totalt": 0,
+          "forstorda": 0,
+          "skadade": 0,
+          "markning": "obekr."
+        },
+        "flygningar": 2
+      }
+    ]
+  },
+  "uppdrag": [
+    {
+      "uppdrag": "OP-001",
+      "datum": "1987-01-01",
+      "namn": "Sjöspaning och ELINT Bornholm",
+      "session": "20261230T200819_113318000_1",
+      "kallor": {
+        "tacview": true,
+        "dcs": true,
+        "elint": true,
+        "radarvarningar": true,
+        "foton": 10,
+        "anmalningar": 0
+      },
+      "strid": []
+    }
+  ],
+  "varningar": [
+    "OP-001: valde session 20261230T200819_113318000_1; övriga flygningar räknas inte: 20261230T190626_512787000_1."
+  ],
+  "_data": {
+    "version": 1,
+    "uppdrag": {
+      "OP-001": {
+        "uppdrag": "OP-001",
+        "datum": "1987-01-01",
+        "namn": "Sjöspaning och ELINT Bornholm",
+        "session": "20261230T200819_113318000_1",
+        "sessioner": [
+          "2026-12-30_221502_OP-001-Sjospaning-och-ELINT-Bornholm",
+          "2026-12-30_221633_OP-001-Sjospaning-och-ELINT-Bornholm",
+          "20261230T200819_113318000_1",
+          "latest",
+          "log_20261230200841500"
+        ],
+        "arkiv": [
+          "2026-12-30_221502_OP-001-Sjospaning-och-ELINT-Bornholm",
+          "2026-12-30_221633_OP-001-Sjospaning-och-ELINT-Bornholm",
+          "latest"
+        ],
+        "inspelning_sha256": "d8ecb0dbfc10a292d62b96cedf2f71fac99355960d34aa8d421c932fcfc64851",
+        "forare": {
+          "zanders": {
+            "uppdrag_flugna": 1,
+            "uppdrag_losta": 0,
+            "flygtid": "0:46",
+            "flygtid_sek": 2777,
+            "landningar": 1,
+            "luftfartyg_nedskjutna": {
+              "totalt": 0,
+              "flygplan": 0,
+              "helikoptrar": 0,
+              "delade": 0
+            },
+            "delade": 0,
+            "fartyg": {
+              "sankta": 0,
+              "skadade": 0
+            },
+            "markmal_forstorda": {
+              "totalt": 0,
+              "fordon": 0,
+              "stridsvagnar": 0,
+              "artilleri": 0,
+              "ovriga": 0
+            },
+            "luftvarn_radar_nedkampade": {
+              "totalt": 0,
+              "luftvarn": 0,
+              "radar": 0
+            },
+            "industri_infrastruktur": {
+              "forstorda": 0,
+              "skadade": 0,
+              "hamnar": {
+                "forstorda": 0,
+                "skadade": 0
+              },
+              "broar": {
+                "forstorda": 0,
+                "skadade": 0
+              },
+              "depaer": {
+                "forstorda": 0,
+                "skadade": 0
+              },
+              "fabriker": {
+                "forstorda": 0,
+                "skadade": 0
+              },
+              "ovriga": {
+                "forstorda": 0,
+                "skadade": 0
+              }
+            },
+            "vapen_fallda": {
+              "totalt": 0,
+              "robot": 0,
+              "bomb": 0,
+              "raket": 0,
+              "akan": 0,
+              "ovrigt": 0,
+              "akan_salvor": 0
+            },
+            "vapen_med_traff": 0,
+            "vapen_underlag_traffprocent": 0,
+            "traffprocent": null,
+            "spaningsbilder_tagna": 10,
+            "spaningsbilder_godkanda": 0,
+            "identifierade": {
+              "totalt": 0,
+              "fartyg": 0,
+              "flyg": 0,
+              "ospecificerade": 0
+            },
+            "skugga_anmalningar": 0,
+            "elint_sandare": 2,
+            "radarvarningar": 20,
+            "egna_skador": {
+              "flygplan_skadat": 0,
+              "harda_landningar": 1,
+              "haveri": 0,
+              "forare_skadad": 1,
+              "forare_dod": 0
+            },
+            "vadabekampning": {
+              "totalt": 0,
+              "forstorda": 0,
+              "skadade": 0
+            },
+            "obekraftade": {
+              "totalt": 0,
+              "forstorda": 0,
+              "skadade": 0,
+              "markning": "obekr."
+            }
+          },
+          "lindqvist": {
+            "uppdrag_flugna": 1,
+            "uppdrag_losta": 0,
+            "flygtid": "0:42",
+            "flygtid_sek": 2572,
+            "landningar": 1,
+            "luftfartyg_nedskjutna": {
+              "totalt": 0,
+              "flygplan": 0,
+              "helikoptrar": 0,
+              "delade": 0
+            },
+            "delade": 0,
+            "fartyg": {
+              "sankta": 0,
+              "skadade": 0
+            },
+            "markmal_forstorda": {
+              "totalt": 0,
+              "fordon": 0,
+              "stridsvagnar": 0,
+              "artilleri": 0,
+              "ovriga": 0
+            },
+            "luftvarn_radar_nedkampade": {
+              "totalt": 0,
+              "luftvarn": 0,
+              "radar": 0
+            },
+            "industri_infrastruktur": {
+              "forstorda": 0,
+              "skadade": 0,
+              "hamnar": {
+                "forstorda": 0,
+                "skadade": 0
+              },
+              "broar": {
+                "forstorda": 0,
+                "skadade": 0
+              },
+              "depaer": {
+                "forstorda": 0,
+                "skadade": 0
+              },
+              "fabriker": {
+                "forstorda": 0,
+                "skadade": 0
+              },
+              "ovriga": {
+                "forstorda": 0,
+                "skadade": 0
+              }
+            },
+            "vapen_fallda": {
+              "totalt": 0,
+              "robot": 0,
+              "bomb": 0,
+              "raket": 0,
+              "akan": 0,
+              "ovrigt": 0,
+              "akan_salvor": 0
+            },
+            "vapen_med_traff": 0,
+            "vapen_underlag_traffprocent": 0,
+            "traffprocent": null,
+            "spaningsbilder_tagna": 0,
+            "spaningsbilder_godkanda": 0,
+            "identifierade": {
+              "totalt": 0,
+              "fartyg": 0,
+              "flyg": 0,
+              "ospecificerade": 0
+            },
+            "skugga_anmalningar": 0,
+            "elint_sandare": 0,
+            "radarvarningar": 21,
+            "egna_skador": {
+              "flygplan_skadat": 0,
+              "harda_landningar": 0,
+              "haveri": 0,
+              "forare_skadad": 0,
+              "forare_dod": 0
+            },
+            "vadabekampning": {
+              "totalt": 0,
+              "forstorda": 0,
+              "skadade": 0
+            },
+            "obekraftade": {
+              "totalt": 0,
+              "forstorda": 0,
+              "skadade": 0,
+              "markning": "obekr."
+            }
+          }
+        },
+        "anmarkningar": {
+          "zanders": [
+            "Zanders: max 7,2 G under passet, hård landning Revinge (sjunkhastighet 3,6 m/s, 3,5 G), anmälde ryggont.",
+            "Ländryggsdistorsion utan fraktur",
+            "sjukskriven 7 dagar."
+          ]
+        },
+        "strid": [],
+        "elint": {
+          "zanders": [
+            "[\"A\", 5000, 55.30361, 14.08083, \"PS-15 Kaseberga\", 2]",
+            "[\"B\", 500, 55.71361, 13.38028, \"PS-65 Romeleasen\", 1]"
+          ]
+        },
+        "kallor": {
+          "tacview": true,
+          "dcs": true,
+          "elint": true,
+          "radarvarningar": true,
+          "foton": 10,
+          "anmalningar": 0
+        },
+        "inspelning_finns": true
+      }
+    },
+    "dynamiska_forare": [],
+    "beslut": []
   }
 }
