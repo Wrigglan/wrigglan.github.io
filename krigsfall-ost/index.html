@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#2a2118">
   <meta name="description" content="Anslagstavla för Krigsfall Öst, Bas 90 Revinge.">
   <title>Krigsfall Öst – anslagstavla</title>
-  <link rel="stylesheet" href="css/app.css?v=20261231f">
+  <link rel="stylesheet" href="css/app.css?v=20261231o">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2324281f'/%3E%3Cpath d='M4 20 L16 8 L28 20 L22 20 L16 14 L10 20 Z' fill='%23c4b48a'/%3E%3C/svg%3E">
 </head>
 <body class="ljus-morgon">
@@ -32,17 +32,29 @@
       <select id="filter-avsandare"><option value="">Alla</option></select>
     </label>
     <button type="button" class="arkivera-allt" id="arkivera-allt">Arkivera allt</button>
+    <button type="button" class="dymo-last" id="markera-last">MARKERA ALLT SOM LÄST</button>
     <div class="dcs-start" id="dcs-start">
       <a class="dcs-knapp" id="dcs-lank" href="krigsfall://starta">STARTA UPPDRAG I DCS</a>
       <p class="dcs-bildtext">Endast på Viskos – välj uppdraget under Mission &gt; Krigsfall Öst</p>
     </div>
-    <div class="konsekvens-plats" id="konsekvens-plats"></div>
   </div>
 
   <main class="scen">
     <section class="ram" aria-labelledby="tavla-rubrik">
       <h2 id="tavla-rubrik" class="sr">Anslagstavla</h2>
-      <div class="armatur" id="armatur" aria-label="Beredskapsarmatur"></div>
+      <div class="taveltopp">
+        <div class="planschrad">
+          <button type="button" class="viggenplansch" id="viggen-plansch" aria-haspopup="dialog" aria-label="Visa Viggenplanschen större">
+            <span class="planschstift nv" aria-hidden="true"></span>
+            <span class="planschstift no" aria-hidden="true"></span>
+            <span class="planschstift sv" aria-hidden="true"></span>
+            <span class="planschstift so" aria-hidden="true"></span>
+            <img src="assets/viggen-plansch.jpg" alt="SAAB 37 Viggen, Flygvapnet" width="960" height="720">
+          </button>
+          <div class="konsekvens-plats" id="konsekvens-plats"></div>
+        </div>
+        <div class="armatur" id="armatur" aria-label="Beredskapsarmatur"></div>
+      </div>
       <div class="verktyg">
         <aside class="lage" id="lage" aria-label="Lägesbräde"></aside>
         <div class="klockgrupp">
@@ -60,8 +72,8 @@
                 <ellipse cx="14" cy="30" rx="8" ry="2.4" fill="rgba(28,14,6,.38)"/>
                 <rect x="12.2" y="14" width="3.4" height="13" rx="1.2" fill="#9aa1a8"/>
                 <rect x="12.6" y="14" width="1.1" height="13" fill="#e6eaee"/>
-                <circle cx="14" cy="12" r="8.2" fill="#7a1814"/>
-                <circle cx="14" cy="11.2" r="7.4" fill="#c4332a"/>
+                <circle cx="14" cy="12" r="8.2" fill="#b7b1a6"/>
+                <circle cx="14" cy="11.2" r="7.4" fill="#f4f1ea"/>
                 <ellipse cx="11.2" cy="8.4" rx="2.6" ry="1.8" fill="rgba(255,255,255,.62)"/>
               </svg>
             </span>
@@ -241,6 +253,6 @@
     </div>
   </div>
 
-  <script type="module" src="js/app.js?v=20261231f"></script>
+  <script type="module" src="js/app.js?v=20261231o"></script>
 </body>
 </html>

@@ -141,17 +141,63 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
   border-color: #e2c48a;
 }
 .dcs-start { display: grid; align-self: end; }
-.konsekvens-plats { flex: 1 1 420px; min-width: min(100%, 420px); align-self: center; }
+.konsekvens-plats { min-width: 0; align-self: stretch; }
 .konsekvenser-filter {
   position: relative;
-  width: min(100%, 640px);
-  margin: 4px 0 2px 8px;
-  padding: 16px 16px 12px;
-  transform: rotate(-0.6deg);
+  width: 100%;
+  margin: 0;
+  padding: 10px 10px 8px;
+  transform: rotate(-0.4deg);
 }
-.konsekvenser-filter h3 { font-size: 18px; }
-.konsekvenser-filter .konsekvens { font-size: 16px; line-height: 1.35; }
-.konsekvenser-filter .konsekvens strong { font-size: 15px; }
+.konsekvenser-filter h3 { font-size: 13px; }
+.konsekvenser-filter .konsekvens { font-size: 12px; line-height: 1.25; }
+.konsekvenser-filter .konsekvens strong { font-size: 11px; }
+.taveltopp { display: grid; gap: 8px; }
+.planschrad {
+  display: grid;
+  grid-template-columns: minmax(180px, 280px) minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+.viggenplansch {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: #e7e0d2;
+  cursor: pointer;
+  transform: rotate(-0.8deg) perspective(700px) rotateX(1.4deg);
+  box-shadow: 4px 8px 14px rgba(24, 12, 6, .34), 1px 2px 3px rgba(24, 12, 6, .22);
+}
+.viggenplansch img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: none;
+}
+.viggenplansch::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 16px;
+  height: 16px;
+  background: linear-gradient(135deg, transparent 46%, #d9d0c0 47% 100%);
+  box-shadow: -1px -1px 2px rgba(40, 24, 10, .18);
+}
+.planschstift {
+  position: absolute;
+  z-index: 1;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  box-shadow: 1px 2px 1px rgba(20, 10, 4, .4), inset 1px 1px 1px rgba(255,255,255,.55);
+}
+.planschstift.nv { top: -4px; left: 8px; background: radial-gradient(circle at 35% 30%, #fff, #d9d3c8 62%, #8f887c); }
+.planschstift.no { top: -4px; right: 8px; background: radial-gradient(circle at 35% 30%, #f6e7a4, #d4b03a 62%, #8a6a14); }
+.planschstift.sv { bottom: 6px; left: 8px; background: radial-gradient(circle at 35% 30%, #8fb4de, #3d6eaa 62%, #1c3d66); }
+.planschstift.so { right: 10px; bottom: 8px; width: 28px; height: 12px; border-radius: 1px; background: linear-gradient(180deg, rgba(236,226,190,.8), rgba(214,196,146,.62)); transform: rotate(18deg); box-shadow: 0 1px 1px rgba(40,24,10,.2); }
 .dcs-knapp {
   display: inline-block;
   background: #1c1812;
@@ -527,9 +573,9 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
   gap: 22px 18px;
   align-content: start;
   background:
-    radial-gradient(ellipse at 22% 4%, rgba(255, 236, 200, .38), transparent 40%),
-    radial-gradient(ellipse at 86% 92%, rgba(40, 16, 6, .26), transparent 48%),
-    linear-gradient(165deg, rgba(255, 220, 170, .12), rgba(40, 18, 8, .24)),
+    radial-gradient(ellipse at 28% 0%, rgba(255, 214, 150, .46), transparent 48%),
+    radial-gradient(ellipse at 86% 92%, rgba(40, 16, 6, .22), transparent 48%),
+    linear-gradient(165deg, rgba(255, 214, 150, .16), rgba(48, 22, 8, .2)),
     image-set(
       url("../assets/anslagstavla/texturer/kork.webp") 1x,
       url("../assets/anslagstavla/texturer/kork-2x.webp") 2x
@@ -551,7 +597,9 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
   border: 0;
   padding: 22px 14px 16px;
   min-height: 148px;
-  background-color: #f3e6c0;
+  --gulning: 0;
+  --notning: 0;
+  background-color: color-mix(in srgb, #f6edd4, #c9a15a calc(var(--gulning) * 1%));
   background-image:
     linear-gradient(165deg, rgba(255,255,255,.28), transparent 36%, rgba(168, 132, 72, .12)),
     image-set(
@@ -580,7 +628,7 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
   pointer-events: none;
 }
 .lapp.tejpad .nal { left: 62%; }
-.lapp::after {
+.lapp.hundora::after {
   content: "";
   position: absolute;
   top: 0;
@@ -591,6 +639,51 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
   clip-path: polygon(0 0, 100% 100%, 0 100%);
   box-shadow: -2px 2px 3px rgba(40, 24, 10, .22);
 }
+.lapp.kaffe::before {
+  background:
+    radial-gradient(circle at 78% 72%, rgba(92, 52, 22, .16) 0 11px, rgba(92, 52, 22, .05) 12px 16px, transparent 17px),
+    radial-gradient(ellipse at center, rgba(40, 20, 8, .18), transparent 70%);
+}
+.lapp.veck {
+  background-image:
+    linear-gradient(118deg, transparent 46%, rgba(90, 60, 24, .10) 49%, transparent 53%),
+    linear-gradient(165deg, rgba(255,255,255,.28), transparent 36%, rgba(168, 132, 72, .12)),
+    image-set(
+      url("../assets/anslagstavla/texturer/papper.webp") 1x,
+      url("../assets/anslagstavla/texturer/papper-2x.webp") 2x
+    );
+}
+.lapp .lapp-rubrik, .lapp .lapp-avs, .lapp .lapp-datum { position: relative; z-index: 1; }
+.dymo-last {
+  border: 0;
+  background: #1c1c1a;
+  color: #f2f0e6;
+  font-family: "Courier Prime", "Courier New", monospace;
+  font-size: 11px;
+  letter-spacing: .04em;
+  padding: 6px 8px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 1px 1px rgba(0,0,0,.4);
+  cursor: pointer;
+}
+.bokrygg .bokflagga {
+  position: absolute;
+  top: 6px;
+  right: -5px;
+  width: 12px;
+  height: 16px;
+  background: #c4332a;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
+  box-shadow: 1px 1px 1px rgba(0,0,0,.35);
+}
+.nal-lista {
+  position: static;
+  display: inline-block;
+  width: 14px;
+  height: 16px;
+  margin: 0 4px 0 0;
+  vertical-align: middle;
+}
+.nal-lista svg { width: 14px; height: 16px; }
 .lapp::before {
   content: "";
   position: absolute;
@@ -2663,9 +2756,9 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
   .scen-duk .topp { padding: 10px 0 2px; }
   .scen-duk h1 { font-size: 30px; }
   .scen-duk .filter { padding: 4px 0 8px; align-items: center; }
-  .scen-duk .konsekvenser-filter { width: min(100%, 720px); }
-  .scen-duk .konsekvenser-filter h3 { font-size: 18px; }
-  .scen-duk .konsekvenser-filter .konsekvens { font-size: 16px; }
+  .scen-duk .konsekvenser-filter { width: 100%; }
+  .scen-duk .konsekvenser-filter h3 { font-size: 13px; }
+  .scen-duk .konsekvenser-filter .konsekvens { font-size: 12px; }
   .scen-duk .scen {
     flex: 1;
     min-height: 0;
@@ -2683,7 +2776,12 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
     padding: 12px;
     overflow: hidden;
   }
+  .scen-duk .taveltopp { grid-column: 1 / -1; grid-row: 1; }
   .scen-duk .armatur { grid-column: 1 / -1; margin: 0; padding: 6px 8px; }
+  .scen-duk .viggenplansch { width: 148px; }
+  .scen-duk .planschrad { grid-template-columns: 148px minmax(0, 1fr); gap: 8px; align-items: start; }
+  .scen-duk .konsekvenser-filter { max-height: none; overflow: visible; padding: 8px 8px 6px; }
+  .scen-duk .kork { overflow-x: hidden; overflow-y: auto; }
   .scen-duk .verktyg { grid-column: 1 / -1; margin: 0; }
   .scen-duk .kork { grid-row: 3; }
   .scen-duk .vykortshorna,
@@ -2812,6 +2910,7 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
 }
 
 @media (max-width: 860px) {
+  .planschrad { grid-template-columns: 1fr; }
   .scen { grid-template-columns: 1fr; }
   .ram, .sida, .armatur, .skena, .lampa, .kork { min-width: 0; max-width: 100%; }
   .dymo { overflow-wrap: anywhere; }
@@ -3630,9 +3729,9 @@ button.konsekvens { cursor: pointer; }
   .scen-duk .underrad { font-size: clamp(11px, 1.15vmin, 16px); }
   .scen-duk .filter { padding: clamp(2px, 0.4vh, 8px) 0; gap: clamp(6px, 0.8vw, 14px); }
   .scen-duk .filter label, .scen-duk .filter select { font-size: clamp(11px, 1.05vmin, 15px); }
-  .scen-duk .konsekvenser-filter { width: min(100%, 52vw); }
-  .scen-duk .konsekvenser-filter h3 { font-size: clamp(14px, 1.4vmin, 22px); }
-  .scen-duk .konsekvenser-filter .konsekvens { font-size: clamp(13px, 1.25vmin, 18px); }
+  .scen-duk .konsekvenser-filter { width: 100%; }
+  .scen-duk .konsekvenser-filter h3 { font-size: clamp(12px, 1.15vmin, 16px); }
+  .scen-duk .konsekvenser-filter .konsekvens { font-size: clamp(11px, 1.05vmin, 14px); }
   .scen-duk .scen {
     grid-template-columns: minmax(0, 1fr) clamp(210px, 22vw, 460px);
     gap: clamp(8px, 0.8vw, 16px);
@@ -3647,7 +3746,8 @@ button.konsekvens { cursor: pointer; }
     min-height: 0;
     height: 100%;
   }
-  .scen-duk .armatur { grid-row: 1; }
+  .scen-duk .taveltopp { grid-column: 1 / -1; grid-row: 1; }
+  .scen-duk .armatur { grid-row: auto; }
   .scen-duk .verktyg { grid-row: 2; }
   .scen-duk .kork { grid-row: 3; height: auto; max-height: none; align-self: stretch; }
   .scen-duk .vykortshorna,
@@ -3757,9 +3857,11 @@ button.konsekvens { cursor: pointer; }
   .scen-duk h1 { font-size: 22px; }
   .scen-duk .filter { padding: 2px 0; }
   .scen-duk .konsekvenser-filter { padding: 8px 10px; }
-  .scen-duk .verktyg { max-height: 16vh; overflow: hidden; }
-  .scen-duk .lage { overflow: hidden; max-height: 16vh; }
-  .scen-duk .vykortshorna { max-height: 14vh; overflow: hidden; }
+  .scen-duk .verktyg { max-height: 13vh; overflow: hidden; }
+  .scen-duk .lage { overflow: hidden; max-height: 13vh; }
+  .scen-duk .vykortshorna { max-height: 12vh; overflow: hidden; }
+  .scen-duk .viggenplansch { width: 112px; }
+  .scen-duk .planschrad { grid-template-columns: 112px minmax(0, 1fr); }
   .scen-duk .klocka { width: 58px; height: 58px; }
   .scen-duk .foto { width: 48px; }
   .scen-duk .vykort { width: min(120px, 100%); }
@@ -3770,7 +3872,7 @@ button.konsekvens { cursor: pointer; }
   .scen-duk .arkiv h2 { font-size: 11px; margin: 0 0 2px; }
   .scen-duk .arkiv-hog-knapp { height: 36px; }
   .scen-duk .arkiv-hog-blad { bottom: 14px; }
-  .scen-duk .ram { grid-template-rows: auto auto minmax(118px, 1fr) auto minmax(58px, auto); }
+  .scen-duk .ram { grid-template-rows: auto auto minmax(168px, 1fr) auto minmax(58px, auto); }
   .scen-duk .karta-mini img { max-height: 10vh; object-fit: contain; }
   .scen-duk .dcs-bildtext { display: none; }
   .scen-duk .sida { overflow: hidden; }

@@ -1,6 +1,7 @@
-import { escapeHtml, renderMarkdown } from "./markdown.js?v=20261231f";
+import { escapeHtml, renderMarkdown } from "./markdown.js?v=20261231o";
 
 const STORE = "krigsfall-ost-anslag";
+const SETT = "krigsfall-ost-sett";
 const SOUND = "krigsfall-ost-ljud";
 const ARKIV = "krigsfall-ost-arkiv";
 const KARTVAL = "krigsfall-ost-kartval";
@@ -35,6 +36,7 @@ const TYPETIKETT = {
 const state = {
   data: null,
   lasta: loadRead(),
+  sett: null,
   arkiv: loadArkiv(),
   uppdrag: "",
   avsandare: "",
@@ -95,7 +97,7 @@ window.matchMedia(SCEN_VILLKOR).addEventListener("change", () => {
 });
 
 async function hamtaAnslag() {
-  const res = await fetch(`data/anslagstavla.json?v=20261231f&t=${Date.now()}`, { cache: "no-store" });
+  const res = await fetch(`data/anslagstavla.json?v=20261231o&t=${Date.now()}`, { cache: "no-store" });
   if (!res.ok) throw new Error("data");
   return res.json();
 }
@@ -125,6 +127,7 @@ async function init() {
   lasDataArkiv();
   state.kampanj = kampanjNu();
   state.idag = state.kampanj.datum;
+  forberedSett();
   await hamtaRutter();
   state.radio = ljudPaFranStart();
   document.getElementById("ljud-radio").checked = state.radio;
@@ -173,6 +176,8 @@ function bind() {
     ritaVykort();
   });
   document.getElementById("arkivera-allt").addEventListener("click", fragaArkiveraAllt);
+  document.getElementById("markera-last").addEventListener("click", markeraAlltLast);
+  document.getElementById("viggen-plansch")?.addEventListener("click", oppnaViggenplansch);
   document.getElementById("arkiv-bekrafta-ja").addEventListener("click", () => {
     stangBekrafta();
     arkiveraAllt();
@@ -319,17 +324,14 @@ function sakraKork() {
   const hojd = Math.max(kork.clientHeight, 120);
   const kolumner = Math.max(3, Math.min(8, Math.floor(bredd / 168)));
   const rader = Math.max(1, Math.ceil(Math.max(lappar, 1) / kolumner));
-  const minRad = kork.querySelector(".individkort, .forradskort")
-    ? (hojd < 220 ? 86 : 104)
-    : (hojd < 220 ? 58 : 74);
+  const minRad = Math.max(156, kork.querySelector(".personaktkort")
+    ? (hojd < 220 ? 92 : 108)
+    : kork.querySelector(".individkort, .forradskort")
+      ? (hojd < 220 ? 86 : 104)
+      : (hojd < 220 ? 58 : 74));
   kork.style.gridTemplateColumns = `repeat(${kolumner}, minmax(0, 1fr))`;
-  if (rader * minRad > hojd + 2) {
-    kork.style.gridTemplateRows = `repeat(${rader}, minmax(${minRad}px, auto))`;
-    kork.style.overflowY = "auto";
-  } else {
-    kork.style.gridTemplateRows = `repeat(${rader}, minmax(0, 1fr))`;
-    kork.style.overflowY = "hidden";
-  }
+  kork.style.gridTemplateRows = `repeat(${rader}, minmax(${minRad}px, auto))`;
+  kork.style.overflowY = rader * minRad > hojd + 2 ? "auto" : "hidden";
 }
 
 const BEREDSKAPSNIVAER = [
@@ -1081,7 +1083,7 @@ function ritaKonsekvenser(rot) {
   const sektion = document.createElement("section");
   sektion.className = "konsekvenser";
   sektion.setAttribute("aria-labelledby", "konsekvenser-rubrik");
-  sektion.innerHTML = '<span class="nal" aria-hidden="true">' + stiftSvg(false) + '</span><h3 id="konsekvenser-rubrik">' + escapeHtml(k.rubrik || "KONSEKVENSER") + '</h3><div class="konsekvenser-rader"></div>';
+  sektion.innerHTML = '<span class="nal" aria-hidden="true">' + stiftSvg(false, "konsekvenser") + '</span><h3 id="konsekvenser-rubrik">' + escapeHtml(k.rubrik || "KONSEKVENSER") + '</h3><div class="konsekvenser-rader"></div>';
   const lista = sektion.querySelector(".konsekvenser-rader");
   for (const rad of rader) {
     const lapp = (state.data.lappar || []).find((p) => p.id === rad.lapp && synlig(p));
@@ -1111,9 +1113,9 @@ window.matchMedia(SCEN_VILLKOR).addEventListener("change", () => {
 async function hamtaMateriel() {
   try {
     const [flyg, forrad, bestallningar] = await Promise.all([
-      fetch(`data/materiel/flygplan.json?v=20261231f&t=${Date.now()}`, { cache: "no-store" }),
-      fetch(`data/materiel/forrad.json?v=20261231f&t=${Date.now()}`, { cache: "no-store" }),
-      fetch(`data/materiel/bestallningar.json?v=20261231f&t=${Date.now()}`, { cache: "no-store" }),
+      fetch(`data/materiel/flygplan.json?v=20261231o&t=${Date.now()}`, { cache: "no-store" }),
+      fetch(`data/materiel/forrad.json?v=20261231o&t=${Date.now()}`, { cache: "no-store" }),
+      fetch(`data/materiel/bestallningar.json?v=20261231o&t=${Date.now()}`, { cache: "no-store" }),
     ]);
     state.flygplan = flyg.ok ? await flyg.json() : null;
     state.forrad = forrad.ok ? await forrad.json() : null;
@@ -1598,15 +1600,19 @@ function ritaArkiveraAllt() {
 }
 
 function kort(lapp, nyast, arkiv = false) {
-  const olast = !state.lasta.has(lapp.id);
+  const ny = arNy(lapp);
   const rot = rotation(lapp.id);
   const stampel = lapp.stämpel || (lapp.status === "utförd" ? "UTFÖRT" : "");
-  const tejp = Math.abs(rotation(lapp.id)) > 1.2;
+  const slitage = papperslitage(lapp);
+  const tejp = slitage.tejp;
   const klass = [
     "lapp",
     tejp ? "tejpad" : "",
+    slitage.hundora ? "hundora" : "",
+    slitage.kaffe ? "kaffe" : "",
+    slitage.veck ? "veck" : "",
     nyast ? "nyast" : "",
-    olast ? "olast ny" : "",
+    ny ? "olast ny" : "",
     lapp.typ === "personlig" ? "personlig" : "",
     lapp.typ === "hemlig" ? "kuvert" : "",
     lapp.typ === "fjärrskrift" || lapp.typ === "fra-utdrag" ? "telex" : "",
@@ -1620,9 +1626,9 @@ function kort(lapp, nyast, arkiv = false) {
     arkiv || lapp.status === "utförd" ? "utford" : "",
     (state.data?.konsekvenser?.rader || []).some((rad) => rad.lapp === lapp.id) ? "konsekvenslapp" : "",
   ].filter(Boolean).join(" ");
-  return `<button type="button" class="${klass}" data-oppna="${escapeHtml(lapp.id)}" style="--rot:${rot}deg">
-    <span class="nal" aria-hidden="true">${stiftSvg(olast)}</span>
-    ${olast ? '<span class="nytt">NYTT</span>' : ""}
+  return `<button type="button" class="${klass}" data-oppna="${escapeHtml(lapp.id)}" style="--rot:${rot}deg;--gulning:${slitage.gulning};--notning:${slitage.notning}">
+    <span class="nal" aria-hidden="true">${stiftSvg(ny, lapp.id)}</span>
+    ${ny ? '<span class="nytt">NYTT</span>' : ""}
     ${tejp ? '<span class="tejp" aria-hidden="true"></span>' : ""}
     ${stampel ? `<span class="stampel">${escapeHtml(stampel)}</span>` : ""}
     <span class="lapp-avs">${escapeHtml(lapp.avsändare || "")}</span>
@@ -1679,7 +1685,7 @@ function ritaVykort() {
 function vykortHtml(kort) {
   const rot = rotation(kort.id);
   return `<button type="button" class="vykort" data-vykort="${escapeHtml(kort.id)}" style="--rot:${rot}deg" aria-label="Vykort från ${escapeHtml(kort.avsändare || "")}, framsida. Klicka för att förstora.">
-    <span class="nal" aria-hidden="true">${stiftSvg(!state.lasta.has(kort.id))}</span>
+    <span class="nal" aria-hidden="true">${stiftSvg(arNy(kort), kort.id)}</span>
     <span class="vykort-inre">
       <span class="vykort-sida fram"><img src="${escapeHtml(kort.fram)}" alt="Vykortets framsida"></span>
     </span>
@@ -1778,7 +1784,7 @@ async function hamtaRutter() {
   const ops = [...new Set(synligaLoggposter().map((post) => String(post.op || "").trim()).filter(Boolean))];
   await Promise.all(ops.map(async (op) => {
     try {
-      const res = await fetch(`data/rutter/${encodeURIComponent(String(op).trim().toLowerCase())}-rutt.json?v=20261231f&t=${Date.now()}`, { cache: "no-store" });
+      const res = await fetch(`data/rutter/${encodeURIComponent(String(op).trim().toLowerCase())}-rutt.json?v=20261231o&t=${Date.now()}`, { cache: "no-store" });
       if (!res.ok) return;
       rutter[op] = await res.json();
     } catch {
@@ -1790,7 +1796,7 @@ async function hamtaRutter() {
 
 async function hamtaPersonakt() {
   try {
-    const res = await fetch(`data/personakt.json?v=20261231f&t=${Date.now()}`, { cache: "no-store" });
+    const res = await fetch(`data/personakt.json?v=20261231o&t=${Date.now()}`, { cache: "no-store" });
     state.personakt = res.ok ? await res.json() : null;
   } catch {
     state.personakt = state.personakt || null;
@@ -1811,9 +1817,10 @@ function personaktPaTavlan() {
 function personaktKortHtml() {
   if (!personaktPaTavlan()) return "";
   const post = personaktPost();
-  const olast = !state.lasta.has(post.id);
-  return `<button type="button" class="lapp personaktkort${olast ? " olast ny" : ""}" data-personakt style="--rot:-1.6deg">
-    <span class="nal" aria-hidden="true">${stiftSvg(olast)}</span>
+  const ny = arNy(post);
+  const slitage = papperslitage(post);
+  return `<button type="button" class="lapp personaktkort${ny ? " olast ny" : ""}" data-personakt style="--rot:-1.6deg;--gulning:${slitage.gulning};--notning:${slitage.notning}">
+    <span class="nal" aria-hidden="true">${stiftSvg(ny, post.id)}</span>
     <span class="lapp-avs">Flygvapnet · F 10</span>
     <span class="lapp-rubrik">TJÄNSTEFÖRTECKNING – Lt S. Zanders, 1. attackdivisionen F 10</span>
   </button>`;
@@ -2069,7 +2076,7 @@ async function hamtaJournal() {
     state.journal = null;
     return;
   }
-      const res = await fetch(`${post.fil}?v=20261231f&t=${Date.now()}`, { cache: "no-store" });
+      const res = await fetch(`${post.fil}?v=20261231o&t=${Date.now()}`, { cache: "no-store" });
   if (!res.ok) throw new Error("journal");
   state.journal = await res.json();
 }
@@ -2256,7 +2263,7 @@ function startaJournalZoom(scen, bunt) {
 
 async function hamtaForare() {
   try {
-    const res = await fetch(`data/forare.json?v=20261231f&t=${Date.now()}`, { cache: "no-store" });
+    const res = await fetch(`data/forare.json?v=20261231o&t=${Date.now()}`, { cache: "no-store" });
     state.forare = res.ok ? await res.json() : null;
   } catch {
     state.forare = state.forare || null;
@@ -2414,7 +2421,7 @@ function oppnaForarregister() {
 
 async function hamtaResultat() {
   try {
-    const res = await fetch(`data/resultat.json?v=20261231f&t=${Date.now()}`, { cache: "no-store" });
+    const res = await fetch(`data/resultat.json?v=20261231o&t=${Date.now()}`, { cache: "no-store" });
     state.resultat = res.ok ? await res.json() : null;
   } catch {
     state.resultat = state.resultat || null;
@@ -2439,7 +2446,8 @@ function parmDokument() {
 function ritaBokhylla() {
   const hylla = document.getElementById("bokhylla-hylla");
   if (!hylla) return;
-  const rygg = (id, klass, etikett, undre) => `<button type="button" class="bokrygg ${klass}" data-bok="${id}" aria-haspopup="dialog" aria-label="Öppna ${escapeHtml(etikett)}">
+  const rygg = (id, klass, etikett, undre) => `<button type="button" class="bokrygg ${klass}${bokArNy(id) ? " ny" : ""}" data-bok="${id}" aria-haspopup="dialog" aria-label="Öppna ${escapeHtml(etikett)}">
+    ${bokArNy(id) ? '<span class="bokflagga" aria-hidden="true"></span>' : ""}
     <span class="bokrygg-etikett">${escapeHtml(etikett)}</span>
     <span class="bokrygg-undre">${escapeHtml(undre)}</span>
   </button>`;
@@ -2465,6 +2473,10 @@ function draUtBok(knapp) {
     else if (id === "flygplansbok") oppnaFlygplansbok();
     else if (id === "parm") oppnaParm();
     else if (id === "forarregister") oppnaForarregister();
+    if (id) {
+      markeraSett(`bok:${id}`);
+      ritaBokhylla();
+    }
   };
   if (!knapp || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     oppna();
@@ -2939,6 +2951,19 @@ function startaDagbokZoom(scen, bok, bladdra = bladdraDagbok) {
   scen.addEventListener("touchend", () => { nyp = null; });
 }
 
+function oppnaViggenplansch() {
+  state.oppen = { typ: "plansch", id: "viggen-plansch", rubrik: "Viggenplansch" };
+  state.oppenSektion = null;
+  state.tidigareFokus = document.activeElement;
+  document.getElementById("lasare-rubrik").textContent = "SAAB 37 Viggen";
+  document.getElementById("lasare-meta").textContent = "Flygvapnet";
+  visaLasareArkiv(null);
+  document.querySelector("#lasare .ark")?.classList.remove("vykort-ark");
+  document.getElementById("lasare-kropp").innerHTML = `<img class="stor-bild" src="assets/viggen-plansch.jpg" alt="SAAB 37 Viggen, Flygvapnet">`;
+  document.getElementById("lasare").hidden = false;
+  document.getElementById("lasare-stang").focus();
+}
+
 function oppnaFoto() {
   state.oppen = { typ: "foto", id: "madeleine", rubrik: "Privat foto" };
   state.oppenSektion = null;
@@ -3002,7 +3027,7 @@ function ritaTv() {
   ul.innerHTML = !lista.length ? "<li>Inga inslag.</li>" : visaLista ? lista.map((post) => `<li>
     <button type="button" data-tv="${escapeHtml(post.id)}">
       <span>${escapeHtml(post.datum)} · ${escapeHtml(post.rubrik)}</span>
-      ${state.lasta.has(post.id) ? "" : '<span class="prick">Oläst</span>'}
+      ${arNy(post) ? '<span class="nal nal-lista" aria-hidden="true">' + stiftSvg(true, post.id) + "</span>" : ""}
     </button>
   </li>`).join("") : "";
   ul.querySelectorAll("[data-tv]").forEach((btn) => {
@@ -3014,7 +3039,7 @@ function ritaTv() {
   const tillbaka = document.getElementById("tv-tillbaka");
   const nytt = document.getElementById("tv-nytt");
   if (nytt) {
-    const nyttTv = lista.some((post) => !state.lasta.has(post.id) && String(post.datum) === String(state.idag));
+    const nyttTv = lista.some((post) => arNy(post));
     nytt.hidden = !nyttTv;
   }
   if (visa) {
@@ -3110,7 +3135,7 @@ function ritaRadio() {
   ul.innerHTML = lista.length === 1 ? "" : lista.map((post) => `<li>
     <button type="button" data-radio="${escapeHtml(post.id)}">
       <span>${escapeHtml(post.datum)}${post.klockslag ? " " + escapeHtml(post.klockslag) : ""} · ${escapeHtml(post.rubrik)}</span>
-      ${state.lasta.has(post.id) ? "" : '<span class="prick">Oläst</span>'}
+      ${arNy(post) ? '<span class="nal nal-lista" aria-hidden="true">' + stiftSvg(true, post.id) + "</span>" : ""}
     </button>
   </li>`).join("");
   ul.querySelectorAll("[data-radio]").forEach((btn) => {
@@ -3242,14 +3267,14 @@ function stallTvLage() {
 function ritaRadioLista() {
   document.querySelectorAll("[data-radio]").forEach((btn) => {
     btn.classList.toggle("vald", btn.dataset.radio === state.radioId);
-    if (state.lasta.has(btn.dataset.radio)) btn.querySelector(".prick")?.remove();
+    if (!arNy((state.data.radio || []).find((post) => post.id === btn.dataset.radio))) btn.querySelector(".nal-lista")?.remove();
   });
 }
 
 function ritaTvLista() {
   document.querySelectorAll("[data-tv]").forEach((btn) => {
     btn.classList.toggle("vald", btn.dataset.tv === state.tvId);
-    if (state.lasta.has(btn.dataset.tv)) btn.querySelector(".prick")?.remove();
+    if (!arNy((state.data.tv || []).find((post) => post.id === btn.dataset.tv))) btn.querySelector(".nal-lista")?.remove();
   });
 }
 
@@ -3281,14 +3306,14 @@ function ritaTidning() {
   knapp.innerHTML = `<span class="kp-mast">KVÄLLSPOSTEN</span>
     <span class="kp-datum">${escapeHtml(senaste.datum)}</span>
     <strong>${escapeHtml(senaste.rubrik)}</strong>
-    ${state.lasta.has(senaste.id) ? "" : '<span class="nytt">NYTT</span>'}`;
+    ${arNy(senaste) ? '<span class="nal nal-lista" aria-hidden="true">' + stiftSvg(true, senaste.id) + "</span>" : ""}`;
   knapp.onclick = () => oppna(senaste.id, "tidningar");
   const ul = document.getElementById("tidning-lista");
   ul.hidden = lista.length === 1;
   ul.innerHTML = lista.length === 1 ? "" : lista.map((post) => `<li>
     <button type="button" data-tidning="${escapeHtml(post.id)}">
       <span>${escapeHtml(post.datum)} · ${escapeHtml(post.rubrik)}</span>
-      ${state.lasta.has(post.id) ? "" : '<span class="prick">Oläst</span>'}
+      ${arNy(post) ? '<span class="nal nal-lista" aria-hidden="true">' + stiftSvg(true, post.id) + "</span>" : ""}
     </button>
   </li>`).join("");
   ul.querySelectorAll("[data-tidning]").forEach((btn) => {
@@ -3553,6 +3578,7 @@ function stang() {
   state.oppenSektion = null;
   state.vykortLasareVand = false;
   state.tidigareFokus?.focus?.();
+  rita();
 }
 
 function synlig(post) {
@@ -3593,7 +3619,7 @@ function rotation(id) {
 }
 
 function harNyttInslag() {
-  const olast = (post) => synlig(post) && !arArkiverad(post) && !state.lasta.has(post.id) && String(post.datum) === String(state.idag);
+  const olast = (post) => synlig(post) && !arArkiverad(post) && arNy(post);
   const tv = (state.data.tv || []).some(olast);
   const radio = (state.data.radio || []).some(olast);
   return tv || radio;
@@ -3610,9 +3636,118 @@ function uppdateraRadio() {
 }
 
 function markRead(id) {
+  markeraSett(id);
   if (state.lasta.has(id)) return;
   state.lasta.add(id);
   localStorage.setItem(STORE, JSON.stringify([...state.lasta]));
+}
+
+function hashText(text) {
+  let n = 2166136261;
+  for (const ch of String(text)) n = Math.imul(n ^ ch.charCodeAt(0), 16777619);
+  return n >>> 0;
+}
+
+function postStampel(post) {
+  if (!post) return "";
+  if (post.andrad) return String(post.andrad);
+  return hashText(JSON.stringify(post)).toString(16);
+}
+
+function kampanjdagar(datum) {
+  const start = Date.parse(String(datum || ""));
+  const slut = Date.parse(String(state.idag || ""));
+  if (!Number.isFinite(start) || !Number.isFinite(slut)) return 0;
+  return Math.max(0, Math.round((slut - start) / 86400000));
+}
+
+function papperslitage(post) {
+  const dagar = kampanjdagar(post?.datum);
+  const n = hashText(post?.id || "");
+  return {
+    gulning: Math.min(46, dagar * 4),
+    notning: Math.min(40, dagar * 3),
+    tejp: n % 7 === 0,
+    hundora: n % 11 === 0,
+    kaffe: n % 13 === 0,
+    veck: n % 9 === 0,
+  };
+}
+
+function inomSenasteDygnet(post) {
+  const dagar = kampanjdagar(post?.datum || state.idag);
+  return dagar <= 1;
+}
+
+function allaSettPoster() {
+  const poster = [];
+  const lagg = (post, id = post?.id) => { if (id) poster.push({ id, post }); };
+  (state.data?.lappar || []).forEach((post) => lagg(post));
+  (state.data?.vykort || []).forEach((post) => lagg(post));
+  (state.data?.tidningar || []).forEach((post) => lagg(post));
+  (state.data?.tv || []).forEach((post) => lagg(post));
+  (state.data?.radio || []).forEach((post) => lagg(post));
+  if (state.personakt?.id) lagg(state.personakt);
+  if (state.journal?.id) lagg(state.journal);
+  lagg(state.data?.flygdagbok, "bok:flygdagbok");
+  lagg(state.resultat, "bok:resultatbok");
+  lagg(state.forare, "bok:forarregister");
+  lagg(state.flygplan, "bok:flygplansbok");
+  lagg({ id: "bok:parm", bestallningar: state.bestallningar, forrad: state.forrad }, "bok:parm");
+  return poster;
+}
+
+function loadSett() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(SETT) || "null");
+    return raw && typeof raw === "object" && raw.poster && typeof raw.poster === "object" ? raw.poster : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveSett() {
+  localStorage.setItem(SETT, JSON.stringify({ poster: state.sett || {} }));
+}
+
+function forberedSett() {
+  const sparat = loadSett();
+  if (sparat) {
+    state.sett = sparat;
+    return;
+  }
+  state.sett = {};
+  for (const rad of allaSettPoster()) {
+    if (!inomSenasteDygnet(rad.post)) state.sett[rad.id] = postStampel(rad.post);
+  }
+  saveSett();
+}
+
+function arNy(post, id = post?.id) {
+  if (!post || !id || !state.sett) return false;
+  return state.sett[id] !== postStampel(post);
+}
+
+function bokArNy(id) {
+  const rad = allaSettPoster().find((post) => post.id === `bok:${id}`);
+  return rad ? arNy(rad.post, rad.id) : false;
+}
+
+function markeraSett(id) {
+  if (!id || !state.sett) return;
+  const rad = allaSettPoster().find((post) => post.id === id || post.post?.id === id);
+  const nyckel = rad?.id || id;
+  const stampel = postStampel(rad?.post || { id });
+  if (state.sett[nyckel] === stampel) return;
+  state.sett[nyckel] = stampel;
+  saveSett();
+}
+
+function markeraAlltLast() {
+  if (!state.sett) state.sett = {};
+  for (const rad of allaSettPoster()) state.sett[rad.id] = postStampel(rad.post);
+  saveSett();
+  ritaAllt();
 }
 
 function loadRead() {
@@ -3899,16 +4034,24 @@ function saveSound() {
   localStorage.setItem(SOUND, JSON.stringify({ radio: state.radio }));
 }
 
-function stiftSvg(olast) {
-  const farg = olast ? "#d4a017" : "#c4332a";
-  const mork = olast ? "#8a6410" : "#7a1814";
+function stiftSvg(ny, id = "") {
+  const farger = [
+    ["#f7f4ee", "#b9b3a8", "#ffffff"],
+    ["#e0bc45", "#8a6a14", "#f6e7a4"],
+    ["#3d6eaa", "#1c3d66", "#8fb4de"],
+    ["#3e7d48", "#1d4524", "#8fbf96"],
+    ["#2c2c2c", "#0c0c0c", "#6a6a6a"],
+  ];
+  const vald = ny ? ["#d1322a", "#7a1814", "#f0a39c"] : farger[hashText(id) % farger.length];
   return `<svg viewBox="0 0 28 34" width="22" height="26">
     <ellipse cx="14" cy="30" rx="8" ry="2.4" fill="rgba(28,14,6,.38)"/>
     <rect x="12.2" y="14" width="3.4" height="13" rx="1.2" fill="#9aa1a8"/>
     <rect x="12.6" y="14" width="1.1" height="13" fill="#e6eaee"/>
-    <circle cx="14" cy="12" r="8.2" fill="${mork}"/>
-    <circle cx="14" cy="11.2" r="7.4" fill="${farg}"/>
-    <ellipse cx="11.2" cy="8.4" rx="2.6" ry="1.8" fill="rgba(255,255,255,.62)"/>
+    <circle cx="14" cy="12.2" r="8.4" fill="${vald[1]}"/>
+    <circle cx="14" cy="11.2" r="7.5" fill="${vald[0]}"/>
+    <circle cx="14" cy="11.2" r="7.5" fill="url(#stiftglans)" opacity=".0"/>
+    <ellipse cx="11.1" cy="8.3" rx="2.8" ry="1.9" fill="${vald[2]}" opacity=".78"/>
+    <ellipse cx="16.4" cy="13.6" rx="2.2" ry="1.3" fill="rgba(0,0,0,.16)"/>
   </svg>`;
 }
 
