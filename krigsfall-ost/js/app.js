@@ -1,4 +1,4 @@
-import { escapeHtml, renderMarkdown } from "./markdown.js?v=20261230w";
+import { escapeHtml, renderMarkdown } from "./markdown.js?v=20261231b";
 
 const STORE = "krigsfall-ost-anslag";
 const SOUND = "krigsfall-ost-ljud";
@@ -95,7 +95,7 @@ window.matchMedia(SCEN_VILLKOR).addEventListener("change", () => {
 });
 
 async function hamtaAnslag() {
-  const res = await fetch(`data/anslagstavla.json?v=20261230w&t=${Date.now()}`, { cache: "no-store" });
+  const res = await fetch(`data/anslagstavla.json?v=20261231b&t=${Date.now()}`, { cache: "no-store" });
   if (!res.ok) throw new Error("data");
   return res.json();
 }
@@ -120,6 +120,7 @@ async function init() {
   await hamtaPersonakt();
   await hamtaMateriel();
   await hamtaResultat();
+  await hamtaForare();
   state.arkiv = loadArkiv();
   lasDataArkiv();
   state.kampanj = kampanjNu();
@@ -144,6 +145,7 @@ function startaDatahamtning() {
       await hamtaPersonakt();
       await hamtaMateriel();
       await hamtaResultat();
+      await hamtaForare();
       await hamtaRutter();
       lasDataArkiv();
       ritaAllt();
@@ -274,7 +276,17 @@ function fyllSelect(id, varden) {
   }
 }
 
+function ritaBemanning() {
+  const rot = document.getElementById("bemanning");
+  if (!rot) return;
+  rot.innerHTML = bemanningHtml();
+  rot.querySelectorAll("[data-forare]").forEach((knapp) => {
+    knapp.addEventListener("click", () => oppnaForarkort(knapp.dataset.forare));
+  });
+}
+
 function rita() {
+  ritaBemanning();
   ritaTavla();
   ritaVykort();
   ritaArkiv();
@@ -1104,9 +1116,9 @@ window.matchMedia(SCEN_VILLKOR).addEventListener("change", () => {
 async function hamtaMateriel() {
   try {
     const [flyg, forrad, bestallningar] = await Promise.all([
-      fetch(`data/materiel/flygplan.json?v=20261230w&t=${Date.now()}`, { cache: "no-store" }),
-      fetch(`data/materiel/forrad.json?v=20261230w&t=${Date.now()}`, { cache: "no-store" }),
-      fetch(`data/materiel/bestallningar.json?v=20261230w&t=${Date.now()}`, { cache: "no-store" }),
+      fetch(`data/materiel/flygplan.json?v=20261231b&t=${Date.now()}`, { cache: "no-store" }),
+      fetch(`data/materiel/forrad.json?v=20261231b&t=${Date.now()}`, { cache: "no-store" }),
+      fetch(`data/materiel/bestallningar.json?v=20261231b&t=${Date.now()}`, { cache: "no-store" }),
     ]);
     state.flygplan = flyg.ok ? await flyg.json() : null;
     state.forrad = forrad.ok ? await forrad.json() : null;
@@ -1337,7 +1349,7 @@ function oppnaRekvisition(nr) {
   document.getElementById("lasare-rubrik").textContent = post.rubrik;
   document.getElementById("lasare-meta").textContent = [post.datum, statusStampel(order.status)].filter(Boolean).join(" · ");
   document.querySelector("#lasare .ark")?.classList.remove("vykort-ark");
-  document.getElementById("lasare").classList.remove("tidning-lasvy", "karta-lasvy", "dagbok-lasvy", "journal-lasvy", "materiel-lasvy", "personakt-lasvy", "hylla-lasvy");
+  document.getElementById("lasare").classList.remove("tidning-lasvy", "karta-lasvy", "dagbok-lasvy", "journal-lasvy", "materiel-lasvy", "personakt-lasvy", "hylla-lasvy", "forarkort-lasvy");
   document.getElementById("lasare").classList.add("materiel-lasvy");
   visaLasareArkiv(post);
   document.getElementById("lasare-kropp").innerHTML = rekvisitionHtml(order);
@@ -1357,7 +1369,7 @@ function oppnaFoljesedel(nr) {
   document.getElementById("lasare-rubrik").textContent = post.rubrik;
   document.getElementById("lasare-meta").textContent = [post.datum, post.avsändare].filter(Boolean).join(" · ");
   document.querySelector("#lasare .ark")?.classList.remove("vykort-ark");
-  document.getElementById("lasare").classList.remove("tidning-lasvy", "karta-lasvy", "dagbok-lasvy", "journal-lasvy", "materiel-lasvy", "personakt-lasvy", "hylla-lasvy");
+  document.getElementById("lasare").classList.remove("tidning-lasvy", "karta-lasvy", "dagbok-lasvy", "journal-lasvy", "materiel-lasvy", "personakt-lasvy", "hylla-lasvy", "forarkort-lasvy");
   document.getElementById("lasare").classList.add("materiel-lasvy");
   visaLasareArkiv(post);
   document.getElementById("lasare-kropp").innerHTML = foljesedelHtml(order);
@@ -1377,7 +1389,7 @@ function oppnaVerkstad(nr) {
   document.getElementById("lasare-rubrik").textContent = `Historikkort ${plan.nr}`;
   document.getElementById("lasare-meta").textContent = [state.flygplan?.ansvarig, state.flygplan?.datum].filter(Boolean).join(" · ");
   document.querySelector("#lasare .ark")?.classList.remove("vykort-ark");
-  document.getElementById("lasare").classList.remove("tidning-lasvy", "karta-lasvy", "dagbok-lasvy", "journal-lasvy", "materiel-lasvy", "personakt-lasvy", "hylla-lasvy");
+  document.getElementById("lasare").classList.remove("tidning-lasvy", "karta-lasvy", "dagbok-lasvy", "journal-lasvy", "materiel-lasvy", "personakt-lasvy", "hylla-lasvy", "forarkort-lasvy");
   document.getElementById("lasare").classList.add("materiel-lasvy");
   visaLasareArkiv(post);
   document.getElementById("lasare-kropp").innerHTML = historikkortHtml(plan);
@@ -1467,7 +1479,7 @@ function oppnaForrad() {
   document.getElementById("lasare-rubrik").textContent = post.rubrik;
   document.getElementById("lasare-meta").textContent = [post.avsändare, post.datum].filter(Boolean).join(" · ");
   document.querySelector("#lasare .ark")?.classList.remove("vykort-ark");
-  document.getElementById("lasare").classList.remove("tidning-lasvy", "karta-lasvy", "dagbok-lasvy", "journal-lasvy", "materiel-lasvy", "personakt-lasvy", "hylla-lasvy");
+  document.getElementById("lasare").classList.remove("tidning-lasvy", "karta-lasvy", "dagbok-lasvy", "journal-lasvy", "materiel-lasvy", "personakt-lasvy", "hylla-lasvy", "forarkort-lasvy");
   document.getElementById("lasare").classList.add("materiel-lasvy");
   visaLasareArkiv(post);
   document.getElementById("lasare-kropp").innerHTML = forradBlankettHtml(true);
@@ -1493,6 +1505,9 @@ function ritaTavla() {
   });
   document.querySelector("[data-forrad]")?.addEventListener("click", () => oppnaForrad());
   document.querySelector("[data-personakt]")?.addEventListener("click", () => oppnaPersonakt());
+  document.querySelectorAll("[data-forare]").forEach((knapp) => {
+    knapp.addEventListener("click", () => oppnaForarkort(knapp.dataset.forare));
+  });
   document.querySelectorAll("[data-rekvisition]").forEach((btn) => {
     btn.addEventListener("click", () => oppnaRekvisition(btn.dataset.rekvisition));
   });
@@ -1771,7 +1786,7 @@ async function hamtaRutter() {
   const ops = [...new Set(synligaLoggposter().map((post) => String(post.op || "").trim()).filter(Boolean))];
   await Promise.all(ops.map(async (op) => {
     try {
-      const res = await fetch(`data/rutter/${encodeURIComponent(String(op).trim().toLowerCase())}-rutt.json?v=20261230w&t=${Date.now()}`, { cache: "no-store" });
+      const res = await fetch(`data/rutter/${encodeURIComponent(String(op).trim().toLowerCase())}-rutt.json?v=20261231b&t=${Date.now()}`, { cache: "no-store" });
       if (!res.ok) return;
       rutter[op] = await res.json();
     } catch {
@@ -1783,7 +1798,7 @@ async function hamtaRutter() {
 
 async function hamtaPersonakt() {
   try {
-    const res = await fetch(`data/personakt.json?v=20261230w&t=${Date.now()}`, { cache: "no-store" });
+    const res = await fetch(`data/personakt.json?v=20261231b&t=${Date.now()}`, { cache: "no-store" });
     state.personakt = res.ok ? await res.json() : null;
   } catch {
     state.personakt = state.personakt || null;
@@ -1906,8 +1921,10 @@ function anropText(anrop) {
 
 function gradKort(grad) {
   const text = String(grad || "").trim();
-  if (/^löjtnant$/i.test(text)) return "Lt";
+  if (/^löjtnant$/i.test(text) || /^löjt\.?$/i.test(text)) return "Lt";
   if (/^kapten$/i.test(text)) return "Kn";
+  if (/^major$/i.test(text)) return "Mj";
+  if (/^fänrik$/i.test(text)) return "Fk";
   return text || "–";
 }
 
@@ -2060,7 +2077,7 @@ async function hamtaJournal() {
     state.journal = null;
     return;
   }
-      const res = await fetch(`${post.fil}?v=20261230w&t=${Date.now()}`, { cache: "no-store" });
+      const res = await fetch(`${post.fil}?v=20261231b&t=${Date.now()}`, { cache: "no-store" });
   if (!res.ok) throw new Error("journal");
   state.journal = await res.json();
 }
@@ -2245,9 +2262,78 @@ function startaJournalZoom(scen, bunt) {
   scen.addEventListener("touchend", () => { nyp = null; });
 }
 
+async function hamtaForare() {
+  try {
+    const res = await fetch(`data/forare.json?v=20261231b&t=${Date.now()}`, { cache: "no-store" });
+    state.forare = res.ok ? await res.json() : null;
+  } catch {
+    state.forare = state.forare || null;
+  }
+}
+
+function bemanningGrupper() {
+  const ordning = ["1. rote", "2. rote", "3. rote", "4. rote", "5. rote", "RESERV/DAGBEF"];
+  const lista = state.forare?.forare || [];
+  return ordning.map((rote) => ({ rote, forare: lista.filter((post) => post.rote === rote) })).filter((grupp) => grupp.forare.length);
+}
+
+function kortNamn(namn) {
+  const delar = String(namn || "").trim().split(/\s+/).filter(Boolean);
+  if (delar.length < 2) return delar[0] || "";
+  return `${delar[0][0]}. ${delar.slice(1).join(" ")}`;
+}
+
+function bemanningHtml() {
+  const grupper = bemanningGrupper();
+  if (!grupper.length) return "";
+  const kolumner = grupper.map((grupp) => `<section class="bemanning-rote">
+    <h3>${escapeHtml(grupp.rote === "1. rote" ? "1. rote · Adam Ett–Två" : grupp.rote)}</h3>
+    ${grupp.forare.map((post) => `<button type="button" class="namnbricka" data-forare="${escapeHtml(post.id)}">
+      <span class="namnbricka-grad">${escapeHtml(gradKort(post.grad))}</span>
+      <span class="namnbricka-namn">${escapeHtml(kortNamn(post.namn))}</span>
+      <span class="namnbricka-anrop">${escapeHtml(post.anrop || "")}</span>
+    </button>`).join("")}
+  </section>`).join("");
+  return `<section class="bemanning" aria-label="Bemanningstavla Adam Blå">
+    <span class="nal" aria-hidden="true">${stiftSvg(false)}</span>
+    <p class="bemanning-rubrik">1. att.div · ADAM BLÅ</p>
+    <div class="bemanning-rutor">${kolumner}</div>
+  </section>`;
+}
+
+function oppnaForarkort(id) {
+  const post = (state.forare?.forare || []).find((rad) => rad.id === id);
+  if (!post) return;
+  state.oppen = { typ: "forarkort", id: post.id, rubrik: kortNamn(post.namn) };
+  state.oppenSektion = null;
+  state.tidigareFokus = document.activeElement;
+  document.getElementById("lasare-rubrik").textContent = `${gradKort(post.grad)} ${kortNamn(post.namn)}`;
+  document.getElementById("lasare-meta").textContent = [post.anrop, post.rote].filter(Boolean).join(" · ");
+  visaLasareArkiv(null);
+  document.getElementById("lasare").classList.remove("tidning-lasvy", "karta-lasvy", "dagbok-lasvy", "journal-lasvy", "materiel-lasvy", "personakt-lasvy", "hylla-lasvy", "forarkort-lasvy");
+  document.getElementById("lasare").classList.add("forarkort-lasvy");
+  document.querySelector("#lasare .ark")?.classList.remove("vykort-ark");
+  const timmar = post.flygtimmar == null ? "–" : `${Number(post.flygtimmar).toLocaleString("sv-SE")} h`;
+  document.getElementById("lasare-kropp").innerHTML = `<article class="forarkort">
+    <p class="historik-huvud">1. attackdivisionen · Adam Blå</p>
+    <h3>${escapeHtml(gradKort(post.grad))} ${escapeHtml(post.namn || "")}</h3>
+    <dl class="personakt-lista">
+      <div><dt>Grad</dt><dd>${escapeHtml(gradKort(post.grad))}</dd></div>
+      <div><dt>Ålder</dt><dd>${post.alder == null ? "–" : escapeHtml(String(post.alder))}</dd></div>
+      <div><dt>Hemort</dt><dd>${escapeHtml(post.hemort || "–")}</dd></div>
+      <div><dt>Flygtimmar</dt><dd>${escapeHtml(timmar)}</dd></div>
+      <div><dt>Anrop</dt><dd>${escapeHtml(post.anrop || "–")}</dd></div>
+      <div><dt>Flygplan</dt><dd>${escapeHtml(post.flygplan || "–")}</dd></div>
+    </dl>
+    <p class="forarkort-text">${escapeHtml(post.presentation || "")}</p>
+  </article>`;
+  document.getElementById("lasare").hidden = false;
+  document.getElementById("lasare-stang").focus();
+}
+
 async function hamtaResultat() {
   try {
-    const res = await fetch(`data/resultat.json?v=20261230w&t=${Date.now()}`, { cache: "no-store" });
+    const res = await fetch(`data/resultat.json?v=20261231b&t=${Date.now()}`, { cache: "no-store" });
     state.resultat = res.ok ? await res.json() : null;
   } catch {
     state.resultat = state.resultat || null;
@@ -2410,7 +2496,7 @@ function forarRubrik(forare) {
   const delar = String(forare?.namn || "").trim().split(/\s+/).filter(Boolean);
   const initial = delar[0] ? `${delar[0][0]}.` : "";
   const efter = delar.slice(1).join(" ");
-  const namn = [forare?.grad, initial, efter].filter(Boolean).join(" ");
+  const namn = [gradKort(forare?.grad), initial, efter].filter(Boolean).join(" ");
   return [namn, forare?.anrop].filter(Boolean).join(" · ");
 }
 
@@ -2475,7 +2561,7 @@ function oppnaHyllbok(typ, rubrik, meta, html) {
   document.getElementById("lasare-rubrik").textContent = rubrik;
   document.getElementById("lasare-meta").textContent = meta;
   visaLasareArkiv(null);
-  document.getElementById("lasare").classList.remove("tidning-lasvy", "karta-lasvy", "dagbok-lasvy", "journal-lasvy", "materiel-lasvy", "personakt-lasvy", "hylla-lasvy");
+  document.getElementById("lasare").classList.remove("tidning-lasvy", "karta-lasvy", "dagbok-lasvy", "journal-lasvy", "materiel-lasvy", "personakt-lasvy", "hylla-lasvy", "forarkort-lasvy");
   document.getElementById("lasare").classList.add("hylla-lasvy");
   document.querySelector("#lasare .ark")?.classList.remove("vykort-ark");
   document.getElementById("lasare-kropp").innerHTML = html;
@@ -2794,7 +2880,7 @@ function oppnaFlygbok() {
   document.getElementById("lasare-meta").textContent = [bok.pilot, bok.anrop, bok.forband].filter(Boolean).join(" · ");
   visaLasareArkiv(null);
   document.getElementById("lasare").classList.add("dagbok-lasvy");
-  document.getElementById("lasare").classList.remove("tidning-lasvy", "karta-lasvy", "materiel-lasvy", "hylla-lasvy");
+  document.getElementById("lasare").classList.remove("tidning-lasvy", "karta-lasvy", "materiel-lasvy", "hylla-lasvy", "forarkort-lasvy");
   document.querySelector("#lasare .ark")?.classList.remove("vykort-ark");
   const kropp = document.getElementById("lasare-kropp");
   const visa = () => {
@@ -3375,7 +3461,7 @@ function stang() {
     ark.style.opacity = "";
   }
   document.getElementById("lasare").hidden = true;
-  document.getElementById("lasare").classList.remove("tidning-lasvy", "karta-lasvy", "dagbok-lasvy", "journal-lasvy", "materiel-lasvy", "personakt-lasvy", "hylla-lasvy");
+  document.getElementById("lasare").classList.remove("tidning-lasvy", "karta-lasvy", "dagbok-lasvy", "journal-lasvy", "materiel-lasvy", "personakt-lasvy", "hylla-lasvy", "forarkort-lasvy");
   ark?.classList.remove("vykort-ark");
   visaLasareArkiv(null);
   state.oppen = null;
