@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#2a2118">
   <meta name="description" content="Anslagstavla för Krigsfall Öst, Bas 90 Revinge.">
   <title>Krigsfall Öst – anslagstavla</title>
-  <link rel="stylesheet" href="css/app.css?v=20261230u">
+  <link rel="stylesheet" href="css/app.css?v=20261230v">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2324281f'/%3E%3Cpath d='M4 20 L16 8 L28 20 L22 20 L16 14 L10 20 Z' fill='%23c4b48a'/%3E%3C/svg%3E">
 </head>
 <body class="ljus-morgon">
@@ -78,7 +78,7 @@
         <div id="vykort-horn"></div>
         <ul class="lista vykort-aldre" id="vykort-aldre" hidden></ul>
       </section>
-      <button type="button" class="flygbok" id="flygbok" aria-haspopup="dialog">
+      <button type="button" class="flygbok" id="flygbok" hidden aria-haspopup="dialog">
         <span class="flygbok-rygg" aria-hidden="true"></span>
         <span class="flygbok-sidor" aria-hidden="true"></span>
         <span class="flygbok-parm">
@@ -108,6 +108,10 @@
     </section>
 
     <aside class="sida">
+      <section class="bokhylla" id="bokhylla" aria-labelledby="bokhylla-rubrik">
+        <h2 id="bokhylla-rubrik">Bokhylla</h2>
+        <div class="bokhylla-hylla" id="bokhylla-hylla"></div>
+      </section>
       <section class="radio" aria-labelledby="radio-rubrik">
         <h2 id="radio-rubrik">Radio</h2>
         <p id="radio-text">Inget nytt inslag.</p>
@@ -237,6 +241,6 @@
     </div>
   </div>
 
-  <script type="module" src="js/app.js?v=20261230u"></script>
+  <script type="module" src="js/app.js?v=20261230v"></script>
 </body>
 </html>

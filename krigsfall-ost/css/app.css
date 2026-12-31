@@ -1903,6 +1903,136 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
 }
 
 .sida { display: grid; gap: 16px; }
+.bokhylla {
+  padding: 8px 8px 10px;
+  background: linear-gradient(180deg, #3a2416, #24160e);
+  box-shadow: inset 0 1px 0 rgba(255, 220, 170, .18), 0 10px 16px rgba(0,0,0,.28);
+}
+.bokhylla h2 {
+  margin: 0 0 6px;
+  color: #f0d7a2;
+  font-size: 13px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.bokhylla-hylla {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  align-items: end;
+  min-height: 108px;
+  padding: 8px 8px 10px;
+  background:
+    linear-gradient(180deg, rgba(255, 214, 160, .12), transparent 28%),
+    repeating-linear-gradient(90deg, #5a3a22 0 7px, #4a2e1a 7px 9px),
+    #4a2e1a;
+  box-shadow:
+    inset 0 10px 12px rgba(0,0,0,.28),
+    inset 0 -8px 0 #2c1a10,
+    0 8px 10px rgba(0,0,0,.28);
+}
+.bokrygg {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 96px;
+  padding: 8px 4px 7px;
+  border: 0;
+  color: #f6e7b0;
+  text-align: center;
+  cursor: pointer;
+  box-shadow:
+    2px 0 0 rgba(255,255,255,.08),
+    4px 8px 10px rgba(0,0,0,.35);
+  transform-origin: bottom center;
+  transition: transform .2s ease;
+}
+.bokrygg.utdragen { transform: translateY(-10px) scale(1.04); }
+.bokrygg-etikett, .bokrygg-undre {
+  display: block;
+  font-family: "Courier Prime", "Courier New", monospace;
+  line-height: 1.05;
+  text-shadow: 0 1px 0 rgba(0,0,0,.45);
+}
+.bokrygg-etikett { font-size: 11px; letter-spacing: .02em; font-weight: 700; overflow-wrap: anywhere; }
+.bokrygg-undre { font-size: 10px; overflow-wrap: anywhere; }
+.bokrygg.flygdagbok { background: linear-gradient(90deg, #1a2744, #24365c 46%, #152038); }
+.bokrygg.resultatbok { background: linear-gradient(90deg, #3d4a28, #556338 46%, #2c361c); }
+.bokrygg.flygplansbok { background: linear-gradient(90deg, #5a4630, #7a6244 46%, #3e3020); }
+.bokrygg.parm { background: linear-gradient(90deg, #8a7340, #c4a45a 46%, #6e5a2c); color: #2a2114; }
+.bokrygg.parm .bokrygg-etikett, .bokrygg.parm .bokrygg-undre { text-shadow: none; }
+.bokrygg:hover, .bokrygg:focus-visible { outline: 2px solid #f0d7a2; outline-offset: 2px; }
+.flygbok[hidden] { display: none; }
+.lasare.hylla-lasvy { padding: 0; place-items: center; }
+.lasare.hylla-lasvy .ark {
+  width: 96vw;
+  height: 94vh;
+  max-height: 94vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #1a140f;
+  color: #f4ead4;
+}
+.lasare.hylla-lasvy .ark header { background: #ead9b0; color: #241c14; flex: none; }
+.lasare.hylla-lasvy .ark-kropp { flex: 1; min-height: 0; padding: 0; display: flex; }
+.resultat-scen {
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow: auto;
+  display: grid;
+  place-items: start center;
+  padding: 16px;
+  background: #120e0b;
+}
+.resultat-blad, .flygplansbok-uppslag, .parm-las {
+  width: min(100%, 760px);
+  background: #f4efe4;
+  color: #1c1814;
+  padding: 18px 20px 22px;
+  box-shadow: 0 10px 22px rgba(0,0,0,.28);
+}
+.resultat-blad h3, .parm-las h3 { margin: 4px 0 8px; font-family: "Courier Prime", monospace; }
+.resultat-tabell { width: 100%; border-collapse: collapse; font-family: "Courier Prime", monospace; font-size: 14px; }
+.resultat-tabell th, .resultat-tabell td { border-bottom: 1px solid rgba(40, 30, 20, .18); padding: 3px 6px; text-align: left; }
+.resultat-tabell td { text-align: right; font-family: "Caveat", "Segoe Script", cursive; font-size: 20px; }
+.flygplansbok-uppslag { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 10px; width: min(100%, 920px); background: transparent; box-shadow: none; padding: 0; }
+.flygplansflikar { display: flex; flex-direction: column; gap: 4px; }
+.flygplansflik {
+  border: 0;
+  background: #e7d3a1;
+  color: #2a2114;
+  font-family: "Courier Prime", monospace;
+  padding: 6px 4px;
+  cursor: pointer;
+}
+.flygplansflik.vald { background: #f7edd0; box-shadow: inset 0 0 0 2px #8a6230; }
+.parm-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.parm-lista li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.parm-lista button { font: inherit; cursor: pointer; }
+.scen-duk .bokhylla { padding: 6px; }
+.scen-duk .bokhylla-hylla { min-height: 0; }
+.scen-duk .bokrygg { min-height: 84px; }
+@media (max-width: 1280px) {
+  .bokhylla-hylla { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bokrygg { min-height: 72px; }
+  .bokrygg-etikett { font-size: 13px; }
+  .bokrygg-undre { font-size: 12px; }
+}
+@media (max-width: 700px) {
+  .bokhylla-hylla { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bokrygg-etikett { font-size: 14px; }
+  .bokrygg-undre { font-size: 12px; }
+  .flygplansbok-uppslag { grid-template-columns: 1fr; }
+  .flygplansflikar { flex-direction: row; flex-wrap: wrap; }
+  .lasare.hylla-lasvy .ark { width: 100vw; height: 100vh; max-height: 100vh; }
+  .resultat-blad, .parm-las { width: 100%; }
+  .resultat-tabell { table-layout: fixed; }
+  .resultat-tabell th { width: 68%; }
+  .resultat-tabell td { white-space: nowrap; font-size: 18px; }
+}
 .radio, .tv-enhet, .tidning {
   background:
     linear-gradient(180deg, rgba(255, 226, 180, .06), transparent 28%),
