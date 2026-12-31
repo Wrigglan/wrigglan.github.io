@@ -33,7 +33,7 @@
       { "id": "PARTIELL MOBILISERING", "etikett": "PARTIELL MOB", "farg": "partiell" },
       { "id": "ALLMÄN MOBILISERING", "etikett": "ALLMÄN MOB", "farg": "allman", "blink": true }
     ],
-    "väder": "Ostnordost 4 m/s, omkring −6 °C, klart till halvklart, morgondis",
+    "väder": "ONO 065° 4 m/s, klart–halvklart, sikt 0,6–1 mil i dis på morgonen, −6 °C, QNH 1026",
     "viggen": 14,
     "senasteUppdrag": "OP001"
   },
@@ -325,7 +325,8 @@
       "typ": "väderprognos",
       "status": "aktiv",
       "fil": "assets/anslagstavla/lappar/vaderprognos-1986-12-30.md",
-      "exempel": true
+      "exempel": true,
+      "arkiverad": true
     },
     {
       "id": "vaderprognos-1987-01-01",
@@ -337,7 +338,20 @@
       "rubrik": "Flygväderprognos 1/1",
       "typ": "väderprognos",
       "status": "aktiv",
-      "fil": "assets/anslagstavla/lappar/vaderprognos-1987-01-01.md"
+      "fil": "assets/anslagstavla/lappar/vaderprognos-1987-01-01.md",
+      "arkiverad": true
+    },
+    {
+      "id": "vaderprognos-1987-01-08",
+      "uppdrag": "OP001",
+      "avsändare": "SMHI",
+      "datum": "1987-01-08",
+      "klockslag": "06:00",
+      "ordning": 5,
+      "rubrik": "Väderprognos torsdag 8 januari 1987, södra Skåne och södra Östersjön",
+      "typ": "väderprognos",
+      "status": "aktiv",
+      "fil": "assets/anslagstavla/lappar/vaderprognos-1987-01-08.md"
     },
     {
       "id": "exempel-flygstatus-1986-12-30",
