@@ -26,12 +26,37 @@
       "incident": "upprätthålls"
     },
     "beredskapsnivaer": [
-      { "id": "FRED", "etikett": "FRED", "farg": "fred" },
-      { "id": "GRUNDBEREDSKAP", "etikett": "GRUNDBEREDSKAP", "farg": "grund" },
-      { "id": "LYSTRING", "etikett": "LYSTRING", "farg": "lystring" },
-      { "id": "GIVAKT", "etikett": "GIVAKT", "farg": "givakt" },
-      { "id": "PARTIELL MOBILISERING", "etikett": "PARTIELL MOB", "farg": "partiell" },
-      { "id": "ALLMÄN MOBILISERING", "etikett": "ALLMÄN MOB", "farg": "allman", "blink": true }
+      {
+        "id": "FRED",
+        "etikett": "FRED",
+        "farg": "fred"
+      },
+      {
+        "id": "GRUNDBEREDSKAP",
+        "etikett": "GRUNDBEREDSKAP",
+        "farg": "grund"
+      },
+      {
+        "id": "LYSTRING",
+        "etikett": "LYSTRING",
+        "farg": "lystring"
+      },
+      {
+        "id": "GIVAKT",
+        "etikett": "GIVAKT",
+        "farg": "givakt"
+      },
+      {
+        "id": "PARTIELL MOBILISERING",
+        "etikett": "PARTIELL MOB",
+        "farg": "partiell"
+      },
+      {
+        "id": "ALLMÄN MOBILISERING",
+        "etikett": "ALLMÄN MOB",
+        "farg": "allman",
+        "blink": true
+      }
     ],
     "väder": "ONO 065° 4 m/s, klart–halvklart, sikt 0,6–1 mil i dis på morgonen, −6 °C, QNH 1026",
     "viggen": 14,
@@ -79,25 +104,11 @@
     "datum": "1987-01-01",
     "rader": [
       {
-        "id": "zanders-halsa",
-        "etikett": "FLYGFÖRBUD",
-        "text": "Friskförklarad 8/1 av flygläkaren.",
-        "lapp": "friskforklaring-zanders",
-        "status": "avslutad"
-      },
-      {
         "id": "zanders-tillrattavisning",
         "etikett": "TILLRÄTTAVISNING",
         "text": "OP-001. Genomgång med Lindqvist, anmäl sedan till Stålhammar.",
         "lapp": "tillrattavisning-op001",
         "status": "aktiv"
-      },
-      {
-        "id": "zanders-flygplan",
-        "etikett": "FLYGPLAN",
-        "text": "37042 åter i tjänst 3/1. 14 av 14 Viggen flygbara.",
-        "lapp": "klargoringsprotokoll-op001-37042",
-        "status": "avslutad"
       }
     ]
   },
@@ -734,18 +745,53 @@
   ],
   "radiokanaler": {
     "standard": "Radio Malmöhus",
-    "skala": { "min": 88, "max": 108 },
+    "skala": {
+      "min": 88,
+      "max": 108
+    },
     "kanaler": {
-      "P1": { "namn": "P1", "frekvens": 88.8, "forval": 1, "sandare": "Hörby", "alias": ["SR P1"] },
-      "P2": { "namn": "P2", "frekvens": 92.4, "forval": 2, "sandare": "Hörby", "alias": ["SR P2"] },
-      "P3": { "namn": "P3", "frekvens": 97.0, "forval": 3, "sandare": "Hörby", "alias": ["SR P3"] },
+      "P1": {
+        "namn": "P1",
+        "frekvens": 88.8,
+        "forval": 1,
+        "sandare": "Hörby",
+        "alias": [
+          "SR P1"
+        ]
+      },
+      "P2": {
+        "namn": "P2",
+        "frekvens": 92.4,
+        "forval": 2,
+        "sandare": "Hörby",
+        "alias": [
+          "SR P2"
+        ]
+      },
+      "P3": {
+        "namn": "P3",
+        "frekvens": 97,
+        "forval": 3,
+        "sandare": "Hörby",
+        "alias": [
+          "SR P3"
+        ]
+      },
       "Radio Malmöhus": {
         "namn": "Radio Malmöhus",
-        "frekvens": 102.0,
+        "frekvens": 102,
         "forval": 5,
         "sandare": "Malmö",
-        "alias": ["Malmöhus", "P4", "P4 Malmöhus"],
-        "sandarfrekvenser": { "Malmö": 102.0, "Hörby": 89.5, "Ystad": 103.0 }
+        "alias": [
+          "Malmöhus",
+          "P4",
+          "P4 Malmöhus"
+        ],
+        "sandarfrekvenser": {
+          "Malmö": 102,
+          "Hörby": 89.5,
+          "Ystad": 103
+        }
       }
     }
   },
@@ -808,8 +854,16 @@
       "klockslag": "18:00",
       "ordning": 10,
       "op": "OP000",
-      "meddelande": ["God jul.", "Vi tänker på dig.", "Mamma"],
-      "adress": ["Fältpost", "Bas 90 Sjöbo", "Skåne"]
+      "meddelande": [
+        "God jul.",
+        "Vi tänker på dig.",
+        "Mamma"
+      ],
+      "adress": [
+        "Fältpost",
+        "Bas 90 Sjöbo",
+        "Skåne"
+      ]
     },
     {
       "id": "vykort-1986-12-30-hem",
@@ -820,8 +874,17 @@
       "klockslag": "07:15",
       "ordning": 20,
       "op": "OP000",
-      "meddelande": ["Hej.", "Här är lugnt.", "Skriv när du kan.", "Kram."],
-      "adress": ["Fältpost", "Bas 90 Sjöbo", "Skåne"]
+      "meddelande": [
+        "Hej.",
+        "Här är lugnt.",
+        "Skriv när du kan.",
+        "Kram."
+      ],
+      "adress": [
+        "Fältpost",
+        "Bas 90 Sjöbo",
+        "Skåne"
+      ]
     }
   ],
   "flygdagbok": {

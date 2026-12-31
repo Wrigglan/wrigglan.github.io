@@ -1085,7 +1085,7 @@ function proj(punkt, karta) {
 function ritaKonsekvenser(rot) {
   document.querySelectorAll(".konsekvenser").forEach((el) => el.remove());
   const k = state.data?.konsekvenser;
-  const rader = k && synlig(k) ? (k.rader || []).filter((rad) => rad.status !== "avslutad") : [];
+  const rader = k && synlig(k) ? (k.rader || []).filter((rad) => !["avslutad", "genomford", "avtjanad", "klar", "nollstalld"].includes(String(rad.status || "").toLowerCase())) : [];
   if (!rader.length) return;
   const sektion = document.createElement("section");
   sektion.className = "konsekvenser";
@@ -2020,7 +2020,23 @@ function personaktSidor() {
     },
     {
       rubrik: "Utmärkelser och anteckningar",
-      html: `<p class="personakt-ingress">Utmärkelser</p>${utm.length ? `<ul>${utm.map((rad) => `<li>${escapeHtml(typeof rad === "string" ? rad : rad.text || rad.namn || "")}</li>`).join("")}</ul>` : "<p>Inga utmärkelser</p>"}
+      html: `${(() => {
+        const mo = state.metodovningar;
+        const mUtm = mo?.utmarkelse;
+        if (!mUtm) return "";
+        const forare = (mo.forare || []).find((f) => f.id === "zanders") || (mo.forare || [])[0];
+        const klara = (forare?.genomforda || []).length;
+        const kravAntal = mUtm.kravAntal || (mo.ovningar || []).length || 16;
+        const tilldelad = klara >= kravAntal;
+        return `<div class="utmarkelse-tygm ${tilldelad ? "tilldelad" : "ej-tilldelad"}">
+          <img src="${escapeHtml(mUtm.bild)}" alt="${escapeHtml(mUtm.namn)}">
+          <div class="utmarkelse-tygm-meta">
+            <strong>${escapeHtml(mUtm.namn)}</strong>
+            <p>${escapeHtml(mUtm.beskrivning)}</p>
+            <span class="utmarkelse-tygm-status">${tilldelad ? "TILLDELAD · ALLA METODÖVNINGAR GENOMFÖRDA" : `EJ ÄNNU TILLDELAD · ${klara} AV ${kravAntal} GENOMFÖRDA`}</span>
+          </div>
+        </div>`;
+      })()}<p class="personakt-ingress">Utmärkelser</p>${utm.length ? `<ul>${utm.map((rad) => `<li>${escapeHtml(typeof rad === "string" ? rad : rad.text || rad.namn || "")}</li>`).join("")}</ul>` : "<p>Inga utmärkelser</p>"}
         <p class="personakt-ingress">Befordringar</p>${bef.length ? `<ul>${bef.map((rad) => `<li>${escapeHtml(typeof rad === "string" ? rad : rad.text || rad.namn || "")}</li>`).join("")}</ul>` : "<p>Inga befordringar införda</p>"}
         <p class="personakt-ingress">Anteckningar</p>${ant.length ? `<ul>${ant.map((rad) => `<li>${escapeHtml(typeof rad === "string" ? rad : rad.text || "")}</li>`).join("")}</ul>` : "<p>Inga anteckningar</p>"}`,
     },

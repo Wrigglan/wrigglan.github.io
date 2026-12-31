@@ -2514,7 +2514,8 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
 }
 .tv-skarm.av {
   background:
-    radial-gradient(ellipse at 36% 30%, #c5d0bc, #8d9a86 46%, #667264 100%);
+    url('../assets/anslagstavla/tv/testbild-tv1.jpg') center / cover no-repeat,
+    #111;
 }
 .tv-skarm.av video,
 .tv-skarm.av .tv-plats,
@@ -3960,4 +3961,52 @@ button.konsekvens { cursor: pointer; }
   .scen-duk .dcs-bildtext { display: none; }
   .scen-duk .sida { overflow: hidden; }
   .scen-duk .tidning .lista { max-height: 9vh; overflow: auto; }
+}
+
+/* F 10 / SKÅNSKA GRIPEN tygmärke – metodövningar (Item 10) */
+.utmarkelse-tygm {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 12px 0;
+  padding: 10px 12px;
+  background: rgba(25, 36, 52, 0.06);
+  border: 1px solid rgba(25, 36, 52, 0.22);
+  border-radius: 6px;
+}
+.utmarkelse-tygm img {
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.32);
+  flex-shrink: 0;
+}
+.utmarkelse-tygm.ej-tilldelad img {
+  filter: grayscale(0.75) opacity(0.72);
+}
+.utmarkelse-tygm-meta strong {
+  display: block;
+  font-size: 0.95rem;
+  letter-spacing: 0.02em;
+}
+.utmarkelse-tygm-meta p {
+  margin: 3px 0 0;
+  font-size: 0.85rem;
+  line-height: 1.35;
+}
+.utmarkelse-tygm-status {
+  display: inline-block;
+  margin-top: 5px;
+  padding: 2px 7px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  border-radius: 3px;
+  background: #234729;
+  color: #f3efe2;
+}
+.utmarkelse-tygm.ej-tilldelad .utmarkelse-tygm-status {
+  background: #6c6a61;
+  color: #f3efe2;
 }

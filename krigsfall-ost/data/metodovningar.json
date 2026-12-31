@@ -49,7 +49,7 @@
         "L1 Revinge (9052)"
       ],
       "last": "Fälltank 1 500 l, U22/A, KB (36 patr), SKa 24D. Inga skarpa robotar. BINGO 2 800 kg vid F2, reservbas Sturup.",
-      "radio": "FR 22 special 1: 315,70 AM (Roten). Gr 10 kn 1: 142,90 AM (Puman Lfc S1). Gr 10 kn 2: 122,10 AM (Revinge torn). Gr 10 kn 3: 118,80 AM (Sturup).",
+      "radio": "FR 22 special 1: 315,70 AM (Rotetvåa). Special 2: 315,70 AM (Flight). Special 3: 122,10 AM (Revinge torn). Gr 10 kn 1: 142,90 AM (Puman Lfc S1). Sturup: 118,80 AM. Sjöbo: 132,40 AM.",
       "mal": [
         "SKa 24D mot M1 och M2 (mål snett framför): höjd 150–250 m, fart 630–670 km/h, bank < 5°, sidavstånd 0,20–0,45 mil.",
         "Aldrig närmare än 0,20 mil till något målfartyg.",
@@ -123,7 +123,7 @@
         "L1 Revinge (9052)"
       ],
       "last": "Fälltank 1 500 l, U22/A, KB (36 patr), SKa 24D + Handkamera 101B (1 rulle). Inga skarpa robotar. BINGO 2 800 kg vid F2, reservbas Sturup.",
-      "radio": "FR 22 special 1: 315,70 AM (Roten). Gr 10 kn 1: 142,90 AM (Puman Lfc S1). Gr 10 kn 2: 122,10 AM (Revinge torn). Gr 10 kn 3: 118,80 AM (Sturup).",
+      "radio": "FR 22 special 1: 315,70 AM (Rotetvåa). Special 2: 315,70 AM (Flight). Special 3: 122,10 AM (Revinge torn). Gr 10 kn 1: 142,90 AM (Puman Lfc S1). Sturup: 118,80 AM. Sjöbo: 132,40 AM.",
       "mal": [
         "SKa 24D mot M1 och M2: 150–250 m, 630–670 km/h, bank < 5°, sidavstånd 0,20–0,45 mil.",
         "Handkamera 101B sidopassage tvärs (M1 eller M2): 200–350 m, 500–650 km/h, avstånd 0,15–0,40 mil, mål tvärs 65°–115°.",
@@ -197,7 +197,7 @@
         "L1 Revinge (9052)"
       ],
       "last": "Fälltank 1 500 l, U22/A, KB (36 patr), SKa 24D. Inga skarpa robotar. BINGO 3 000 kg vid F, reservbas Sturup.",
-      "radio": "FR 22 special 1: 315,70 AM (Roten). Gr 10 kn 1: 142,90 AM (Puman Lfc S1). Gr 10 kn 2: 122,10 AM (Revinge torn). Gr 10 kn 3: 118,80 AM (Sturup).",
+      "radio": "FR 22 special 1: 315,70 AM (Rotetvåa). Special 2: 315,70 AM (Flight). Special 3: 122,10 AM (Revinge torn). Gr 10 kn 1: 142,90 AM (Puman Lfc S1). Sturup: 118,80 AM. Sjöbo: 132,40 AM.",
       "mal": [
         "Samlad rote (Adam Två inom 0,30 mil) vid fotopassagen: 150–250 m, 630–670 km/h, bank < 5°, sidavstånd 0,25–0,45 mil.",
         "Aldrig närmare än 0,25 mil till något örlogsfartyg; håll svenskt vatten (Christiansø ≥ 2,8 mil).",
@@ -271,7 +271,7 @@
         "L1 Revinge (9052)"
       ],
       "last": "Fälltank 1 500 l, U22/A, KB (36 patr), SKa 24D. Inga skarpa robotar. BINGO 2 800 kg vid B3, reservbas Sturup.",
-      "radio": "FR 22 special 1: 315,70 AM (Roten). Gr 10 kn 1: 142,90 AM (Puman Lfc S1). Gr 10 kn 2: 122,10 AM (Revinge torn). Gr 10 kn 3: 118,80 AM (Sturup).",
+      "radio": "FR 22 special 1: 315,70 AM (Rotetvåa). Special 2: 315,70 AM (Flight). Special 3: 122,10 AM (Revinge torn). Gr 10 kn 1: 142,90 AM (Puman Lfc S1). Sturup: 118,80 AM. Sjöbo: 132,40 AM.",
       "mal": [
         "Visuell kontakt inom 1,0 mil från målflygplanet och anmälan SKUGGA (typ och riktning) i menyn.",
         "Ny anmälan SKUGGA efter målflygplanets kurs- och höjdändring (stigning 2 200 → 3 000 m, vridning VSV).",
@@ -335,220 +335,284 @@
     {
       "id": "MO-5",
       "kod": "MÖ-5",
-      "namn": "Radarspaning PS-371",
-      "uppgift": "Finn och mät in sjömål med radar.",
+      "namn": "Radarspaning med PS-37/A",
+      "uppgift": "Öva sjöspaning och inmätning med radar PS-37/A i Hanöbukten mot stationära sjömål i tre grupper (M1–M3). Identifiera eko, bäring och avstånd utan visuell närpassering.",
       "brytpunkter": [
-        "LS Revinge",
-        "Hanöbukten",
-        "L1 Revinge"
+        "LS Revinge (9052)",
+        "B1 FIX Stenshuvud",
+        "B2 Spaningspunkt Hanöbukten N",
+        "B3 Spaningspunkt Hanöbukten S",
+        "L1 Revinge (9052)"
       ],
-      "last": "Fälltank",
-      "radio": "GRIPEN A, STRIL SYD B",
+      "last": "Fälltank 1 500 l, U22/A, KB (36 patr). Inga skarpa robotar. Min landningsbränsle 1 500 kg.",
+      "radio": "FR 22 special 1: 315,70 AM (Rotetvåa). Special 2: 315,70 AM (Flight). Special 3: 122,10 AM (Revinge torn). Gr 10 kn 1: 142,90 AM (Puman Lfc S1). Sturup: 118,80 AM. Sjöbo: 132,40 AM.",
       "mal": [
-        "Sjömålen funna på radar innan de syns",
-        "Inmätta med position",
-        "Rapport lämnad"
-      ]
+        "Minst två sjömålsgrupper inpassade och rapporterade med PS-37/A.",
+        "Håll minst 0,50 mil avstånd till samtliga fartyg.",
+        "Anmälan GRIPEN före återgång.",
+        "Hel landning på Revinge med minst 1 500 kg bränsle."
+      ],
+      "bas": "Revinge (9052), start när föraren är klar",
+      "besattning": "Rote ADAM BLÅ — Adam Ett Lt Zanders (37042), Adam Två Fk Lindqvist (37058)",
+      "vader": "Vinterhögtryck −6 °C, ONO 4 m/s, QNH 1026",
+      "anmarkning": "Inga tider att förhålla sig till. Starta när du är klar. Eventuella flygplansskador rapporteras av Holm och återställs efter genomgången."
     },
     {
       "id": "MO-6",
       "kod": "MÖ-6",
       "namn": "ELINT mot egna radarstationer",
-      "uppgift": "Spela in och identifiera egna radarstationer.",
+      "uppgift": "Öva signalspaning (ELINT) med kapsel U22/A längs Skånes syd- och ostkust mot egna svenska övningsradarstationer för att spela in bäringslinjer och pulsmönster i ELINTData.info.",
       "brytpunkter": [
-        "LS Revinge",
-        "Sydkusten",
-        "L1 Revinge"
+        "LS Revinge (9052)",
+        "B1 Ystad",
+        "B2 Kåseberga",
+        "B3 Simrishamn",
+        "L1 Revinge (9052)"
       ],
-      "last": "U22/A",
-      "radio": "GRIPEN A, STRIL SYD B",
+      "last": "Fälltank 1 500 l, U22/A (aktiv inspelning), KB. Inga skarpa robotar.",
+      "radio": "FR 22 special 1: 315,70 AM (Rotetvåa). Special 2: 315,70 AM (Flight). Special 3: 122,10 AM (Revinge torn). Gr 10 kn 1: 142,90 AM (Puman Lfc S1). Sturup: 118,80 AM. Sjöbo: 132,40 AM.",
       "mal": [
-        "U22/A-inspelning från start till slut",
-        "Emittrar identifierade",
-        "Bäring överensstämmer med facit"
-      ]
+        "U22/A påslagen och minst två svenska radarstationer registrerade i ELINT-filen.",
+        "Stabil spaningshöjd och kurs längs kusten utan gränsöverträdelse.",
+        "Anmälan GRIPEN före återgång och hel landning på Revinge (>= 1 500 kg)."
+      ],
+      "bas": "Revinge (9052), start när föraren är klar",
+      "besattning": "Rote ADAM BLÅ — Adam Ett Lt Zanders (37042), Adam Två Fk Lindqvist (37058)",
+      "vader": "Vinterhögtryck −6 °C, ONO 4 m/s, QNH 1026",
+      "anmarkning": "Inga tider att förhålla sig till. Starta när du är klar. Eventuella flygplansskador rapporteras av Holm och återställs efter genomgången."
     },
     {
       "id": "MO-7",
       "kod": "MÖ-7",
       "namn": "Fartygsigenkänning",
-      "uppgift": "Identifiera fartyg och lämna identifieringsrapport.",
+      "uppgift": "Öva visuell fartygsigenkänning och dokumentering med SKa 24D och Handkamera 101B mot fyra olika stationära fartygstyper i Hanöbukten. Skilj örlogsfartyg från handelsfartyg.",
       "brytpunkter": [
-        "LS Revinge",
-        "Hanöbukten",
-        "L1 Revinge"
+        "LS Revinge (9052)",
+        "B1 FIX Stenshuvud",
+        "F1 Målgrupp Nord",
+        "F2 Målgrupp Syd",
+        "L1 Revinge (9052)"
       ],
-      "last": "SKa 24D, Handkamera 101B",
-      "radio": "GRIPEN A, STRIL SYD B",
+      "last": "Fälltank 1 500 l, U22/A, KB, SKa 24D, Handkamera 101B. Inga skarpa robotar.",
+      "radio": "FR 22 special 1: 315,70 AM (Rotetvåa). Special 2: 315,70 AM (Flight). Special 3: 122,10 AM (Revinge torn). Gr 10 kn 1: 142,90 AM (Puman Lfc S1). Sturup: 118,80 AM. Sjöbo: 132,40 AM.",
       "mal": [
-        "Korrekt rapport för samtliga fartyg",
-        "Ingen gissad klass",
-        "Rapport lämnad till STRIL SYD"
-      ]
+        "Korrekt identifiering av fartygstyper i målområdet.",
+        "Minst en skarp exponering med SKa 24D eller Handkamera 101B.",
+        "Aldrig närmare än 0,20 mil till något fartyg; anmälan KLAR BILD.",
+        "Hel landning på Revinge med minst 1 500 kg bränsle."
+      ],
+      "bas": "Revinge (9052), start när föraren är klar",
+      "besattning": "Rote ADAM BLÅ — Adam Ett Lt Zanders (37042), Adam Två Fk Lindqvist (37058)",
+      "vader": "Vinterhögtryck −6 °C, ONO 4 m/s, QNH 1026",
+      "anmarkning": "Inga tider att förhålla sig till. Starta när du är klar. Eventuella flygplansskador rapporteras av Holm och återställs efter genomgången."
     },
     {
       "id": "MO-8",
       "kod": "MÖ-8",
-      "namn": "Låghöjdsnavigering CK37",
-      "uppgift": "Navigera på låg höjd med CK37.",
+      "namn": "Låghöjdsnavigering med CK37",
+      "uppgift": "Öva exakt låghöjdsnavigering (100–200 m) med CK37 och radar-/visuell fixuppdatering (B1–B4) över Skåne och sydkusten inom 0,1 mil från brytpunkterna.",
       "brytpunkter": [
-        "LS Revinge",
-        "Ystad",
-        "Simrishamn",
-        "L1 Revinge"
+        "LS Revinge (9052)",
+        "B1 Ystad",
+        "B2 Simrishamn",
+        "B3 Brösarp",
+        "L1 Revinge (9052)"
       ],
-      "last": "Fälltank",
-      "radio": "GRIPEN A, TORNET C",
+      "last": "Fälltank 1 500 l, U22/A, KB. Inga skarpa robotar.",
+      "radio": "FR 22 special 1: 315,70 AM (Rotetvåa). Special 2: 315,70 AM (Flight). Special 3: 122,10 AM (Revinge torn). Gr 10 kn 1: 142,90 AM (Puman Lfc S1). Sturup: 118,80 AM. Sjöbo: 132,40 AM.",
       "mal": [
-        "Alla fixar tagna",
-        "Varje fix passeras inom 0,1 mil",
-        "Låg höjd hållen",
-        "CK37 använd för navigeringen"
-      ]
+        "Passage inom 0,10 mil av samtliga brytpunkter B1–B3.",
+        "Hållen låghöjdsprofil (100–250 m) utan markkontakt eller varning.",
+        "Anmälan GRIPEN och hel landning på Revinge med minst 1 500 kg bränsle."
+      ],
+      "bas": "Revinge (9052), start när föraren är klar",
+      "besattning": "Rote ADAM BLÅ — Adam Ett Lt Zanders (37042), Adam Två Fk Lindqvist (37058)",
+      "vader": "Vinterhögtryck −6 °C, ONO 4 m/s, QNH 1026",
+      "anmarkning": "Inga tider att förhålla sig till. Starta när du är klar. Eventuella flygplansskador rapporteras av Holm och återställs efter genomgången."
     },
     {
       "id": "MO-9",
       "kod": "MÖ-9",
       "namn": "Instrumentflygning och TILS",
-      "uppgift": "Instrumentflygning, TILS-inflygning och omdirigering.",
+      "uppgift": "Öva instrumentflygning i moln (molnbas 450 m, sikt 0,45 mil), TILS-inflygning mot Revinge (9052) samt avbruten inflygning och omdirigering till reservbas Sturup (9044).",
       "brytpunkter": [
-        "LS Revinge",
-        "TILS Revinge",
-        "Reservbas"
+        "LS Revinge (9052)",
+        "B1 Sturup (9044) Reservbas",
+        "B2 LB TILS Revinge",
+        "L1 Revinge (9052)"
       ],
-      "last": "Fälltank",
-      "radio": "TORNET C, STRIL SYD B",
+      "last": "Fälltank 1 500 l, KB, U22/A. Startbränsle 5 691 kg, min landning 1 500 kg.",
+      "radio": "FR 22 special 1: 315,70 AM (Rotetvåa). Special 2: 315,70 AM (Flight). Special 3: 122,10 AM (Revinge torn). Gr 10 kn 1: 142,90 AM (Puman Lfc S1). Sturup: 118,80 AM. Sjöbo: 132,40 AM.",
       "mal": [
-        "Godkänd TILS-inflygning",
-        "Korrekt omdirigering till reservbas",
-        "Landning genomförd"
-      ]
+        "Genomförd instrumentflygning i moln på anbefallda höjder.",
+        "Korrekt TILS-inflygning mot Revinge (eller omdirigering till Sturup).",
+        "Hel landning med minst 1 500 kg bränsle."
+      ],
+      "vader": "Mulet vinterväder −4 °C, molnbas 450 m, sikt 0,45 mil, QNH 1026 hPa.",
+      "bas": "Revinge (9052), start när föraren är klar",
+      "besattning": "Rote ADAM BLÅ — Adam Ett Lt Zanders (37042), Adam Två Fk Lindqvist (37058)",
+      "anmarkning": "Inga tider att förhålla sig till. Starta när du är klar. Eventuella flygplansskador rapporteras av Holm och återställs efter genomgången."
     },
     {
       "id": "MO-10",
       "kod": "MÖ-10",
       "namn": "Vägbas Bas 90 Sjöbo",
-      "uppgift": "Start och landning på vägbas.",
+      "uppgift": "Öva inflygning, kortfältslandning med reversering och förnyad start på vägbasen Bas 90 Sjöbo (132,40 AM) samt återgång till Revinge.",
       "brytpunkter": [
-        "LS Sjöbo",
-        "Vägbasen",
-        "L1 Sjöbo"
+        "LS Revinge (9052)",
+        "B1 Bas 90 Sjöbo (Vägbas)",
+        "B2 Utgång Sjöbo",
+        "L1 Revinge (9052)"
       ],
-      "last": "Fälltank",
-      "radio": "TORNET C",
+      "last": "Fälltank 1 500 l, KB, U22/A. Sjöbo torn på Gr 10 kn 4 (132,40 AM).",
+      "radio": "FR 22 special 1: 315,70 AM (Rotetvåa). Special 2: 315,70 AM (Flight). Special 3: 122,10 AM (Revinge torn). Gr 10 kn 1: 142,90 AM (Puman Lfc S1). Sturup: 118,80 AM. Sjöbo: 132,40 AM.",
       "mal": [
-        "Start på vägbasen",
-        "Landning på vägbasen",
-        "Ingen skada"
-      ]
+        "Säker inflygning och sättning (eller studs-och-gå) på vägbasen Sjöbo.",
+        "Rätt användning av reversering och kort bana utan avåkning.",
+        "Hel återgång och landning på Revinge med minst 1 500 kg bränsle."
+      ],
+      "bas": "Revinge (9052), start när föraren är klar",
+      "besattning": "Rote ADAM BLÅ — Adam Ett Lt Zanders (37042), Adam Två Fk Lindqvist (37058)",
+      "vader": "Vinterhögtryck −6 °C, ONO 4 m/s, QNH 1026",
+      "anmarkning": "Inga tider att förhålla sig till. Starta när du är klar. Eventuella flygplansskador rapporteras av Holm och återställs efter genomgången."
     },
     {
       "id": "MO-11",
       "kod": "MÖ-11",
       "namn": "Utbrytning och motmedel",
-      "uppgift": "Reagera på radarvarning, fäll motmedel och bryt ut.",
+      "uppgift": "Öva omedelbar reaktion på radarvarning från aktiv övningsradar i Hanöbukten: fällning av remsor/facklor (KB), låg utbrytning bort från radarstrålen och återtagen orientering.",
       "brytpunkter": [
-        "LS Revinge",
-        "Övningsområdet",
-        "L1 Revinge"
+        "LS Revinge (9052)",
+        "B1 FIX Stenshuvud",
+        "B2 Övningsområde Hanöbukten",
+        "L1 Revinge (9052)"
       ],
-      "last": "KB, motmedel",
-      "radio": "GRIPEN A, STRIL SYD B",
+      "last": "Fälltank 1 500 l, KB (36 remsor / 36 facklor), U22/A. Fredsregler, eldförbud.",
+      "radio": "FR 22 special 1: 315,70 AM (Rotetvåa). Special 2: 315,70 AM (Flight). Special 3: 122,10 AM (Revinge torn). Gr 10 kn 1: 142,90 AM (Puman Lfc S1). Sturup: 118,80 AM. Sjöbo: 132,40 AM.",
       "mal": [
-        "Rätt reaktion på radarvarning",
-        "Motmedel fällda",
-        "Utbrytning på låg höjd"
-      ]
+        "Reaktion på radarvarning inom sekunder med KB-fällning.",
+        "Kontrollerad låg utbrytning bort från hotriktningen utan markkontakt.",
+        "Anmälan GRIPEN och hel landning på Revinge med minst 1 500 kg bränsle."
+      ],
+      "bas": "Revinge (9052), start när föraren är klar",
+      "besattning": "Rote ADAM BLÅ — Adam Ett Lt Zanders (37042), Adam Två Fk Lindqvist (37058)",
+      "vader": "Vinterhögtryck −6 °C, ONO 4 m/s, QNH 1026",
+      "anmarkning": "Inga tider att förhålla sig till. Starta när du är klar. Eventuella flygplansskador rapporteras av Holm och återställs efter genomgången."
     },
     {
       "id": "MO-12",
       "kod": "MÖ-12",
       "namn": "Förlorad rotekontakt",
-      "uppgift": "Anmäl och återta rote när kontakten förloras.",
+      "uppgift": "Öva förfarande vid förlorad visuell kontakt med rotetvåan (Adam Två) i moln/sämre sikt: omedelbar höjdseparation, anmälan på gruppfrekvensen (315,70 AM) och återtagen samling.",
       "brytpunkter": [
-        "LS Revinge",
-        "Övningsområdet",
-        "L1 Revinge"
+        "LS Revinge (9052)",
+        "B1 Ystad",
+        "B2 Samlingspunkt Skåne S",
+        "L1 Revinge (9052)"
       ],
-      "last": "Fälltank",
-      "radio": "GRIPEN A",
+      "last": "Fälltank 1 500 l, KB, U22/A. Gruppfrekvens 315,70 AM på FR 22 special 1 & 2.",
+      "radio": "FR 22 special 1: 315,70 AM (Rotetvåa). Special 2: 315,70 AM (Flight). Special 3: 122,10 AM (Revinge torn). Gr 10 kn 1: 142,90 AM (Puman Lfc S1). Sturup: 118,80 AM. Sjöbo: 132,40 AM.",
       "mal": [
-        "Korrekt anmälan",
-        "Återsamling eller rotebyte enligt procedur",
-        "Roten samlad vid landning"
-      ]
+        "Höjdseparation och tydligt anrop vid förlorad rotekontakt.",
+        "Återtagen samling med Adam Två före återgång till Revinge.",
+        "Anmälan GRIPEN och hel landning på Revinge med minst 1 500 kg bränsle."
+      ],
+      "vader": "Brutet molntäcke −5 °C, molnbas 600 m, sikt 0,7 mil, QNH 1026 hPa.",
+      "bas": "Revinge (9052), start när föraren är klar",
+      "besattning": "Rote ADAM BLÅ — Adam Ett Lt Zanders (37042), Adam Två Fk Lindqvist (37058)",
+      "anmarkning": "Inga tider att förhålla sig till. Starta när du är klar. Eventuella flygplansskador rapporteras av Holm och återställs efter genomgången."
     },
     {
       "id": "MO-13",
       "kod": "MÖ-13",
       "namn": "Skjutövning RB 04E",
-      "uppgift": "Fäll RB 04E mot målfartyg inom skjutområdet.",
+      "uppgift": "Öva radarinmätning (PS-37/A) och fällning av sjömålsrobot RB 04E mot två stationära obemannade målfartyg inom avlyst skjutområde i Hanöbukten.",
       "brytpunkter": [
-        "LS Revinge",
-        "Skjutområdet",
-        "L1 Revinge"
+        "LS Revinge (9052)",
+        "B1 FIX Stenshuvud",
+        "M1 Skjutområde Hanöbukten",
+        "L1 Revinge (9052)"
       ],
-      "last": "RB 04E",
-      "radio": "GRIPEN A, STRIL SYD B",
+      "last": "2× RB 04E, fälltank 1 500 l, KB, U22/A. (RB 15F utlämnas aldrig.)",
+      "radio": "FR 22 special 1: 315,70 AM (Rotetvåa). Special 2: 315,70 AM (Flight). Special 3: 122,10 AM (Revinge torn). Gr 10 kn 1: 142,90 AM (Puman Lfc S1). Sturup: 118,80 AM. Sjöbo: 132,40 AM.",
       "mal": [
-        "Robot fälld inom skjutområdet",
-        "Målfartyget anfallet",
-        "Träff"
-      ]
+        "Radarinmätning och korrekt RB 04E-fällning på låg höjd (50–300 m) inom skjutområdet.",
+        "Träff på minst ett av de stationära målfartygen (M1/M2).",
+        "Säker utbrytning och hel landning på Revinge med minst 1 500 kg bränsle."
+      ],
+      "bas": "Revinge (9052), start när föraren är klar",
+      "besattning": "Rote ADAM BLÅ — Adam Ett Lt Zanders (37042), Adam Två Fk Lindqvist (37058)",
+      "vader": "Vinterhögtryck −6 °C, ONO 4 m/s, QNH 1026",
+      "anmarkning": "Inga tider att förhålla sig till. Starta när du är klar. Eventuella flygplansskador rapporteras av Holm och återställs efter genomgången."
     },
     {
       "id": "MO-14",
       "kod": "MÖ-14",
       "namn": "Attackraketer och bomber, Ravlunda skjutfält",
-      "uppgift": "Fäll attackraketer och bomber på Ravlunda.",
+      "uppgift": "Öva låghöjdsanfall med attackraketer ARAK m/70B och 120 kg sprängbomb m/71 (bromsskärm) mot stationär fordonsmålgrupp på Ravlunda skjutfält.",
       "brytpunkter": [
-        "LS Revinge",
-        "Ravlunda",
-        "L1 Revinge"
+        "LS Revinge (9052)",
+        "B1 FIX Brösarp",
+        "M1 Ravlunda skjutfält",
+        "L1 Revinge (9052)"
       ],
-      "last": "ARAK m/70B, 120 kg sprängbomb m/71",
-      "radio": "GRIPEN A, Ravlunda",
+      "last": "2× ARAK m/70B (HE), 2× 120 kg sprängbomb m/71 (bromsskärm), fälltank 1 500 l.",
+      "radio": "FR 22 special 1: 315,70 AM (Rotetvåa). Special 2: 315,70 AM (Flight). Special 3: 122,10 AM (Revinge torn). Gr 10 kn 1: 142,90 AM (Puman Lfc S1). Sturup: 118,80 AM. Sjöbo: 132,40 AM.",
       "mal": [
-        "Inflygning mot målet",
-        "Godkänd träffbild, raketer",
-        "Godkänd träffbild, bomber",
-        "Ingen fällning utanför fältet"
-      ]
+        "Inflygning och korrekt vapenfällning (ARAK m/70B och/eller m/71) inom Ravlunda skjutfält.",
+        "Verkan i målgruppen utan brott mot skjutfältsgränser.",
+        "Hel landning på Revinge med minst 1 500 kg bränsle."
+      ],
+      "bas": "Revinge (9052), start när föraren är klar",
+      "besattning": "Rote ADAM BLÅ — Adam Ett Lt Zanders (37042), Adam Två Fk Lindqvist (37058)",
+      "vader": "Vinterhögtryck −6 °C, ONO 4 m/s, QNH 1026",
+      "anmarkning": "Inga tider att förhålla sig till. Starta när du är klar. Eventuella flygplansskador rapporteras av Holm och återställs efter genomgången."
     },
     {
       "id": "MO-15",
       "kod": "MÖ-15",
       "namn": "Kallstart och klargöring enligt checklista",
-      "uppgift": "Kallstart, sambandsprov och start enligt checklista.",
+      "uppgift": "Öva fullständig kallstart från uppställningsplats på Revinge enligt checklista, sambandsprov på FR 22, taxning, kort trafikvarv och landning.",
       "brytpunkter": [
-        "Uppställningsplats Revinge",
-        "LS Revinge"
+        "LS Revinge (9052) Uppställning",
+        "B1 Trafikvarv Eslöv",
+        "B2 Medvind Södra Sandby",
+        "L1 Revinge (9052)"
       ],
-      "last": "Enligt klargöring",
-      "radio": "KLARGÖRING D, TORNET C",
+      "last": "Fälltank 1 500 l, KB, U22/A. Fullständig checklista från kallt flygplan.",
+      "radio": "FR 22 special 1: 315,70 AM (Rotetvåa). Special 2: 315,70 AM (Flight). Special 3: 122,10 AM (Revinge torn). Gr 10 kn 1: 142,90 AM (Puman Lfc S1). Sturup: 118,80 AM. Sjöbo: 132,40 AM.",
       "mal": [
-        "Kallstart korrekt enligt checklista",
-        "Sambandsprov genomfört",
-        "Start korrekt",
-        "Rätt ordning"
-      ]
+        "Felfri kallstart och CK37/gyro-inriktning enligt checklista utan varningslampor.",
+        "Sambandsprov på FR 22 (special 1/2/3 samt Puman Gr 10 kn 1).",
+        "Kontrollerad start, trafikvarv och hel landning på Revinge."
+      ],
+      "bas": "Revinge (9052), start när föraren är klar",
+      "besattning": "Rote ADAM BLÅ — Adam Ett Lt Zanders (37042), Adam Två Fk Lindqvist (37058)",
+      "vader": "Vinterhögtryck −6 °C, ONO 4 m/s, QNH 1026",
+      "anmarkning": "Inga tider att förhålla sig till. Starta när du är klar. Eventuella flygplansskador rapporteras av Holm och återställs efter genomgången."
     },
     {
       "id": "MO-16",
       "kod": "MÖ-16",
       "namn": "Nödprocedurer",
-      "uppgift": "Genomför nödprocedur och landa på reservbas.",
+      "uppgift": "Öva nödprocedurer i luften (simulerad motorstörning/bränslebrist), nödfrekvens 121,50 AM, avbrutet uppdrag (AVBRYT ÖST) och säker nödlandning på reservbas Sturup (9044) eller Revinge.",
       "brytpunkter": [
-        "LS Revinge",
-        "Reservbas"
+        "LS Revinge (9052)",
+        "B1 Simrishamn",
+        "B2 Reservbas Sturup (9044)",
+        "L1 Revinge (9052)"
       ],
-      "last": "Fälltank",
-      "radio": "GRIPEN A, TORNET C",
+      "last": "Fälltank 1 500 l, KB, U22/A. Reservbas Sturup (118,80 AM), nöd 121,50 AM.",
+      "radio": "FR 22 special 1: 315,70 AM (Rotetvåa). Special 2: 315,70 AM (Flight). Special 3: 122,10 AM (Revinge torn). Gr 10 kn 1: 142,90 AM (Puman Lfc S1). Sturup: 118,80 AM. Sjöbo: 132,40 AM.",
       "mal": [
-        "Korrekt nödprocedur",
-        "Landning på reservbas",
-        "Ingen ytterligare skada"
-      ]
+        "Korrekt nödåtgärd och omedelbar kurs mot närmaste reservbas (Sturup eller Revinge).",
+        "Anmälan AVBRYT ÖST eller GRIPEN i anmälningsmenyn.",
+        "Säker landning med helt flygplan (minst 1 000 kg bränsle vid sättning)."
+      ],
+      "bas": "Revinge (9052), start när föraren är klar",
+      "besattning": "Rote ADAM BLÅ — Adam Ett Lt Zanders (37042), Adam Två Fk Lindqvist (37058)",
+      "vader": "Vinterhögtryck −6 °C, ONO 4 m/s, QNH 1026",
+      "anmarkning": "Inga tider att förhålla sig till. Starta när du är klar. Eventuella flygplansskador rapporteras av Holm och återställs efter genomgången."
     }
   ],
   "forare": {
@@ -563,5 +627,11 @@
     "westerlund": {},
     "tuvesson": {},
     "ryden": {}
+  },
+  "utmarkelse": {
+    "namn": "F 10 / SKÅNSKA GRIPEN – Metodutbildning 37 (Tygmärke)",
+    "beskrivning": "Runt broderat uniformstygmärke i mörkblått och guld med Tre kronor, Skånska Gripen och AJ 37 Viggen-silhuett. Tilldelas förare när samtliga 16 metodövningar (MÖ-1–MÖ-16) är registrerade som GENOMFÖRD.",
+    "bild": "assets/anslagstavla/utmarkelse-metodovningar-f10.jpg",
+    "kravAntal": 16
   }
 }
