@@ -2844,6 +2844,93 @@ button.konsekvens { cursor: pointer; }
   line-height: 1.25;
 }
 .journalparm[hidden] { display: none; }
+.lapp.personaktkort {
+  grid-column: span 2;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.24), transparent 36%),
+    #e2c56a;
+  color: #2a2114;
+  box-shadow:
+    0 12px 16px rgba(30, 16, 8, .3),
+    inset 0 0 0 1px rgba(90, 60, 16, .28);
+}
+.lapp.personaktkort .lapp-rubrik {
+  font-family: "Courier Prime", "Courier New", monospace;
+  font-size: 13px;
+  line-height: 1.2;
+  display: block;
+  -webkit-line-clamp: unset;
+  overflow: visible;
+}
+.scen-duk .lapp.personaktkort {
+  height: auto;
+  min-height: 96px;
+  overflow: visible;
+}
+.lasare.personakt-lasvy .ark {
+  width: min(96vw, 860px);
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+}
+.lasare.personakt-lasvy .ark-kropp { overflow: auto; min-height: 0; }
+.personakt-las {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: stretch;
+  width: 100%;
+}
+.personakt-las {
+  position: relative;
+}
+.personakt-scen { grid-column: 2; grid-row: 1; }
+.personakt-las .journal-pil.vanster { grid-column: 1; grid-row: 1; position: static; }
+.personakt-las .journal-pil.hoger { grid-column: 3; grid-row: 1; position: static; }
+.personakt-bladdring {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  align-items: center;
+  padding: 8px 12px;
+  background: #ead9b0;
+  color: #241c14;
+}
+.personakt-scen { min-width: 0; }
+.personakt-blad {
+  width: 100%;
+  box-sizing: border-box;
+  background:
+    repeating-linear-gradient(180deg, transparent 0 27px, rgba(90, 70, 30, .08) 27px 28px),
+    #f3e2a8;
+  color: #241c14;
+  padding: 22px 24px 26px;
+  box-shadow: 0 10px 22px rgba(0,0,0,.22);
+  min-height: 52vh;
+}
+.personakt-huvud, .personakt-under { margin: 0; letter-spacing: .06em; text-transform: uppercase; font-size: 12px; }
+.personakt-blad h3 { margin: 6px 0 2px; font-family: "Courier Prime", "Courier New", monospace; font-size: 22px; }
+.personakt-blad h4 { margin: 14px 0 8px; font-size: 18px; }
+.personakt-lista { display: grid; gap: 6px; margin: 0; }
+.personakt-lista div { display: grid; grid-template-columns: 10em 1fr; gap: 8px; }
+.personakt-lista dt, .personakt-lista dd { margin: 0; }
+.personakt-krav { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.personakt-krav li { display: grid; grid-template-columns: 1.4em 1fr auto; gap: 8px; align-items: baseline; }
+.personakt-krav em { font-style: normal; color: #5c4a34; }
+.personakt-krav li.klar .personakt-bock { color: #1d4a28; }
+.personakt-ingress { margin: 10px 0 6px; }
+.betyg-graf { width: min(100%, 420px); height: auto; background: rgba(255,255,255,.28); }
+.betyg-linje { fill: none; stroke: #1c2c55; stroke-width: 1.6; }
+.betyg-stapel { fill: rgba(28, 44, 85, .18); }
+.betyg-punkt { fill: #1c2c55; }
+.betyg-skala, .betyg-op, .betyg-streck { fill: #3d2c18; font-size: 10px; font-family: "Courier Prime", monospace; }
+@media (max-width: 700px) {
+  .personakt-lista div, .personakt-krav li { grid-template-columns: 1fr; }
+  .personakt-las { grid-template-columns: 1fr; }
+  .personakt-las .journal-pil { display: none; }
+}
 .journalparm:hover, .journalparm:focus-visible { outline: 2px solid #f0d7a2; outline-offset: 3px; }
 .scen-duk .journalparm { width: 132px; min-height: 148px; margin: 0; padding: 22px 8px 10px; }
 .scen-duk .journalparm-titel { font-size: 11px; }
@@ -3020,7 +3107,7 @@ button.konsekvens { cursor: pointer; }
   background: radial-gradient(ellipse, rgba(16, 8, 4, .42), transparent 72%);
   pointer-events: none;
 }
-.lage, .karta-mini, .foto, .almanacka, .flygbok, .vykort, .tidning-senaste {
+.lapp.personaktkort, .lage, .karta-mini, .foto, .almanacka, .flygbok, .vykort, .tidning-senaste {
   filter: drop-shadow(6px 10px 8px rgba(18, 8, 4, .34));
 }
 .flygbok { filter: drop-shadow(8px 13px 10px rgba(16, 8, 4, .46)); }
@@ -3300,6 +3387,11 @@ button.konsekvens { cursor: pointer; }
     -webkit-line-clamp: 3;
     -webkit-box-orient: vertical;
     overflow: hidden;
+  }
+  .scen-duk .lapp.personaktkort .lapp-rubrik {
+    display: block;
+    -webkit-line-clamp: unset;
+    overflow: visible;
   }
   .scen-duk .lapp-avs, .scen-duk .lapp-datum { font-size: clamp(9px, 0.9vmin, 13px); }
   .scen-duk .lapp.nyast .lapp-rubrik { font-size: clamp(13px, 1.25vmin, 20px); }

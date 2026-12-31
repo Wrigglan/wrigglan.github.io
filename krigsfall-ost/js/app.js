@@ -1,4 +1,4 @@
-import { escapeHtml, renderMarkdown } from "./markdown.js?v=20261230s";
+import { escapeHtml, renderMarkdown } from "./markdown.js?v=20261230t";
 
 const STORE = "krigsfall-ost-anslag";
 const SOUND = "krigsfall-ost-ljud";
@@ -25,6 +25,7 @@ const TYPETIKETT = {
   tidning: "Tidning",
   vykort: "Vykort",
   journal: "Journal",
+  personakt: "Personakt",
   verkstadskort: "Verkstadskort",
   forrad: "Förrådskort",
 };
@@ -92,7 +93,7 @@ window.matchMedia(SCEN_VILLKOR).addEventListener("change", () => {
 });
 
 async function hamtaAnslag() {
-  const res = await fetch(`data/anslagstavla.json?v=20261230s&t=${Date.now()}`, { cache: "no-store" });
+  const res = await fetch(`data/anslagstavla.json?v=20261230t&t=${Date.now()}`, { cache: "no-store" });
   if (!res.ok) throw new Error("data");
   return res.json();
 }
@@ -114,6 +115,7 @@ function ritaAllt() {
 async function init() {
   state.data = await hamtaAnslag();
   await hamtaJournal();
+  await hamtaPersonakt();
   await hamtaMateriel();
   state.arkiv = loadArkiv();
   lasDataArkiv();
@@ -136,6 +138,7 @@ function startaDatahamtning() {
     try {
       state.data = await hamtaAnslag();
       await hamtaJournal();
+      await hamtaPersonakt();
       await hamtaMateriel();
       await hamtaRutter();
       lasDataArkiv();
@@ -229,6 +232,11 @@ function bind() {
       if (ev.key === "ArrowLeft") bladdraJournal(-1);
       return;
     }
+    if (state.oppen?.typ === "personakt") {
+      if (ev.key === "ArrowRight") bladdraPersonakt(1);
+      if (ev.key === "ArrowLeft") bladdraPersonakt(-1);
+      return;
+    }
     if (!state.oppen || !Array.isArray(state.oppen.sidor) || !state.oppen.sidor.length) return;
     if (ev.key === "ArrowRight") bladdraTidning(1);
     if (ev.key === "ArrowLeft") bladdraTidning(-1);
@@ -259,6 +267,7 @@ function rita() {
   ritaDcs();
   ritaFlygbok();
   ritaJournal();
+  ritaPersonakt();
   ritaTv();
   ritaRadio();
   ritaTidning();
@@ -1080,8 +1089,8 @@ window.matchMedia(SCEN_VILLKOR).addEventListener("change", () => {
 async function hamtaMateriel() {
   try {
     const [flyg, forrad] = await Promise.all([
-      fetch(`data/materiel/flygplan.json?v=20261230s&t=${Date.now()}`, { cache: "no-store" }),
-      fetch(`data/materiel/forrad.json?v=20261230s&t=${Date.now()}`, { cache: "no-store" }),
+      fetch(`data/materiel/flygplan.json?v=20261230t&t=${Date.now()}`, { cache: "no-store" }),
+      fetch(`data/materiel/forrad.json?v=20261230t&t=${Date.now()}`, { cache: "no-store" }),
     ]);
     state.flygplan = flyg.ok ? await flyg.json() : null;
     state.forrad = forrad.ok ? await forrad.json() : null;
@@ -1198,7 +1207,7 @@ function oppnaVerkstad(nr) {
   document.getElementById("lasare-rubrik").textContent = `Historikkort ${plan.nr}`;
   document.getElementById("lasare-meta").textContent = [state.flygplan?.ansvarig, state.flygplan?.datum].filter(Boolean).join(" · ");
   document.querySelector("#lasare .ark")?.classList.remove("vykort-ark");
-  document.getElementById("lasare").classList.remove("tidning-lasvy", "karta-lasvy", "dagbok-lasvy", "journal-lasvy", "materiel-lasvy");
+  document.getElementById("lasare").classList.remove("tidning-lasvy", "karta-lasvy", "dagbok-lasvy", "journal-lasvy", "materiel-lasvy", "personakt-lasvy");
   document.getElementById("lasare").classList.add("materiel-lasvy");
   visaLasareArkiv(post);
   document.getElementById("lasare-kropp").innerHTML = historikkortHtml(plan);
@@ -1288,7 +1297,7 @@ function oppnaForrad() {
   document.getElementById("lasare-rubrik").textContent = post.rubrik;
   document.getElementById("lasare-meta").textContent = [post.avsändare, post.datum].filter(Boolean).join(" · ");
   document.querySelector("#lasare .ark")?.classList.remove("vykort-ark");
-  document.getElementById("lasare").classList.remove("tidning-lasvy", "karta-lasvy", "dagbok-lasvy", "journal-lasvy", "materiel-lasvy");
+  document.getElementById("lasare").classList.remove("tidning-lasvy", "karta-lasvy", "dagbok-lasvy", "journal-lasvy", "materiel-lasvy", "personakt-lasvy");
   document.getElementById("lasare").classList.add("materiel-lasvy");
   visaLasareArkiv(post);
   document.getElementById("lasare-kropp").innerHTML = forradBlankettHtml(true);
@@ -1301,7 +1310,7 @@ function ritaTavla() {
   const alla = sortera(state.data.lappar || []).filter((l) => synlig(l) && matchar(l) && !arArkiverad(l));
   const rot = document.getElementById("tavla");
   const filtrerat = Boolean(state.uppdrag || state.avsandare);
-  const materiel = filtrerat ? "" : materielKortHtml();
+  const materiel = filtrerat ? "" : `${personaktKortHtml()}${materielKortHtml()}`;
   rot.innerHTML = (materiel || alla.length)
     ? `${materiel}${alla.map((lapp, i) => kort(lapp, i === 0)).join("")}`
     : `<p class="tom">${filtrerat ? "Inga lappar för det filtret." : "Tavlan är tom."}</p>`;
@@ -1313,6 +1322,7 @@ function ritaTavla() {
     btn.addEventListener("click", () => oppnaVerkstad(btn.dataset.verkstad));
   });
   document.querySelector("[data-forrad]")?.addEventListener("click", () => oppnaForrad());
+  document.querySelector("[data-personakt]")?.addEventListener("click", () => oppnaPersonakt());
   sakraKork();
 }
 
@@ -1585,7 +1595,7 @@ async function hamtaRutter() {
   const ops = [...new Set(synligaLoggposter().map((post) => String(post.op || "").trim()).filter(Boolean))];
   await Promise.all(ops.map(async (op) => {
     try {
-      const res = await fetch(`data/rutter/${encodeURIComponent(String(op).trim().toLowerCase())}-rutt.json?v=20261230s&t=${Date.now()}`, { cache: "no-store" });
+      const res = await fetch(`data/rutter/${encodeURIComponent(String(op).trim().toLowerCase())}-rutt.json?v=20261230t&t=${Date.now()}`, { cache: "no-store" });
       if (!res.ok) return;
       rutter[op] = await res.json();
     } catch {
@@ -1595,13 +1605,286 @@ async function hamtaRutter() {
   state.rutter = rutter;
 }
 
+async function hamtaPersonakt() {
+  try {
+    const res = await fetch(`data/personakt.json?v=20261230t&t=${Date.now()}`, { cache: "no-store" });
+    state.personakt = res.ok ? await res.json() : null;
+  } catch {
+    state.personakt = state.personakt || null;
+  }
+}
+
+function personaktPost() {
+  const post = state.personakt;
+  if (!post?.id || !materielSynlig(post.datum)) return null;
+  return post;
+}
+
+function personaktPaTavlan() {
+  const post = personaktPost();
+  return Boolean(post && !arArkiverad(post));
+}
+
+function personaktKortHtml() {
+  if (!personaktPaTavlan()) return "";
+  const post = personaktPost();
+  const olast = !state.lasta.has(post.id);
+  return `<button type="button" class="lapp personaktkort${olast ? " olast ny" : ""}" data-personakt style="--rot:-1.6deg">
+    <span class="nal" aria-hidden="true">${stiftSvg(olast)}</span>
+    <span class="lapp-avs">Flygvapnet · F 10</span>
+    <span class="lapp-rubrik">TJÄNSTEFÖRTECKNING – Lt S. Zanders, 1. attackdivisionen F 10</span>
+  </button>`;
+}
+
+function ritaPersonakt() {}
+
+function kampanjPoster() {
+  return synligaLoggposter();
+}
+
+function postSekunder(post) {
+  if (post?.flygtid_sek != null && Number.isFinite(Number(post.flygtid_sek))) return Math.max(0, Number(post.flygtid_sek));
+  if (post?.flygtid_min != null && Number.isFinite(Number(post.flygtid_min))) return Math.max(0, Number(post.flygtid_min) * 60);
+  return 0;
+}
+
+function tidHm(sekunder) {
+  const s = Math.max(0, Math.round(Number(sekunder) || 0));
+  return `${Math.floor(s / 3600)}:${String(Math.floor((s % 3600) / 60)).padStart(2, "0")}`;
+}
+
+function uppgiftLost(post) {
+  const text = String(post?.resultat || "").toLocaleLowerCase("sv");
+  return text.includes("löst") && !text.includes("inte") && !text.includes("ej ");
+}
+
+function hardaLandningar(post) {
+  if (post?.harda_landningar != null && Number.isFinite(Number(post.harda_landningar))) return Number(post.harda_landningar);
+  if (post?.hard_landning === true) return 1;
+  if (Number.isFinite(Number(post?.hard_landning))) return Number(post.hard_landning);
+  return /hård(?:a)?\s+landning/i.test(String(post?.anteckning || "")) ? 1 : 0;
+}
+
+function morkerSekunder(post) {
+  if (post?.morker_sek != null && Number.isFinite(Number(post.morker_sek))) return Number(post.morker_sek);
+  if (post?.morker_min != null && Number.isFinite(Number(post.morker_min))) return Number(post.morker_min) * 60;
+  if (post?.morkertid_min != null && Number.isFinite(Number(post.morkertid_min))) return Number(post.morkertid_min) * 60;
+  if (post?.morkerflygtid_min != null && Number.isFinite(Number(post.morkerflygtid_min))) return Number(post.morkerflygtid_min) * 60;
+  return null;
+}
+
+function personaktStatistik() {
+  const poster = kampanjPoster();
+  const sekunder = poster.reduce((sum, post) => sum + postSekunder(post), 0);
+  const morker = poster.map(morkerSekunder);
+  const harMorker = morker.some((varde) => varde != null);
+  const gVarden = poster.map((post) => Number(post.max_g)).filter((varde) => Number.isFinite(varde));
+  let mil = 0;
+  let harRutt = false;
+  poster.forEach((post) => {
+    const varde = Number(state.rutter?.[post.op]?.statistik?.flugen_mil);
+    if (Number.isFinite(varde)) {
+      mil += varde;
+      harRutt = true;
+    }
+  });
+  return {
+    uppdrag: poster.length,
+    lost: poster.filter(uppgiftLost).length,
+    ejLost: poster.filter((post) => !uppgiftLost(post)).length,
+    sekunder,
+    morkerSek: harMorker ? morker.reduce((sum, varde) => sum + (varde || 0), 0) : null,
+    landningar: poster.reduce((sum, post) => sum + Number(post.landningar || 0), 0),
+    harda: poster.reduce((sum, post) => sum + hardaLandningar(post), 0),
+    maxG: gVarden.length ? Math.max(...gVarden) : null,
+    mil: harRutt ? mil : null,
+    poster,
+  };
+}
+
+function flygDuglighet() {
+  const sidor = journalSidor();
+  let status = "";
+  let datum = "";
+  sidor.forEach((sida) => {
+    const text = String(sida?.text || "");
+    const traffar = [...text.matchAll(/FLYGDUGLIG|FLYGFÖRBUD/gi)];
+    if (!traffar.length) return;
+    status = traffar[traffar.length - 1][0].toLocaleUpperCase("sv");
+    datum = sida.datum || "";
+  });
+  if (!status) return { text: "–", godkand: false, datum: "" };
+  if (status === "FLYGFÖRBUD") return { text: `Flygförbud${datum ? ` från ${datum}` : ""}`, godkand: false, datum };
+  return { text: `Flygduglig${datum ? ` från ${datum}` : ""}`, godkand: true, datum };
+}
+
+function aktivTillrattavisning() {
+  return (state.data?.konsekvenser?.rader || []).some((rad) => String(rad.status || "").toLowerCase() === "aktiv" && /tillrättavisning/i.test(String(rad.etikett || "")));
+}
+
+function anropText(anrop) {
+  const text = String(anrop || "");
+  if (/adam\s*ett/i.test(text) && /frost/i.test(text)) return "Adam Ett / Frost";
+  return text || "–";
+}
+
+function gradKort(grad) {
+  const text = String(grad || "").trim();
+  if (/^löjtnant$/i.test(text)) return "Lt";
+  if (/^kapten$/i.test(text)) return "Kn";
+  return text || "–";
+}
+
+function betygGrafHtml(poster) {
+  const bredd = 320;
+  const hojd = 128;
+  const vanster = 28;
+  const botten = 22;
+  const topp = 10;
+  const yFor = (betyg) => topp + (5 - betyg) * ((hojd - topp - botten) / 4);
+  const steg = poster.length > 1 ? (bredd - vanster - 12) / (poster.length - 1) : 0;
+  const punkter = poster.map((post, i) => {
+    const betyg = Number(post.betyg);
+    const x = vanster + (poster.length > 1 ? i * steg : (bredd - vanster) / 2);
+    return { post, betyg: Number.isFinite(betyg) && betyg >= 1 && betyg <= 5 ? betyg : null, x };
+  });
+  const linje = punkter.filter((p) => p.betyg != null).map((p, i) => `${i ? "L" : "M"} ${p.x.toFixed(1)} ${yFor(p.betyg).toFixed(1)}`).join(" ");
+  const marken = punkter.map((p) => {
+    if (p.betyg == null) return `<text x="${p.x.toFixed(1)}" y="${((topp + hojd - botten) / 2).toFixed(1)}" text-anchor="middle" class="betyg-streck">–</text>`;
+    return `<rect x="${(p.x - 5).toFixed(1)}" y="${yFor(p.betyg).toFixed(1)}" width="10" height="${(hojd - botten - yFor(p.betyg)).toFixed(1)}" class="betyg-stapel" /><circle cx="${p.x.toFixed(1)}" cy="${yFor(p.betyg).toFixed(1)}" r="3.2" class="betyg-punkt" />`;
+  }).join("");
+  const etiketter = punkter.map((p) => `<text x="${p.x.toFixed(1)}" y="${hojd - 6}" text-anchor="middle" class="betyg-op">${escapeHtml(p.post.op || "")}</text>`).join("");
+  const skala = [1, 2, 3, 4, 5].map((n) => `<text x="8" y="${(yFor(n) + 3).toFixed(1)}" class="betyg-skala">${n}</text>`).join("");
+  return `<svg class="betyg-graf" viewBox="0 0 ${bredd} ${hojd}" role="img" aria-label="Stålhammars bedömning per uppdrag">${skala}${linje ? `<path d="${linje}" class="betyg-linje" />` : ""}${marken}${etiketter}</svg>`;
+}
+
+function personaktSidor() {
+  const bok = state.data?.flygdagbok || {};
+  const journal = state.journal?.personalia || {};
+  const stat = personaktStatistik();
+  const duglig = flygDuglighet();
+  const akt = state.personakt || {};
+  const krav = [
+    { text: "Minst 10 kampanjuppdrag", ok: stat.uppdrag >= 10, lage: `${stat.uppdrag} av 10` },
+    { text: "Minst 25 tim kampanjflygtid", ok: stat.sekunder >= 25 * 3600, lage: `${tidHm(stat.sekunder)} av 25:00` },
+    { text: "Minst 6 uppdrag med uppgiften löst", ok: stat.lost >= 6, lage: `${stat.lost} av 6` },
+    { text: "Ingen aktiv tillrättavisning", ok: !aktivTillrattavisning(), lage: aktivTillrattavisning() ? "Aktiv tillrättavisning" : "Ingen aktiv" },
+    { text: "Flygläkarens godkännande", ok: duglig.godkand, lage: duglig.text },
+  ];
+  const utm = akt.utmarkelser || [];
+  const bef = akt.befordringar || [];
+  const ant = akt.anteckningar || [];
+  return [
+    {
+      rubrik: "Personalia",
+      html: `<dl class="personakt-lista">
+        <div><dt>Grad</dt><dd>${escapeHtml(gradKort(bok.grad || journal.grad))}</dd></div>
+        <div><dt>Förband</dt><dd>${escapeHtml(bok.forband || journal.förband || "–")}</dd></div>
+        <div><dt>Anrop</dt><dd>${escapeHtml(anropText(bok.anrop || journal.anrop))}</dd></div>
+        <div><dt>Flygplan</dt><dd>${escapeHtml(bok.poster?.find((post) => post.flygplan)?.flygplan || "–")}</dd></div>
+        <div><dt>Flygduglighet</dt><dd>${escapeHtml(duglig.text)}</dd></div>
+      </dl>`,
+    },
+    {
+      rubrik: "Statistik",
+      html: `<dl class="personakt-lista">
+        <div><dt>Uppdrag</dt><dd>${stat.uppdrag}</dd></div>
+        <div><dt>Uppgiften löst</dt><dd>${stat.lost}</dd></div>
+        <div><dt>Ej löst</dt><dd>${stat.ejLost}</dd></div>
+        <div><dt>Flygtid</dt><dd>${escapeHtml(tidHm(stat.sekunder))}</dd></div>
+        <div><dt>Mörkertid</dt><dd>${stat.morkerSek == null ? "–" : escapeHtml(tidHm(stat.morkerSek))}</dd></div>
+        <div><dt>Landningar</dt><dd>${stat.landningar}</dd></div>
+        <div><dt>Hårda landningar</dt><dd>${stat.harda}</dd></div>
+        <div><dt>Största G</dt><dd>${stat.maxG == null ? "–" : escapeHtml(String(stat.maxG).replace(".", ","))}</dd></div>
+        <div><dt>Flugen sträcka</dt><dd>${stat.mil == null ? "–" : `${escapeHtml(milText(stat.mil))} mil`}</dd></div>
+      </dl>`,
+    },
+    {
+      rubrik: "Betyg över tid",
+      html: `<p class="personakt-ingress">Stålhammars bedömning, skala 1–5. Streck betyder att betyg saknas.</p>${betygGrafHtml(stat.poster)}`,
+    },
+    {
+      rubrik: "Befordran till kapten",
+      html: `<ul class="personakt-krav">${krav.map((rad) => `<li class="${rad.ok ? "klar" : ""}"><span class="personakt-bock">${rad.ok ? "✓" : "☐"}</span><span>${escapeHtml(rad.text)}</span><em>${escapeHtml(rad.lage)}</em></li>`).join("")}</ul>`,
+    },
+    {
+      rubrik: "Utmärkelser och anteckningar",
+      html: `<p class="personakt-ingress">Utmärkelser</p>${utm.length ? `<ul>${utm.map((rad) => `<li>${escapeHtml(typeof rad === "string" ? rad : rad.text || rad.namn || "")}</li>`).join("")}</ul>` : "<p>Inga utmärkelser</p>"}
+        <p class="personakt-ingress">Befordringar</p>${bef.length ? `<ul>${bef.map((rad) => `<li>${escapeHtml(typeof rad === "string" ? rad : rad.text || rad.namn || "")}</li>`).join("")}</ul>` : "<p>Inga befordringar införda</p>"}
+        <p class="personakt-ingress">Anteckningar</p>${ant.length ? `<ul>${ant.map((rad) => `<li>${escapeHtml(typeof rad === "string" ? rad : rad.text || "")}</li>`).join("")}</ul>` : "<p>Inga anteckningar</p>"}`,
+    },
+  ];
+}
+
+function ritaPersonaktLasare() {
+  const sidor = personaktSidor();
+  const i = Math.max(0, Math.min(state.personaktSida || 0, sidor.length - 1));
+  state.personaktSida = i;
+  const scen = document.querySelector("[data-personakt-scen]");
+  if (!scen) return;
+  scen.innerHTML = `<article class="personakt-blad">
+    <p class="personakt-huvud">Flygvapnet · F 10</p>
+    <h3>TJÄNSTEFÖRTECKNING – Lt S. Zanders</h3>
+    <p class="personakt-under">1. attackdivisionen F 10</p>
+    <h4>${escapeHtml(sidor[i].rubrik)}</h4>
+    ${sidor[i].html}
+  </article>`;
+  const raknare = document.querySelector("[data-personakt-raknare]");
+  if (raknare) raknare.textContent = `Sida ${i + 1} av ${sidor.length}`;
+  document.querySelectorAll("[data-personakt-steg]").forEach((knapp) => {
+    const steg = Number(knapp.dataset.personaktSteg);
+    knapp.disabled = steg < 0 ? i <= 0 : i >= sidor.length - 1;
+  });
+}
+
+function bladdraPersonakt(steg) {
+  if (state.oppen?.typ !== "personakt") return;
+  const sidor = personaktSidor();
+  const nasta = Math.max(0, Math.min(sidor.length - 1, (state.personaktSida || 0) + steg));
+  if (nasta === state.personaktSida) return;
+  state.personaktSida = nasta;
+  ritaPersonaktLasare();
+}
+
+function oppnaPersonakt() {
+  const post = personaktPost();
+  if (!post) return;
+  state.oppen = { ...post, typ: "personakt" };
+  state.oppenSektion = "personakt";
+  state.personaktSida = 0;
+  state.tidigareFokus = document.activeElement;
+  markRead(post.id);
+  document.getElementById("lasare-rubrik").textContent = post.rubrik || "Tjänsteförteckning – Lt S. Zanders";
+  document.getElementById("lasare-meta").textContent = [post.avsändare, post.datum].filter(Boolean).join(" · ");
+  visaLasareArkiv(post);
+  document.getElementById("lasare").classList.remove("tidning-lasvy", "karta-lasvy", "dagbok-lasvy", "journal-lasvy", "materiel-lasvy");
+  document.getElementById("lasare").classList.add("personakt-lasvy");
+  document.querySelector("#lasare .ark")?.classList.remove("vykort-ark");
+  document.getElementById("lasare-kropp").innerHTML = `<div class="personakt-las">
+    <button type="button" class="journal-pil vanster" data-personakt-steg="-1" aria-label="Föregående sida">‹</button>
+    <div class="personakt-scen" data-personakt-scen></div>
+    <button type="button" class="journal-pil hoger" data-personakt-steg="1" aria-label="Nästa sida">›</button>
+    <div class="personakt-bladdring">
+      <button type="button" data-personakt-steg="-1">Föregående</button>
+      <span data-personakt-raknare></span>
+      <button type="button" data-personakt-steg="1">Nästa</button>
+    </div>
+  </div>`;
+  document.querySelectorAll("[data-personakt-steg]").forEach((knapp) => {
+    knapp.addEventListener("click", () => bladdraPersonakt(Number(knapp.dataset.personaktSteg)));
+  });
+  ritaPersonaktLasare();
+  document.getElementById("lasare").hidden = false;
+  document.getElementById("lasare-stang").focus();
+}
+
 async function hamtaJournal() {
   const post = state.data?.journal;
   if (!post?.fil) {
     state.journal = null;
     return;
   }
-      const res = await fetch(`${post.fil}?v=20261230s&t=${Date.now()}`, { cache: "no-store" });
+      const res = await fetch(`${post.fil}?v=20261230t&t=${Date.now()}`, { cache: "no-store" });
   if (!res.ok) throw new Error("journal");
   state.journal = await res.json();
 }
@@ -2580,7 +2863,7 @@ function stang() {
     ark.style.opacity = "";
   }
   document.getElementById("lasare").hidden = true;
-  document.getElementById("lasare").classList.remove("tidning-lasvy", "karta-lasvy", "dagbok-lasvy", "journal-lasvy", "materiel-lasvy");
+  document.getElementById("lasare").classList.remove("tidning-lasvy", "karta-lasvy", "dagbok-lasvy", "journal-lasvy", "materiel-lasvy", "personakt-lasvy");
   ark?.classList.remove("vykort-ark");
   visaLasareArkiv(null);
   state.oppen = null;
@@ -2695,7 +2978,7 @@ function dataArkiverad(post) {
 
 function lasDataArkiv() {
   let andrad = false;
-  for (const sektion of ["lappar", "tidningar", "tv", "radio", "vykort", "journal", "materiel"]) {
+  for (const sektion of ["lappar", "tidningar", "tv", "radio", "vykort", "journal", "materiel", "personakt"]) {
     for (const post of journalPoster(sektion)) {
       if (!post?.id || !dataArkiverad(post)) continue;
       if (Object.prototype.hasOwnProperty.call(state.arkiv, post.id)) continue;
@@ -2753,7 +3036,7 @@ function arkivHogar() {
 
 function arkiverbaraRader() {
   const rader = [];
-  for (const sektion of ["lappar", "tidningar", "tv", "radio", "vykort", "journal", "materiel"]) {
+  for (const sektion of ["lappar", "tidningar", "tv", "radio", "vykort", "journal", "materiel", "personakt"]) {
     for (const post of journalPoster(sektion)) rader.push({ post, sektion });
   }
   return rader;
@@ -2761,6 +3044,7 @@ function arkiverbaraRader() {
 
 function journalPoster(sektion) {
   if (sektion === "materiel") return materielPoster();
+  if (sektion === "personakt") return personaktPost() ? [personaktPost()] : [];
   if (sektion !== "journal") return state.data?.[sektion] || [];
   return state.data?.journal ? [state.data.journal] : [];
 }
@@ -2819,6 +3103,10 @@ function oppnaArkivpost(id, sektion) {
   }
   if (sektion === "journal") {
     oppnaJournal();
+    return;
+  }
+  if (sektion === "personakt") {
+    oppnaPersonakt();
     return;
   }
   if (sektion === "materiel") {
