@@ -273,6 +273,59 @@
       "stämpel": "HEMLIG"
     },
     {
+      "id": "divisionsorder-op002-r1",
+      "uppdrag": "OP002",
+      "avsändare": "Divisionschef",
+      "datum": "1987-01-08",
+      "klockslag": "08:30",
+      "ordning": 180,
+      "rubrik": "DIVISIONSORDER (OBU) — OP-002 — RÄTTELSE 1",
+      "typ": "divisionsorder",
+      "status": "aktiv",
+      "fil": "assets/anslagstavla/lappar/divisionsorder-op002-r1-1.webp",
+      "pdf": "assets/anslagstavla/lappar/divisionsorder-op002-r1.pdf",
+      "sidor": [
+        "assets/anslagstavla/lappar/divisionsorder-op002-r1-1.webp",
+        "assets/anslagstavla/lappar/divisionsorder-op002-r1-2.webp",
+        "assets/anslagstavla/lappar/divisionsorder-op002-r1-3.webp",
+        "assets/anslagstavla/lappar/divisionsorder-op002-r1-4.webp",
+        "assets/anslagstavla/lappar/divisionsorder-op002-r1-5.webp"
+      ],
+      "stämpel": "HEMLIG"
+    },
+    {
+      "id": "tjanstgoringslista-1987-01-08",
+      "uppdrag": "OP002",
+      "avsändare": "Divisionschef",
+      "datum": "1987-01-08",
+      "klockslag": "08:30",
+      "ordning": 170,
+      "rubrik": "TJÄNSTGÖRINGSLISTA",
+      "typ": "tjänstgöringslista",
+      "status": "aktiv",
+      "fil": "assets/anslagstavla/lappar/tjanstgoringslista-1987-01-08-1.webp",
+      "pdf": "assets/anslagstavla/lappar/tjanstgoringslista-1987-01-08.pdf",
+      "sidor": [
+        "assets/anslagstavla/lappar/tjanstgoringslista-1987-01-08-1.webp"
+      ]
+    },
+    {
+      "id": "permissionslista-1987-01-08",
+      "uppdrag": "OP002",
+      "avsändare": "Divisionschef",
+      "datum": "1987-01-08",
+      "klockslag": "08:30",
+      "ordning": 169,
+      "rubrik": "PERMISSIONSLISTA",
+      "typ": "permissionslista",
+      "status": "aktiv",
+      "fil": "assets/anslagstavla/lappar/permissionslista-1987-01-08-1.webp",
+      "pdf": "assets/anslagstavla/lappar/permissionslista-1987-01-08.pdf",
+      "sidor": [
+        "assets/anslagstavla/lappar/permissionslista-1987-01-08-1.webp"
+      ]
+    },
+    {
       "id": "tjanstgoringslista-1987-01-01",
       "uppdrag": "OP001",
       "avsändare": "Divisionschef",

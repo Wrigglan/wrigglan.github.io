@@ -962,6 +962,42 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
     inset 0 0 0 3px #9e1b1b,
     0 14px 18px rgba(30, 16, 8, .32);
 }
+.dagslista {
+  grid-column: 1 / -1;
+  position: relative;
+  padding: 8px 8px 4px 18px;
+}
+.dagslista-klammer {
+  position: absolute;
+  left: 2px;
+  top: 22px;
+  bottom: 8px;
+  width: 12px;
+  border: 2px solid rgba(74, 46, 24, .72);
+  border-right: 0;
+  border-radius: 10px 0 0 10px;
+  box-shadow: -1px 1px 0 rgba(255, 236, 200, .25);
+}
+.dagslista-rubrik {
+  margin: 0 0 6px;
+  color: #f4ead4;
+  font-size: 12px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.dagslista-lappar {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.scen-duk .dagslista .lapp {
+  height: auto;
+  min-height: 112px;
+  overflow: visible;
+}
+@media (max-width: 700px) {
+  .dagslista-lappar { grid-template-columns: 1fr; }
+}
 .lapp.divisionsorder {
   background-color: #f7edd4;
   box-shadow:
