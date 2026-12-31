@@ -3857,23 +3857,31 @@ button.konsekvens { cursor: pointer; }
   .scen-duk h1 { font-size: 22px; }
   .scen-duk .filter { padding: 2px 0; }
   .scen-duk .konsekvenser-filter { padding: 8px 10px; }
-  .scen-duk .verktyg { max-height: 13vh; overflow: hidden; }
-  .scen-duk .lage { overflow: hidden; max-height: 13vh; }
-  .scen-duk .vykortshorna { max-height: 12vh; overflow: hidden; }
-  .scen-duk .viggenplansch { width: 112px; }
-  .scen-duk .planschrad { grid-template-columns: 112px minmax(0, 1fr); }
+  .scen-duk .verktyg { max-height: 28vh; overflow: visible; }
+  .scen-duk .lage { overflow: visible; max-height: none; }
+  .scen-duk .lage-yta { overflow: visible; padding: 6px 8px 4px; }
+  .scen-duk .lage p { font-size: 10px; line-height: 1.22; margin-bottom: 0; }
+  .scen-duk .vykortshorna { max-height: 9vh; overflow: hidden; }
+  .scen-duk .foto { width: 42px; }
+  .scen-duk .journalparm { height: 64px; }
+  .scen-duk .karta-mini { max-height: 9vh; }
+  .scen-duk .viggenplansch { width: 96px; }
+  .scen-duk .planschrad { grid-template-columns: 96px minmax(0, 1fr); }
+  .scen-duk .konsekvenser-filter { padding: 6px 8px 4px; }
+  .scen-duk .konsekvenser-filter h3 { font-size: 12px; }
+  .scen-duk .konsekvenser-filter .konsekvens { font-size: 11px; }
   .scen-duk .klocka { width: 58px; height: 58px; }
-  .scen-duk .foto { width: 48px; }
-  .scen-duk .vykort { width: min(120px, 100%); }
+  .scen-duk .foto { width: 42px; }
+  .scen-duk .vykort { width: min(100px, 100%); }
   .scen-duk .flygbok { height: 88px; width: 72px; }
-  .scen-duk .journalparm { height: 78px; }
-  .scen-duk .karta-mini { max-height: 12vh; }
+  .scen-duk .journalparm { height: 64px; }
+  .scen-duk .karta-mini { max-height: 9vh; }
   .scen-duk .arkiv { max-height: none; overflow: visible; }
   .scen-duk .arkiv h2 { font-size: 11px; margin: 0 0 2px; }
   .scen-duk .arkiv-hog-knapp { height: 36px; }
   .scen-duk .arkiv-hog-blad { bottom: 14px; }
-  .scen-duk .ram { grid-template-rows: auto auto minmax(168px, 1fr) auto minmax(58px, auto); }
-  .scen-duk .karta-mini img { max-height: 10vh; object-fit: contain; }
+  .scen-duk .ram { grid-template-rows: auto auto minmax(96px, 1fr) auto minmax(52px, auto); }
+  .scen-duk .karta-mini img { max-height: 8vh; object-fit: contain; }
   .scen-duk .dcs-bildtext { display: none; }
   .scen-duk .sida { overflow: hidden; }
   .scen-duk .tidning .lista { max-height: 9vh; overflow: auto; }
