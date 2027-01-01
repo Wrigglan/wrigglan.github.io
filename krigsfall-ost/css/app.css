@@ -3302,6 +3302,11 @@ button.konsekvens { cursor: pointer; }
 }
 .lapp.personaktkort {
   grid-column: span 2;
+}
+@media (max-width: 860px) {
+  .lapp.personaktkort { grid-column: 1 / -1; }
+}
+.lapp.personaktkort {
   background:
     linear-gradient(180deg, rgba(255,255,255,.24), transparent 36%),
     #e2c56a;
