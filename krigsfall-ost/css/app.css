@@ -2168,6 +2168,37 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
 .dagbok-sida.forarregister-sida, .dagbok-sida.metod-sida { overflow: auto; }
 .forarregister-sida .metod-lista { gap: 2px; }
 .forarregister-sida .personakt-ingress { margin-top: 4px; }
+.forarlank {
+  display: inline;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+  text-align: inherit;
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.forarlank:hover,
+.forarlank:focus-visible {
+  background: rgba(158, 27, 27, .12);
+  outline: 1px dotted currentColor;
+  outline-offset: 1px;
+}
+.forarregister-sida.forare-markerad {
+  box-shadow: inset 0 0 0 2px rgba(158, 27, 27, .45);
+}
+.forarregister-sida.forare-markerad h3 {
+  background: linear-gradient(180deg, transparent 58%, rgba(214, 168, 48, .62) 58%);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
 .metod-rubrik, .metod-etikett { margin: 8px 0 2px; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; }
 .metod-sida h3 { margin: 2px 0 6px; font-family: "Courier Prime", monospace; font-size: 18px; line-height: 1.2; }
 .metod-sida p { margin: 0 0 4px; line-height: 1.3; }

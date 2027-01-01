@@ -136,6 +136,8 @@ async function init() {
   fyllFilter();
   ritaAllt();
   bind();
+  startaForarlankar();
+  oppnaForareFranAdress();
   startaKampanjklocka();
   startaDatahamtning();
   if (state.radio && harNyttInslag()) spelaSignal();
@@ -156,6 +158,7 @@ function startaDatahamtning() {
       await hamtaRutter();
       lasDataArkiv();
       ritaAllt();
+      markeraForarnamn(document.body);
     } catch {
       /* Behåll senaste tavlan om hämtningen misslyckas. */
     }
@@ -276,6 +279,10 @@ function bind() {
     if (ev.key === "ArrowRight") bladdraTidning(1);
     if (ev.key === "ArrowLeft") bladdraTidning(-1);
   });
+  document.addEventListener("click", vidForarlankKlick, true);
+  document.addEventListener("keydown", vidForarlankTangent, true);
+  window.addEventListener("hashchange", oppnaForareFranAdress);
+  window.addEventListener("popstate", oppnaForareFranAdress);
 }
 
 function fyllFilter() {
@@ -309,6 +316,7 @@ function rita() {
   ritaTidning();
   ritaArkiveraAllt();
   sakraKork();
+  markeraForarnamn(document.body);
 }
 
 function sakraKork() {
@@ -2492,6 +2500,7 @@ function ritaForarregisterLasare() {
   });
   // Pekhanteringen för bläddring ska inte fånga klick på knappar i registret.
   startaDagbokZoom(scen, scen.querySelector(".dagbok-bok"), bladdraForarregister);
+  visaMarkeradForare();
 }
 
 function bladdraForarregister(steg) {
@@ -2509,9 +2518,20 @@ function bladdraForarregister(steg) {
   window.setTimeout(() => ritaForarregisterLasare(), 280);
 }
 
-function oppnaForarregister() {
+function oppnaForarregister(forareId = "", opt = {}) {
+  const lista = forarregisterLista();
+  const index = forareId ? lista.findIndex((post) => post.id === forareId) : -1;
+  const redanOppen = state.oppen?.typ === "forarregister" && !document.getElementById("lasare").hidden;
   state.oppen = { typ: "forarregister", rubrik: "Förarregister" };
-  state.forarregisterUppslag = 0;
+  state.forarregisterUppslag = index >= 0 ? index + 1 : 0;
+  state.forarregisterMarkera = index >= 0 ? forareId : "";
+  state.forarregisterFranHash = Boolean(opt.franHash || forareId);
+  if (redanOppen) {
+    ritaForarregisterLasare();
+    visaMarkeradForare();
+    document.getElementById("lasare-stang").focus();
+    return;
+  }
   state.tidigareFokus = document.activeElement;
   state.oppenSektion = null;
   document.getElementById("lasare-rubrik").textContent = "FÖRARREGISTER – 1. att.div ADAM BLÅ";
@@ -2536,9 +2556,10 @@ function oppnaForarregister() {
       knapp.addEventListener("click", () => bladdraForarregister(Number(knapp.dataset.forarregisterSteg)));
     });
     ritaForarregisterLasare();
+    visaMarkeradForare();
   };
   document.getElementById("lasare").hidden = false;
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || opt.direkt) {
     visa();
   } else {
     kropp.innerHTML = `<div class="dagbok-oppnare" aria-hidden="true"><span class="dagbok-parm-anim"></span></div>`;
@@ -3927,6 +3948,11 @@ function stang() {
   state.oppen = null;
   state.oppenSektion = null;
   state.vykortLasareVand = false;
+  state.forarregisterFranHash = false;
+  state.forarregisterMarkera = "";
+  if (/^#forare\//.test(location.hash)) {
+    history.replaceState(null, "", `${location.pathname}${location.search}`);
+  }
   state.tidigareFokus?.focus?.();
   rita();
 }
@@ -4639,6 +4665,228 @@ function registerTextlista(rader, tom) {
 
 function registerForare(id) {
   return (state.forare?.forare || []).find((f) => f.id === id) || null;
+}
+
+const FORAR_GRADER = {
+  lt: ["Lt", "Löjtnant"],
+  löjtnant: ["Lt", "Löjtnant"],
+  fk: ["Fk", "Fänrik"],
+  fänrik: ["Fk", "Fänrik"],
+  kn: ["Kn", "Kapten"],
+  kapten: ["Kn", "Kapten"],
+  mj: ["Mj", "Major"],
+  major: ["Mj", "Major"],
+  övlt: ["Övlt", "Överstelöjtnant"],
+  överstelöjtnant: ["Övlt", "Överstelöjtnant"],
+};
+
+let forarObs = null;
+let forarLankKo = 0;
+let forarMarkerar = false;
+
+function forarOrdtecken(ch) {
+  return Boolean(ch) && /[\p{L}\p{N}]/u.test(ch);
+}
+
+function forarHashId() {
+  const traff = /^#forare\/([A-Za-z0-9_-]+)$/.exec(location.hash);
+  return traff ? traff[1] : "";
+}
+
+function forarAliaslista() {
+  const lista = state.forare?.forare || [];
+  const efternamnAntal = new Map();
+  lista.forEach((post) => {
+    const efternamn = String(post.namn || "").trim().split(/\s+/).filter(Boolean).slice(1).join(" ");
+    if (!efternamn) return;
+    const nyckel = efternamn.toLocaleLowerCase("sv");
+    efternamnAntal.set(nyckel, (efternamnAntal.get(nyckel) || 0) + 1);
+  });
+  const kandidater = [];
+  const lagg = (text, id) => {
+    const varde = String(text || "").trim();
+    if (varde.length < 3 || !id) return;
+    kandidater.push({ text: varde, id, nyckel: varde.toLocaleLowerCase("sv") });
+  };
+  lista.forEach((post) => {
+    const namn = String(post.namn || "").trim();
+    const delar = namn.split(/\s+/).filter(Boolean);
+    const fornamn = delar[0] || "";
+    const efternamn = delar.slice(1).join(" ");
+    const initial = fornamn ? `${fornamn[0]}.` : "";
+    const gradNyckel = String(post.grad || "").trim().toLocaleLowerCase("sv");
+    const grader = FORAR_GRADER[gradNyckel] || (post.grad ? [gradKort(post.grad), String(post.grad).trim()] : []);
+    lagg(namn, post.id);
+    if (efternamn && efternamnAntal.get(efternamn.toLocaleLowerCase("sv")) === 1) lagg(efternamn, post.id);
+    if (initial && efternamn) lagg(`${initial} ${efternamn}`, post.id);
+    grader.filter(Boolean).forEach((grad) => {
+      if (!efternamn || grad === "–") return;
+      lagg(`${grad} ${efternamn}`, post.id);
+      lagg(`${grad}. ${efternamn}`, post.id);
+      if (initial) lagg(`${grad} ${initial} ${efternamn}`, post.id);
+    });
+    lagg(post.anrop, post.id);
+    lagg(post.personligt_anrop, post.id);
+  });
+  const agare = new Map();
+  kandidater.forEach((alias) => {
+    const tidigare = agare.get(alias.nyckel);
+    if (!tidigare) agare.set(alias.nyckel, alias);
+    else if (tidigare.id !== alias.id) agare.set(alias.nyckel, { ...alias, id: "" });
+  });
+  return [...agare.values()].filter((alias) => alias.id).sort((a, b) => b.nyckel.length - a.nyckel.length || a.nyckel.localeCompare(b.nyckel, "sv"));
+}
+
+function forarTraffar(text, aliaslista) {
+  const lower = text.toLocaleLowerCase("sv");
+  const traffar = [];
+  aliaslista.forEach((alias) => {
+    let fran = 0;
+    while (fran <= lower.length - alias.nyckel.length) {
+      const start = lower.indexOf(alias.nyckel, fran);
+      if (start < 0) break;
+      let slut = start + alias.nyckel.length;
+      const fore = start === 0 ? "" : text[start - 1];
+      let efter = slut >= text.length ? "" : text[slut];
+      if (!forarOrdtecken(fore) && (efter === "s" || efter === "S") && !forarOrdtecken(text[slut + 1] || "")) {
+        slut += 1;
+        efter = slut >= text.length ? "" : text[slut];
+      }
+      const ledig = !traffar.some((traff) => start < traff.slut && slut > traff.start);
+      if (ledig && !forarOrdtecken(fore) && !forarOrdtecken(efter)) traffar.push({ start, slut, id: alias.id });
+      fran = start + 1;
+    }
+  });
+  return traffar.sort((a, b) => a.start - b.start);
+}
+
+function forarlankElement(id, text, iKnapp) {
+  const post = registerForare(id);
+  const el = document.createElement(iKnapp ? "span" : "a");
+  el.className = "forarlank";
+  el.dataset.forareId = id;
+  el.title = post ? `Öppna ${post.namn} i förarregistret` : "Öppna förarregistret";
+  if (iKnapp) {
+    el.setAttribute("role", "link");
+    el.tabIndex = 0;
+  } else {
+    el.href = `#forare/${id}`;
+  }
+  el.textContent = text;
+  return el;
+}
+
+function markeraForarnamn(rot) {
+  if (!rot || !(state.forare?.forare || []).length) return;
+  const aliaslista = forarAliaslista();
+  if (!aliaslista.length) return;
+  const visa = [];
+  const walker = document.createTreeWalker(rot, NodeFilter.SHOW_TEXT, {
+    acceptNode(node) {
+      const text = node.nodeValue || "";
+      if (!text.trim()) return NodeFilter.FILTER_REJECT;
+      const parent = node.parentElement;
+      if (!parent) return NodeFilter.FILTER_REJECT;
+      if (parent.closest("script, style, textarea, select, option, .forarlank, .namnbricka, .skip")) return NodeFilter.FILTER_REJECT;
+      return NodeFilter.FILTER_ACCEPT;
+    },
+  });
+  while (walker.nextNode()) visa.push(walker.currentNode);
+  visa.forEach((node) => {
+    const text = node.nodeValue || "";
+    const traffar = forarTraffar(text, aliaslista);
+    if (!traffar.length || !node.parentNode) return;
+    const iKnapp = Boolean(node.parentElement?.closest("button, a"));
+    const frag = document.createDocumentFragment();
+    let sist = 0;
+    traffar.forEach((traff) => {
+      if (traff.start > sist) frag.appendChild(document.createTextNode(text.slice(sist, traff.start)));
+      frag.appendChild(forarlankElement(traff.id, text.slice(traff.start, traff.slut), iKnapp));
+      sist = traff.slut;
+    });
+    if (sist < text.length) frag.appendChild(document.createTextNode(text.slice(sist)));
+    node.parentNode.replaceChild(frag, node);
+  });
+}
+
+function schemalaggForarlankar() {
+  if (forarLankKo || forarMarkerar) return;
+  forarLankKo = window.requestAnimationFrame(() => {
+    forarLankKo = 0;
+    forarMarkerar = true;
+    forarObs?.disconnect();
+    try {
+      markeraForarnamn(document.body);
+    } finally {
+      forarMarkerar = false;
+      forarObs?.observe(document.body, { childList: true, subtree: true });
+    }
+  });
+}
+
+function startaForarlankar() {
+  markeraForarnamn(document.body);
+  if (forarObs) return;
+  forarObs = new MutationObserver(() => schemalaggForarlankar());
+  forarObs.observe(document.body, { childList: true, subtree: true });
+}
+
+function visaMarkeradForare() {
+  const id = state.forarregisterMarkera;
+  if (!id || state.oppen?.typ !== "forarregister") return;
+  const lista = forarregisterLista();
+  const index = lista.findIndex((post) => post.id === id);
+  if (index < 0 || state.forarregisterUppslag !== index + 1) return;
+  const sida = document.querySelector(".forarregister-sida");
+  if (!sida) return;
+  sida.classList.add("forare-markerad");
+  const mal = sida.querySelector("h3") || sida;
+  mal.scrollIntoView({ block: "nearest", inline: "nearest" });
+  const scen = document.querySelector("[data-forarregister-scen]");
+  if (scen && mal) {
+    const scenRect = scen.getBoundingClientRect();
+    const malRect = mal.getBoundingClientRect();
+    if (malRect.top < scenRect.top + 4 || malRect.bottom > scenRect.bottom - 4) {
+      scen.scrollTop += malRect.top - scenRect.top - 8;
+    }
+  }
+}
+
+function aktiveraForarlank(id) {
+  if (!registerForare(id)) return;
+  const hash = `#forare/${id}`;
+  if (location.hash !== hash) history.pushState({ forare: id }, "", hash);
+  oppnaForarregister(id, { franHash: true, direkt: true });
+}
+
+function vidForarlankKlick(ev) {
+  const lank = ev.target.closest?.(".forarlank");
+  if (!lank) return;
+  ev.preventDefault();
+  ev.stopPropagation();
+  aktiveraForarlank(lank.dataset.forareId);
+}
+
+function vidForarlankTangent(ev) {
+  if (ev.key !== "Enter" && ev.key !== " ") return;
+  const lank = ev.target.closest?.(".forarlank");
+  if (!lank || ev.target !== lank) return;
+  ev.preventDefault();
+  ev.stopPropagation();
+  aktiveraForarlank(lank.dataset.forareId);
+}
+
+function oppnaForareFranAdress() {
+  const id = forarHashId();
+  if (id && registerForare(id)) {
+    if (state.oppen?.typ === "forarregister" && state.forarregisterMarkera === id && !document.getElementById("lasare").hidden) {
+      visaMarkeradForare();
+      return;
+    }
+    oppnaForarregister(id, { franHash: true, direkt: true });
+    return;
+  }
+  if (!id && state.oppen?.typ === "forarregister" && state.forarregisterFranHash) stang();
 }
 
 async function hamtaBildarkiv() {

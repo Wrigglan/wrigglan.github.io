@@ -217,6 +217,8 @@ data/forare.json visar förare, grad, division, flygtid från skarpa uppdrag, an
 
 Flygtiden uppdateras automatiskt ur flygdagbokens skarpa uppdrag för Zanders och ur data/resultat.json för övriga förare. För andra förare kan en flygdagbokspost också ange deltagare, till exempel [{"id":"lindqvist","flygtid_sek":2858}]. Metodövningar visas inte i förarregistret eller personakten; de förs i flygdagboken.
 
+Förarnamn, efternamn och anropssignaler från `data/forare.json` blir länkar på tavlan och i öppnade handlingar. Klick öppnar förarens uppslag i förarregistret. Samma vy nås direkt med `#forare/<id>`, till exempel `#forare/zanders`. Nya förare i registret får länkar utan kodändring.
+
 ## Bildarkiv
 
 data/bildarkiv.json innehåller varje flygnings bilder, nedskalade under assets/anslagstavla/bildarkiv/. Bilderna kopplas till flygdagboken via uppdrag (op), datum och session_id. Ange gärna flygningens session_id i flygdagboksposten när samma uppdrag har flugits flera gånger.
