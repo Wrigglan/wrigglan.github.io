@@ -894,7 +894,7 @@
     "grad": "Löjtnant",
     "nasta_grad": "Kapten",
     "flygtimmar_totalt": 0.77,
-    "uppdrag_totalt": 1,
+    "uppdrag_totalt": 2,
     "utmarkelser": [],
     "poster": [
       {
@@ -914,9 +914,25 @@
         "flygtid_sek": 2777,
         "landningar": 1,
         "rote": "Adam: Zanders (Adam Ett), Lindqvist (Adam Två)"
+      },
+      {
+        "datum": "1987-01-08",
+        "op": "MÖ-01",
+        "individ": "AJS 37 nr 37042",
+        "uppdrag": "Metodövning Sjöspaning handkamera grunder",
+        "resultat": "GENOMFÖRD",
+        "anteckning": "Start och landning Revinge. AJ 37. Rote med Adam Två. M/V Lommabukten (M1) identifierat och fotograferat med Handkamera 101B på 170–190 m / 520–560 km/h. Samtliga GODKÄNT-mål uppfyllda. Hård landning 3,5 m/s, ingen skada. /Major G. Stålhammar.",
+        "bas": "Revinge",
+        "lat": 55.705,
+        "lon": 12.955,
+        "omrade": "Sjöspaning",
+        "kartetikett": "MÖ-01 Sjöspaning",
+        "flygplan": "AJS 37",
+        "landningar": 1,
+        "rote": "Adam: Zanders (Adam Ett), Lindqvist (Adam Två)"
       }
     ],
-    "landningar_totalt": 1
+    "landningar_totalt": 2
   },
   "journal": {
     "id": "patientjournal-zanders",
