@@ -85,7 +85,8 @@
         }
       ],
       "anmarkning": "Håll < > | för den gröna ramen och släpp för att ta en bild. Vänster Shift + < > | ger tre bilder. Ingen tidsgräns. Överflygning och hur många försök som helst är tillåtna.",
-      "orderblad": true
+      "orderblad": true,
+      "avslutILuften": "Avsluta i luften: välj \"Avsluta övning – räkna som landad\" i F10-radions övriga meny; det räknas som landning på Revinge, medan övriga mål gäller."
     },
     {
       "id": "MO-2",
@@ -159,7 +160,8 @@
         }
       ],
       "anmarkning": "En passage börjar inom 2 km från fartyget. En ny passage räknas först när du varit mer än 3 km bort. Fredsregler, eldförbud.",
-      "orderblad": true
+      "orderblad": true,
+      "avslutILuften": "Avsluta i luften: välj \"Avsluta övning – räkna som landad\" i F10-radions övriga meny; det räknas som landning på Revinge, medan övriga mål gäller."
     },
     {
       "id": "MO-3",
@@ -233,7 +235,8 @@
         }
       ],
       "anmarkning": "Fredsregler, eldförbud. Förs som övningsflygning. Bilder sparas som övningsbilder.",
-      "orderblad": true
+      "orderblad": true,
+      "avslutILuften": "Avsluta i luften: välj \"Avsluta övning – räkna som landad\" i F10-radions övriga meny; det räknas som landning på Revinge, medan övriga mål gäller."
     },
     {
       "id": "MO-4",
@@ -307,7 +310,8 @@
         }
       ],
       "anmarkning": "Fredsregler, eldförbud. Förs som övningsflygning. Bilder sparas som övningsbilder.",
-      "orderblad": true
+      "orderblad": true,
+      "avslutILuften": "Avsluta i luften: välj \"Avsluta övning – räkna som landad\" i F10-radions övriga meny; det räknas som landning på Revinge, medan övriga mål gäller."
     },
     {
       "id": "MO-5",
@@ -332,7 +336,8 @@
       "bas": "Revinge (9052), start när föraren är klar",
       "besattning": "Rote ADAM BLÅ — Adam Ett Lt Zanders (37042), Adam Två Fk Lindqvist (37058)",
       "vader": "Vinterhögtryck −6 °C, ONO 4 m/s, QNH 1026",
-      "anmarkning": "Inga tider att förhålla sig till. Starta när du är klar. Eventuella flygplansskador rapporteras av Holm och återställs efter genomgången."
+      "anmarkning": "Inga tider att förhålla sig till. Starta när du är klar. Eventuella flygplansskador rapporteras av Holm och återställs efter genomgången.",
+      "avslutILuften": "Avsluta i luften: välj \"Avsluta övning – räkna som landad\" i F10-radions övriga meny; det räknas som landning på Revinge, medan övriga mål gäller."
     },
     {
       "id": "MO-6",
@@ -356,7 +361,8 @@
       "bas": "Revinge (9052), start när föraren är klar",
       "besattning": "Rote ADAM BLÅ — Adam Ett Lt Zanders (37042), Adam Två Fk Lindqvist (37058)",
       "vader": "Vinterhögtryck −6 °C, ONO 4 m/s, QNH 1026",
-      "anmarkning": "Inga tider att förhålla sig till. Starta när du är klar. Eventuella flygplansskador rapporteras av Holm och återställs efter genomgången."
+      "anmarkning": "Inga tider att förhålla sig till. Starta när du är klar. Eventuella flygplansskador rapporteras av Holm och återställs efter genomgången.",
+      "avslutILuften": "Avsluta i luften: välj \"Avsluta övning – räkna som landad\" i F10-radions övriga meny; det räknas som landning på Revinge, medan övriga mål gäller."
     },
     {
       "id": "MO-7",
@@ -381,7 +387,8 @@
       "bas": "Revinge (9052), start när föraren är klar",
       "besattning": "Rote ADAM BLÅ — Adam Ett Lt Zanders (37042), Adam Två Fk Lindqvist (37058)",
       "vader": "Vinterhögtryck −6 °C, ONO 4 m/s, QNH 1026",
-      "anmarkning": "Inga tider att förhålla sig till. Starta när du är klar. Eventuella flygplansskador rapporteras av Holm och återställs efter genomgången."
+      "anmarkning": "Inga tider att förhålla sig till. Starta när du är klar. Eventuella flygplansskador rapporteras av Holm och återställs efter genomgången.",
+      "avslutILuften": "Avsluta i luften: välj \"Avsluta övning – räkna som landad\" i F10-radions övriga meny; det räknas som landning på Revinge, medan övriga mål gäller."
     },
     {
       "id": "MO-8",
@@ -405,7 +412,8 @@
       "bas": "Revinge (9052), start när föraren är klar",
       "besattning": "Rote ADAM BLÅ — Adam Ett Lt Zanders (37042), Adam Två Fk Lindqvist (37058)",
       "vader": "Vinterhögtryck −6 °C, ONO 4 m/s, QNH 1026",
-      "anmarkning": "Inga tider att förhålla sig till. Starta när du är klar. Eventuella flygplansskador rapporteras av Holm och återställs efter genomgången."
+      "anmarkning": "Inga tider att förhålla sig till. Starta när du är klar. Eventuella flygplansskador rapporteras av Holm och återställs efter genomgången.",
+      "avslutILuften": "Avsluta i luften: välj \"Avsluta övning – räkna som landad\" i F10-radions övriga meny; det räknas som landning på Revinge, medan övriga mål gäller."
     },
     {
       "id": "MO-9",
@@ -474,7 +482,8 @@
       "bas": "Revinge (9052), start när föraren är klar",
       "besattning": "Rote ADAM BLÅ — Adam Ett Lt Zanders (37042), Adam Två Fk Lindqvist (37058)",
       "vader": "Vinterhögtryck −6 °C, ONO 4 m/s, QNH 1026",
-      "anmarkning": "Inga tider att förhålla sig till. Starta när du är klar. Eventuella flygplansskador rapporteras av Holm och återställs efter genomgången."
+      "anmarkning": "Inga tider att förhålla sig till. Starta när du är klar. Eventuella flygplansskador rapporteras av Holm och återställs efter genomgången.",
+      "avslutILuften": "Avsluta i luften: välj \"Avsluta övning – räkna som landad\" i F10-radions övriga meny; det räknas som landning på Revinge, medan övriga mål gäller."
     },
     {
       "id": "MO-12",
@@ -497,7 +506,8 @@
       "vader": "Brutet molntäcke −5 °C, molnbas 600 m, sikt 0,7 mil, QNH 1026 hPa.",
       "bas": "Revinge (9052), start när föraren är klar",
       "besattning": "Rote ADAM BLÅ — Adam Ett Lt Zanders (37042), Adam Två Fk Lindqvist (37058)",
-      "anmarkning": "Inga tider att förhålla sig till. Starta när du är klar. Eventuella flygplansskador rapporteras av Holm och återställs efter genomgången."
+      "anmarkning": "Inga tider att förhålla sig till. Starta när du är klar. Eventuella flygplansskador rapporteras av Holm och återställs efter genomgången.",
+      "avslutILuften": "Avsluta i luften: välj \"Avsluta övning – räkna som landad\" i F10-radions övriga meny; det räknas som landning på Revinge, medan övriga mål gäller."
     },
     {
       "id": "MO-13",
@@ -520,7 +530,8 @@
       "bas": "Revinge (9052), start när föraren är klar",
       "besattning": "Rote ADAM BLÅ — Adam Ett Lt Zanders (37042), Adam Två Fk Lindqvist (37058)",
       "vader": "Vinterhögtryck −6 °C, ONO 4 m/s, QNH 1026",
-      "anmarkning": "Inga tider att förhålla sig till. Starta när du är klar. Eventuella flygplansskador rapporteras av Holm och återställs efter genomgången."
+      "anmarkning": "Inga tider att förhålla sig till. Starta när du är klar. Eventuella flygplansskador rapporteras av Holm och återställs efter genomgången.",
+      "avslutILuften": "Avsluta i luften: välj \"Avsluta övning – räkna som landad\" i F10-radions övriga meny; det räknas som landning på Revinge, medan övriga mål gäller."
     },
     {
       "id": "MO-14",
@@ -543,7 +554,8 @@
       "bas": "Revinge (9052), start när föraren är klar",
       "besattning": "Rote ADAM BLÅ — Adam Ett Lt Zanders (37042), Adam Två Fk Lindqvist (37058)",
       "vader": "Vinterhögtryck −6 °C, ONO 4 m/s, QNH 1026",
-      "anmarkning": "Inga tider att förhålla sig till. Starta när du är klar. Eventuella flygplansskador rapporteras av Holm och återställs efter genomgången."
+      "anmarkning": "Inga tider att förhålla sig till. Starta när du är klar. Eventuella flygplansskador rapporteras av Holm och återställs efter genomgången.",
+      "avslutILuften": "Avsluta i luften: välj \"Avsluta övning – räkna som landad\" i F10-radions övriga meny; det räknas som landning på Revinge, medan övriga mål gäller."
     },
     {
       "id": "MO-15",

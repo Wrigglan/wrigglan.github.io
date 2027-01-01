@@ -2598,6 +2598,7 @@ function metodovningOrderHtml(ovning) {
     <p>${escapeHtml(ovning.radio || "")}</p>
     <p class="metod-etikett">Mål för godkänt</p>
     ${metodovningListaRader(ovning.mal)}
+    ${ovning.avslutILuften ? `<p class="metod-order-meta">${escapeHtml(ovning.avslutILuften)}</p>` : ""}
     <p class="metod-order-meta">${escapeHtml(ovning.anmarkning || "")}</p>`;
 }
 
@@ -2622,7 +2623,8 @@ function metodovningSidaHtml(ovning) {
     <p class="metod-etikett">Radio</p>
     <p>${escapeHtml(ovning.radio || ovning.radioplan || "")}</p>
     <p class="metod-etikett">Mål för godkänt</p>
-    ${metodovningListaRader(ovning.mal)}`;
+    ${metodovningListaRader(ovning.mal)}
+    ${ovning.avslutILuften ? `<p class="metod-order-meta">${escapeHtml(ovning.avslutILuften)}</p>` : ""}`;
 }
 
 function ritaMetodovningarLasare() {
