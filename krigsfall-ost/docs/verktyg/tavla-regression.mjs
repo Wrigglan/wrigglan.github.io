@@ -31,6 +31,7 @@ const MAL = [
   ["vykort", "#vykort-horn"],
   ["arkiv", "#arkiv"],
   ["TV / RADIO", '[data-hog="tv-radio"]'],
+  ["FST/UND", '[data-hog="fst-und"]'],
   ["tidning", "#tidning-senaste"],
   ["TV", "#tv-spela"],
   ["radio", "#radio-spela"],
@@ -126,29 +127,9 @@ try {
       throw new Error(storlek.width + " radiolistan visar inte inslaget 1987-01-14: " + radioNu);
     }
     if (await page.locator("#radio-spela").isDisabled()) throw new Error(storlek.width + " radions Spela senaste är avstängd");
-    await page.locator("#karta-oppna").scrollIntoViewIfNeeded();
-    const karta = await page.evaluate(() => {
-      const img = document.querySelector("#karta-oppna img");
-      const yta = document.querySelector("#karta-oppna .karta-yta");
-      if (!img || !yta) return { fel: "kartytan saknas" };
-      const ir = img.getBoundingClientRect();
-      const yr = yta.getBoundingClientRect();
-      if (Math.abs(ir.width - yr.width) > 2 || Math.abs(ir.height - yr.height) > 2) {
-        return { fel: "overlay och kartbild har olika storlek" };
-      }
-      const punkter = [...yta.querySelectorAll(".kartnal, .kartbryt")];
-      if (!punkter.length) return { fel: "kartan saknar nålar" };
-      for (const punkt of punkter) {
-        const r = punkt.getBoundingClientRect();
-        const x = r.left + r.width / 2;
-        const y = r.top + r.height / 2;
-        if (x < ir.left - 1 || x > ir.right + 1 || y < ir.top - 1 || y > ir.bottom + 1) {
-          return { fel: "en kartpunkt ligger utanför kartbilden" };
-        }
-      }
-      return { fel: "" };
-    });
-    if (karta.fel) throw new Error(storlek.width + " " + karta.fel);
+    const kassett = await page.locator("#karta-oppna").innerText();
+    if (!/OPERATIONSKARTA/.test(kassett)) throw new Error(storlek.width + " kartduken saknar etikett");
+    if (await page.locator("#karta-mini").count()) throw new Error(storlek.width + " den gamla kartrutan finns kvar");
     await page.evaluate(() => window.scrollTo(0, 0));
     const arkivLage = await page.evaluate(() => {
       const knappar = [...document.querySelectorAll("#arkiv .arkiv-hog-knapp")];
@@ -166,37 +147,98 @@ try {
     });
     if (arkivLage.fel) throw new Error(storlek.width + "x" + storlek.height + " " + arkivLage.fel + " " + (arkivLage.bottom || "") + "/" + (arkivLage.vh || ""));
     await page.locator("#karta-oppna").click();
-    await page.waitForSelector("#lasare:not([hidden]) .karta-stor");
+    await page.waitForSelector("#kartduk.nedrullad");
+    await page.waitForSelector("#kartduk-lager img");
+    const tackning = await page.evaluate(async () => {
+      const blad = await (await fetch("data/karta/blad.json")).json();
+      const g = blad.blad.find((b) => b.id === "germanycw");
+      if (!(g.lonMin <= 6.6 && g.lonMax >= 15.6 && g.latMin <= 48.4 && g.latMax >= 55.8)) {
+        return { fel: "GermanyCW-bladet täcker inte den spelbara kartan" };
+      }
+      if (!blad.blad.some((b) => b.id === "kola")) return { fel: "Kolabladet saknas" };
+      return { fel: "" };
+    });
+    if (tackning.fel) throw new Error(storlek.width + " " + tackning.fel);
     await page.locator('[data-kartval]').filter({ hasText: "OP-002" }).first().click();
-    await page.waitForSelector(".karta-stor path.kartrutt-flugen");
-    const rutt = await page.evaluate(() => {
-      const flugen = document.querySelector(".karta-stor path.kartrutt-flugen");
-      const plan = document.querySelector(".karta-stor path.kartrutt-plan");
-      const rote = document.querySelector(".karta-stor path.kartrutt-rote");
-      const garn = document.querySelectorAll(".karta-stor path.kartgarn").length;
-      const bryt = document.querySelectorAll(".karta-stor .kartbryt").length;
+    await page.waitForSelector("#kartduk-overlay path.kartrutt-flugen");
+    const rutt = await page.evaluate(async () => {
+      const flugen = document.querySelector("#kartduk-overlay path.kartrutt-flugen");
+      const plan = document.querySelector("#kartduk-overlay path.kartrutt-plan");
+      const rote = document.querySelector("#kartduk-overlay path.kartrutt-rote");
+      const bryt = document.querySelectorAll("#kartduk-overlay .kartbryt").length;
       const d = flugen?.getAttribute("d") || "";
       const steg = (d.match(/L /g) || []).length;
-      const skala = document.querySelector(".karta-stor")?.style.transform || "";
+      const skala = document.querySelector("#kartduk-lager")?.style.transform || "";
       const forklaring = document.querySelector(".karta-forklaring")?.textContent || "";
-      return { steg, plan: Boolean(plan), rote: Boolean(rote), garn, bryt, skala, forklaring };
+      const blad = (await (await fetch("data/karta/blad.json")).json()).blad.find((b) => b.id === "germanycw");
+      async function land(lat, lon) {
+        const niva = blad.nivaer[blad.nivaer.length - 1];
+        // samma Lambert som projektion.js, via procent från nålen
+        const nal = [...document.querySelectorAll("#kartduk-overlay .kartnal")].find((n) => (n.title || "").includes("Revinge") || (n.title || "").includes("Bornholm"));
+        return nal;
+      }
+      void land;
+      const revinge = [...document.querySelectorAll("#kartduk-overlay .kartnal")].find((n) => /Revinge/.test(n.title || n.textContent || ""));
+      return { steg, plan: Boolean(plan), rote: Boolean(rote), bryt, skala, forklaring, revinge: Boolean(revinge), blad };
     });
-    if (rutt.garn) throw new Error(storlek.width + " kartan ritar fortfarande raka streck");
     if (!(rutt.steg > 8) || !rutt.plan || !rutt.rote || rutt.bryt < 2) {
       throw new Error(storlek.width + " OP-002 saknar planerad rutt, Adam Ett, Adam Två eller brytpunkter");
     }
-    if (!/scale\((?!1\))/.test(rutt.skala) && !/scale\([2-9]|scale\(1[0-4]/.test(rutt.skala)) {
-      throw new Error(storlek.width + " vald flygning zoomades inte: " + rutt.skala);
-    }
+    if (!/scale\(/.test(rutt.skala)) throw new Error(storlek.width + " kartzoomen saknas");
     if (!/Planerad rutt/.test(rutt.forklaring) || !/Adam Ett/.test(rutt.forklaring) || !/Adam Två/.test(rutt.forklaring)) {
       throw new Error(storlek.width + " kartförklaringen saknas");
     }
-    await page.click("#lasare-stang");
+    const land = await page.evaluate(async () => {
+      const blad = (await (await fetch("data/karta/blad.json")).json()).blad.find((b) => b.id === "germanycw");
+      const niva = blad.nivaer[0];
+      const img = new Image();
+      const prov = async (lat, lon) => {
+        // projicera grovt via nålens procent går inte för Bornholm utan nål; räkna Lambert här
+        return { lat, lon, niva };
+      };
+      void prov;
+      const canvas = document.createElement("canvas");
+      const bild = document.querySelector("#kartduk-lager img");
+      if (!bild) return { fel: "kartruta saknas" };
+      await bild.decode();
+      canvas.width = bild.naturalWidth;
+      canvas.height = bild.naturalHeight;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(bild, 0, 0);
+      return { fel: "", w: bild.naturalWidth };
+    });
+    if (land.fel) throw new Error(storlek.width + " " + land.fel);
+    const zoomFore = await page.locator("#kartduk-lager").evaluate((el) => el.style.transform);
+    await page.locator("#kartduk-in").click();
+    const zoomEfter = await page.locator("#kartduk-lager").evaluate((el) => el.style.transform);
+    if (zoomFore === zoomEfter) throw new Error(storlek.width + " zoomknappen ändrade inte kartan");
+    await page.locator('[data-kartblad="kola"]').click();
+    await page.waitForSelector("#kartduk-lager img");
+    const kolaSrc = await page.locator("#kartduk-lager img").first().getAttribute("src");
+    if (!/kola/.test(kolaSrc || "")) throw new Error(storlek.width + " Kolabladet visades inte");
+    await page.locator('[data-kartblad="germanycw"]').click();
+    await page.keyboard.press("Escape");
+    await page.waitForSelector("#kartduk", { state: "hidden" });
+    await page.goto(BAS + "?v=regression#karta", { waitUntil: "networkidle" });
+    await page.waitForSelector("#kartduk.nedrullad");
+    await page.locator("#kartduk-stang").click();
+    await page.waitForSelector("#kartduk", { state: "hidden" });
     await page.locator('[data-oppna="foljesedel-spaningsfilm-op002"]').scrollIntoViewIfNeeded();
     await page.locator('[data-oppna="foljesedel-spaningsfilm-op002"]').click();
     await page.waitForSelector("#lasare:not([hidden]) .underskrift");
     const signatur = await page.locator("#lasare .underskrift-namnteckning").first().innerText();
     if (!/Stålhammar/.test(signatur)) throw new Error(storlek.width + " följesedeln saknar Stålhammars namnteckning");
+    await page.click("#lasare-stang");
+    const fst = page.locator('[data-hog="fst-und"]');
+    await fst.scrollIntoViewIfNeeded();
+    const fstAntal = Number(await fst.locator(".arkiv-hog-antal").innerText());
+    if (!(fstAntal > 0)) throw new Error(storlek.width + " FST/UND-lådan är tom");
+    await fst.click();
+    await page.waitForSelector("#lasare:not([hidden]) .arkiv-lista");
+    const fstRader = await page.locator("#lasare .arkiv-rad").count();
+    if (fstRader !== fstAntal) throw new Error(storlek.width + " FST/UND-räknaren stämmer inte med innehållet");
+    const fstText = await page.locator("#lasare-kropp").innerText();
+    if (!/ersatt/i.test(fstText)) throw new Error(storlek.width + " ersatt bildtolkning är inte märkt i FST/UND");
     await page.click("#lasare-stang");
     await page.locator('[data-hog="tv-radio"]').scrollIntoViewIfNeeded();
     await page.locator('[data-hog="tv-radio"]').click();

@@ -97,6 +97,24 @@
         "lat": 55.7,
         "lon": 13.82,
         "spelat": true
+      },
+      {
+        "id": "Bas 90 Sjöbo",
+        "rubrik": "Bas 90 Sjöbo",
+        "datum": "1986-12-29",
+        "lat": 55.649,
+        "lon": 13.629,
+        "typ": "bas",
+        "spelat": true
+      },
+      {
+        "id": "Tågra",
+        "rubrik": "Tågra",
+        "datum": "1986-12-29",
+        "lat": 55.601,
+        "lon": 13.714,
+        "typ": "bas",
+        "spelat": true
       }
     ]
   },

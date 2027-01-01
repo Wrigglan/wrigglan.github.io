@@ -1,0 +1,107 @@
+{
+  "blad": [
+    {
+      "id": "germanycw",
+      "namn": "GermanyCW",
+      "projektion": "lcc",
+      "lat1": 49.5,
+      "lat2": 56.5,
+      "lat0": 53.0,
+      "lon0": 11.5,
+      "lonMin": 3.5,
+      "lonMax": 19.5,
+      "latMin": 47.8,
+      "latMax": 58.2,
+      "xmin": -599362.1989732039,
+      "xmax": 599362.1989732037,
+      "ymin": -578144.2384061308,
+      "ymax": 604936.3883386167,
+      "ruta": 512,
+      "nivaer": [
+        {
+          "niva": 0,
+          "bredd": 1024,
+          "hojd": 1011,
+          "kolumner": 2,
+          "rader": 2
+        },
+        {
+          "niva": 1,
+          "bredd": 2048,
+          "hojd": 2022,
+          "kolumner": 4,
+          "rader": 4
+        },
+        {
+          "niva": 2,
+          "bredd": 4096,
+          "hojd": 4043,
+          "kolumner": 8,
+          "rader": 8
+        },
+        {
+          "niva": 3,
+          "bredd": 8192,
+          "hojd": 8086,
+          "kolumner": 16,
+          "rader": 16
+        }
+      ],
+      "start": {
+        "lonMin": 11.6,
+        "lonMax": 16.4,
+        "latMin": 54.4,
+        "latMax": 56.5
+      },
+      "kalla": "GSHHG full upplösning, Natural Earth 10m, ETOPO 2022"
+    },
+    {
+      "id": "kola",
+      "namn": "Kola",
+      "projektion": "lcc",
+      "lat1": 66.0,
+      "lat2": 71.0,
+      "lat0": 68.0,
+      "lon0": 24.0,
+      "lonMin": 8.0,
+      "lonMax": 42.0,
+      "latMin": 64.2,
+      "latMax": 72.2,
+      "xmin": -769940.8572681517,
+      "xmax": 863583.7276633884,
+      "ymin": -423579.0773353022,
+      "ymax": 557700.6005803173,
+      "ruta": 512,
+      "nivaer": [
+        {
+          "niva": 0,
+          "bredd": 1024,
+          "hojd": 616,
+          "kolumner": 2,
+          "rader": 2
+        },
+        {
+          "niva": 1,
+          "bredd": 2048,
+          "hojd": 1231,
+          "kolumner": 4,
+          "rader": 3
+        },
+        {
+          "niva": 2,
+          "bredd": 4096,
+          "hojd": 2461,
+          "kolumner": 8,
+          "rader": 5
+        }
+      ],
+      "start": {
+        "lonMin": 12.0,
+        "lonMax": 32.0,
+        "latMin": 65.5,
+        "latMax": 71.2
+      },
+      "kalla": "GSHHG full upplösning, Natural Earth 10m, ETOPO 2022"
+    }
+  ]
+}
