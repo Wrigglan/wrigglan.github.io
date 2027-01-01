@@ -992,7 +992,8 @@
         "flygplan": "AJS 37",
         "flygtid_sek": 2777,
         "landningar": 1,
-        "rote": "Adam: Zanders (Adam Ett), Lindqvist (Adam Två)"
+        "rote": "Adam: Zanders (Adam Ett), Lindqvist (Adam Två)",
+        "session_id": "20261230T200819_113318000_1"
       },
       {
         "datum": "1987-01-08",
@@ -1038,17 +1039,18 @@
         "uppdrag": "Fotospaning örlogsstyrka SO Bornholm",
         "flygtid_min": 48,
         "resultat": "Uppgiften löst i huvudsak",
-        "anteckning": "Start och landning Revinge. Flygtid 48 min 32 s. 1 landning. Rote Adam: Zanders (Adam Ett) och Lindqvist (Adam Två). Extra varv runt styrkan godtaget på grund av dis. Varken beröm eller tillrättavisning. Normal landning, 1,9 m/s.",
+        "anteckning": "Start och landning Revinge. Flygtid 48 min 32 s. 1 landning. Rote Adam: Zanders (Adam Ett) och Lindqvist (Adam Två). Extra varv runt styrkan godtaget på grund av dis. Varken beröm eller tillrättavisning. Sex av åtta bilder med Handkamera 101B visar fartyg ur styrkan. Normal sättning efter ett avbrutet landningsförsök, 1,9 m/s. /Major G. Stålhammar.",
         "bas": "Revinge",
-        "lat": 54.98,
-        "lon": 15.28,
+        "lat": 54.934,
+        "lon": 15.568,
         "omrade": "Fotospaning",
         "kartetikett": "OP-002 Fotospaning",
         "flygplan": "AJS 37",
         "flygtid_sek": 2912,
         "landningar": 1,
-        "max_g": 5.9,
-        "rote": "Adam: Zanders (Adam Ett), Lindqvist (Adam Två)"
+        "rote": "Adam: Zanders (Adam Ett), Lindqvist (Adam Två)",
+        "session_id": "20270101T195234_843236000_1",
+        "max_g": 5.9
       }
     ],
     "landningar_totalt": 2

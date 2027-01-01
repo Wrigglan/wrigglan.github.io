@@ -1,9 +1,14 @@
 {
   "id": "personakt-zanders",
   "datum": "1987-01-08",
-  "rubrik": "Tjänsteförteckning – Lt S. Zanders",
+  "rubrik": "Personakt – Lt S. Zanders",
   "avsändare": "1. attackdivisionen F 10",
   "utmarkelser": [],
   "befordringar": [],
-  "anteckningar": []
+  "anteckningar": [],
+  "version": 2,
+  "forare_id": "zanders",
+  "namn": "Stefan Zanders",
+  "grad": "Lt",
+  "division": "1. attackdivisionen, F 10"
 }

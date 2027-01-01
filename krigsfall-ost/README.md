@@ -210,3 +210,24 @@ python3 -m http.server 8080
 ```
 
 Texturer: kork `Cork001`, trä `Wood049` och papper `Paper001` från ambientCG, CC0. Kartan är ritad från Natural Earth 1:10m.
+
+## Förarregister och personakt
+
+data/forare.json visar förare, grad, division, flygtid från skarpa uppdrag, anmärkningar och tillrättavisningar i anmarkningar. Varje sådan post har typ anmärkning eller tillrättavisning, samt datum, uppdrag, text, av och status (aktiv, noterad eller avslutad). data/personakt.json öppnar Zanders personakt ur samma register.
+
+Flygtiden uppdateras automatiskt ur flygdagbokens skarpa uppdrag för Zanders och ur data/resultat.json för övriga förare. För andra förare kan en flygdagbokspost också ange deltagare, till exempel [{"id":"lindqvist","flygtid_sek":2858}]. Metodövningar visas inte i förarregistret eller personakten; de förs i flygdagboken.
+
+## Bildarkiv
+
+data/bildarkiv.json innehåller varje flygnings bilder, nedskalade under assets/anslagstavla/bildarkiv/. Bilderna kopplas till flygdagboken via uppdrag (op), datum och session_id. Ange gärna flygningens session_id i flygdagboksposten när samma uppdrag har flugits flera gånger.
+
+Den lokala anslagstavlans server på Viskos startar D:/Arkiv/KrigsfallOst-Tavla/Bildarkiv-Viskos.ps1 -Lage Bevaka. Den kontrollerar avslutade flygningar i archive och test under C:/Users/visko/Documents/DCS-KrigsfallOst-AAR var 30:e sekund och lägger automatiskt nya bilder och spaningskort i den lokala tavlan. Provflygningar med scope: non_campaign_test hoppas över. Kopian i docs/verktyg/Bildarkiv-Viskos.ps1 är samma skript.
+
+Till webbtavlan, när flygdagboken uppdateras efter en flygning:
+
+1. Kör på Viskos: powershell.exe -NoProfile -ExecutionPolicy Bypass -File D:/Arkiv/KrigsfallOst-Tavla/Bildarkiv-Viskos.ps1 -Lage Paketera. Skriptet packar bara nya eller ändrade bilder jämfört med GitHub main och skriver ut sökvägarna. Stora paket delas i delar under 100 MB.
+2. Kopiera angivna filer till boxen med CopyToBox.
+3. Kör på boxen: python3 krigsfall-ost/docs/verktyg/bildarkiv.py <paket.zip> --tavla krigsfall-ost. Vid delade paket räcker första delen om alla delar ligger i samma mapp.
+4. Publicera ändrade bilder och data/bildarkiv.json enligt gällande publiceringsregler.
+
+Ingetdera skriptet publicerar själv till GitHub.
