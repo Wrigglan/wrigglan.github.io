@@ -125,16 +125,16 @@
       "slag": "förbrukning"
     },
     "ska24d_kassetter": {
-      "namn": "SKa 24D filmkassetter för fotospaning",
+      "namn": "SKa 24D filmkassetter för fotospaning (används inte)",
       "enhet": "st",
       "slag": "förbrukning",
-      "anmärkning": "Ny oexponerad kassett, 72 bilder. En kassett dras av per flygning där film exponerats och lämnas till framkallning."
+      "anmärkning": "Används inte från 1 januari 2027 enligt Stefans regel: ingen SKa 24D-kapsel. All fotospaning sker med Handkamera 101B."
     },
     "ska24d_kamerakapslar": {
-      "namn": "Kamerakapsel med SKa 24D",
+      "namn": "Kamerakapsel med SKa 24D (används inte)",
       "enhet": "st",
       "slag": "återanvänds",
-      "anmärkning": "Sitter på höger sida av flygkroppen."
+      "anmärkning": "Används inte från 1 januari 2027 enligt Stefans regel: ingen SKa 24D-kapsel. All fotospaning sker med Handkamera 101B."
     },
     "falltank_1500l": {
       "namn": "Fälltank 1500 l",
