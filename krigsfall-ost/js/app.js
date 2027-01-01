@@ -97,7 +97,7 @@ window.matchMedia(SCEN_VILLKOR).addEventListener("change", () => {
 });
 
 async function hamtaAnslag() {
-  const res = await fetch(`data/anslagstavla.json?v=20270102t&t=${Date.now()}`, { cache: "no-store" });
+  const res = await fetch(`data/anslagstavla.json?v=20270102u&t=${Date.now()}`, { cache: "no-store" });
   if (!res.ok) throw new Error("data");
   return res.json();
 }
@@ -825,13 +825,7 @@ function kartruttHtml(karta, uppdrag, stor) {
   uppdrag.forEach((u) => {
     const rutt = ruttForUppdrag(u);
     const flugen = ruttPunkter(rutt?.flugen);
-    if (!rutt || flugen.length < 2) {
-      const bas = hittaKartbas(kartBaser(karta), u.bas);
-      if (!bas) return;
-      const d = garnBage(proj(bas, karta), proj(u, karta));
-      linjer.push(`<path class="kartgarn-skugga" d="${d}" /><path class="kartgarn" d="${d}" />`);
-      return;
-    }
+    if (!rutt || flugen.length < 2) return;
     const plan = ruttPunkter(rutt.planerad);
     if (plan.length >= 2) linjer.push(`<path class="kartrutt-plan" d="${ruttLinje(plan, karta)}" />`);
     const d = ruttLinje(flugen, karta);
@@ -957,11 +951,13 @@ function ritaStorKarta() {
     lapp.innerHTML = rutt.lapp;
   }
   const img = scen.querySelector(".karta-stor img");
-  const passa = () => passaStorKarta(scen);
+  const passa = () => {
+    passaStorKarta(scen);
+    startaKartzoom(scen, scen.querySelector(".karta-stor"), valdKartBbox());
+    bindKartrutt(scen.querySelector(".karta-yta"));
+  };
   if (img?.complete) passa();
   else img?.addEventListener("load", passa, { once: true });
-  startaKartzoom(scen, scen.querySelector(".karta-stor"));
-  bindKartrutt(scen.querySelector(".karta-yta"));
 }
 
 function bindKartval() {
@@ -999,6 +995,7 @@ function oppnaKarta() {
   document.getElementById("lasare-kropp").innerHTML = `<div class="karta-las">
     ${kartvalHtml()}
     <div class="karta-scen" data-karta-scen></div>
+    <p class="karta-forklaring"><span class="prov plan"></span>Planerad rutt<span class="prov ett"></span>Adam Ett<span class="prov tva"></span>Adam Två</p>
     <div class="karta-ruttlapp" data-ruttlapp hidden></div>
   </div>`;
   document.getElementById("lasare").hidden = false;
@@ -1007,13 +1004,42 @@ function oppnaKarta() {
   document.getElementById("lasare-stang").focus();
 }
 
-function startaKartzoom(scen, duk) {
+function kartBboxZoom(bbox, karta, duk) {
+  if (!bbox || !karta || !duk) return null;
+  const nv = proj({ lat: Number(bbox.latMax), lon: Number(bbox.lonMin) }, karta);
+  const so = proj({ lat: Number(bbox.latMin), lon: Number(bbox.lonMax) }, karta);
+  if (![nv.x, nv.y, so.x, so.y].every(Number.isFinite)) return null;
+  const bredd = Math.max(3, so.x - nv.x) / 100;
+  const hojd = Math.max(3, so.y - nv.y) / 100;
+  const skala = Math.min(14, Math.max(1, 0.84 / Math.max(bredd, hojd)));
+  const cx = ((nv.x + so.x) / 2) / 100;
+  const cy = ((nv.y + so.y) / 2) / 100;
+  return {
+    skala,
+    tx: (0.5 - cx) * duk.offsetWidth * skala,
+    ty: (0.5 - cy) * duk.offsetHeight * skala,
+  };
+}
+
+function valdKartBbox() {
+  const uppdrag = filtreradeKartuppdrag();
+  if (uppdrag.length !== 1) return null;
+  return ruttForUppdrag(uppdrag[0])?.bbox || null;
+}
+
+function startaKartzoom(scen, duk, bbox = null) {
   if (!scen || !duk) return;
   let skala = 1;
   let tx = 0;
   let ty = 0;
   let drag = null;
   let nyp = null;
+  const start = kartBboxZoom(bbox, state.data?.karta, duk);
+  if (start) {
+    skala = start.skala;
+    tx = start.tx;
+    ty = start.ty;
+  }
 
   const applicera = () => {
     duk.style.transform = `translate(${tx}px, ${ty}px) scale(${skala})`;
@@ -1026,7 +1052,7 @@ function startaKartzoom(scen, duk) {
   };
   const sattSkala = (ny, ankareX, ankareY) => {
     const fore = skala;
-    skala = Math.min(4.5, Math.max(1, ny));
+    skala = Math.min(14, Math.max(1, ny));
     const rect = scen.getBoundingClientRect();
     const ax = (ankareX ?? rect.left + rect.width / 2) - rect.left - rect.width / 2;
     const ay = (ankareY ?? rect.top + rect.height / 2) - rect.top - rect.height / 2;
@@ -1037,6 +1063,7 @@ function startaKartzoom(scen, duk) {
     applicera();
   };
 
+  begransa();
   applicera();
 
   scen.addEventListener("wheel", (ev) => {
@@ -1907,16 +1934,21 @@ function gradMarke(grad) {
 
 async function hamtaRutter() {
   const rutter = {};
-  const ops = [...new Set(synligaLoggposter().map((post) => String(post.op || "").trim()).filter(Boolean))];
-  await Promise.all(ops.map(async (op) => {
-    try {
-      const res = await fetch(`data/rutter/${encodeURIComponent(String(op).trim().toLowerCase())}-rutt.json?v=20261231aa&t=${Date.now()}`, { cache: "no-store" });
-      if (!res.ok) return;
-      rutter[op] = await res.json();
-    } catch {
-      /* Saknad ruttfil lämnar garnet från basen till uppdragsområdet. */
+  try {
+    const res = await fetch(`data/rutter/flygrutter.json?v=20270102u&t=${Date.now()}`, { cache: "no-store" });
+    const lista = res.ok ? await res.json() : [];
+    for (const rad of Array.isArray(lista) ? lista : []) {
+      const id = String(rad?.id || "").trim();
+      if (!id) continue;
+      rutter[id] = {
+        ...rad,
+        flugen: rad.flugen_adam1 || rad.flugen || [],
+        rotetvaa: rad.flugen_adam2 || rad.rotetvaa || [],
+      };
     }
-  }));
+  } catch {
+    /* Utan ruttfil ritas inga raka streck. */
+  }
   state.rutter = rutter;
 }
 
@@ -4255,6 +4287,7 @@ function lasDataArkiv() {
 
 function arArkiverad(post) {
   if (!post?.id) return false;
+  if (post.ersatt) return true;
   if (Object.prototype.hasOwnProperty.call(state.arkiv, post.id)) return Boolean(state.arkiv[post.id]);
   return dataArkiverad(post);
 }
@@ -4324,7 +4357,7 @@ function synligaOarkiverade() {
 
 function arkiveradePoster() {
   return arkiverbaraRader()
-    .filter((rad) => synlig(rad.post) && arArkiverad(rad.post))
+    .filter((rad) => (synlig(rad.post) || rad.post?.ersatt) && arArkiverad(rad.post))
     .sort((a, b) => sortera([a.post, b.post])[0] === a.post ? -1 : 1);
 }
 
@@ -4352,7 +4385,7 @@ function oppnaHog(hogId) {
   visaLasareArkiv(null);
   document.getElementById("lasare-kropp").innerHTML = poster.length ? `<ul class="arkiv-lista">${poster.map((rad) => `<li class="arkiv-rad">
     <button type="button" data-arkiv-post="${escapeHtml(rad.post.id)}" data-arkiv-sektion="${escapeHtml(rad.sektion)}">
-      <span>${escapeHtml([rad.sektion === "tv" ? "TV" : rad.sektion === "radio" ? "Radio" : "", rad.post.datum, rad.post.klockslag].filter(Boolean).join(" "))} · ${escapeHtml(rad.post.rubrik || rad.post.avsändare || rad.post.id)}</span>
+      <span>${escapeHtml([rad.sektion === "tv" ? "TV" : rad.sektion === "radio" ? "Radio" : "", rad.post.datum, rad.post.klockslag].filter(Boolean).join(" "))} · ${escapeHtml(rad.post.rubrik || rad.post.avsändare || rad.post.id)}${rad.post.ersatt ? " · ersatt" : ""}</span>
     </button>
     <button type="button" class="arkiv-satt-upp" data-satt-upp="${escapeHtml(rad.post.id)}" data-arkiv-sektion="${escapeHtml(rad.sektion)}">Sätt upp på tavlan igen</button>
   </li>`).join("")}</ul>` : "<p>Inga arkiverade TV- eller radioinslag.</p>";
@@ -4957,7 +4990,7 @@ function oppnaForareFranAdress() {
 
 async function hamtaBildarkiv() {
   try {
-    const res = await fetch(`data/bildarkiv.json?v=20270102g&t=${Date.now()}`, { cache: "no-store" });
+    const res = await fetch(`data/bildarkiv.json?v=20270102u&t=${Date.now()}`, { cache: "no-store" });
     if (res.ok) state.bildarkiv = await res.json();
     else state.bildarkiv = state.bildarkiv || { flygningar: [] };
   } catch {

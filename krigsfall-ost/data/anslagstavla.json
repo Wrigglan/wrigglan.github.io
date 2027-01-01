@@ -83,8 +83,8 @@
         "rubrik": "Bas 90 Revinge",
         "datum": "1986-12-29",
         "klockslag": "08:00",
-        "lat": 55.728,
-        "lon": 13.427,
+        "lat": 55.731,
+        "lon": 13.411,
         "typ": "bas",
         "beredskap": "GRUNDBEREDSKAP",
         "spelat": true
@@ -913,6 +913,27 @@
       "sidor": [
         "assets/anslagstavla/lappar/fst-und-bildtolkning-op002-1987-01-15-1.webp",
         "assets/anslagstavla/lappar/fst-und-bildtolkning-op002-1987-01-15-2.webp"
+      ],
+      "stämpel": "HEMLIGT",
+      "arkiverad": true,
+      "ersatt": true,
+      "ersattAv": "fst-und-bildtolkning-op002-1987-01-15-utg2"
+    },
+    {
+      "id": "fst-und-bildtolkning-op002-1987-01-15-utg2",
+      "uppdrag": "OP002",
+      "avsändare": "Fst/Und",
+      "datum": "1987-01-15",
+      "klockslag": "23:30",
+      "ordning": 26,
+      "rubrik": "Bildtolkningsrapport, film HK101B, OP-002, 8 januari 1987, utgåva 2",
+      "typ": "hemlig",
+      "status": "aktiv",
+      "fil": "assets/anslagstavla/lappar/fst-und-bildtolkning-op002-1987-01-15-utg2-1.webp",
+      "pdf": "assets/anslagstavla/lappar/fst-und-bildtolkning-op002-1987-01-15-utg2.pdf",
+      "sidor": [
+        "assets/anslagstavla/lappar/fst-und-bildtolkning-op002-1987-01-15-utg2-1.webp",
+        "assets/anslagstavla/lappar/fst-und-bildtolkning-op002-1987-01-15-utg2-2.webp"
       ],
       "stämpel": "HEMLIGT"
     }

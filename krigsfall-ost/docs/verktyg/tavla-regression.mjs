@@ -16,7 +16,10 @@ import { setTimeout as sleep } from "node:timers/promises";
 const BAS = process.env.TAVLA_URL || "http://127.0.0.1:8765/krigsfall-ost/";
 const STORLEKAR = [
   { width: 2560, height: 1440 },
+  { width: 2560, height: 1300 },
   { width: 1920, height: 1080 },
+  { width: 1920, height: 940 },
+  { width: 3440, height: 1000 },
   { width: 390, height: 844 },
 ];
 const MAL = [
@@ -146,8 +149,48 @@ try {
       return { fel: "" };
     });
     if (karta.fel) throw new Error(storlek.width + " " + karta.fel);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    const arkivLage = await page.evaluate(() => {
+      const knappar = [...document.querySelectorAll("#arkiv .arkiv-hog-knapp")];
+      if (!knappar.length) return { fel: "arkivlådor saknas" };
+      for (const knapp of knappar) {
+        const r = knapp.getBoundingClientRect();
+        const etikett = knapp.querySelector(".arkiv-hog-etikett")?.getBoundingClientRect();
+        const antal = knapp.querySelector(".arkiv-hog-antal")?.getBoundingClientRect();
+        if (!(r.height > 0) || !etikett || !antal) return { fel: "arkivlåda saknar etikett eller räknare" };
+        if (r.bottom > innerHeight + 1 || etikett.bottom > innerHeight + 1 || r.top < -1) {
+          return { fel: "arkivlåda ligger utanför fönstret", bottom: Math.round(r.bottom), vh: innerHeight };
+        }
+      }
+      return { fel: "" };
+    });
+    if (arkivLage.fel) throw new Error(storlek.width + "x" + storlek.height + " " + arkivLage.fel + " " + (arkivLage.bottom || "") + "/" + (arkivLage.vh || ""));
     await page.locator("#karta-oppna").click();
-    await page.waitForSelector("#lasare:not([hidden])");
+    await page.waitForSelector("#lasare:not([hidden]) .karta-stor");
+    await page.locator('[data-kartval]').filter({ hasText: "OP-002" }).first().click();
+    await page.waitForSelector(".karta-stor path.kartrutt-flugen");
+    const rutt = await page.evaluate(() => {
+      const flugen = document.querySelector(".karta-stor path.kartrutt-flugen");
+      const plan = document.querySelector(".karta-stor path.kartrutt-plan");
+      const rote = document.querySelector(".karta-stor path.kartrutt-rote");
+      const garn = document.querySelectorAll(".karta-stor path.kartgarn").length;
+      const bryt = document.querySelectorAll(".karta-stor .kartbryt").length;
+      const d = flugen?.getAttribute("d") || "";
+      const steg = (d.match(/L /g) || []).length;
+      const skala = document.querySelector(".karta-stor")?.style.transform || "";
+      const forklaring = document.querySelector(".karta-forklaring")?.textContent || "";
+      return { steg, plan: Boolean(plan), rote: Boolean(rote), garn, bryt, skala, forklaring };
+    });
+    if (rutt.garn) throw new Error(storlek.width + " kartan ritar fortfarande raka streck");
+    if (!(rutt.steg > 8) || !rutt.plan || !rutt.rote || rutt.bryt < 2) {
+      throw new Error(storlek.width + " OP-002 saknar planerad rutt, Adam Ett, Adam Två eller brytpunkter");
+    }
+    if (!/scale\((?!1\))/.test(rutt.skala) && !/scale\([2-9]|scale\(1[0-4]/.test(rutt.skala)) {
+      throw new Error(storlek.width + " vald flygning zoomades inte: " + rutt.skala);
+    }
+    if (!/Planerad rutt/.test(rutt.forklaring) || !/Adam Ett/.test(rutt.forklaring) || !/Adam Två/.test(rutt.forklaring)) {
+      throw new Error(storlek.width + " kartförklaringen saknas");
+    }
     await page.click("#lasare-stang");
     await page.locator('[data-oppna="foljesedel-spaningsfilm-op002"]').scrollIntoViewIfNeeded();
     await page.locator('[data-oppna="foljesedel-spaningsfilm-op002"]').click();
