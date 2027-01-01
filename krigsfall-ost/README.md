@@ -4,6 +4,10 @@ Enkel anslagstavla för kampanjen. Allt styrs från `data/anslagstavla.json`. 3D
 
 Live: `https://wrigglan.github.io/krigsfall-ost/`
 
+## Operationskarta
+
+Kartan hänger som en projektorduk i överkant av tavlan. Underlaget är förrenderat i repot, utan karttjänst vid visning: GSHHG:s kustlinjer i full upplösning, Natural Earth 10m för sjöar, floder, gränser, orter och relief, samt djup ur ETOPO 2022 där GEBCO ingår. GSHHG valdes för skarpa kuster vid inzoomning, Natural Earth för fria ortnamn och relief, och ETOPO för djupkurvor i samma öppna höjdmodell som GEBCO. Projektionen är Lambert konform, samma för kartbild, nålar och rutter. Bladet GermanyCW täcker den spelbara DCS-kartan från Nordsjön till Polen och från södra Tyskland till södra Sverige. Startvyn är södra Östersjön och Skåne–Bornholm. Ett andra blad visar Kola–Norrbotten.
+
 ## Lägg till material
 
 1. Lägg filen under `assets/anslagstavla/lappar/`, `tv/`, `radio/`, `tidningar/` eller `vykort/`.

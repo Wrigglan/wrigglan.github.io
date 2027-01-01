@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#2a2118">
   <meta name="description" content="Anslagstavla för Krigsfall Öst, Bas 90 Revinge.">
   <title>Krigsfall Öst – anslagstavla</title>
-  <link rel="stylesheet" href="css/app.css?v=20270102u">
+  <link rel="stylesheet" href="css/app.css?v=20270102k">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2324281f'/%3E%3Cpath d='M4 20 L16 8 L28 20 L22 20 L16 14 L10 20 Z' fill='%23c4b48a'/%3E%3C/svg%3E">
 </head>
 <body class="ljus-morgon">
@@ -84,6 +84,15 @@
         </div>
         <div class="almanacka" id="almanacka" aria-label="Almanacka"></div>
       </div>
+      <div class="kartduk-kassett">
+        <button type="button" class="karta-oppna" id="karta-oppna" aria-haspopup="dialog" aria-label="Rulla ner operationskartan">
+          <span class="kartduk-lock vanster" aria-hidden="true"></span>
+          <span class="kartduk-rulle" aria-hidden="true"></span>
+          <span class="kartduk-lock hoger" aria-hidden="true"></span>
+          <span class="kartduk-snore" aria-hidden="true"></span>
+          <span class="kartduk-etikett">OPERATIONSKARTA – Klicka för att rulla ner</span>
+        </button>
+      </div>
       <div class="kork" id="tavla"></div>
       <section class="vykortshorna" id="vykortshorna" aria-labelledby="vykort-rubrik">
         <h2 id="vykort-rubrik" class="sr">Vykort</h2>
@@ -112,7 +121,6 @@
         <span class="journalparm-stampel">SEKRETESS – SJUKVÅRD</span>
         <span class="journalparm-titel">Patientjournal – Lt Zanders</span>
       </button>
-      <figure class="karta-mini" id="karta-mini"></figure>
       <section class="arkiv" aria-labelledby="arkiv-rubrik">
         <h2 id="arkiv-rubrik">Arkiv</h2>
         <div id="arkiv" class="arkiv-hog"></div>
@@ -224,6 +232,35 @@
   </div>
   </div>
 
+  <div class="kartduk upprullad" id="kartduk" hidden>
+    <div class="kartduk-duk" id="kartduk-duk" role="dialog" aria-modal="true" aria-labelledby="kartduk-rubrik">
+      <div class="kartduk-kant">
+        <button type="button" id="kartduk-handtag" aria-label="Rulla upp kartan">Rulla upp</button>
+        <h2 id="kartduk-rubrik">Bas och uppdrag</h2>
+        <button type="button" id="kartduk-stang">Stäng</button>
+      </div>
+      <div class="kartduk-verktyg" id="kartduk-filter"></div>
+      <div class="kartduk-verktyg">
+        <button type="button" data-kartblad="germanycw" class="vald">GermanyCW</button>
+        <button type="button" data-kartblad="kola">Kola</button>
+        <button type="button" id="kartduk-in" aria-label="Zooma in">+</button>
+        <button type="button" id="kartduk-ut" aria-label="Zooma ut">−</button>
+      </div>
+      <div class="kartduk-yta">
+        <div class="kartduk-scen" id="kartduk-scen">
+          <div class="kartduk-lager" id="kartduk-lager"></div>
+          <div class="kartduk-overlay" id="kartduk-overlay"></div>
+        </div>
+        <aside class="kartduk-info" id="kartduk-info"></aside>
+      </div>
+      <div class="kartduk-fot">
+        <span class="kartduk-nord" id="kartduk-nord" aria-label="Nordpil">N</span>
+        <span class="kartduk-skala" id="kartduk-skala">5 mil</span>
+        <p class="karta-forklaring"><span class="prov plan"></span>Planerad rutt<span class="prov ett"></span>Adam Ett<span class="prov tva"></span>Adam Två</p>
+      </div>
+    </div>
+  </div>
+
   <div class="lasare" id="lasare" hidden>
     <div class="lasare-bak" data-stang></div>
     <article class="ark" role="dialog" aria-modal="true" aria-labelledby="lasare-rubrik">
@@ -253,6 +290,6 @@
     </div>
   </div>
 
-  <script type="module" src="js/app.js?v=20270102u"></script>
+  <script type="module" src="js/app.js?v=20270102k"></script>
 </body>
 </html>
