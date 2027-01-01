@@ -16,7 +16,7 @@
   ],
   "vader": {
     "rubrik": "FLYGVÄDERPROGNOS",
-    "underrubrik": "METODÖVNINGAR MÖ-1 TILL MÖ-4",
+    "underrubrik": "METODÖVNINGAR MÖ-03 OCH MÖ-04",
     "omrade": "Södra Skåne och södra Östersjön",
     "galler": "Vinterväder, baserat på prognos torsdag 8 januari 1987",
     "rader": [
@@ -33,33 +33,28 @@
       "Ljus: Dagsljus under övningen."
     ],
     "utfardare": "SMHI flygvädertjänst, Malmö",
-    "anmarkning": "Gemensam prognos för MÖ-1–MÖ-4. Fristående övningar, kan upprepas."
+    "anmarkning": "MÖ-01 och MÖ-02 genomförs i klart väder med svag vind och god sikt."
   },
   "ovningar": [
     {
       "id": "MO-1",
-      "kod": "MÖ-1",
-      "namn": "Sjöspaning med Handkamera 101B (grunder)",
-      "uppgift": "Öva sjöspaning och fotografering med Handkamera 101B mot marinens stationära målfartyg i Hanöbukten (M1) och ett stationärt handelsfartyg i farleden (M2).",
+      "kod": "MÖ-01",
+      "namn": "Sjöspaning handkamera grunder",
+      "uppgift": "Flyg från Revinge på kurs 271 i 2,9 mil till den stora färjan i Lommabukten. Fotografera fartyget med Handkamera 101B.",
       "brytpunkter": [
         "LS Revinge (9052)",
-        "B1 FIX Stenshuvud",
-        "F1 Fotopunkt M1 Målfartyg",
-        "F2 Fotopunkt M2 Handelsfartyg",
+        "F1 Fotopunkt M1",
         "L1 Revinge (9052)"
       ],
-      "last": "Fälltank 1 500 l, U22/A, KB (36 patr), Handkamera 101B. Inga skarpa robotar. BINGO 2 800 kg vid F2, reservbas Sturup.",
+      "last": "Fälltank 1 500 l, U22/A, KB (36 patr), Handkamera 101B.",
       "radio": "FR 22 special 1: 315,70 AM (Rotetvåa). Special 2: 315,70 AM (Flight). Special 3: 122,10 AM (Revinge torn). Gr 10 kn 1: 142,90 AM (Puman Lfc S1). Sturup: 118,80 AM. Sjöbo: 132,40 AM.",
       "mal": [
-        "Minst två sparade bilder med Handkamera 101B (M1 och M2): höjd 150–350 m, fart 500–700 km/h, avstånd 0,20–0,45 mil.",
-        "Aldrig närmare än 0,20 mil till något målfartyg.",
-        "Anmälan KLAR BILD lämnad i anmälningsmenyn.",
-        "Hel landning på Revinge med minst 1 500 kg bränsle."
+        "Ta minst en bild med Handkamera 101B där M1 syns innanför den gröna ramen på högst 3 km avstånd."
       ],
       "bas": "Revinge (9052), start när föraren är klar",
       "besattning": "Rote ADAM BLÅ — Adam Ett Lt Zanders (37042), Adam Två Fk Lindqvist (37058)",
-      "vader": "Vinterhögtryck −6 °C, ONO 4 m/s, QNH 1026",
-      "ruttLangd": "22,76 mil",
+      "vader": "Klart, -6 °C, svag vind, sikt 80 km, QNH 1026.",
+      "ruttLangd": "5,78 mil",
       "rutt": [
         {
           "pkt": "LS",
@@ -71,69 +66,51 @@
           "fart": "Start"
         },
         {
-          "pkt": "B1",
-          "namn": "FIX Stenshuvud",
-          "koord": "N 55°39,6' E 014°16,6'",
-          "kurs": "098°",
-          "avst": "5,38",
-          "hojd": "150",
-          "fart": "750"
-        },
-        {
           "pkt": "F1",
-          "namn": "Fotopunkt M1 Målfartyg",
-          "koord": "N 55°43,1' E 014°55,0'",
-          "kurs": "080°",
-          "avst": "4,06",
-          "hojd": "200",
-          "fart": "650"
-        },
-        {
-          "pkt": "F2",
-          "namn": "Fotopunkt M2 Handelsfartyg",
-          "koord": "N 55°17,9' E 014°14,0'",
-          "kurs": "223°",
-          "avst": "6,35",
-          "hojd": "200",
-          "fart": "650"
+          "namn": "Fotopunkt M1",
+          "koord": "N 55°42,3' E 012°57,3'",
+          "kurs": "271°",
+          "avst": "2,89",
+          "hojd": "",
+          "fart": ""
         },
         {
           "pkt": "L1",
           "namn": "Revinge (9052)",
           "koord": "N 55°43,7' E 013°25,6'",
-          "kurs": "314°",
-          "avst": "6,97",
+          "kurs": "091°",
+          "avst": "2,89",
           "hojd": "300",
           "fart": "550"
         }
       ],
-      "anmarkning": "Fredsregler, eldförbud. Förs som övningsflygning. Bilder sparas som övningsbilder.",
+      "anmarkning": "Håll < > | för den gröna ramen och släpp för att ta en bild. Vänster Shift + < > | ger tre bilder. Ingen tidsgräns. Överflygning och hur många försök som helst är tillåtna.",
       "orderblad": true
     },
     {
       "id": "MO-2",
-      "kod": "MÖ-2",
-      "namn": "Sjöspaning och fartygsidentifiering med Handkamera 101B",
-      "uppgift": "Öva fartygsidentifiering från cockpit med Handkamera 101B mot ett svenskt örlogsfartyg (M1) och ett handelsfartyg (M2), följt av anmälan KLAR BILD.",
+      "kod": "MÖ-02",
+      "namn": "Sjöspaning och fartygsidentifiering Handkamera 101B",
+      "uppgift": "Flyg via F1, F2 och F3 till tre stillastående fartyg i Öresund. Identifiera, fotografera och anmäl varje fartyg. Ingen tidsgräns.",
       "brytpunkter": [
         "LS Revinge (9052)",
-        "B1 FIX Stenshuvud",
-        "F1 M1 Örlogsfartyg (Handkamera)",
-        "F2 M2 Handelsfartyg (Handkamera)",
+        "F1 Fotopunkt M1",
+        "F2 Fotopunkt M2",
+        "F3 Fotopunkt M3",
         "L1 Revinge (9052)"
       ],
-      "last": "Fälltank 1 500 l, U22/A, KB (36 patr), Handkamera 101B. Inga skarpa robotar. BINGO 2 800 kg vid F2, reservbas Sturup.",
+      "last": "Fälltank 1 500 l, U22/A, KB (36 patr), Handkamera 101B.",
       "radio": "FR 22 special 1: 315,70 AM (Rotetvåa). Special 2: 315,70 AM (Flight). Special 3: 122,10 AM (Revinge torn). Gr 10 kn 1: 142,90 AM (Puman Lfc S1). Sturup: 118,80 AM. Sjöbo: 132,40 AM.",
       "mal": [
-        "Passera M1 och M2 och fotografera dem med Handkamera 101B: 150–350 m, 500–700 km/h, avstånd 0,15–0,45 mil.",
-        "Identifiera örlogsfartyget och handelsfartyget; minst tre sparade bilder med Handkamera 101B.",
-        "Aldrig närmare än 0,15 mil till målfartyg; anmälan KLAR BILD i menyn.",
-        "Hel landning på Revinge med minst 1 500 kg bränsle."
+        "Identifiera varje fartyg efter typ.",
+        "Fotografera varje fartyg med Handkamera 101B, med fartyget innanför den gröna ramen, högst 3 km bort: höjd 150–350 m, fart 500–700 km/h.",
+        "Anmäl varje fartyg med rätt typ via F10-menyn Anmälningar > Identifiera fartyg och anmäl därefter KLAR BILD.",
+        "Genomför spaningen med högst två passager per fartyg."
       ],
       "bas": "Revinge (9052), start när föraren är klar",
       "besattning": "Rote ADAM BLÅ — Adam Ett Lt Zanders (37042), Adam Två Fk Lindqvist (37058)",
-      "vader": "Vinterhögtryck −6 °C, ONO 4 m/s, QNH 1026",
-      "ruttLangd": "22,1 mil",
+      "vader": "Klart, -6 °C, svag vind, sikt 80 km, QNH 1026.",
+      "ruttLangd": "7,92 mil",
       "rutt": [
         {
           "pkt": "LS",
@@ -145,48 +122,48 @@
           "fart": "Start"
         },
         {
-          "pkt": "B1",
-          "namn": "FIX Stenshuvud",
-          "koord": "N 55°39,6' E 014°16,6'",
-          "kurs": "098°",
-          "avst": "5,38",
-          "hojd": "150",
-          "fart": "750"
-        },
-        {
           "pkt": "F1",
-          "namn": "M1 Örlogsfartyg (Handkamera)",
-          "koord": "N 55°34,0' E 014°49,3'",
-          "kurs": "107°",
-          "avst": "3,58",
-          "hojd": "200",
-          "fart": "650"
+          "namn": "Fotopunkt M1",
+          "koord": "N 55°39,9' E 012°58,0'",
+          "kurs": "262°",
+          "avst": "2,90",
+          "hojd": "250",
+          "fart": "600"
         },
         {
           "pkt": "F2",
-          "namn": "M2 Handelsfartyg (Handkamera)",
-          "koord": "N 55°13,7' E 013°57,0'",
-          "kurs": "236°",
-          "avst": "6,67",
-          "hojd": "200",
-          "fart": "650"
+          "namn": "Fotopunkt M2",
+          "koord": "N 55°43,5' E 012°58,0'",
+          "kurs": "007°",
+          "avst": "0,67",
+          "hojd": "250",
+          "fart": "600"
+        },
+        {
+          "pkt": "F3",
+          "namn": "Fotopunkt M3",
+          "koord": "N 55°47,4' E 012°52,6'",
+          "kurs": "329°",
+          "avst": "0,92",
+          "hojd": "250",
+          "fart": "600"
         },
         {
           "pkt": "L1",
           "namn": "Revinge (9052)",
           "koord": "N 55°43,7' E 013°25,6'",
-          "kurs": "330°",
-          "avst": "6,47",
+          "kurs": "108°",
+          "avst": "3,43",
           "hojd": "300",
           "fart": "550"
         }
       ],
-      "anmarkning": "Fredsregler, eldförbud. Förs som övningsflygning. Bilder sparas som övningsbilder.",
+      "anmarkning": "En passage börjar inom 2 km från fartyget. En ny passage räknas först när du varit mer än 3 km bort. Fredsregler, eldförbud.",
       "orderblad": true
     },
     {
       "id": "MO-3",
-      "kod": "MÖ-3",
+      "kod": "MÖ-03",
       "namn": "Rotefotografering marin förbandsövning",
       "uppgift": "Öva samlad rotefotografering med Handkamera 101B mot tre stationära svenska örlogsfartyg i formation till ankars på svenskt vatten (M), med skärpt kontroll av minimiavstånd, BINGO och anmälan till Puman på Lfc S1.",
       "brytpunkter": [
@@ -260,7 +237,7 @@
     },
     {
       "id": "MO-4",
-      "kod": "MÖ-4",
+      "kod": "MÖ-04",
       "namn": "Skuggning och anmälan SKUGGA",
       "uppgift": "På stridsledning från Puman (Lfc S1) söka upp, identifiera och skugga svenskt målflygplan Tp 84 (roll Tu-16) med svensk J 35-eskort (roll MiG-23) utanför territorialgränsen, anmäla SKUGGA vid kontakt och kurs-/höjdändring samt avbryta vid avvikning.",
       "brytpunkter": [
@@ -334,7 +311,7 @@
     },
     {
       "id": "MO-5",
-      "kod": "MÖ-5",
+      "kod": "MÖ-05",
       "namn": "Radarspaning med PS-37/A",
       "uppgift": "Öva sjöspaning och inmätning med radar PS-37/A i Hanöbukten mot stationära sjömål i tre grupper (M1–M3). Identifiera eko, bäring och avstånd utan visuell närpassering.",
       "brytpunkter": [
@@ -359,7 +336,7 @@
     },
     {
       "id": "MO-6",
-      "kod": "MÖ-6",
+      "kod": "MÖ-06",
       "namn": "ELINT mot egna radarstationer",
       "uppgift": "Öva signalspaning (ELINT) med kapsel U22/A längs Skånes syd- och ostkust mot egna svenska övningsradarstationer för att spela in bäringslinjer och pulsmönster i ELINTData.info.",
       "brytpunkter": [
@@ -383,7 +360,7 @@
     },
     {
       "id": "MO-7",
-      "kod": "MÖ-7",
+      "kod": "MÖ-07",
       "namn": "Fartygsigenkänning",
       "uppgift": "Öva visuell fartygsigenkänning och dokumentering med Handkamera 101B mot fyra olika stationära fartygstyper i Hanöbukten. Skilj örlogsfartyg från handelsfartyg.",
       "brytpunkter": [
@@ -408,7 +385,7 @@
     },
     {
       "id": "MO-8",
-      "kod": "MÖ-8",
+      "kod": "MÖ-08",
       "namn": "Låghöjdsnavigering med CK37",
       "uppgift": "Öva exakt låghöjdsnavigering (100–200 m) med CK37 och radar-/visuell fixuppdatering (B1–B4) över Skåne och sydkusten inom 0,1 mil från brytpunkterna.",
       "brytpunkter": [
@@ -432,7 +409,7 @@
     },
     {
       "id": "MO-9",
-      "kod": "MÖ-9",
+      "kod": "MÖ-09",
       "namn": "Instrumentflygning och TILS",
       "uppgift": "Öva instrumentflygning i moln (molnbas 450 m, sikt 0,45 mil), TILS-inflygning mot Revinge (9052) samt avbruten inflygning och omdirigering till reservbas Sturup (9044).",
       "brytpunkter": [
