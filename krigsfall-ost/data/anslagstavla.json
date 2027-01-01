@@ -1,11 +1,11 @@
 {
   "titel": "Krigsfall Öst",
   "plats": "Bas 90 Revinge",
-  "datum": "1987-01-08",
+  "datum": "1987-01-15",
   "läge": {
-    "kampanjdatum": "1987-01-08",
+    "kampanjdatum": "1987-01-15",
     "kampanjtid": null,
-    "datum": "1987-01-08",
+    "datum": "1987-01-15",
     "tid": "morgon",
     "klocka": "07:40",
     "tidszon": "Europe/Stockholm",
@@ -707,6 +707,84 @@
       "status": "aktiv",
       "fil": "assets/anslagstavla/lappar/friskforklaring-zanders-1987-01-08.md",
       "stämpel": "FLYGDUGLIG"
+    },
+    {
+      "id": "verkstadskort-mo02",
+      "uppdrag": "MÖ-02",
+      "avsändare": "Holm",
+      "datum": "1987-01-08",
+      "klockslag": "18:00",
+      "ordning": 25,
+      "rubrik": "Verkstadskort MÖ-02 – Frost och Adam Två",
+      "typ": "flygplansstatus",
+      "status": "aktiv",
+      "fil": "assets/anslagstavla/lappar/verkstadskort-mo02.md"
+    },
+    {
+      "id": "halsobedomning-op002",
+      "uppdrag": "OP002",
+      "avsändare": "Ekelund",
+      "datum": "1987-01-08",
+      "klockslag": "19:00",
+      "ordning": 40,
+      "rubrik": "Flygläkaren F 10 – hälsobedömning OP-002",
+      "typ": "personlig",
+      "status": "aktiv",
+      "fil": "assets/anslagstavla/lappar/halsobedomning-op002-1987-01-08.md",
+      "stämpel": "FLYGDUGLIG"
+    },
+    {
+      "id": "uppdragsutvardering-op002",
+      "uppdrag": "OP002",
+      "avsändare": "Stålhammar",
+      "datum": "1987-01-08",
+      "klockslag": "12:30",
+      "ordning": 10,
+      "rubrik": "UPPDRAGSUTVÄRDERING / GENOMGÅNG – OP-002",
+      "typ": "hemlig",
+      "status": "aktiv",
+      "fil": "assets/anslagstavla/lappar/uppdragsutvardering-op002-1.webp",
+      "pdf": "assets/anslagstavla/lappar/uppdragsutvardering-op002.pdf",
+      "sidor": [
+        "assets/anslagstavla/lappar/uppdragsutvardering-op002-1.webp",
+        "assets/anslagstavla/lappar/uppdragsutvardering-op002-2.webp",
+        "assets/anslagstavla/lappar/uppdragsutvardering-op002-3.webp",
+        "assets/anslagstavla/lappar/uppdragsutvardering-op002-4.webp"
+      ],
+      "stämpel": "HEMLIGT"
+    },
+    {
+      "id": "fst-und-underrattelse-1987-01-15",
+      "uppdrag": "OP002",
+      "avsändare": "Fst/Und",
+      "datum": "1987-01-15",
+      "klockslag": "16:00",
+      "ordning": 30,
+      "rubrik": "Förändringar i örlogsstyrkan sydost om Bornholm",
+      "typ": "hemlig",
+      "status": "aktiv",
+      "fil": "assets/anslagstavla/lappar/fst-und-underrattelserapport-1987-01-15-1.webp",
+      "pdf": "assets/anslagstavla/lappar/fst-und-underrattelserapport-1987-01-15.pdf",
+      "sidor": [
+        "assets/anslagstavla/lappar/fst-und-underrattelserapport-1987-01-15-1.webp",
+        "assets/anslagstavla/lappar/fst-und-underrattelserapport-1987-01-15-2.webp",
+        "assets/anslagstavla/lappar/fst-und-underrattelserapport-1987-01-15-3.webp"
+      ],
+      "stämpel": "HEMLIGT"
+    },
+    {
+      "id": "kustbevakningsfoto-1987-01-15",
+      "uppdrag": "OP002",
+      "avsändare": "Fst/Und",
+      "datum": "1987-01-15",
+      "klockslag": "16:00",
+      "ordning": 20,
+      "rubrik": "Spaningsfoto, örlogsstyrka sydost om Bornholm",
+      "typ": "spaningsfoto",
+      "status": "aktiv",
+      "fil": "assets/anslagstavla/lappar/kustbevakningsfoto-1987-01-15.webp",
+      "textfil": "assets/anslagstavla/lappar/kustbevakningsfoto-1987-01-15.md",
+      "stämpel": "HEMLIG"
     }
   ],
   "tv": [
@@ -893,8 +971,8 @@
     "forband": "1. attackdivisionen, F 10",
     "grad": "Löjtnant",
     "nasta_grad": "Kapten",
-    "flygtimmar_totalt": 0.77,
-    "uppdrag_totalt": 1,
+    "flygtimmar_totalt": 1.58,
+    "uppdrag_totalt": 2,
     "utmarkelser": [],
     "poster": [
       {
@@ -951,9 +1029,29 @@
         "flygplan": "AJS 37",
         "landningar": 0,
         "rote": "Adam: Zanders (Adam Ett), Lindqvist (Adam Två)"
+      },
+      {
+        "datum": "1987-01-08",
+        "typ": "skarp",
+        "op": "OP-002",
+        "individ": "AJS 37 nr 37042",
+        "uppdrag": "Fotospaning örlogsstyrka SO Bornholm",
+        "flygtid_min": 48,
+        "resultat": "Uppgiften löst i huvudsak",
+        "anteckning": "Start och landning Revinge. Flygtid 48 min 32 s. 1 landning. Rote Adam: Zanders (Adam Ett) och Lindqvist (Adam Två). Extra varv runt styrkan godtaget på grund av dis. Varken beröm eller tillrättavisning. Normal landning, 1,9 m/s.",
+        "bas": "Revinge",
+        "lat": 54.98,
+        "lon": 15.28,
+        "omrade": "Fotospaning",
+        "kartetikett": "OP-002 Fotospaning",
+        "flygplan": "AJS 37",
+        "flygtid_sek": 2912,
+        "landningar": 1,
+        "max_g": 5.9,
+        "rote": "Adam: Zanders (Adam Ett), Lindqvist (Adam Två)"
       }
     ],
-    "landningar_totalt": 1
+    "landningar_totalt": 2
   },
   "journal": {
     "id": "patientjournal-zanders",

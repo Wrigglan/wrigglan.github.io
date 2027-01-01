@@ -97,7 +97,7 @@ window.matchMedia(SCEN_VILLKOR).addEventListener("change", () => {
 });
 
 async function hamtaAnslag() {
-  const res = await fetch(`data/anslagstavla.json?v=20270101e&t=${Date.now()}`, { cache: "no-store" });
+  const res = await fetch(`data/anslagstavla.json?v=20270101f&t=${Date.now()}`, { cache: "no-store" });
   if (!res.ok) throw new Error("data");
   return res.json();
 }
@@ -1121,8 +1121,8 @@ async function hamtaMateriel() {
   try {
     const [flyg, forrad, bestallningar] = await Promise.all([
       fetch(`data/materiel/flygplan.json?v=20261231aa&t=${Date.now()}`, { cache: "no-store" }),
-      fetch(`data/materiel/forrad.json?v=20261231aa&t=${Date.now()}`, { cache: "no-store" }),
-      fetch(`data/materiel/bestallningar.json?v=20261231aa&t=${Date.now()}`, { cache: "no-store" }),
+      fetch(`data/materiel/forrad.json?v=20270101f&t=${Date.now()}`, { cache: "no-store" }),
+      fetch(`data/materiel/bestallningar.json?v=20270101f&t=${Date.now()}`, { cache: "no-store" }),
     ]);
     state.flygplan = flyg.ok ? await flyg.json() : null;
     state.forrad = forrad.ok ? await forrad.json() : null;
@@ -2158,7 +2158,7 @@ async function hamtaJournal() {
     state.journal = null;
     return;
   }
-      const res = await fetch(`${post.fil}?v=20261231aa&t=${Date.now()}`, { cache: "no-store" });
+      const res = await fetch(`${post.fil}?v=20270101f&t=${Date.now()}`, { cache: "no-store" });
   if (!res.ok) throw new Error("journal");
   state.journal = await res.json();
 }

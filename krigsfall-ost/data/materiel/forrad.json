@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
-  "datum": "1987-01-08",
+  "datum": "1987-01-15",
   "forband": "F 10 / Södra beredskapsgruppen, 1. attackdivisionen",
   "beredskap": "GRUNDBEREDSKAP",
   "krig": false,
   "aktuell_bas": "BAS-REVINGE",
   "ansvar": "Rydbeck beställer laster och drar av förbrukning; Holm anmäler reservdelsåtgång; Wahlgren för in leveranser och omgrupperingar.",
-  "anmärkning": "Läget 1987-01-08. Bas 90 är under utbyggnad (mellanvägen), med förråd delvis under presenningar, i tält och på fordon. Befintliga vapen- och bränslemängder är övertagna från kampanjens lager; övriga mängder och samtliga leveranstakter är kampanjens antaganden. Endast 1. attackdivisionens förråd redovisas.",
+  "anmärkning": "Läget 1987-01-15. Bas 90 är under utbyggnad (mellanvägen), med förråd delvis under presenningar, i tält och på fordon. Befintliga vapen- och bränslemängder är övertagna från kampanjens lager; övriga mängder och samtliga leveranstakter är kampanjens antaganden. Endast 1. attackdivisionens förråd redovisas. Leveranserna LEV-1987-002 och LEV-1987-003 är införda.",
   "bränsle": {
     "densitet_kg_per_m3": 810.14,
     "inre_bränsle_m3": 5.525,
@@ -174,7 +174,7 @@
       "namn": "Bas 90 Revinge",
       "beskrivning": "1. attackdivisionens bas vid GRUNDBEREDSKAP. Två färdiga skyddsvärn och två rörliga klargöringstroppar; bränsle från tankbilar. Vid LYSTRING eller högre tar 2. attackdivisionen över basen.",
       "behallning": {
-        "flygbransle_m3": 90.609,
+        "flygbransle_m3": 98.609,
         "rb04e": 12,
         "rb05a": 6,
         "rb75": 10,
@@ -191,7 +191,7 @@
         "u22a": 5,
         "kb_boz": 12,
         "kb_motmedelspatroner": 720,
-        "ska24d_kassetter": 11,
+        "ska24d_kassetter": 13,
         "ska24d_kamerakapslar": 3,
         "falltank_1500l": 16,
         "dack": 12,
@@ -486,7 +486,7 @@
     "ansvarig": "Major Karin Wahlgren",
     "genomförande": "Wahlgren bestämmer leveransen vid varje veckodrag, för in den här och loggar även utebliven leverans. Dagsdrag ger ingen ordinarie leverans. Högst en ordinarie leverans per sju kampanjdagar.",
     "kalla": "Centralförråd via F 10; ledtid anges i loggen.",
-    "nästa_möjliga_leverans": "1987-01-15",
+    "nästa_möjliga_leverans": "1987-01-22",
     "divisionsmålnivå": {
       "flygbransle_m3": 197.498,
       "rb04e": 12,
@@ -624,6 +624,30 @@
       "typ": "inventering",
       "förändringar": {},
       "anmärkning": "Förrådet fastställt inför OP-002. Ingen dokumenterad leverans under veckan 1–8 januari har lagts till."
+    },
+    {
+      "id": "LEV-1987-002",
+      "datum": "1987-01-15",
+      "typ": "leverans",
+      "bas": "BAS-REVINGE",
+      "uppdrag": "BEST-1987-002",
+      "session_id": "LEV-1987-002",
+      "förändringar": {
+        "ska24d_kassetter": 2
+      },
+      "anmärkning": "Två SKa 24D-filmkassetter från Centrala flygmaterielförrådet, Arboga. Levererad och mottagen på Revinge. Följesedel LEV-1987-002."
+    },
+    {
+      "id": "LEV-1987-003",
+      "datum": "1987-01-15",
+      "typ": "leverans",
+      "bas": "BAS-REVINGE",
+      "uppdrag": "BEST-1987-003",
+      "session_id": "LEV-1987-003",
+      "förändringar": {
+        "flygbransle_m3": 8
+      },
+      "anmärkning": "8 m³ flygbränsle från Central flygbränsledepå. Beställningen var delvis beviljad; 2 m³ avslogs tidigare. Levererad och mottagen på Revinge. Följesedel LEV-1987-003."
     }
   ]
 }

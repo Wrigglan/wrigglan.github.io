@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "datum": "1987-01-08",
+  "datum": "1987-01-15",
   "beskrivning": "Beställningsliggare för ersättningsmateriel till 1. attackdivisionen. En beställning behåller samma nummer när den går uppåt i kedjan.",
   "schema": {
     "nr": "Löpnummer, t.ex. BEST-1987-001",
@@ -79,15 +79,16 @@
           "artikel": "ska24d_kassetter",
           "antal": 2,
           "beviljat": 2,
-          "levererat": 0
+          "levererat": 2
         }
       ],
       "prioritet": "normal",
-      "status": "beviljad",
+      "status": "levererad",
       "beraknad_leverans": "1987-01-15",
-      "kommentar": "Ersättning för filmkassetten som exponerades under OP-001 samt en kassett för att återställa divisionens reserv. Två kassetter beviljade. Leverans planerad till veckodraget 15 januari. Ännu inte levererad och därför inte införd i forrad.json.",
+      "kommentar": "Ersättning för filmkassetten som exponerades under OP-001 samt en kassett för att återställa divisionens reserv. Två SKa 24D-filmkassetter levererade och mottagna på Revinge 15 januari 1987. Följesedel LEV-1987-002.",
       "underlag": "Förrådsinventering efter OP-001",
-      "leverans_id": null,
+      "leverans_id": "LEV-1987-002",
+      "levererad_fran": "Centrala flygmaterielförrådet, Arboga",
       "handlaggning": [
         {
           "datum": "1987-01-03",
@@ -109,6 +110,13 @@
           "till": "Centrala flygmaterielförrådet, Arboga",
           "niva": "central",
           "status": "beviljad"
+        },
+        {
+          "datum": "1987-01-15",
+          "fran": "Centrala flygmaterielförrådet, Arboga",
+          "till": "1. attackdivisionen, Revinge",
+          "niva": "central",
+          "status": "levererad"
         }
       ]
     },
@@ -123,15 +131,16 @@
           "artikel": "flygbransle_m3",
           "antal": 10,
           "beviljat": 8,
-          "levererat": 0
+          "levererat": 8
         }
       ],
       "prioritet": "normal",
-      "status": "delvis",
+      "status": "levererad",
       "beraknad_leverans": "1987-01-15",
-      "kommentar": "Ersättning för uppskattningsvis 8,14 m³ flygbränsle som förbrukades av roten under OP-001. 8 m³ beviljade, 2 m³ avslagna eftersom begäran översteg den bokförda förbrukningen. Leverans planerad till 15 januari. Ännu inte levererad.",
+      "kommentar": "Ersättning för uppskattningsvis 8,14 m³ flygbränsle som förbrukades av roten under OP-001. 8 m³ beviljade, 2 m³ avslagna eftersom begäran översteg den bokförda förbrukningen. 8 m³ flygbränsle levererat och mottaget på Revinge 15 januari 1987. Följesedel LEV-1987-003.",
       "underlag": "Förrådsinventering efter OP-001",
-      "leverans_id": null,
+      "leverans_id": "LEV-1987-003",
+      "levererad_fran": "Central flygbränsledepå",
       "handlaggning": [
         {
           "datum": "1987-01-03",
@@ -153,6 +162,13 @@
           "till": "Central flygbränsledepå",
           "niva": "central",
           "status": "delvis"
+        },
+        {
+          "datum": "1987-01-15",
+          "fran": "Central flygbränsledepå",
+          "till": "1. attackdivisionen, Revinge",
+          "niva": "central",
+          "status": "levererad"
         }
       ]
     }
