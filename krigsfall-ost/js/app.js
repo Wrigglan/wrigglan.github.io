@@ -97,7 +97,7 @@ window.matchMedia(SCEN_VILLKOR).addEventListener("change", () => {
 });
 
 async function hamtaAnslag() {
-  const res = await fetch(`data/anslagstavla.json?v=20270102d&t=${Date.now()}`, { cache: "no-store" });
+  const res = await fetch(`data/anslagstavla.json?v=20270102e&t=${Date.now()}`, { cache: "no-store" });
   if (!res.ok) throw new Error("data");
   return res.json();
 }
@@ -1095,7 +1095,7 @@ function proj(punkt, karta) {
 function ritaKonsekvenser(rot) {
   document.querySelectorAll(".konsekvenser").forEach((el) => el.remove());
   const k = state.data?.konsekvenser;
-  const rader = k && synlig(k) ? (k.rader || []).filter((rad) => !["avslutad", "genomford", "avtjanad", "klar", "nollstalld"].includes(String(rad.status || "").toLowerCase())) : [];
+  const rader = k && synlig(k) ? (k.rader || []).filter((rad) => !["avslutad", "fullgjord", "genomford", "avtjanad", "klar", "nollstalld"].includes(String(rad.status || "").toLowerCase())) : [];
   if (!rader.length) return;
   const sektion = document.createElement("section");
   sektion.className = "konsekvenser";
@@ -1868,7 +1868,7 @@ async function hamtaRutter() {
 
 async function hamtaPersonakt() {
   try {
-    const res = await fetch(`data/personakt.json?v=20270102d&t=${Date.now()}`, { cache: "no-store" });
+    const res = await fetch(`data/personakt.json?v=20270102e&t=${Date.now()}`, { cache: "no-store" });
     state.personakt = res.ok ? await res.json() : null;
   } catch {
     state.personakt = state.personakt || null;
@@ -2136,7 +2136,7 @@ async function hamtaJournal() {
     state.journal = null;
     return;
   }
-      const res = await fetch(`${post.fil}?v=20270102d&t=${Date.now()}`, { cache: "no-store" });
+      const res = await fetch(`${post.fil}?v=20270102e&t=${Date.now()}`, { cache: "no-store" });
   if (!res.ok) throw new Error("journal");
   state.journal = await res.json();
 }
@@ -2323,7 +2323,7 @@ function startaJournalZoom(scen, bunt) {
 
 async function hamtaForare() {
   try {
-    const res = await fetch(`data/forare.json?v=20270102d&t=${Date.now()}`, { cache: "no-store" });
+    const res = await fetch(`data/forare.json?v=20270102e&t=${Date.now()}`, { cache: "no-store" });
     state.forare = res.ok ? await res.json() : null;
   } catch {
     state.forare = state.forare || null;
@@ -4179,7 +4179,7 @@ function saveArkiv() {
 }
 
 function dataArkiverad(post) {
-  return post?.arkiverad === true || post?.status === "utförd";
+  return post?.arkiverad === true || post?.status === "utförd" || post?.status === "fullgjord";
 }
 
 function lasDataArkiv() {
@@ -4653,7 +4653,7 @@ function registerAnmarkningHtml(forare, typ) {
   const rader = registerAnmarkningar(forare, typ);
   if (!rader.length) return `<p>${typ === "tillrättavisning" ? "Inga tillrättavisningar införda." : typ === "friskförklaring" ? "Ingen friskförklaring införd." : "Inga anmärkningar införda."}</p>`;
   return `<ul class="nyreg-lista">${rader.map((a) => `<li class="${typ === "tillrättavisning" ? "nyreg-tillratta" : ""}">
-    <div class="nyreg-rad"><strong>${escapeHtml([a.datum, a.uppdrag].filter(Boolean).join(" · "))}</strong>${a.status === "aktiv" ? "<span>Aktiv</span>" : a.status === "avslutad" ? "<span>Avslutad</span>" : ""}</div>
+    <div class="nyreg-rad"><strong>${escapeHtml([a.datum, a.uppdrag].filter(Boolean).join(" · "))}</strong>${a.status === "aktiv" ? "<span>Aktiv</span>" : a.status === "avslutad" ? "<span>Avslutad</span>" : a.status === "fullgjord" ? "<span>Fullgjord</span>" : ""}</div>
     <div>${escapeHtml(a.text || "")}</div>
     ${a.av ? `<small>${escapeHtml(a.av)}</small>` : ""}
   </li>`).join("")}</ul>`;

@@ -106,9 +106,9 @@
       {
         "id": "zanders-tillrattavisning",
         "etikett": "TILLRÄTTAVISNING",
-        "text": "OP-001. Genomgång med Lindqvist, anmäl sedan till Stålhammar.",
+        "text": "OP-001. Genomgång med Lindqvist genomförd 8 januari 1987. Tillrättavisningen är fullgjord.",
         "lapp": "tillrattavisning-op001",
-        "status": "aktiv"
+        "status": "fullgjord"
       },
       {
         "id": "zanders-friskforklaring",
@@ -618,13 +618,14 @@
       "ordning": 30,
       "rubrik": "TILLRÄTTAVISNING – OP-001",
       "typ": "text",
-      "status": "aktiv",
+      "status": "fullgjord",
       "fil": "assets/anslagstavla/lappar/tillrattavisning-op001-1.webp",
       "pdf": "assets/anslagstavla/lappar/tillrattavisning-op001.pdf",
       "sidor": [
         "assets/anslagstavla/lappar/tillrattavisning-op001-1.webp"
       ],
-      "stämpel": "TILLRÄTTAVISNING"
+      "stämpel": "FULLGJORD",
+      "arkiverad": true
     },
     {
       "id": "klargoringsprotokoll-op001-37042",
@@ -793,6 +794,64 @@
       "fil": "assets/anslagstavla/lappar/kustbevakningsfoto-1987-01-15.webp",
       "textfil": "assets/anslagstavla/lappar/kustbevakningsfoto-1987-01-15.md",
       "stämpel": "HEMLIG"
+    },
+    {
+      "id": "tillrattavisning-op001-fullgjord",
+      "uppdrag": "OP001",
+      "avsändare": "Stålhammar",
+      "datum": "1987-01-08",
+      "klockslag": "23:40",
+      "ordning": 30,
+      "rubrik": "BESKED – TILLRÄTTAVISNING OP-001 FULLGJORD",
+      "typ": "text",
+      "status": "aktiv",
+      "fil": "assets/anslagstavla/lappar/tillrattavisning-op001-fullgjord-1.webp",
+      "pdf": "assets/anslagstavla/lappar/tillrattavisning-op001-fullgjord.pdf",
+      "sidor": [
+        "assets/anslagstavla/lappar/tillrattavisning-op001-fullgjord-1.webp"
+      ],
+      "stämpel": "FULLGJORD"
+    },
+    {
+      "id": "foljesedel-spaningsfilm-op002",
+      "uppdrag": "OP002",
+      "avsändare": "Stålhammar",
+      "datum": "1987-01-08",
+      "klockslag": "23:30",
+      "ordning": 20,
+      "rubrik": "FÖLJESEDEL – SPANINGSFILM OP-002",
+      "typ": "hemlig",
+      "status": "aktiv",
+      "fil": "assets/anslagstavla/lappar/foljesedel-spaningsfilm-op002-1.webp",
+      "pdf": "assets/anslagstavla/lappar/foljesedel-spaningsfilm-op002.pdf",
+      "sidor": [
+        "assets/anslagstavla/lappar/foljesedel-spaningsfilm-op002-1.webp"
+      ],
+      "stämpel": "HEMLIG"
+    },
+    {
+      "id": "foljesedel-film-op002",
+      "uppdrag": "OP002",
+      "avsändare": "Holm",
+      "datum": "1987-01-08",
+      "klockslag": "22:00",
+      "ordning": 22,
+      "rubrik": "Följesedel – spaningsfilm OP-002",
+      "typ": "text",
+      "status": "aktiv",
+      "fil": "assets/anslagstavla/lappar/foljesedel-film-op002.md"
+    },
+    {
+      "id": "verkstadskort-op002",
+      "uppdrag": "OP002",
+      "avsändare": "Holm",
+      "datum": "1987-01-08",
+      "klockslag": "22:30",
+      "ordning": 25,
+      "rubrik": "Verkstadskort OP-002 – 37042 och 37058",
+      "typ": "flygplansstatus",
+      "status": "aktiv",
+      "fil": "assets/anslagstavla/lappar/verkstadskort-op002.md"
     }
   ],
   "tv": [
@@ -884,6 +943,24 @@
   "radio": [],
   "tidningar": [
     {
+      "id": "kp-1987-01-15",
+      "uppdrag": "OP002",
+      "avsändare": "Kvällsposten",
+      "datum": "1987-01-15",
+      "ordning": 10,
+      "rubrik": "VEM BLINKADE I VINTERNATTEN?",
+      "typ": "tidning",
+      "fil": "assets/anslagstavla/tidningar/1987-01-15-1.webp",
+      "pdf": "assets/anslagstavla/tidningar/1987-01-15.pdf",
+      "sidor": [
+        "assets/anslagstavla/tidningar/1987-01-15-1.webp",
+        "assets/anslagstavla/tidningar/1987-01-15-2.webp",
+        "assets/anslagstavla/tidningar/1987-01-15-3.webp",
+        "assets/anslagstavla/tidningar/1987-01-15-4.webp",
+        "assets/anslagstavla/tidningar/1987-01-15-5.webp"
+      ]
+    },
+    {
       "id": "kp-1987-01-08",
       "uppdrag": "OP001",
       "avsändare": "Kvällsposten",
@@ -899,7 +976,8 @@
         "assets/anslagstavla/tidningar/1987-01-08-3.webp",
         "assets/anslagstavla/tidningar/1987-01-08-4.webp",
         "assets/anslagstavla/tidningar/1987-01-08-5.webp"
-      ]
+      ],
+      "arkiverad": true
     },
     {
       "id": "kp-1987-01-01",
