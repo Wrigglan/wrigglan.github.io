@@ -28,6 +28,9 @@ const MAL = [
   ["vykort", "#vykort-horn"],
   ["arkiv", "#arkiv"],
   ["TV / RADIO", '[data-hog="tv-radio"]'],
+  ["tidning", "#tidning-senaste"],
+  ["TV", "#tv-spela"],
+  ["radio", "#radio-spela"],
 ];
 
 async function svarar(url) {
@@ -107,9 +110,50 @@ try {
       });
       if (!(matt.w > 0 && matt.h > 0)) throw new Error(storlek.width + " lapp " + i + " är kollapsad");
     }
+    const tidning = await page.locator("#tidning-senaste").innerText();
+    if (!/1987-01-15/.test(tidning) || /Inga tidningar/.test(tidning)) {
+      throw new Error(storlek.width + " tidningshyllan visar inte numret 1987-01-15: " + tidning);
+    }
+    const tv = await page.locator("#tv-lista").innerText();
+    if (!tv.trim() || /Inga inslag/.test(tv)) throw new Error(storlek.width + " TV-hyllan saknar inslag");
+    const spela = page.locator("#tv-spela");
+    if (await spela.isDisabled()) throw new Error(storlek.width + " Spela senaste är avstängd");
+    const radioNu = await page.locator("#radio-nu").innerText();
+    if (!/1987-01-14/.test(radioNu) || !/Skånes sydkust/.test(radioNu) || /Inga sändningar/.test(radioNu)) {
+      throw new Error(storlek.width + " radiolistan visar inte inslaget 1987-01-14: " + radioNu);
+    }
+    if (await page.locator("#radio-spela").isDisabled()) throw new Error(storlek.width + " radions Spela senaste är avstängd");
     await page.locator("#karta-oppna").scrollIntoViewIfNeeded();
+    const karta = await page.evaluate(() => {
+      const img = document.querySelector("#karta-oppna img");
+      const yta = document.querySelector("#karta-oppna .karta-yta");
+      if (!img || !yta) return { fel: "kartytan saknas" };
+      const ir = img.getBoundingClientRect();
+      const yr = yta.getBoundingClientRect();
+      if (Math.abs(ir.width - yr.width) > 2 || Math.abs(ir.height - yr.height) > 2) {
+        return { fel: "overlay och kartbild har olika storlek" };
+      }
+      const punkter = [...yta.querySelectorAll(".kartnal, .kartbryt")];
+      if (!punkter.length) return { fel: "kartan saknar nålar" };
+      for (const punkt of punkter) {
+        const r = punkt.getBoundingClientRect();
+        const x = r.left + r.width / 2;
+        const y = r.top + r.height / 2;
+        if (x < ir.left - 1 || x > ir.right + 1 || y < ir.top - 1 || y > ir.bottom + 1) {
+          return { fel: "en kartpunkt ligger utanför kartbilden" };
+        }
+      }
+      return { fel: "" };
+    });
+    if (karta.fel) throw new Error(storlek.width + " " + karta.fel);
     await page.locator("#karta-oppna").click();
     await page.waitForSelector("#lasare:not([hidden])");
+    await page.click("#lasare-stang");
+    await page.locator('[data-oppna="foljesedel-spaningsfilm-op002"]').scrollIntoViewIfNeeded();
+    await page.locator('[data-oppna="foljesedel-spaningsfilm-op002"]').click();
+    await page.waitForSelector("#lasare:not([hidden]) .underskrift");
+    const signatur = await page.locator("#lasare .underskrift-namnteckning").first().innerText();
+    if (!/Stålhammar/.test(signatur)) throw new Error(storlek.width + " följesedeln saknar Stålhammars namnteckning");
     await page.click("#lasare-stang");
     await page.locator('[data-hog="tv-radio"]').scrollIntoViewIfNeeded();
     await page.locator('[data-hog="tv-radio"]').click();

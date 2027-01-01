@@ -4193,3 +4193,177 @@ button.konsekvens { cursor: pointer; }
   .kork { gap: 14px 10px; }
   .lapp { padding-top: 24px; }
 }
+
+.karta-yta {
+  display: block;
+  position: relative;
+  width: 100%;
+  line-height: 0;
+}
+.karta-mini img,
+.karta-stor img,
+.scen-duk .karta-mini img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: none;
+  object-fit: fill;
+  object-position: center;
+}
+.karta-stor .karta-yta {
+  display: inline-block;
+  width: auto;
+  max-width: 100%;
+  max-height: 100%;
+}
+.karta-yta svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.arkiv-hog-knapp,
+.scen-duk .arkiv-hog-knapp {
+  height: 92px;
+}
+.arkiv-hog-etikett,
+.scen-duk .arkiv-hog-etikett {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .03em;
+  line-height: 1.2;
+  color: #1a120c;
+  background: #f7edd0;
+  padding: 3px 4px;
+  -webkit-font-smoothing: antialiased;
+}
+.arkiv-hog-antal,
+.scen-duk .arkiv-hog-antal {
+  min-width: 22px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 22px;
+}
+.underskrifter {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px 18px;
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(40, 32, 24, .28);
+  color: #1c2430;
+}
+.underskrift p { margin: 0; font-size: 13px; line-height: 1.25; }
+.underskrift-roll {
+  font-size: 11px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.underskrift-namnteckning {
+  min-height: 34px;
+  margin: 2px 0 4px;
+  color: #1a2f6b;
+  font-size: 26px;
+  line-height: 1.1;
+}
+.underskrift-tom {
+  display: block;
+  width: 78%;
+  margin-top: 22px;
+  border-bottom: 1px solid #1a2f6b;
+}
+.stil-stalhammar .underskrift-namnteckning {
+  font-family: "Caveat", "Segoe Script", cursive;
+  font-size: 30px;
+  transform: rotate(-3deg);
+}
+.stil-holm .underskrift-namnteckning {
+  font-family: "Rock Salt", "Caveat", cursive;
+  font-size: 16px;
+  transform: rotate(2deg);
+}
+.stil-ahlstrom .underskrift-namnteckning {
+  font-family: "Permanent Marker", "Caveat", cursive;
+  font-size: 18px;
+}
+.stil-forrad .underskrift-namnteckning,
+.stil-mottagare .underskrift-namnteckning {
+  font-family: "Caveat", "Segoe Script", cursive;
+  font-size: 28px;
+  transform: rotate(-1deg);
+}
+.stil-arboga .underskrift-namnteckning {
+  font-family: "Rock Salt", cursive;
+  font-size: 15px;
+  transform: rotate(-4deg);
+}
+.stil-depa .underskrift-namnteckning {
+  font-family: "Permanent Marker", cursive;
+  font-size: 17px;
+  transform: rotate(1deg);
+}
+.lapp-skanning {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+}
+.lapp-skanning img {
+  display: block;
+  max-width: 100%;
+  max-height: calc(100vh - 180px);
+  width: auto;
+  height: auto;
+  margin: 0 auto;
+}
+.underskrift-overlay {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  bottom: 4%;
+  padding: 8px 10px 6px;
+  background: rgba(244, 239, 226, .92);
+  box-shadow: 0 1px 0 rgba(255,255,255,.4);
+}
+.underskrift-overlay .underskrifter {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+@media (max-height: 1100px) and (min-width: 900px) and (orientation: landscape) and (not (pointer: coarse)) {
+  .scen-duk .arkiv-hog-knapp { height: 62px; }
+  .scen-duk .arkiv-hog-etikett { font-size: 12px; }
+}
+@media (max-height: 820px) and (min-width: 900px) and (orientation: landscape) and (not (pointer: coarse)) {
+  .scen-duk .arkiv-hog-knapp { height: 48px; }
+  .scen-duk .arkiv-hog-blad { bottom: 18px; }
+  .scen-duk .arkiv-hog-etikett { font-size: 11px; }
+}
+@media (min-width: 900px) and (min-height: 560px) and (orientation: landscape) and (not (pointer: coarse)) {
+  .scen-duk .sida {
+    display: grid;
+    grid-template-rows: auto auto minmax(0, 1.15fr) minmax(0, 0.95fr);
+    min-height: 0;
+    overflow: hidden;
+    align-content: stretch;
+  }
+  .scen-duk .tv-enhet,
+  .scen-duk .tidning {
+    min-height: 0;
+    overflow: auto;
+  }
+  .scen-duk .tv-skarm { max-height: min(168px, 16vh); }
+}
+@media (max-height: 1100px) and (min-width: 900px) and (orientation: landscape) and (not (pointer: coarse)) {
+  .scen-duk .sida { grid-template-rows: auto auto minmax(168px, 1fr) minmax(132px, 0.8fr); }
+  .scen-duk .radio-apparat { margin: 4px 0; padding: 8px 8px 4px; }
+  .scen-duk .radio-galler { height: 36px; }
+  .scen-duk .tv-apparat { padding: 4px 4px 0; }
+  .scen-duk .tv-lada { grid-template-columns: minmax(0, 1fr); }
+  .scen-duk .tv-panel,
+  .scen-duk .tv-sockel { display: none; }
+  .scen-duk .tv-skarm { max-height: 88px; width: min(100%, 160px); }
+  .scen-duk .tv-nu { margin: 2px 0; font-size: 12px; }
+  .scen-duk .tidning-senaste { min-height: 56px; }
+  .scen-duk .tv-enhet .lista,
+  .scen-duk .tidning .lista { max-height: 4.6em; overflow: auto; }
+}

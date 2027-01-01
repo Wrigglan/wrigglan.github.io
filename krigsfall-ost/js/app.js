@@ -97,7 +97,7 @@ window.matchMedia(SCEN_VILLKOR).addEventListener("change", () => {
 });
 
 async function hamtaAnslag() {
-  const res = await fetch(`data/anslagstavla.json?v=20270102g&t=${Date.now()}`, { cache: "no-store" });
+  const res = await fetch(`data/anslagstavla.json?v=20270102t&t=${Date.now()}`, { cache: "no-store" });
   if (!res.ok) throw new Error("data");
   return res.json();
 }
@@ -622,7 +622,7 @@ function ritaKarta() {
     <button type="button" class="karta-oppna" id="karta-oppna" aria-haspopup="dialog" aria-label="Förstora kartan Bas och uppdrag">
       ${kartaYtaHtml(karta, false)}
     </button>
-    <figcaption>Bas och uppdrag</figcaption>`;
+    <figcaption>Bas och uppdrag · Natural Earth</figcaption>`;
   document.getElementById("karta-oppna")?.addEventListener("click", oppnaKarta);
 }
 
@@ -924,7 +924,7 @@ function kartaYtaHtml(karta, stor = false) {
   }).join("");
   const rutt = kartruttHtml(karta, uppdrag, stor);
   return `<span class="karta-yta">
-    <img src="${escapeHtml(karta.bild)}" alt="Karta över Skåne, Blekinge, Bornholm och kusten vid Rügen" decoding="async">
+    <img src="${escapeHtml(karta.bild)}" alt="Karta över Skåne, Själland, Bornholm och södra Östersjön" decoding="async">
     <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${rutt.linjer}</svg>
     ${basNalar}${uppdragsNalar}${rutt.marken}
   </span>`;
@@ -934,8 +934,15 @@ function passaStorKarta(scen = document.querySelector("[data-karta-scen]")) {
   const img = scen?.querySelector(".karta-stor img");
   if (!scen || !img || !img.naturalWidth || !img.naturalHeight) return;
   const skala = Math.min(scen.clientWidth / img.naturalWidth, scen.clientHeight / img.naturalHeight);
-  img.style.width = `${Math.max(1, Math.floor(img.naturalWidth * skala))}px`;
-  img.style.height = `${Math.max(1, Math.floor(img.naturalHeight * skala))}px`;
+  const bredd = `${Math.max(1, Math.floor(img.naturalWidth * skala))}px`;
+  const hojd = `${Math.max(1, Math.floor(img.naturalHeight * skala))}px`;
+  img.style.width = bredd;
+  img.style.height = hojd;
+  const yta = img.closest(".karta-yta");
+  if (yta) {
+    yta.style.width = bredd;
+    yta.style.height = hojd;
+  }
 }
 
 function ritaStorKarta() {
@@ -1132,7 +1139,7 @@ async function hamtaMateriel() {
     const [flyg, forrad, bestallningar] = await Promise.all([
       fetch(`data/materiel/flygplan.json?v=20261231aa&t=${Date.now()}`, { cache: "no-store" }),
       fetch(`data/materiel/forrad.json?v=20270101f&t=${Date.now()}`, { cache: "no-store" }),
-      fetch(`data/materiel/bestallningar.json?v=20270101f&t=${Date.now()}`, { cache: "no-store" }),
+      fetch(`data/materiel/bestallningar.json?v=20270102s&t=${Date.now()}`, { cache: "no-store" }),
     ]);
     state.flygplan = flyg.ok ? await flyg.json() : null;
     state.forrad = forrad.ok ? await forrad.json() : null;
@@ -1345,7 +1352,60 @@ function foljesedelHtml(order) {
       </tr>`).join("")}</tbody>
     </table>
     <p class="rek-kommentar">${escapeHtml(order.kommentar || "")}</p>
+    ${underskrifterHtml(order.underskrifter)}
   </article>`;
+}
+
+function underskrifterHtml(rader) {
+  if (!Array.isArray(rader) || !rader.length) return "";
+  return `<div class="underskrifter">${rader.map((rad) => {
+    const tecken = rad.namnteckning
+      ? escapeHtml(rad.namnteckning)
+      : '<span class="underskrift-tom" aria-hidden="true"></span>';
+    return `<div class="underskrift stil-${escapeHtml(rad.stil || "penna")}">
+    <p class="underskrift-roll">${escapeHtml(rad.roll || "")}</p>
+    <p class="underskrift-namnteckning">${tecken}</p>
+    <p class="underskrift-namn">${escapeHtml([rad.grad, rad.namn].filter(Boolean).join(" "))}</p>
+    <p>${escapeHtml(rad.befattning || "")}</p>
+    <p>${escapeHtml([rad.ort, rad.datum].filter(Boolean).join(", "))}</p>
+  </div>`;
+  }).join("")}</div>`;
+}
+
+function visaUnderskrifter(post) {
+  const block = underskrifterHtml(post?.underskrifter);
+  if (!block) return;
+  const kropp = document.getElementById("lasare-kropp");
+  const skanning = kropp.querySelector(".tidning-sida, img.stor-bild");
+  const original = Boolean(post.pdf) || /\.(webp|png|jpe?g|pdf)$/i.test(String(post.fil || ""));
+  if (skanning && original) {
+    const ram = document.createElement("div");
+    ram.className = "lapp-skanning";
+    skanning.replaceWith(ram);
+    ram.appendChild(skanning);
+    ram.insertAdjacentHTML("beforeend", `<div class="underskrift-overlay">${block}</div>`);
+    return;
+  }
+  kropp.insertAdjacentHTML("beforeend", block);
+}
+
+function passaSigneradSkanning() {
+  const ram = document.querySelector("#lasare .lapp-skanning");
+  const img = ram?.querySelector("img");
+  const scen = ram?.closest(".tidning-scen") || document.getElementById("lasare-kropp");
+  if (!ram || !img || !scen) return;
+  const passa = () => {
+    if (!img.naturalWidth || !img.naturalHeight) return;
+    const skala = Math.min(
+      1,
+      Math.max(0.2, (scen.clientWidth - 16) / img.naturalWidth),
+      Math.max(0.2, (scen.clientHeight - 16) / img.naturalHeight),
+    );
+    img.style.width = `${Math.round(img.naturalWidth * skala)}px`;
+    img.style.height = "auto";
+  };
+  if (img.complete) passa();
+  else img.addEventListener("load", passa, { once: true });
 }
 
 function hittaBestallning(nr) {
@@ -3708,7 +3768,9 @@ async function oppna(id, sektion) {
   document.getElementById("lasare-stang").focus();
   try {
     kropp.innerHTML = await innehall(post);
+    visaUnderskrifter(post);
     bindTidning();
+    passaSigneradSkanning();
   } catch {
     kropp.innerHTML = "<p>Innehållet kunde inte öppnas.</p>";
   }
@@ -3837,7 +3899,9 @@ function bladdraTidning(steg) {
   state.tidningSida = nasta;
   const kropp = document.getElementById("lasare-kropp");
   kropp.innerHTML = dokumentSidor(post);
+  visaUnderskrifter(post);
   bindTidning();
+  passaSigneradSkanning();
 }
 
 const TIDNING_BROD_PX = 11;

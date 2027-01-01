@@ -63,19 +63,20 @@
     "senasteUppdrag": "OP001"
   },
   "karta": {
-    "bild": "assets/anslagstavla/lappar/karta-skane-bornholm.webp",
-    "lonMin": 12.2,
-    "lonMax": 16.2,
-    "latMin": 53.8,
-    "latMax": 56.5,
+    "bild": "assets/anslagstavla/lappar/karta-sodra-ostersjon-1987.webp",
+    "lonMin": 10.5,
+    "lonMax": 16.5,
+    "latMin": 53.5,
+    "latMax": 56.6,
     "marginal": {
-      "vänster": 92,
-      "höger": 92,
-      "topp": 132,
-      "botten": 108
+      "vänster": 0,
+      "höger": 0,
+      "topp": 0,
+      "botten": 0
     },
-    "bredd": 3200,
-    "höjd": 2480,
+    "bredd": 1936,
+    "höjd": 1000,
+    "kalla": "Natural Earth 1:10m, public domain",
     "uppdrag": [
       {
         "id": "Bas 90 Revinge",
@@ -827,7 +828,29 @@
       "sidor": [
         "assets/anslagstavla/lappar/foljesedel-spaningsfilm-op002-1.webp"
       ],
-      "stämpel": "HEMLIG"
+      "stämpel": "HEMLIG",
+      "underskrifter": [
+        {
+          "roll": "Avsändare",
+          "namnteckning": "G. Stålhammar",
+          "namn": "G. Stålhammar",
+          "grad": "Major",
+          "befattning": "Divisionschef, 1. attackdivisionen F 10",
+          "ort": "Revinge",
+          "datum": "1987-01-08",
+          "stil": "stalhammar"
+        },
+        {
+          "roll": "Mottagare",
+          "namnteckning": "",
+          "namn": "B. Ahlström",
+          "grad": "Kapten",
+          "befattning": "Fst/Und, sektion Östersjön",
+          "ort": "",
+          "datum": "",
+          "stil": "ahlstrom"
+        }
+      ]
     },
     {
       "id": "foljesedel-film-op002",
@@ -839,7 +862,29 @@
       "rubrik": "Följesedel – spaningsfilm OP-002",
       "typ": "text",
       "status": "aktiv",
-      "fil": "assets/anslagstavla/lappar/foljesedel-film-op002.md"
+      "fil": "assets/anslagstavla/lappar/foljesedel-film-op002.md",
+      "underskrifter": [
+        {
+          "roll": "Utlämnat av",
+          "namnteckning": "G. Holm",
+          "namn": "G. Holm",
+          "grad": "Fanjunkare",
+          "befattning": "Klargöringstroppen, 1. attackdivisionen",
+          "ort": "Revinge",
+          "datum": "1987-01-08",
+          "stil": "holm"
+        },
+        {
+          "roll": "Mottaget av",
+          "namnteckning": "",
+          "namn": "",
+          "grad": "",
+          "befattning": "Divisionen",
+          "ort": "",
+          "datum": "",
+          "stil": "stalhammar"
+        }
+      ]
     },
     {
       "id": "verkstadskort-op002",
@@ -958,7 +1003,20 @@
       }
     }
   },
-  "radio": [],
+  "radio": [
+    {
+      "id": "radio-1987-01-14-tu16-natt",
+      "uppdrag": "OP002",
+      "avsändare": "Ekot Syd",
+      "reporter": "Lennart Brodin",
+      "datum": "1987-01-14",
+      "ordning": 10,
+      "rubrik": "Sovjetiskt spaningsplan identifierat i mörker längs Skånes sydkust",
+      "typ": "radio",
+      "kanal": "P1",
+      "fil": "assets/anslagstavla/radio/1987-01-14-tu16-natt-skanekusten.mp3"
+    }
+  ],
   "tidningar": [
     {
       "id": "kp-1987-01-15",

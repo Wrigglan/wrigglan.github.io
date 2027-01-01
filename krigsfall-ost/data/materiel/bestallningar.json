@@ -51,6 +51,28 @@
       "underlag": "Klargöringsprotokoll OP-001 – 37042",
       "leverans_id": "LEV-1987-001",
       "levererad_fran": "F 10 flottiljförråd",
+      "underskrifter": [
+        {
+          "roll": "Avsändare",
+          "namnteckning": "F 10 förråd",
+          "namn": "F 10 flottiljförråd",
+          "grad": "",
+          "befattning": "Utlämnare",
+          "ort": "Ängelholm",
+          "datum": "1987-01-02",
+          "stil": "forrad"
+        },
+        {
+          "roll": "Mottagare",
+          "namnteckning": "G. Holm",
+          "namn": "G. Holm",
+          "grad": "Fanjunkare",
+          "befattning": "Klargöringstroppen, 1. attackdivisionen",
+          "ort": "Revinge",
+          "datum": "1987-01-02",
+          "stil": "holm"
+        }
+      ],
       "handlaggning": [
         {
           "datum": "1987-01-02",
@@ -89,6 +111,28 @@
       "underlag": "Förrådsinventering efter OP-001",
       "leverans_id": "LEV-1987-002",
       "levererad_fran": "Centrala flygmaterielförrådet, Arboga",
+      "underskrifter": [
+        {
+          "roll": "Avsändare",
+          "namnteckning": "CFF Arboga",
+          "namn": "Centrala flygmaterielförrådet",
+          "grad": "",
+          "befattning": "Utlämnare",
+          "ort": "Arboga",
+          "datum": "1987-01-15",
+          "stil": "arboga"
+        },
+        {
+          "roll": "Mottagare",
+          "namnteckning": "Förrådsansvarig",
+          "namn": "Divisionens förrådsansvarige",
+          "grad": "",
+          "befattning": "1. attackdivisionen",
+          "ort": "Revinge",
+          "datum": "1987-01-15",
+          "stil": "mottagare"
+        }
+      ],
       "handlaggning": [
         {
           "datum": "1987-01-03",
@@ -141,6 +185,28 @@
       "underlag": "Förrådsinventering efter OP-001",
       "leverans_id": "LEV-1987-003",
       "levererad_fran": "Central flygbränsledepå",
+      "underskrifter": [
+        {
+          "roll": "Avsändare",
+          "namnteckning": "Flygbränsledepå",
+          "namn": "Central flygbränsledepå",
+          "grad": "",
+          "befattning": "Utlämnare",
+          "ort": "",
+          "datum": "1987-01-15",
+          "stil": "depa"
+        },
+        {
+          "roll": "Mottagare",
+          "namnteckning": "Förrådsansvarig",
+          "namn": "Divisionens förrådsansvarige",
+          "grad": "",
+          "befattning": "1. attackdivisionen",
+          "ort": "Revinge",
+          "datum": "1987-01-15",
+          "stil": "mottagare"
+        }
+      ],
       "handlaggning": [
         {
           "datum": "1987-01-03",
