@@ -76,7 +76,7 @@
       "niva": "central",
       "artiklar": [
         {
-          "artikel": "ska24d_kassetter",
+          "artikel": "utgangen_fotofilm",
           "antal": 2,
           "beviljat": 2,
           "levererat": 2
@@ -85,7 +85,7 @@
       "prioritet": "normal",
       "status": "levererad",
       "beraknad_leverans": "1987-01-15",
-      "kommentar": "Ersättning för filmkassetten som exponerades under OP-001 samt en kassett för att återställa divisionens reserv. Två SKa 24D-filmkassetter levererade och mottagna på Revinge 15 januari 1987. Följesedel LEV-1987-002.",
+      "kommentar": "Tidigare leverans av två filmkassetter av en numera utgången typ, mottagen på Revinge 15 januari 1987. Följesedel LEV-1987-002.",
       "underlag": "Förrådsinventering efter OP-001",
       "leverans_id": "LEV-1987-002",
       "levererad_fran": "Centrala flygmaterielförrådet, Arboga",

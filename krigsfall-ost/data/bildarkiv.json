@@ -10,7 +10,7 @@
         {
           "id": "screen-261230-213951",
           "nr": 1,
-          "kamera": "Tidigare spaningskamera",
+          "kamera": "Handkamera 101B",
           "tid": "09:20:55",
           "hojd_m": 336,
           "fart_kmh": 878,
@@ -21,7 +21,7 @@
         {
           "id": "screen-261230-213957",
           "nr": 2,
-          "kamera": "Tidigare spaningskamera",
+          "kamera": "Handkamera 101B",
           "tid": "09:21:01",
           "hojd_m": 383,
           "fart_kmh": 872,
@@ -32,7 +32,7 @@
         {
           "id": "screen-261230-214008",
           "nr": 3,
-          "kamera": "Tidigare spaningskamera",
+          "kamera": "Handkamera 101B",
           "tid": "09:21:12",
           "hojd_m": 386,
           "fart_kmh": 869,
@@ -43,7 +43,7 @@
         {
           "id": "screen-261230-214015",
           "nr": 4,
-          "kamera": "Tidigare spaningskamera",
+          "kamera": "Handkamera 101B",
           "tid": "09:21:20",
           "hojd_m": 438,
           "fart_kmh": 868,
@@ -54,7 +54,7 @@
         {
           "id": "screen-261230-214021",
           "nr": 5,
-          "kamera": "Tidigare spaningskamera",
+          "kamera": "Handkamera 101B",
           "tid": "09:21:25",
           "hojd_m": 415,
           "fart_kmh": 867,
@@ -65,7 +65,7 @@
         {
           "id": "screen-261230-214023",
           "nr": 6,
-          "kamera": "Tidigare spaningskamera",
+          "kamera": "Handkamera 101B",
           "tid": "09:21:28",
           "hojd_m": 381,
           "fart_kmh": 865,
@@ -76,7 +76,7 @@
         {
           "id": "screen-261230-214025",
           "nr": 7,
-          "kamera": "Tidigare spaningskamera",
+          "kamera": "Handkamera 101B",
           "tid": "09:21:30",
           "hojd_m": 368,
           "fart_kmh": 863,
@@ -87,7 +87,7 @@
         {
           "id": "screen-261230-214029",
           "nr": 8,
-          "kamera": "Tidigare spaningskamera",
+          "kamera": "Handkamera 101B",
           "tid": "09:21:34",
           "hojd_m": 352,
           "fart_kmh": 862,
@@ -98,7 +98,7 @@
         {
           "id": "screen-261230-214031",
           "nr": 9,
-          "kamera": "Tidigare spaningskamera",
+          "kamera": "Handkamera 101B",
           "tid": "09:21:35",
           "hojd_m": 334,
           "fart_kmh": 859,
@@ -109,7 +109,7 @@
         {
           "id": "screen-261230-214032",
           "nr": 10,
-          "kamera": "Tidigare spaningskamera",
+          "kamera": "Handkamera 101B",
           "tid": "09:21:37",
           "hojd_m": 306,
           "fart_kmh": 855,
@@ -1039,7 +1039,8 @@
       ],
       "titel": "Fotospaning orlogsstyrka SO Bornholm",
       "typ": "skarp",
-      "ordning": "2027-01-01T19:52:34Z"
+      "ordning": "2027-01-01T19:52:34Z",
+      "rapport": "fst-und-bildtolkning-op002-1987-01-15"
     }
   ]
 }

@@ -97,7 +97,7 @@ window.matchMedia(SCEN_VILLKOR).addEventListener("change", () => {
 });
 
 async function hamtaAnslag() {
-  const res = await fetch(`data/anslagstavla.json?v=20270102e&t=${Date.now()}`, { cache: "no-store" });
+  const res = await fetch(`data/anslagstavla.json?v=20270102g&t=${Date.now()}`, { cache: "no-store" });
   if (!res.ok) throw new Error("data");
   return res.json();
 }
@@ -332,8 +332,8 @@ function sakraKork() {
     kork.style.gridTemplateRows = "";
     return;
   }
-  kork.style.height = "auto";
-  kork.style.maxHeight = "none";
+  kork.style.height = "100%";
+  kork.style.maxHeight = "100%";
   kork.style.minHeight = "0";
   kork.style.overflowX = "hidden";
   const lappar = kork.querySelectorAll(".lapp").length;
@@ -348,7 +348,7 @@ function sakraKork() {
       : (hojd < 220 ? 58 : 74));
   kork.style.gridTemplateColumns = `repeat(${kolumner}, minmax(0, 1fr))`;
   kork.style.gridTemplateRows = `repeat(${rader}, minmax(${minRad}px, auto))`;
-  kork.style.overflowY = rader * minRad > hojd + 2 ? "auto" : "hidden";
+  kork.style.overflowY = "auto";
 }
 
 const BEREDSKAPSNIVAER = [
@@ -1535,19 +1535,13 @@ function ritaArkiv() {
     hog.innerHTML = "<p>Arkivet är tomt.</p>";
     return;
   }
-  hog.innerHTML = grupper.map((grupp) => grupp.id === "video" ? vhsLadaHtml(grupp) : grupp.id === "radio" ? kassettLadaHtml(grupp) : `<button type="button" class="arkiv-hog-knapp" data-hog="${escapeHtml(grupp.id)}" aria-label="${escapeHtml(grupp.etikett)}, ${grupp.poster.length} arkiverade">
+  hog.innerHTML = grupper.map((grupp) => `<button type="button" class="arkiv-hog-knapp" data-hog="${escapeHtml(grupp.id)}" aria-label="${escapeHtml(grupp.etikett)}, ${grupp.poster.length} arkiverade">
     <span class="arkiv-hog-blad" aria-hidden="true"></span>
     <span class="arkiv-hog-antal">${grupp.poster.length}</span>
     <span class="arkiv-hog-etikett">${escapeHtml(grupp.etikett)}</span>
   </button>`).join("");
   hog.querySelectorAll("[data-hog]").forEach((btn) => {
     btn.addEventListener("click", () => oppnaHog(btn.dataset.hog));
-  });
-  hog.querySelectorAll("[data-vhs]").forEach((btn) => {
-    btn.addEventListener("click", () => spelaArkivTv(btn.dataset.vhs));
-  });
-  hog.querySelectorAll("[data-kassett]").forEach((btn) => {
-    btn.addEventListener("click", () => spelaArkivRadio(btn.dataset.kassett));
   });
 }
 
@@ -1868,7 +1862,7 @@ async function hamtaRutter() {
 
 async function hamtaPersonakt() {
   try {
-    const res = await fetch(`data/personakt.json?v=20270102e&t=${Date.now()}`, { cache: "no-store" });
+    const res = await fetch(`data/personakt.json?v=20270102g&t=${Date.now()}`, { cache: "no-store" });
     state.personakt = res.ok ? await res.json() : null;
   } catch {
     state.personakt = state.personakt || null;
@@ -2136,7 +2130,7 @@ async function hamtaJournal() {
     state.journal = null;
     return;
   }
-      const res = await fetch(`${post.fil}?v=20270102e&t=${Date.now()}`, { cache: "no-store" });
+      const res = await fetch(`${post.fil}?v=20270102g&t=${Date.now()}`, { cache: "no-store" });
   if (!res.ok) throw new Error("journal");
   state.journal = await res.json();
 }
@@ -2323,7 +2317,7 @@ function startaJournalZoom(scen, bunt) {
 
 async function hamtaForare() {
   try {
-    const res = await fetch(`data/forare.json?v=20270102e&t=${Date.now()}`, { cache: "no-store" });
+    const res = await fetch(`data/forare.json?v=20270102g&t=${Date.now()}`, { cache: "no-store" });
     state.forare = res.ok ? await res.json() : null;
   } catch {
     state.forare = state.forare || null;
@@ -3169,7 +3163,7 @@ function dagbokLoggsida(sida) {
   const raderHtml = del.length ? del.map((p) => `<tr${p === dagbokMarkerad ? ' class="dagbok-markerad"' : ""}>
       <td>${escapeHtml(p.datum || "")}</td>
       <td>${escapeHtml(p.individ || p.flygplan || "")}</td>
-      <td>${escapeHtml([p.op, p.uppdrag].filter(Boolean).join(" "))}${dagbokBilderHtml(p)}</td>
+      <td>${escapeHtml([p.op, p.uppdrag].filter(Boolean).join(" "))}${dagbokBilderHtml(p)}${dagbokRapportHtml(p)}</td>
       <td>${escapeHtml(p.start || p.bas || "")}</td>
       <td>${escapeHtml(p.landning || p.bas || "")}</td>
       <td>${escapeHtml(loggFlygtid(p))}</td>
@@ -4232,12 +4226,17 @@ function typEtikett(typ) {
 
 function arkivHogar() {
   const grupper = new Map();
+  const media = { id: "tv-radio", etikett: "TV / RADIO", poster: [] };
   for (const rad of arkiveradePoster()) {
+    if (rad.sektion === "tv" || rad.sektion === "radio") {
+      media.poster.push(rad);
+      continue;
+    }
     const id = hogFor(rad.post, rad.sektion);
     if (!grupper.has(id)) grupper.set(id, { id, etikett: typEtikett(id), poster: [] });
     grupper.get(id).poster.push(rad);
   }
-  return [...grupper.values()].sort((a, b) => a.etikett.localeCompare(b.etikett, "sv"));
+  return [media, ...[...grupper.values()].sort((a, b) => a.etikett.localeCompare(b.etikett, "sv"))];
 }
 
 function arkiverbaraRader() {
@@ -4278,7 +4277,8 @@ function visaLasareArkiv(post) {
 function oppnaHog(hogId) {
   const grupp = arkivHogar().find((hog) => hog.id === hogId);
   const poster = grupp?.poster || [];
-  if (!grupp || !poster.length) return;
+  if (!grupp) return;
+  if (!poster.length && hogId !== "tv-radio") return;
   state.oppen = { typ: "arkivhog", id: hogId, rubrik: grupp.etikett };
   state.oppenSektion = null;
   state.tidigareFokus = document.activeElement;
@@ -4286,12 +4286,12 @@ function oppnaHog(hogId) {
   document.getElementById("lasare-meta").textContent = `${poster.length} i arkivet`;
   document.querySelector("#lasare .ark")?.classList.remove("vykort-ark");
   visaLasareArkiv(null);
-  document.getElementById("lasare-kropp").innerHTML = `<ul class="arkiv-lista">${poster.map((rad) => `<li class="arkiv-rad">
+  document.getElementById("lasare-kropp").innerHTML = poster.length ? `<ul class="arkiv-lista">${poster.map((rad) => `<li class="arkiv-rad">
     <button type="button" data-arkiv-post="${escapeHtml(rad.post.id)}" data-arkiv-sektion="${escapeHtml(rad.sektion)}">
-      <span>${escapeHtml([rad.post.datum, rad.post.klockslag].filter(Boolean).join(" "))} · ${escapeHtml(rad.post.rubrik || rad.post.avsändare || rad.post.id)}</span>
+      <span>${escapeHtml([rad.sektion === "tv" ? "TV" : rad.sektion === "radio" ? "Radio" : "", rad.post.datum, rad.post.klockslag].filter(Boolean).join(" "))} · ${escapeHtml(rad.post.rubrik || rad.post.avsändare || rad.post.id)}</span>
     </button>
     <button type="button" class="arkiv-satt-upp" data-satt-upp="${escapeHtml(rad.post.id)}" data-arkiv-sektion="${escapeHtml(rad.sektion)}">Sätt upp på tavlan igen</button>
-  </li>`).join("")}</ul>`;
+  </li>`).join("")}</ul>` : "<p>Inga arkiverade TV- eller radioinslag.</p>";
   document.getElementById("lasare").hidden = false;
   document.getElementById("lasare-stang").focus();
   document.querySelectorAll("[data-arkiv-post]").forEach((btn) => {
@@ -4893,7 +4893,7 @@ function oppnaForareFranAdress() {
 
 async function hamtaBildarkiv() {
   try {
-    const res = await fetch(`data/bildarkiv.json?v=20270102b&t=${Date.now()}`, { cache: "no-store" });
+    const res = await fetch(`data/bildarkiv.json?v=20270102g&t=${Date.now()}`, { cache: "no-store" });
     if (res.ok) state.bildarkiv = await res.json();
     else state.bildarkiv = state.bildarkiv || { flygningar: [] };
   } catch {
@@ -4938,6 +4938,18 @@ function dagbokBilderHtml(post) {
   return `<button type="button" class="nyreg-knapp dagbok-bilder" data-dagbok-bilder="${escapeHtml(album[0].id)}">Spaningsbilder (${albumAntal(album)})</button>`;
 }
 
+function albumRapport(album) {
+  const id = String(album?.rapport || "");
+  if (!id) return null;
+  return (state.data?.lappar || []).find((post) => post.id === id && synlig(post)) || null;
+}
+
+function dagbokRapportHtml(post) {
+  const rapport = albumForDagbok(post).map(albumRapport).find(Boolean);
+  if (!rapport) return "";
+  return `<button type="button" class="nyreg-knapp dagbok-bilder" data-oppna-rapport="${escapeHtml(rapport.id)}">Bildtolkningsrapport</button>`;
+}
+
 const bildvy = { album: [], index: [], valt: -1, sida: "fram", forstora: false, fokus: null };
 
 function bildDialog() {
@@ -4975,6 +4987,14 @@ function bildDialog() {
         bildvy.fokus = null;
         d.close();
         oppnaDagbokPaPost(post);
+      }
+    }
+    else if (atgard === "rapport") {
+      const id = knapp.dataset.id;
+      if (id) {
+        bildvy.fokus = null;
+        d.close();
+        oppna(id, "lappar");
       }
     }
   });
@@ -5072,7 +5092,8 @@ function ritaBildarkiv(topp = false) {
     const post = dagbokForAlbum(a);
     titel = a.op + " – SPANINGSBILDER";
     meta = [post?.datum || a.datum, post?.uppdrag || a.titel, bildvy.index.length + " bilder"].filter(Boolean).join(" · ");
-    nav = `<button type="button" data-ba="alla">Alla flygningar</button>${post ? `<button type="button" data-ba="dagbok">Till flygdagbokens post</button>` : ""}`;
+    const rapport = album.map(albumRapport).find(Boolean);
+    nav = `<button type="button" data-ba="alla">Alla flygningar</button>${post ? `<button type="button" data-ba="dagbok">Till flygdagbokens post</button>` : ""}${rapport ? `<button type="button" data-ba="rapport" data-id="${escapeHtml(rapport.id)}">Bildtolkningsrapport</button>` : ""}`;
     let i = 0;
     album.forEach((flyg, nr) => {
       if (album.length > 1) html += `<h3 class="ba-sektion">${escapeHtml(flyg.op)} · ${escapeHtml(flyg.datum)} · flygning ${nr + 1} av ${album.length} · ${flyg.bilder.length} bilder</h3>`;
@@ -5145,12 +5166,17 @@ document.addEventListener("click", (ev) => {
     oppnaBildarkiv();
     return;
   }
+  const rapport = ev.target.closest("[data-oppna-rapport]");
+  if (rapport) {
+    oppna(rapport.dataset.oppnaRapport, "lappar");
+    return;
+  }
   if (ev.target.closest("[data-oppna-zanders]") && personaktPost()) oppnaPersonakt();
 });
 
 // Dagbokens pekhantering ska inte ta över klick på bildknapparna.
 document.addEventListener("pointerdown", (ev) => {
-  if (ev.target.closest?.(".dagbok-bilder, [data-oppna-bildarkiv], [data-oppna-zanders]")) ev.stopPropagation();
+  if (ev.target.closest?.(".dagbok-bilder, [data-oppna-bildarkiv], [data-oppna-rapport], [data-oppna-zanders]")) ev.stopPropagation();
 }, true);
 
 
@@ -5158,7 +5184,7 @@ function dagbokOversiktBilderHtml() {
   const poster = dagbokRader().filter((p) => albumForDagbok(p).length);
   return `<div class="dagbok-bildoversikt">
     <h3 class="dagbok-sektion">SPANINGSBILDER</h3>
-    ${poster.map((p) => `<div class="dagbok-bildrad"><span>${escapeHtml(p.op || "")} · ${escapeHtml(p.datum || "")}</span>${dagbokBilderHtml(p)}</div>`).join("")}
+    ${poster.map((p) => `<div class="dagbok-bildrad"><span>${escapeHtml(p.op || "")} · ${escapeHtml(p.datum || "")}</span><span>${dagbokBilderHtml(p)}${dagbokRapportHtml(p)}</span></div>`).join("")}
     <button type="button" class="nyreg-knapp dagbok-bilder" data-oppna-bildarkiv>Öppna hela bildarkivet</button>
   </div>`;
 }

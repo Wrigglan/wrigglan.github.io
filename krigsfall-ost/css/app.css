@@ -3888,16 +3888,17 @@ button.konsekvens { cursor: pointer; }
   }
   .scen-duk .ram {
     grid-template-columns: minmax(0, 1.3fr) minmax(108px, 0.55fr) minmax(108px, 0.55fr) minmax(130px, 0.7fr);
-    grid-template-rows: auto auto minmax(460px, 1fr) minmax(160px, auto) minmax(84px, auto);
+    grid-template-rows: auto auto minmax(240px, 1fr) auto auto;
     gap: clamp(4px, 0.6vmin, 10px);
     padding: clamp(8px, 0.9vmin, 16px);
     min-height: 0;
     height: 100%;
+    overflow: hidden;
   }
   .scen-duk .taveltopp { grid-column: 1 / -1; grid-row: 1; }
   .scen-duk .armatur { grid-row: auto; }
   .scen-duk .verktyg { grid-row: 2; }
-  .scen-duk .kork { grid-row: 3; height: auto; max-height: none; align-self: stretch; }
+  .scen-duk .kork { grid-row: 3; height: 100%; max-height: 100%; min-height: 0; align-self: stretch; overflow-x: hidden; overflow-y: auto; }
   .scen-duk .vykortshorna,
   .scen-duk .journalparm,
   .scen-duk .flygbok,
@@ -3919,7 +3920,7 @@ button.konsekvens { cursor: pointer; }
     gap: clamp(6px, 0.7vmin, 12px);
     padding: clamp(8px, 0.8vmin, 14px);
     align-content: start;
-    min-height: 460px;
+    min-height: 0;
   }
   .scen-duk .lapp {
     min-height: 150px;
@@ -3959,7 +3960,13 @@ button.konsekvens { cursor: pointer; }
     height: clamp(124px, 16vh, 190px);
   }
   .scen-duk .flygbok-guld { font-size: clamp(16px, 1.7vmin, 26px); }
-  .scen-duk .karta-mini { grid-column: 4; width: 100%; }
+  .scen-duk .karta-mini { grid-column: 4; width: 100%; position: relative; z-index: 3; align-self: end; }
+  .scen-duk .karta-mini img { max-height: clamp(88px, 13vh, 148px); width: 100%; object-fit: contain; object-position: center; }
+  .scen-duk .verktyg { max-height: min(280px, 28vh); }
+  .scen-duk .lage { max-height: min(260px, 26vh); overflow: auto; }
+  .scen-duk .vykortshorna,
+  .scen-duk .journalparm,
+  .scen-duk .arkiv { position: relative; z-index: 3; }
   .scen-duk .karta-mini figcaption { font-size: clamp(10px, 0.95vmin, 13px); }
   .scen-duk .arkiv { grid-column: 1 / -1; }
   .scen-duk .arkiv h2 { font-size: clamp(12px, 1.1vmin, 16px); }
@@ -3994,6 +4001,16 @@ button.konsekvens { cursor: pointer; }
 }
 
 @media (max-height: 1100px) and (min-width: 900px) and (orientation: landscape) and (not (pointer: coarse)) {
+  .scen-duk .topp { padding-top: 0; }
+  .scen-duk .filter { padding: 2px 0 4px; }
+  .scen-duk .konsekvenser-filter { padding: 6px 8px 4px; }
+  .scen-duk .verktyg { max-height: 196px; }
+  .scen-duk .lage { max-height: 188px; }
+  .scen-duk .lage p { font-size: 11px; line-height: 1.25; }
+  .scen-duk .karta-mini img { max-height: 108px; }
+  .scen-duk .vykort { width: min(120px, 100%); }
+  .scen-duk .journalparm { height: 108px; }
+  .scen-duk .ram { grid-template-rows: auto auto minmax(200px, 1fr) auto auto; }
   .scen-duk .arkiv { max-height: none; overflow: visible; }
   .scen-duk .arkiv-hog-knapp { height: 46px; }
   .scen-duk .flygbok { height: clamp(108px, 14vh, 150px); }
@@ -4029,7 +4046,7 @@ button.konsekvens { cursor: pointer; }
   .scen-duk .arkiv h2 { font-size: 11px; margin: 0 0 2px; }
   .scen-duk .arkiv-hog-knapp { height: 36px; }
   .scen-duk .arkiv-hog-blad { bottom: 14px; }
-  .scen-duk .ram { grid-template-rows: auto auto minmax(96px, 1fr) auto minmax(52px, auto); }
+  .scen-duk .ram { grid-template-rows: auto auto minmax(180px, 1fr) auto minmax(52px, auto); }
   .scen-duk .karta-mini img { max-height: 8vh; object-fit: contain; }
   .scen-duk .dcs-bildtext { display: none; }
   .scen-duk .sida { overflow: hidden; }
@@ -4143,4 +4160,36 @@ button.konsekvens { cursor: pointer; }
   #bildarkiv-dialog .ba-visning.forstorad img { width: 200%; max-width: none; }
   #bildarkiv-dialog .ba-bladdra { font-size: 13px; }
   .nyreg-knapp { min-height: 36px; }
+}
+
+/* Tavlan: luft, skuggor och en tydligare rubrikremsa inom 80-talstemat. */
+.topp {
+  border-bottom: 1px solid rgba(226, 196, 138, .38);
+  padding-bottom: 10px;
+}
+.topp h1 { letter-spacing: .02em; text-shadow: 0 1px 0 rgba(20, 10, 4, .45); }
+.kicker { letter-spacing: .18em; }
+.scen-duk .kork,
+.kork {
+  gap: 12px 10px;
+}
+.lapp {
+  box-shadow:
+    0 1px 0 rgba(255,255,255,.55) inset,
+    2px 3px 0 rgba(90, 60, 24, .08),
+    3px 9px 16px rgba(28, 14, 6, .34),
+    0 1px 2px rgba(28, 14, 6, .22);
+}
+.lapp-rubrik { letter-spacing: .01em; }
+.lapp:hover, .lapp:focus-visible {
+  box-shadow:
+    0 1px 0 rgba(255,255,255,.6) inset,
+    4px 12px 18px rgba(28, 14, 6, .38);
+}
+.karta-mini, .journalparm, .arkiv-hog-knapp {
+  box-shadow: 0 7px 14px rgba(20, 10, 4, .28);
+}
+@media (max-width: 860px) {
+  .kork { gap: 14px 10px; }
+  .lapp { padding-top: 24px; }
 }

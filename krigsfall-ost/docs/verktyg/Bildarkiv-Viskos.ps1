@@ -140,7 +140,7 @@ public static class KfoBildarkiv {
             foreach(string p in Directory.GetFiles(photos).OrderBy(x=>x,StringComparer.Ordinal)) {
                 if(!IsImage(p)) continue;
                 list.Add(new Photo {Id=Slug(Path.GetFileNameWithoutExtension(p)),Main=p,
-                    Meta=Read(Path.ChangeExtension(p,".json")),Card=new Dictionary<string,object>(),Camera="Tidigare spaningskamera"});
+                    Meta=Read(Path.ChangeExtension(p,".json")),Card=new Dictionary<string,object>(),Camera="Handkamera 101B"});
             }
         }
         return list;

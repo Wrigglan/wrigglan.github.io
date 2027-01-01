@@ -852,6 +852,24 @@
       "typ": "flygplansstatus",
       "status": "aktiv",
       "fil": "assets/anslagstavla/lappar/verkstadskort-op002.md"
+    },
+    {
+      "id": "fst-und-bildtolkning-op002-1987-01-15",
+      "uppdrag": "OP002",
+      "avsändare": "Fst/Und",
+      "datum": "1987-01-15",
+      "klockslag": "20:00",
+      "ordning": 25,
+      "rubrik": "Bildtolkningsrapport, film HK101B, OP-002, 8 januari 1987",
+      "typ": "hemlig",
+      "status": "aktiv",
+      "fil": "assets/anslagstavla/lappar/fst-und-bildtolkning-op002-1987-01-15-1.webp",
+      "pdf": "assets/anslagstavla/lappar/fst-und-bildtolkning-op002-1987-01-15.pdf",
+      "sidor": [
+        "assets/anslagstavla/lappar/fst-und-bildtolkning-op002-1987-01-15-1.webp",
+        "assets/anslagstavla/lappar/fst-und-bildtolkning-op002-1987-01-15-2.webp"
+      ],
+      "stämpel": "HEMLIGT"
     }
   ],
   "tv": [

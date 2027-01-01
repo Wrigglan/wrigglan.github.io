@@ -133,7 +133,7 @@ def collect(sess, code):
         for p in sorted(photos.iterdir()):
             if p.is_file() and p.suffix.lower() in IMG:
                 items.append(dict(photo=p, meta=read_json(p.with_suffix(".json")), card={},
-                                  front=None, back=None, camera="Tidigare spaningskamera"))
+                                  front=None, back=None, camera="Handkamera 101B"))
     return items
 
 def import_source(src, board, overrides):

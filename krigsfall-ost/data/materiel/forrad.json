@@ -124,18 +124,6 @@
       "enhet": "patroner",
       "slag": "förbrukning"
     },
-    "ska24d_kassetter": {
-      "namn": "SKa 24D filmkassetter för fotospaning (används inte)",
-      "enhet": "st",
-      "slag": "förbrukning",
-      "anmärkning": "Används inte från 1 januari 2027 enligt Stefans regel: ingen SKa 24D-kapsel. All fotospaning sker med Handkamera 101B."
-    },
-    "ska24d_kamerakapslar": {
-      "namn": "Kamerakapsel med SKa 24D (används inte)",
-      "enhet": "st",
-      "slag": "återanvänds",
-      "anmärkning": "Används inte från 1 januari 2027 enligt Stefans regel: ingen SKa 24D-kapsel. All fotospaning sker med Handkamera 101B."
-    },
     "falltank_1500l": {
       "namn": "Fälltank 1500 l",
       "enhet": "st",
@@ -191,8 +179,6 @@
         "u22a": 5,
         "kb_boz": 12,
         "kb_motmedelspatroner": 720,
-        "ska24d_kassetter": 13,
-        "ska24d_kamerakapslar": 3,
         "falltank_1500l": 16,
         "dack": 12,
         "bromsskivor": 8,
@@ -217,8 +203,6 @@
         "u22a": 6,
         "kb_boz": 24,
         "kb_motmedelspatroner": 1368,
-        "ska24d_kassetter": 15,
-        "ska24d_kamerakapslar": 3,
         "falltank_1500l": 20,
         "dack": 18,
         "bromsskivor": 12,
@@ -247,8 +231,6 @@
         "u22a": 0,
         "kb_boz": 12,
         "kb_motmedelspatroner": 648,
-        "ska24d_kassetter": 4,
-        "ska24d_kamerakapslar": 0,
         "falltank_1500l": 4,
         "dack": 6,
         "bromsskivor": 4,
@@ -273,8 +255,6 @@
         "u22a": 5,
         "kb_boz": 24,
         "kb_motmedelspatroner": 1368,
-        "ska24d_kassetter": 15,
-        "ska24d_kamerakapslar": 3,
         "falltank_1500l": 20,
         "dack": 18,
         "bromsskivor": 12,
@@ -304,8 +284,6 @@
     "u22a": 2,
     "kb_boz": 4,
     "kb_motmedelspatroner": 144,
-    "ska24d_kassetter": 3,
-    "ska24d_kamerakapslar": 1,
     "falltank_1500l": 4,
     "dack": 4,
     "bromsskivor": 2,
@@ -325,13 +303,10 @@
         "kb_boz": 1,
         "kb_motmedelspatroner": 36,
         "falltank_1500l": 1,
-        "rb24j": 2,
-        "ska24d_kamerakapslar": 1,
-        "ska24d_kassetter": 1
+        "rb24j": 2
       },
       "typisk_förbrukning_per_flygplan": {
         "flygbransle_m3": 4.1,
-        "ska24d_kassetter": 1,
         "kb_motmedelspatroner": 0
       },
       "ersättning_vid_brist": "Rb 74 om Rb 24J saknas; spaning i fred kan ske utan jaktrobot. Roten kan dela fotospaning och signalspaning mellan flygplanen."
@@ -505,8 +480,6 @@
       "u22a": 5,
       "kb_boz": 24,
       "kb_motmedelspatroner": 1368,
-      "ska24d_kassetter": 16,
-      "ska24d_kamerakapslar": 3,
       "falltank_1500l": 20,
       "dack": 18,
       "bromsskivor": 12,
@@ -534,8 +507,6 @@
         "u22a": 1,
         "kb_boz": 1,
         "kb_motmedelspatroner": 216,
-        "ska24d_kassetter": 4,
-        "ska24d_kamerakapslar": 0,
         "falltank_1500l": 2,
         "dack": 2,
         "bromsskivor": 2,
@@ -584,8 +555,6 @@
       "u22a": 0,
       "kb_boz": 12,
       "kb_motmedelspatroner": 648,
-      "ska24d_kassetter": 4,
-      "ska24d_kamerakapslar": 0,
       "falltank_1500l": 4,
       "dack": 6,
       "bromsskivor": 4,
@@ -613,7 +582,7 @@
       "session_id": "20261230T200819_113318000_1",
       "förändringar": {
         "flygbransle_m3": -8.14,
-        "ska24d_kassetter": -1
+        "utgangen_fotofilm": -1
       },
       "beräknad": true,
       "anmärkning": "Avdraget ingår i behållningen 1987-01-08. Bränslet är uppskattat utifrån full tank med fälltank och cirka 2394 kg kvar i 37042; samma förbrukning antas för 37058. En filmkassett för tio bilder. Inga vapen avfyrade; kapslar och fälltankar återkom."
@@ -633,9 +602,9 @@
       "uppdrag": "BEST-1987-002",
       "session_id": "LEV-1987-002",
       "förändringar": {
-        "ska24d_kassetter": 2
+        "utgangen_fotofilm": 2
       },
-      "anmärkning": "Två SKa 24D-filmkassetter från Centrala flygmaterielförrådet, Arboga. Levererad och mottagen på Revinge. Följesedel LEV-1987-002."
+      "anmärkning": "Två filmkassetter av en utgången typ från Centrala flygmaterielförrådet, Arboga. Levererad och mottagen på Revinge. Följesedel LEV-1987-002."
     },
     {
       "id": "LEV-1987-003",
