@@ -3689,6 +3689,38 @@ button.konsekvens { cursor: pointer; }
   transform: rotate(-6deg);
 }
 .dagbok-logguppslag { grid-template-columns: 1fr; }
+.dagbok-sektion { margin: 0 0 8px; font-family: "Courier Prime", monospace; font-size: 18px; letter-spacing: .04em; }
+.dagbok-check-sida { overflow: auto; }
+.dagbok-checklista { font-family: "Caveat", "Segoe Script", cursive; font-size: 20px; line-height: 1.2; }
+.dagbok-check-rakning { margin: 0 0 8px; font-family: "Courier Prime", monospace; font-size: 16px; }
+.dagbok-checklista ul { list-style: none; margin: 0; padding: 0; }
+.dagbok-checklista li {
+  display: grid;
+  grid-template-columns: 1.3em 4.4em minmax(0, 1fr);
+  gap: 6px;
+  align-items: start;
+  padding: 3px 0;
+  border-bottom: 1px solid rgba(70, 110, 150, .28);
+}
+.dagbok-ruta {
+  display: inline-flex;
+  width: 1.05em;
+  height: 1.05em;
+  border: 1.5px solid #1c2834;
+  align-items: center;
+  justify-content: center;
+  font-family: "Courier Prime", monospace;
+  font-size: 16px;
+  line-height: 1;
+}
+.dagbok-check-status {
+  font-family: "Courier Prime", monospace;
+  font-size: 13px;
+  letter-spacing: .04em;
+  color: #1c3a68;
+  white-space: nowrap;
+}
+.dagbok-check-kod { font-family: "Courier Prime", monospace; font-size: 14px; padding-top: 2px; }
 .dagbok-hel { min-height: min(72vh, 760px); }
 .dagbok-forts {
   margin: 28px 8px 0;
@@ -3771,6 +3803,9 @@ button.konsekvens { cursor: pointer; }
   .dagbok-uppslag::before { display: none; }
   .dagbok-tabell { font-size: 16px; min-width: 680px; }
   .dagbok-sida { padding: 14px 10px 22px; overflow-x: auto; }
+  .dagbok-checklista { font-size: 17px; }
+  .dagbok-checklista li { grid-template-columns: 1.2em 3.8em minmax(0, 1fr); }
+  .dagbok-check-sida { overflow-x: hidden; padding-left: 46px; padding-right: 46px; }
   .dagbok-scen { overflow: auto; }
   .metod-order-sida { font-size: 13px; }
   .metod-order-sida h3 { font-size: 16px; }

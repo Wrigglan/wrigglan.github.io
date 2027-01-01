@@ -97,7 +97,7 @@ window.matchMedia(SCEN_VILLKOR).addEventListener("change", () => {
 });
 
 async function hamtaAnslag() {
-  const res = await fetch(`data/anslagstavla.json?v=20270101b&t=${Date.now()}`, { cache: "no-store" });
+  const res = await fetch(`data/anslagstavla.json?v=20270101d&t=${Date.now()}`, { cache: "no-store" });
   if (!res.ok) throw new Error("data");
   return res.json();
 }
@@ -1774,10 +1774,53 @@ function loggSynlig(post) {
   return true;
 }
 
+function loggTyp(post) {
+  const typ = String(post?.typ || "").trim().toLowerCase();
+  if (typ === "ovning" || typ === "övning") return "ovning";
+  if (typ === "skarp") return "skarp";
+  return /^OP\b/i.test(String(post?.op || "").trim()) ? "skarp" : "ovning";
+}
+
 function synligaLoggposter() {
   return [...(state.data.flygdagbok?.poster || [])]
     .filter(loggSynlig)
     .sort((a, b) => String(b.datum).localeCompare(String(a.datum), "sv"));
+}
+
+function skarpaLoggposter() {
+  return synligaLoggposter().filter((post) => loggTyp(post) === "skarp");
+}
+
+function moNummer(varde) {
+  const traff = String(varde || "").toUpperCase().replaceAll("Ö", "O").match(/M[OÖ]-?\s*0*(\d{1,2})\b/);
+  return traff ? Number(traff[1]) : 0;
+}
+
+function metodChecklista() {
+  const franBok = metodovningPoster()
+    .map((ovning) => ({
+      kod: ovning.kod || `MÖ-${String(moNummer(ovning.id) || "").padStart(2, "0")}`,
+      namn: ovning.namn || "",
+      nr: moNummer(ovning.kod || ovning.id),
+    }))
+    .filter((ovning) => ovning.nr >= 1 && ovning.nr <= 16)
+    .sort((a, b) => a.nr - b.nr);
+  if (franBok.length) return franBok;
+  return Array.from({ length: 16 }, (_, i) => ({
+    kod: `MÖ-${String(i + 1).padStart(2, "0")}`,
+    namn: "",
+    nr: i + 1,
+  }));
+}
+
+function ovningGodkand(kod) {
+  const nr = moNummer(kod);
+  if (!nr) return false;
+  return synligaLoggposter().some((post) => (
+    loggTyp(post) === "ovning"
+    && moNummer(post.op) === nr
+    && String(post.resultat || "").trim().toLocaleUpperCase("sv") === "GENOMFÖRD"
+  ));
 }
 
 function synligaUtmarkelser() {
@@ -1848,7 +1891,7 @@ function personaktKortHtml() {
 function ritaPersonakt() {}
 
 function kampanjPoster() {
-  return synligaLoggposter();
+  return skarpaLoggposter();
 }
 
 function postSekunder(post) {
@@ -3076,14 +3119,49 @@ function dagbokRader() {
   return [...synligaLoggposter()].reverse();
 }
 
-function dagbokUppslagAntal() {
-  const rader = dagbokRader().length;
-  return 1 + Math.max(1, Math.ceil(rader / 6));
+function dagbokSektioner() {
+  const rader = dagbokRader();
+  return [
+    { rubrik: "ÖVNINGSFLYGNINGAR", rader: rader.filter((post) => loggTyp(post) === "ovning") },
+    { rubrik: "SKARPA UPPDRAG", rader: rader.filter((post) => loggTyp(post) === "skarp") },
+  ];
 }
 
-function dagbokLoggsida(sidaIndex, rader) {
-  const start = sidaIndex * 6;
-  const del = rader.slice(start, start + 6);
+function dagbokLoggsidor() {
+  const sidor = [];
+  dagbokSektioner().forEach((sektion) => {
+    const antal = Math.max(1, Math.ceil(sektion.rader.length / 6));
+    for (let i = 0; i < antal; i++) sidor.push({ rubrik: sektion.rubrik, rader: sektion.rader, sidaIndex: i });
+  });
+  return sidor;
+}
+
+function dagbokUppslagAntal() {
+  return 2 + dagbokLoggsidor().length;
+}
+
+function dagbokChecklistaHtml() {
+  const rader = metodChecklista();
+  const godkanda = rader.filter((ovning) => ovningGodkand(ovning.kod)).length;
+  const lista = rader.map((ovning) => {
+    const godkand = ovningGodkand(ovning.kod);
+    return `<li class="${godkand ? "godkand" : ""}">
+      <span class="dagbok-ruta" aria-hidden="true">${godkand ? "✓" : ""}</span>
+      <span class="dagbok-check-kod">${escapeHtml(ovning.kod)}</span>
+      <span class="dagbok-check-namn">${escapeHtml(ovning.namn)}${godkand ? ` <span class="dagbok-check-status">GODKÄND</span>` : ""}</span>
+    </li>`;
+  }).join("");
+  return `<div class="dagbok-checklista">
+    <h3 class="dagbok-sektion">CHECKLISTA</h3>
+    <p class="dagbok-check-rakning">${godkanda}/${rader.length} godkända</p>
+    <ul>${lista}</ul>
+  </div>`;
+}
+
+function dagbokLoggsida(sida) {
+  const start = sida.sidaIndex * 6;
+  const del = sida.rader.slice(start, start + 6);
+  const tomText = sida.rubrik === "SKARPA UPPDRAG" ? "Inga skarpa uppdrag införda." : "Inga övningsflygningar införda.";
   const raderHtml = del.length ? del.map((p) => `<tr>
       <td>${escapeHtml(p.datum || "")}</td>
       <td>${escapeHtml(p.individ || p.flygplan || "")}</td>
@@ -3093,21 +3171,25 @@ function dagbokLoggsida(sidaIndex, rader) {
       <td>${escapeHtml(loggFlygtid(p))}</td>
       <td>${escapeHtml(String(p.landningar ?? ""))}</td>
       <td>${escapeHtml([p.resultat, p.anteckning].filter(Boolean).join(" · "))}</td>
-    </tr>`).join("") : `<tr><td colspan="8">Inga genomförda flygningar införda.</td></tr>`;
+    </tr>`).join("") : `<tr><td colspan="8">${tomText}</td></tr>`;
   const tomma = Math.max(0, 6 - Math.max(del.length, del.length ? 0 : 1));
   const linjer = Array.from({ length: tomma }, () => `<tr class="tom">${"<td></td>".repeat(8)}</tr>`).join("");
-  return `<table class="dagbok-tabell">
+  const fortsatt = sida.sidaIndex > 0 ? " · forts." : "";
+  return `<h3 class="dagbok-sektion">${escapeHtml(sida.rubrik)}${fortsatt}</h3>
+    <table class="dagbok-tabell">
     <thead><tr><th>Datum</th><th>Flygplan/nr</th><th>Uppdrag</th><th>Start</th><th>Landning</th><th>Flygtid</th><th>Landningar</th><th>Anmärkning</th></tr></thead>
     <tbody>${raderHtml}${linjer}</tbody>
   </table>`;
 }
 
 function dagbokIdentitetHtml(bok, poster) {
-  const minuter = poster.reduce((sum, p) => sum + Number(p.flygtid_min || 0), 0);
-  const totalSekunder = poster.reduce((sum, p) => sum + (p.flygtid_sek != null ? Number(p.flygtid_sek) : Number(p.flygtid_min || 0) * 60), 0);
+  const skarpa = poster.filter((post) => loggTyp(post) === "skarp");
+  const ovningar = poster.filter((post) => loggTyp(post) === "ovning");
+  const minuter = skarpa.reduce((sum, p) => sum + Number(p.flygtid_min || 0), 0);
+  const totalSekunder = skarpa.reduce((sum, p) => sum + (p.flygtid_sek != null ? Number(p.flygtid_sek) : Number(p.flygtid_min || 0) * 60), 0);
   const totalMinuter = Math.floor(totalSekunder / 60);
   const totalTid = `${Math.floor(totalMinuter / 60)}:${String(totalMinuter % 60).padStart(2, "0")}`;
-  const landningar = poster.reduce((sum, p) => sum + Number(p.landningar || 0), 0);
+  const landningar = skarpa.reduce((sum, p) => sum + Number(p.landningar || 0), 0);
   const utmarkelser = synligaUtmarkelser();
   const medaljer = utmarkelser.length
     ? utmarkelser.map((u) => `<li><strong>${escapeHtml(u.namn || u.rubrik || "Utmärkelse")}</strong> ${escapeHtml([u.datum, u.motivering || u.anteckning].filter(Boolean).join(" · "))}</li>`).join("")
@@ -3120,21 +3202,18 @@ function dagbokIdentitetHtml(bok, poster) {
     <p>${escapeHtml(bok.forband || "")}</p>
     <p class="gradrad">${gradMarke(bok.grad || "Löjtnant")} <strong>${escapeHtml(bok.grad || "Löjtnant")}</strong></p>
     <p>Nästa grad: ${escapeHtml(bok.nasta_grad || "–")}</p>
-    <p>Flygtid ${escapeHtml(totalTid)} · Uppdrag ${poster.length} · Landningar ${landningar}</p>
+    <p>Flygtid ${escapeHtml(totalTid)} · Uppdrag ${skarpa.length} · Landningar ${landningar}</p>
     <p>Flygtimmar ${(minuter / 60).toFixed(1).replace(".", ",")}</p>
+    <p>Övningsflygningar ${ovningar.length}</p>
     <h4>Utmärkelser</h4>
     <ul>${medaljer}</ul>
   </div>`;
 }
 
-function dagbokSidaHtml(sidnummer, bok, rader) {
-  if (sidnummer === 0) return dagbokIdentitetHtml(bok, rader);
-  return dagbokLoggsida(sidnummer - 1, rader);
-}
-
 function dagbokUppslagHtml() {
   const bok = state.data.flygdagbok || {};
   const rader = dagbokRader();
+  const loggsidor = dagbokLoggsidor();
   const antal = dagbokUppslagAntal();
   const i = Math.max(0, Math.min(state.dagbokUppslag || 0, antal - 1));
   state.dagbokUppslag = i;
@@ -3144,8 +3223,13 @@ function dagbokUppslagHtml() {
       <article class="dagbok-sida"><p class="dagbok-forts">Flygningar införs på följande uppslag.</p><span class="dagbok-sidnr">2</span></article>
     </div>`;
   }
+  if (i === 1) {
+    return `<div class="dagbok-uppslag dagbok-logguppslag">
+      <article class="dagbok-sida dagbok-hel dagbok-check-sida">${dagbokChecklistaHtml()}<span class="dagbok-sidnr">3</span></article>
+    </div>`;
+  }
   return `<div class="dagbok-uppslag dagbok-logguppslag">
-    <article class="dagbok-sida dagbok-hel">${dagbokLoggsida(i - 1, rader)}<span class="dagbok-sidnr">${i + 2}</span></article>
+    <article class="dagbok-sida dagbok-hel">${dagbokLoggsida(loggsidor[i - 2])}<span class="dagbok-sidnr">${i + 2}</span></article>
   </div>`;
 }
 
