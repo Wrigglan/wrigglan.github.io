@@ -97,7 +97,7 @@ window.matchMedia(SCEN_VILLKOR).addEventListener("change", () => {
 });
 
 async function hamtaAnslag() {
-  const res = await fetch(`data/anslagstavla.json?v=20270101d&t=${Date.now()}`, { cache: "no-store" });
+  const res = await fetch(`data/anslagstavla.json?v=20270101e&t=${Date.now()}`, { cache: "no-store" });
   if (!res.ok) throw new Error("data");
   return res.json();
 }
@@ -3116,7 +3116,11 @@ function loggFlygtid(post) {
 }
 
 function dagbokRader() {
-  return [...synligaLoggposter()].reverse();
+  return [...synligaLoggposter()].sort((a, b) => {
+    const datum = String(a.datum).localeCompare(String(b.datum), "sv");
+    if (datum) return datum;
+    return String(a.op || "").localeCompare(String(b.op || ""), "sv", { numeric: true });
+  });
 }
 
 function dagbokSektioner() {

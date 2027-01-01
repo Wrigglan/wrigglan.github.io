@@ -922,6 +922,7 @@
         "op": "MÖ-01",
         "individ": "AJS 37 nr 37042",
         "uppdrag": "Metodövning Sjöspaning handkamera grunder",
+        "flygtid_min": 25,
         "resultat": "GENOMFÖRD",
         "anteckning": "Start och landning Revinge. AJ 37. Rote med Adam Två. M/V Lommabukten (M1) identifierat och fotograferat med Handkamera 101B på 170–190 m / 520–560 km/h. Samtliga GODKÄNT-mål uppfyllda. Hård landning 3,5 m/s, ingen skada. /Major G. Stålhammar.",
         "bas": "Revinge",
@@ -931,6 +932,24 @@
         "kartetikett": "MÖ-01 Sjöspaning",
         "flygplan": "AJS 37",
         "landningar": 1,
+        "rote": "Adam: Zanders (Adam Ett), Lindqvist (Adam Två)"
+      },
+      {
+        "datum": "1987-01-08",
+        "typ": "ovning",
+        "op": "MÖ-02",
+        "individ": "AJS 37 nr 37042",
+        "uppdrag": "Metodövning Sjöspaning och fartygsidentifiering Handkamera 101B",
+        "flygtid_min": 13,
+        "resultat": "GENOMFÖRD",
+        "anteckning": "Start Revinge. Flygtid 13 min. AJ 37. Rote med Adam Två, avstånd 0,6–3 km, mest omkring 1,5 km. Samtliga tre fartyg i Öresund — färjan, robotbåten och handelsfartyget — korrekt identifierade och anmälda, därefter KLAR BILD. 6 av 7 foton har målet i bild, på 150–350 m och 530–585 km/h. Två passager per fartyg. Ingen landning; övningen avslutades i luften. Ingen skada. /Major G. Stålhammar.",
+        "bas": "Revinge",
+        "lat": 55.727,
+        "lon": 12.937,
+        "omrade": "Sjöspaning",
+        "kartetikett": "MÖ-02 Sjöspaning",
+        "flygplan": "AJS 37",
+        "landningar": 0,
         "rote": "Adam: Zanders (Adam Ett), Lindqvist (Adam Två)"
       }
     ],
