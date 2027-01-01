@@ -1,8 +1,13 @@
 # FLYGLÄKAREN F 10 – FRISKFÖRKLARING
-**Datum:** 8 januari 1987  **Avser:** Löjtnant S. Zanders (Adam Ett)
 
-Återbesök på Sjöbo efter sträckningen i ländryggen vid landningen på Revinge den 1 januari. Han är fri från symtom, har full rörlighet och nervstatus utan anmärkning.
+**Till:** C 1. attackdivisionen, Major G. Stålhammar
+**Avser:** Löjtnant S. Zanders (Adam Ett), journal-nr F 10/FL 86-0117
+**Datum:** 8 januari 1987
 
-**Beslut:** Flygduglig från och med i dag. Han ska anmäla sig omgående vid ryggbesvär efter hög G-belastning eller hård landning.
+Efter återbesök den 8 januari 1987 har Löjtnant Zanders förklarats frisk efter ländryggssträckningen vid landningen på Revinge den 1 januari.
 
-– M. Ekelund, flygläkare
+**FLYGDUGLIG från och med 8 januari 1987.**
+
+**Förbehåll:** Han ska anmäla sig till flygläkaren samma dag vid förnyade ryggbesvär efter hög G-belastning, hård landning eller rödsyn, och han bör undvika onödig negativ G-belastning. Efter OP-002 samma dag är han oskadd och fortfarande flygduglig.
+
+– M. Ekelund, leg. läk., flygläkare F 10

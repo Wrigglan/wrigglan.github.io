@@ -97,7 +97,7 @@ window.matchMedia(SCEN_VILLKOR).addEventListener("change", () => {
 });
 
 async function hamtaAnslag() {
-  const res = await fetch(`data/anslagstavla.json?v=20270102b&t=${Date.now()}`, { cache: "no-store" });
+  const res = await fetch(`data/anslagstavla.json?v=20270102d&t=${Date.now()}`, { cache: "no-store" });
   if (!res.ok) throw new Error("data");
   return res.json();
 }
@@ -1868,7 +1868,7 @@ async function hamtaRutter() {
 
 async function hamtaPersonakt() {
   try {
-    const res = await fetch(`data/personakt.json?v=20270102b&t=${Date.now()}`, { cache: "no-store" });
+    const res = await fetch(`data/personakt.json?v=20270102d&t=${Date.now()}`, { cache: "no-store" });
     state.personakt = res.ok ? await res.json() : null;
   } catch {
     state.personakt = state.personakt || null;
@@ -2055,6 +2055,7 @@ function personaktSidor() {
     { rubrik: "Skarpa uppdrag", html: registerFlygHtml(f) },
     { rubrik: "Anmärkningar", html: registerAnmarkningHtml(f, "anmärkning") },
     { rubrik: "Tillrättavisningar", html: registerAnmarkningHtml(f, "tillrättavisning") },
+    ...(registerAnmarkningar(f, "friskförklaring").length ? [{ rubrik: "Friskförklaring", html: registerAnmarkningHtml(f, "friskförklaring") }] : []),
     {
       rubrik: "Utmärkelser och befordran",
       html: `<p class="personakt-ingress">Utmärkelser</p>${registerTextlista([...(akt.utmarkelser || []), ...(f.utmarkelser || [])], "Inga utmärkelser.")}
@@ -2135,7 +2136,7 @@ async function hamtaJournal() {
     state.journal = null;
     return;
   }
-      const res = await fetch(`${post.fil}?v=20270102b&t=${Date.now()}`, { cache: "no-store" });
+      const res = await fetch(`${post.fil}?v=20270102d&t=${Date.now()}`, { cache: "no-store" });
   if (!res.ok) throw new Error("journal");
   state.journal = await res.json();
 }
@@ -2322,7 +2323,7 @@ function startaJournalZoom(scen, bunt) {
 
 async function hamtaForare() {
   try {
-    const res = await fetch(`data/forare.json?v=20270102b&t=${Date.now()}`, { cache: "no-store" });
+    const res = await fetch(`data/forare.json?v=20270102d&t=${Date.now()}`, { cache: "no-store" });
     state.forare = res.ok ? await res.json() : null;
   } catch {
     state.forare = state.forare || null;
@@ -2460,6 +2461,7 @@ function forarregisterForareHtml(post, sidnr) {
       ${registerAnmarkningHtml(post, "anmärkning")}
       <h4 class="nyreg-rubrik">Tillrättavisningar</h4>
       ${registerAnmarkningHtml(post, "tillrättavisning")}
+      ${registerAnmarkningar(post, "friskförklaring").length ? `<h4 class="nyreg-rubrik">Friskförklaring</h4>${registerAnmarkningHtml(post, "friskförklaring")}` : ""}
       ${(post.utmarkelser || []).some(r => !registerOvning(r)) ? `<h4 class="nyreg-rubrik">Utmärkelser</h4>${registerTextlista(post.utmarkelser, "")}` : ""}
       ${(post.befordringar || []).some(r => !registerOvning(r)) ? `<h4 class="nyreg-rubrik">Befordringar</h4>${registerTextlista(post.befordringar, "")}` : ""}
       <span class="dagbok-sidnr">${sidnr}</span>
@@ -4649,7 +4651,7 @@ function registerFlygHtml(forare) {
 
 function registerAnmarkningHtml(forare, typ) {
   const rader = registerAnmarkningar(forare, typ);
-  if (!rader.length) return `<p>${typ === "tillrättavisning" ? "Inga tillrättavisningar införda." : "Inga anmärkningar införda."}</p>`;
+  if (!rader.length) return `<p>${typ === "tillrättavisning" ? "Inga tillrättavisningar införda." : typ === "friskförklaring" ? "Ingen friskförklaring införd." : "Inga anmärkningar införda."}</p>`;
   return `<ul class="nyreg-lista">${rader.map((a) => `<li class="${typ === "tillrättavisning" ? "nyreg-tillratta" : ""}">
     <div class="nyreg-rad"><strong>${escapeHtml([a.datum, a.uppdrag].filter(Boolean).join(" · "))}</strong>${a.status === "aktiv" ? "<span>Aktiv</span>" : a.status === "avslutad" ? "<span>Avslutad</span>" : ""}</div>
     <div>${escapeHtml(a.text || "")}</div>

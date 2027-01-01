@@ -69,6 +69,15 @@
           "av": "Flygläkaren Ekelund",
           "status": "noterad",
           "text": "Kraftig negativ G, ned till −4,2 G, en vecka efter ländryggssträckningen. Flygduglig; undvik onödiga negativa belastningar."
+        },
+        {
+          "id": "zanders-friskforklaring-1987-01-08",
+          "datum": "1987-01-08",
+          "uppdrag": "OP-001",
+          "typ": "friskförklaring",
+          "av": "Flygläkaren Ekelund",
+          "status": "aktiv",
+          "text": "Flygduglig från 8 januari 1987 efter ländryggssträckningen. Förbehåll: anmäl förnyade ryggbesvär samma dag vid hög G-belastning, hård landning eller rödsyn, och undvik onödig negativ G-belastning."
         }
       ],
       "utmarkelser": [],

@@ -109,6 +109,13 @@
         "text": "OP-001. Genomgång med Lindqvist, anmäl sedan till Stålhammar.",
         "lapp": "tillrattavisning-op001",
         "status": "aktiv"
+      },
+      {
+        "id": "zanders-friskforklaring",
+        "etikett": "FRISKFÖRKLARING",
+        "text": "Flygduglig från 8 januari 1987. Förbehåll: anmäl ryggbesvär samma dag och undvik onödig minus-G.",
+        "lapp": "friskforklaring-zanders",
+        "status": "aktiv"
       }
     ]
   },
@@ -706,7 +713,8 @@
       "typ": "personlig",
       "status": "aktiv",
       "fil": "assets/anslagstavla/lappar/friskforklaring-zanders-1987-01-08.md",
-      "stämpel": "FLYGDUGLIG"
+      "stämpel": "FLYGDUGLIG",
+      "klockslag": "09:00"
     },
     {
       "id": "verkstadskort-mo02",
