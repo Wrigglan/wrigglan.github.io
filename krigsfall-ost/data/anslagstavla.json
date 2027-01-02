@@ -359,9 +359,12 @@
       "datum": "1987-01-15",
       "klockslag": "10:30",
       "ordning": 200,
-      "rubrik": "DIVISIONSORDER — OP-003 — RÄTTELSE 1",
+      "rubrik": "DIVISIONSORDER — OP-003 — RÄTTELSE 1 — INDRAGEN/ERSATT AV RÄTTELSE 2",
       "typ": "divisionsorder",
       "status": "aktiv",
+      "arkiverad": true,
+      "ersatt": true,
+      "ersattAv": "divisionsorder-op003-r2",
       "fil": "assets/anslagstavla/lappar/divisionsorder-op003-r1-1.webp",
       "pdf": "assets/anslagstavla/lappar/divisionsorder-op003-r1.pdf",
       "sidor": [
@@ -374,19 +377,41 @@
       "stämpel": "HEMLIG"
     },
     {
+      "id": "divisionsorder-op003-r2",
+      "uppdrag": "OP003",
+      "avsändare": "Divisionschef",
+      "datum": "1987-01-15",
+      "klockslag": "10:15",
+      "ordning": 210,
+      "rubrik": "DIVISIONSORDER — OP-003 — RÄTTELSE 2",
+      "typ": "divisionsorder",
+      "status": "aktiv",
+      "fil": "assets/anslagstavla/lappar/divisionsorder-op003-r2-1.webp",
+      "pdf": "assets/anslagstavla/lappar/divisionsorder-op003-r2.pdf",
+      "sidor": [
+        "assets/anslagstavla/lappar/divisionsorder-op003-r2-1.webp",
+        "assets/anslagstavla/lappar/divisionsorder-op003-r2-2.webp",
+        "assets/anslagstavla/lappar/divisionsorder-op003-r2-3.webp",
+        "assets/anslagstavla/lappar/divisionsorder-op003-r2-4.webp",
+        "assets/anslagstavla/lappar/divisionsorder-op003-r2-5.webp",
+        "assets/anslagstavla/lappar/divisionsorder-op003-r2-6.webp"
+      ],
+      "stämpel": "HEMLIG"
+    },
+    {
       "id": "tjanstgoringslista-1987-01-15",
       "uppdrag": "OP003",
       "avsändare": "Divisionschef",
       "datum": "1987-01-15",
-      "klockslag": "08:00",
+      "klockslag": "10:15",
       "ordning": 172,
       "rubrik": "TJÄNSTGÖRINGSLISTA",
       "typ": "tjänstgöringslista",
       "status": "aktiv",
-      "fil": "assets/anslagstavla/lappar/tjanstgoringslista-1987-01-15-1.webp",
-      "pdf": "assets/anslagstavla/lappar/tjanstgoringslista-1987-01-15.pdf",
+      "fil": "assets/anslagstavla/lappar/tjanstgoringslista-1987-01-15-r2-1.webp",
+      "pdf": "assets/anslagstavla/lappar/tjanstgoringslista-1987-01-15-r2.pdf",
       "sidor": [
-        "assets/anslagstavla/lappar/tjanstgoringslista-1987-01-15-1.webp"
+        "assets/anslagstavla/lappar/tjanstgoringslista-1987-01-15-r2-1.webp"
       ]
     },
     {
@@ -394,15 +419,15 @@
       "uppdrag": "OP003",
       "avsändare": "Divisionschef",
       "datum": "1987-01-15",
-      "klockslag": "08:00",
+      "klockslag": "10:30",
       "ordning": 171,
       "rubrik": "PERMISSIONSLISTA",
       "typ": "permissionslista",
       "status": "aktiv",
-      "fil": "assets/anslagstavla/lappar/permissionslista-1987-01-15-1.webp",
-      "pdf": "assets/anslagstavla/lappar/permissionslista-1987-01-15.pdf",
+      "fil": "assets/anslagstavla/lappar/permissionslista-1987-01-15-r2-1.webp",
+      "pdf": "assets/anslagstavla/lappar/permissionslista-1987-01-15-r2.pdf",
       "sidor": [
-        "assets/anslagstavla/lappar/permissionslista-1987-01-15-1.webp"
+        "assets/anslagstavla/lappar/permissionslista-1987-01-15-r2-1.webp"
       ]
     },
     {
