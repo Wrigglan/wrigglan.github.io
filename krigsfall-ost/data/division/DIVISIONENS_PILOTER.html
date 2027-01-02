@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<title>DIVISIONENS PILOTER</title>
+<style>
+  @page {
+    size: A4;
+    margin: 19mm 15mm 19mm 15mm;
+    background: #f4efe0;
+    @top-right {
+      content: "DIVISIONENS PILOTER";
+      font-family: "DejaVu Sans Mono", "Courier New", monospace;
+      font-size: 13pt;
+      font-weight: bold;
+      color: #1f1d18;
+      border: 2pt solid #1f1d18;
+      padding: 2pt 8pt;
+      transform: rotate(-7deg);
+      margin-bottom: 4mm;
+    }
+    @top-left {
+      content: "F 10 / DIVISIONSSTABEN" "\A" "1. attackdivisionen (SKÅNSKA GRIPEN)"; white-space: pre;
+      font-family: "DejaVu Sans Mono", "Courier New", monospace;
+      font-size: 8.5pt;
+      font-weight: bold;
+      color: #3a362c;
+    }
+    @bottom-left {
+      content: "F 10 / DIVISIONSSTABEN | 15 januari 1987 | Sida " counter(page) " av " counter(pages);
+      font-family: "DejaVu Sans Mono", "Courier New", monospace;
+      font-size: 8pt;
+      color: #4a4538;
+    }
+    @bottom-right {
+      content: "DIVISIONENS PILOTER";
+      font-family: "DejaVu Sans Mono", "Courier New", monospace;
+      font-size: 12pt;
+      font-weight: bold;
+      color: #1f1d18;
+      border: 2pt solid #1f1d18;
+      padding: 1.5pt 7pt;
+      transform: rotate(-6deg);
+      margin-top: 3mm;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "DejaVu Sans Mono", "Courier New", monospace;
+    font-size: 8.4pt;
+    line-height: 1.32;
+    color: #1b1a17;
+    background: #f4efe0;
+    margin: 0;
+  }
+  .doc-frame {
+    border: 1.2pt solid #2a2822;
+    padding: 10px 13px;
+    background: #f7f3e6;
+  }
+  .top-banner {
+    text-align: center;
+    border-bottom: 1.5pt solid #1b1a17;
+    padding-bottom: 7px;
+    margin-bottom: 9px;
+  }
+  .top-banner .sec {
+    font-size: 11pt;
+    font-weight: bold;
+    letter-spacing: 1.4px;
+    color: #9e1b1b;
+  }
+  .top-banner .title {
+    font-size: 13pt;
+    font-weight: bold;
+    margin-top: 3px;
+    letter-spacing: 0.6px;
+  }
+  .top-banner .sub {
+    font-size: 8.3pt;
+    margin-top: 3px;
+    padding: 2px 6px;
+    display: inline-block;
+    border: 0.8pt dashed #4a4538;
+    color: #3a362c;
+  }
+  .meta-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 10px;
+    font-size: 8.6pt;
+  }
+  .meta-table td {
+    padding: 2.5px 4px;
+    vertical-align: top;
+    border-bottom: 0.5pt solid #cbc3ad;
+  }
+  .meta-table td.lbl {
+    width: 22%;
+    font-weight: bold;
+    color: #2f2c24;
+  }
+  h2 {
+    font-size: 10pt;
+    font-weight: bold;
+    text-transform: uppercase;
+    border-bottom: 1pt solid #1b1a17;
+    padding-bottom: 2px;
+    margin: 8px 0 4px 0;
+    letter-spacing: 0.4px;
+  }
+  p { margin: 0 0 4.5px 0; text-align: left; }
+  ul { margin: 2px 0 7px 0; padding-left: 16px; }
+  li { margin-bottom: 3px; }
+  table.data {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 5px 0 8px 0;
+    font-size: 7.8pt;
+  }
+  table.data th {
+    background: #e2dac3;
+    border: 0.8pt solid #2a2822;
+    padding: 4px 5px;
+    text-align: left;
+    font-weight: bold;
+  }
+  table.data td {
+    border: 0.6pt solid #6c6554;
+    padding: 2.3px 4.5px;
+    vertical-align: top;
+  }
+  table.data tr.target td {
+    background: #efe6cc;
+    font-weight: bold;
+  }
+  .ikfn-box {
+    border: 1.2pt solid #9e1b1b;
+    background: #f9f1e2;
+    padding: 7px 10px;
+    margin: 7px 0;
+  }
+  .ikfn-box .ikfn-hdr {
+    color: #9e1b1b;
+    font-weight: bold;
+    margin-bottom: 3px;
+  }
+  .page-break { page-break-before: always; }
+  .sig-block {
+    margin-top: 16px;
+    border-top: 1pt solid #1b1a17;
+    padding-top: 10px;
+  }
+  .sig-line {
+    margin-top: 22px;
+    font-weight: bold;
+  }
+  .small-note {
+    font-size: 8pt;
+    color: #4a4538;
+  }
+
+  h2 { break-after: avoid; }
+  .sig-block, .ikfn-box { break-inside: avoid; }
+  .attachment { margin-bottom: 7px; }
+  .stamp { color: #b21e1e; font-weight: bold; border: 2pt solid #b21e1e; display: inline-block; padding: 1pt 8pt; transform: rotate(-6deg); margin: 2px 0 7px; }
+  .stamp-top { float: right; }
+  .stamp-bottom { text-align: center; margin-top: 12px; }
+  h3 { font-size: 9pt; margin: 7px 0 4px 0; break-after: avoid; }
+  table.data tr, p, li { break-inside: avoid; }
+  ol { margin: 3px 0 7px 0; padding-left: 20px; }
+  .closing { break-inside: avoid; }
+  .sig-block { margin-top: 10px; }
+  .meta-table { table-layout: fixed; font-size: 8pt; }
+  .meta-table td.lbl { width: 18%; }
+  @page { @bottom-left { font-size: 7.5pt; width: 125mm; } }
+  body { line-height: 1.27; }
+  .waypoint { break-inside: avoid; }
+.schedule { break-inside: avoid; }
+</style>
+
+<body>
+<div class="doc-frame">
+<div class="top-banner">
+<div class="title">DIVISIONENS PILOTER</div>
+<div class="sub">F 10 / DIVISIONSSTABEN — 1. attackdivisionen (SKÅNSKA GRIPEN)</div>
+</div>
+<table class="meta-table">
+<tr><td class="lbl">LÄGE:</td><td>Torsdag 15 januari 1987</td><td class="lbl">BEREDSKAP:</td><td>GRUNDBEREDSKAP, TIDSBESTÄMD 60 MIN</td></tr>
+<tr><td class="lbl">PLATS:</td><td>Bas 90 Revinge (CK37 9052)</td><td class="lbl">STYRKA:</td><td>11 förare på 14 AJ 37, 14 av 14 flygbara</td></tr>
+</table>
+<p>Timmar avser AJ 37, före 1987 enligt förarregistret plus kampanjen 1–15 januari enligt divisionsloggen. För Lt Zanders och Fk Lindqvist anges kampanjens flygtid enligt flygdagboken.</p>
+<table class="data"><thead><tr><th>ROTE</th><th>ANROP</th><th>GRAD OCH NAMN</th><th>BEFATTNING</th><th>TIM AJ 37</th><th>STATUS</th><th>ANMÄRKNING</th></tr></thead><tbody>
+<tr class="target"><td>1. rote</td><td>Adam Ett / Frost</td><td>Lt Stefan Zanders</td><td>Rotechef</td><td>1,58 h skarpt (2 uppdrag) + 0,63 h MÖ</td><td>Flygduglig med förbehåll (rygg, rödsyn, onödig minus-G)</td><td>OP-001 ej löst, OP-002 löst i huvudsak. MÖ-01 och MÖ-02 genomförda.</td></tr>
+<tr><td>1. rote</td><td>Adam Två</td><td>Fk Henrik Lindqvist</td><td>Rotetvåa</td><td>Som rote Adam</td><td>Flygduglig</td><td>Rotetvåa på OP-001, OP-002, MÖ-01 och MÖ-02.</td></tr>
+<tr><td>2. rote</td><td>Adam Tre</td><td>Major Gunnar Stålhammar</td><td>Divisionschef, rotechef</td><td>+0,8 h</td><td>Flygduglig</td><td>Leder divisionen från ledningsplatsen. Fyrplansledare.</td></tr>
+<tr><td>2. rote</td><td>Adam Fyra</td><td>Lt Mats Bengtsson</td><td>Rotetvåa</td><td>943 h</td><td>Flygduglig</td><td>Reservrote. Navigering och instrument. Blivande rotechef.</td></tr>
+<tr><td>3. rote</td><td>Adam Fem</td><td>Kn Christer Troedsson</td><td>Stf divisionschef, rotechef</td><td>1 582 h</td><td>Flygduglig</td><td>Roteflygning och TILS. Utbildar Pålsson. Fyrplansledare.</td></tr>
+<tr><td>3. rote</td><td>Adam Sex</td><td>Fk Magnus Pålsson</td><td>Rotetvåa</td><td>212 h</td><td>Flygduglig</td><td>Godkänd. Påpekad radiodisciplin 2 jan.</td></tr>
+<tr><td>4. rote</td><td>Adam Sju</td><td>Kn Göran Hedlund</td><td>Rotechef</td><td>1 313 h</td><td>Flygduglig</td><td>Väderspaning 1 jan, instrument, sjömålsanfall 7 jan.</td></tr>
+<tr><td>4. rote</td><td>Adam Åtta</td><td>Lt Roger Sjödin</td><td>Rotetvåa</td><td>762 h</td><td>Flygduglig</td><td>Väderspaning 1 jan, sjömålsanfall 7 jan. Bra på fotospaning.</td></tr>
+<tr><td>5. rote</td><td>Adam Nio</td><td>Lt Jan-Erik Westerlund</td><td>Rotechef</td><td>1 082 h</td><td>Flygduglig</td><td>Navigering 5 jan, attackraketer Kabusa 14 jan.</td></tr>
+<tr><td>5. rote</td><td>Adam Tio</td><td>Fk Mikael Tuvesson</td><td>Rotetvåa</td><td>97 h</td><td>Flygduglig</td><td>Yngst. Navigering 5 jan, Kabusa 14 jan.</td></tr>
+<tr><td>Reserv</td><td>Adam Elva</td><td>Lt Claes Rydén</td><td>Reservförare, dagbefäl</td><td>1 023 h</td><td>Flygduglig</td><td>Dagbefäl. Flög med Bengtsson och Hedlund.</td></tr>
+</tbody></table>
+<h2>Samtidigt med OP-003, 15 januari</h2>
+<p>Samtidigt: Adam Sju/Adam Åtta väderspaning över Hanöbukten 09.40–10.30. Adam Nio/Adam Tio roteflygning över Skåne 13.00–14.00. Adam Tre/Adam Fyra reservrote på Revinge.</p>
+<p class="small-note">Divisionsloggen förs vid varje drag. Metodövningar har inga parallella rotar.</p>
+<div class="sig-block">Revinge den 15 januari 1987<br><strong>G. Stålhammar, Major, Divisionschef 1. attackdivisionen F 10</strong></div>
+</div>
+</body>
+</html>

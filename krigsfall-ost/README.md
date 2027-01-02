@@ -49,6 +49,16 @@ Alla följder av Stefans val sätts upp på tavlan utan särskilt godkännande p
 - Uppdatera motsvarande rad när ett beslut ändras. Sätt status till avslutad först när beslutet faktiskt har upphört. Ingen rad avslutas automatiskt när ett datum passerar. Är alla rader avslutade döljs statuslappen.
 - Sätt den enskilda lappen till arkiverad true, eller status utförd, när den inte längre gäller. Den finns då kvar i arkivet.
 
+## Tavloinnehåll
+
+Den här regeln gäller framåt för vad som sitter uppe på tavlan.
+
+- En rättelse ersätter föregående utgåva. Den tidigare utgåvan arkiveras och går att läsa i arkivet.
+- Följesedlar arkiveras direkt.
+- Ingen separat permissionslista, inget klargöringsprotokoll och ingen flygplansstatus sätts upp.
+- Bara den senaste utgåvan av en bildtolkning visas.
+- Rutinmässiga hälsobedömningar sätts inte upp.
+
 ### Lapptyper med egen stil
 
 | `typ` | Utseende |
@@ -62,7 +72,7 @@ Alla följder av Stefans val sätts upp på tavlan utan särskilt godkännande p
 | `spaningsfoto` | Svartvitt foto med hörnfästen. `fil` är bilden, `textfil` är bildtexten. |
 | `fra-utdrag` | Fjärrskrift. |
 
-Tavlan har exempel på varje ny typ, daterade senast 1986-12-30. Innehållet är ofarligt övningsmaterial. Flygväderprognosen för OP-001 gäller 1 januari 1987 och visas som aktuellt väder från 30 december 1986. Julaftonsprognosen för OP-JUL86 ligger i arkivet. Väderlappen från 30/12 står kvar.
+Tavlan har exempel på varje ny typ, daterade senast 1986-12-30. Innehållet är ofarligt övningsmaterial. Flygväderprognosen för OP-001 gäller 1 januari 1987 och visas som aktuellt väder från 30 december 1986. Julaftonsprognosen för OP-JUL86 och väderlappen från 30/12 ligger i arkivet.
 
 ### Sektionen `vykort`
 

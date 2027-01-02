@@ -123,7 +123,7 @@ try {
     if (!tv.trim() || /Inga inslag/.test(tv)) throw new Error(storlek.width + " TV-hyllan saknar inslag");
     const spela = page.locator("#tv-spela");
     if (await spela.isDisabled()) throw new Error(storlek.width + " Spela senaste är avstängd");
-    const radioNu = await page.locator("#radio-nu").innerText();
+    const radioNu = await page.locator("#radio-nu").textContent();
     if (!/1987-01-14/.test(radioNu) || !/Skånes sydkust/.test(radioNu) || /Inga sändningar/.test(radioNu)) {
       throw new Error(storlek.width + " radiolistan visar inte inslaget 1987-01-14: " + radioNu);
     }
@@ -133,24 +133,27 @@ try {
     const vaderLapp = page.locator('[data-oppna="vaderprognos-1987-01-15"]');
     if (!(await vaderLapp.count())) throw new Error(storlek.width + " väderprognosen 15 januari saknas på tavlan");
     if (await page.locator('[data-oppna="vaderprognos-1987-01-08"]').count()) throw new Error(storlek.width + " den ersatta väderprognosen 8 januari ligger kvar på tavlan");
-    for (const id of ["permissionslista-1987-01-15", "tjanstgoringslista-1987-01-15"]) {
-      const lapp = page.locator(`[data-oppna="${id}"]`);
-      if (!(await lapp.count())) throw new Error(storlek.width + " " + id + " saknas på tavlan");
-      await lapp.scrollIntoViewIfNeeded();
-      await lapp.click();
-      await page.waitForSelector("#lasare:not([hidden]) img");
-      const lista = await page.evaluate(() => {
-        const img = document.querySelector("#lasare img");
-        const r = img?.getBoundingClientRect();
-        return {
-          src: img?.getAttribute("src") || "",
-          w: r?.width || 0,
-          inne: Boolean(r && r.width > 40 && r.width <= innerWidth + 1 && r.left >= -1 && r.right <= innerWidth + 1),
-        };
-      });
-      if (!lista.src.includes(id + "-r2") || !lista.inne) throw new Error(storlek.width + " " + id + " visar inte den nya versionen: " + JSON.stringify(lista));
-      await page.click("#lasare-stang");
+    if (await page.locator('[data-oppna="permissionslista-1987-01-15"]').count()) {
+      throw new Error(storlek.width + " permissionslistan ligger kvar på tavlan");
     }
+    const tjanst = page.locator('[data-oppna="tjanstgoringslista-1987-01-15"]');
+    if (!(await tjanst.count())) throw new Error(storlek.width + " tjanstgoringslista-1987-01-15 saknas på tavlan");
+    await tjanst.scrollIntoViewIfNeeded();
+    await tjanst.click();
+    await page.waitForSelector("#lasare:not([hidden]) img");
+    const lista = await page.evaluate(() => {
+      const img = document.querySelector("#lasare img");
+      const r = img?.getBoundingClientRect();
+      return {
+        src: img?.getAttribute("src") || "",
+        w: r?.width || 0,
+        inne: Boolean(r && r.width > 40 && r.width <= innerWidth + 1 && r.left >= -1 && r.right <= innerWidth + 1),
+      };
+    });
+    if (!lista.src.includes("tjanstgoringslista-1987-01-15-r2") || !lista.inne) {
+      throw new Error(storlek.width + " tjanstgoringslista-1987-01-15 visar inte den nya versionen: " + JSON.stringify(lista));
+    }
+    await page.click("#lasare-stang");
     const order = page.locator('[data-oppna="divisionsorder-op003-r2"]');
     if (!(await order.count())) throw new Error(storlek.width + " divisionsorder OP-003 rättelse 2 saknas på tavlan");
     const orderrubrik = await order.innerText();
@@ -178,12 +181,14 @@ try {
       const ovningar = data.ovningar || [];
       if (ovningar.length !== 16) return "metodövningarna är inte 16";
       for (const ovning of ovningar) {
-        const text = JSON.stringify(ovning);
+        const { rattelse, ...utanRattelse } = ovning;
+        const text = JSON.stringify(utanRattelse);
         if (text.includes("Special 3") || text.includes("special 3") || text.includes("122,10")) return ovning.kod + " nämner fortfarande special 3";
         if (!(ovning.radio || "").includes("special 1: 315,70 AM (Rotetvåa och Revinge torn)")) return ovning.kod + " saknar special 1 för rotetvåan och tornet";
         if (!(ovning.radio || "").includes("Special 2: 315,70 AM (Flight)")) return ovning.kod + " saknar special 2 för hela roten";
         if (/\b\d+(?:[,.]\d+)?\s*km\b(?!\/h)/.test(text)) return ovning.kod + " anger avstånd eller sikt i km";
         if (text.includes("U22/A")) return ovning.kod + " använder fortfarande namnet U22/A";
+        if (/^MÖ-0[1-8]$/.test(ovning.kod || "") && !/U 22 \(reg\)/.test(rattelse || "")) return ovning.kod + " saknar rättelsen om U 22 (reg)";
       }
       if (!(data.forfarande || []).some((rad) => String(rad).includes("U 22 med registrerutrustning (försöksmodifiering)"))) {
         return "metodövningsboken saknar kapselns fullständiga namn";
@@ -337,10 +342,34 @@ try {
     await page.waitForSelector("#kartduk", { state: "hidden" });
     if (await page.locator('[data-oppna="foljesedel-spaningsfilm-op002"]').count()) throw new Error(storlek.width + " den okvitterade följesedeln ligger kvar på tavlan");
     if (await page.locator('[data-oppna="foljesedel-film-op002"]').count()) throw new Error(storlek.width + " Holms okvitterade följesedel ligger kvar på tavlan");
-    const sedel = page.locator('[data-oppna="foljesedel-spaningsfilm-op002-signerad"]');
-    if (!(await sedel.count())) throw new Error(storlek.width + " den signerade följesedeln saknas på tavlan");
-    await sedel.scrollIntoViewIfNeeded();
-    await sedel.click();
+    if (await page.locator('[data-oppna="foljesedel-spaningsfilm-op002-signerad"]').count()) throw new Error(storlek.width + " den signerade följesedeln ligger kvar på tavlan");
+    if (await page.locator('[data-oppna="foljesedel-film-op002-signerad"]').count()) throw new Error(storlek.width + " Holms signerade följesedel ligger kvar på tavlan");
+    const lageText = await page.locator("#lage").innerText();
+    if (!/OP-002 \/ MÖ-02, 8 JAN 1987/.test(lageText)) throw new Error(storlek.width + " senaste uppdrag är inte OP-002 / MÖ-02: " + lageText);
+    const division = page.locator("#divisionen");
+    if (!(await division.count()) || !(await division.isVisible())) throw new Error(storlek.width + " sektionen DIVISIONEN saknas");
+    await page.locator("#division-piloter").click();
+    await page.waitForSelector("#lasare:not([hidden]) iframe");
+    const pilotRam = page.frameLocator("#lasare iframe");
+    const pilotText = await pilotRam.locator("body").innerText();
+    if (!/DIVISIONENS PILOTER/.test(pilotText) || !/Adam Ett/.test(pilotText) || !/Adam Elva/.test(pilotText)) {
+      throw new Error(storlek.width + " DIVISIONENS PILOTER visar inte alla förare");
+    }
+    const tabellRull = await page.locator("#lasare .division-ram").evaluate((el) => el.scrollWidth > el.clientWidth - 1 || el.querySelector("iframe")?.getBoundingClientRect().width > el.clientWidth);
+    if (storlek.width <= 700 && !tabellRull) throw new Error(storlek.width + " pilottabellen går inte att rulla i sidled");
+    await page.click("#lasare-stang");
+    await page.locator('[data-division-logg="divisionslogg-1-15jan87"]').click();
+    await page.waitForSelector("#lasare:not([hidden]) iframe");
+    const loggText = await page.frameLocator("#lasare iframe").locator("body").innerText();
+    if (!/DIVISIONSLOGG/.test(loggText)) throw new Error(storlek.width + " divisionsloggen öppnades inte");
+    await page.click("#lasare-stang");
+    const fstArkiv = page.locator('[data-hog="fst-und"]');
+    await fstArkiv.scrollIntoViewIfNeeded();
+    await fstArkiv.click();
+    await page.waitForSelector("#lasare:not([hidden]) .arkiv-lista");
+    const sedelRad = page.locator('[data-arkiv-post="foljesedel-spaningsfilm-op002-signerad"]');
+    if (!(await sedelRad.count())) throw new Error(storlek.width + " den signerade följesedeln saknas i arkivet");
+    await sedelRad.click();
     await page.waitForSelector("#lasare:not([hidden]) img");
     const sedelbild = await page.evaluate(() => {
       const img = document.querySelector("#lasare img");
@@ -359,9 +388,11 @@ try {
     const kvittens = await page.locator("#lasare .underskrift-namnteckning").nth(1).innerText();
     if (!/Ahlström/.test(kvittens)) throw new Error(storlek.width + " följesedeln saknar Ahlströms kvittens");
     await page.click("#lasare-stang");
-    const holmsedel = page.locator('[data-oppna="foljesedel-film-op002-signerad"]');
-    if (!(await holmsedel.count())) throw new Error(storlek.width + " Holms signerade följesedel saknas på tavlan");
-    await holmsedel.scrollIntoViewIfNeeded();
+    await fstArkiv.scrollIntoViewIfNeeded();
+    await fstArkiv.click();
+    await page.waitForSelector("#lasare:not([hidden]) .arkiv-lista");
+    const holmsedel = page.locator('[data-arkiv-post="foljesedel-film-op002-signerad"]');
+    if (!(await holmsedel.count())) throw new Error(storlek.width + " Holms signerade följesedel saknas i arkivet");
     await holmsedel.click();
     await page.waitForSelector("#lasare:not([hidden]) img");
     const holmbild = await page.evaluate(() => {

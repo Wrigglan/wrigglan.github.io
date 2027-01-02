@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<title>DIVISIONSLOGG 1–15 JANUARI 1987</title>
+<style>
+  @page {
+    size: A4;
+    margin: 19mm 15mm 19mm 15mm;
+    background: #f4efe0;
+    @top-right {
+      content: "DIVISIONSLOGG";
+      font-family: "DejaVu Sans Mono", "Courier New", monospace;
+      font-size: 13pt;
+      font-weight: bold;
+      color: #1f1d18;
+      border: 2pt solid #1f1d18;
+      padding: 2pt 8pt;
+      transform: rotate(-7deg);
+      margin-bottom: 4mm;
+    }
+    @top-left {
+      content: "F 10 / DIVISIONSSTABEN" "\A" "1. attackdivisionen (SKÅNSKA GRIPEN)"; white-space: pre;
+      font-family: "DejaVu Sans Mono", "Courier New", monospace;
+      font-size: 8.5pt;
+      font-weight: bold;
+      color: #3a362c;
+    }
+    @bottom-left {
+      content: "F 10 / DIVISIONSSTABEN | 15 januari 1987 | Sida " counter(page) " av " counter(pages);
+      font-family: "DejaVu Sans Mono", "Courier New", monospace;
+      font-size: 8pt;
+      color: #4a4538;
+    }
+    @bottom-right {
+      content: "TJÄNSTGÖRINGSLISTA";
+      font-family: "DejaVu Sans Mono", "Courier New", monospace;
+      font-size: 12pt;
+      font-weight: bold;
+      color: #1f1d18;
+      border: 2pt solid #1f1d18;
+      padding: 1.5pt 7pt;
+      transform: rotate(-6deg);
+      margin-top: 3mm;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "DejaVu Sans Mono", "Courier New", monospace;
+    font-size: 8.4pt;
+    line-height: 1.32;
+    color: #1b1a17;
+    background: #f4efe0;
+    margin: 0;
+  }
+  .doc-frame {
+    border: 1.2pt solid #2a2822;
+    padding: 10px 13px;
+    background: #f7f3e6;
+  }
+  .top-banner {
+    text-align: center;
+    border-bottom: 1.5pt solid #1b1a17;
+    padding-bottom: 7px;
+    margin-bottom: 9px;
+  }
+  .top-banner .sec {
+    font-size: 11pt;
+    font-weight: bold;
+    letter-spacing: 1.4px;
+    color: #9e1b1b;
+  }
+  .top-banner .title {
+    font-size: 13pt;
+    font-weight: bold;
+    margin-top: 3px;
+    letter-spacing: 0.6px;
+  }
+  .top-banner .sub {
+    font-size: 8.3pt;
+    margin-top: 3px;
+    padding: 2px 6px;
+    display: inline-block;
+    border: 0.8pt dashed #4a4538;
+    color: #3a362c;
+  }
+  .meta-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 10px;
+    font-size: 8.6pt;
+  }
+  .meta-table td {
+    padding: 2.5px 4px;
+    vertical-align: top;
+    border-bottom: 0.5pt solid #cbc3ad;
+  }
+  .meta-table td.lbl {
+    width: 22%;
+    font-weight: bold;
+    color: #2f2c24;
+  }
+  h2 {
+    font-size: 10pt;
+    font-weight: bold;
+    text-transform: uppercase;
+    border-bottom: 1pt solid #1b1a17;
+    padding-bottom: 2px;
+    margin: 8px 0 4px 0;
+    letter-spacing: 0.4px;
+  }
+  p { margin: 0 0 4.5px 0; text-align: left; }
+  ul { margin: 2px 0 7px 0; padding-left: 16px; }
+  li { margin-bottom: 3px; }
+  table.data {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 5px 0 8px 0;
+    font-size: 7.8pt;
+  }
+  table.data th {
+    background: #e2dac3;
+    border: 0.8pt solid #2a2822;
+    padding: 4px 5px;
+    text-align: left;
+    font-weight: bold;
+  }
+  table.data td {
+    border: 0.6pt solid #6c6554;
+    padding: 2.3px 4.5px;
+    vertical-align: top;
+  }
+  table.data tr.target td {
+    background: #efe6cc;
+    font-weight: bold;
+  }
+  .ikfn-box {
+    border: 1.2pt solid #9e1b1b;
+    background: #f9f1e2;
+    padding: 7px 10px;
+    margin: 7px 0;
+  }
+  .ikfn-box .ikfn-hdr {
+    color: #9e1b1b;
+    font-weight: bold;
+    margin-bottom: 3px;
+  }
+  .page-break { page-break-before: always; }
+  .sig-block {
+    margin-top: 16px;
+    border-top: 1pt solid #1b1a17;
+    padding-top: 10px;
+  }
+  .sig-line {
+    margin-top: 22px;
+    font-weight: bold;
+  }
+  .small-note {
+    font-size: 8pt;
+    color: #4a4538;
+  }
+
+  h2 { break-after: avoid; }
+  .sig-block, .ikfn-box { break-inside: avoid; }
+  .attachment { margin-bottom: 7px; }
+  .stamp { color: #b21e1e; font-weight: bold; border: 2pt solid #b21e1e; display: inline-block; padding: 1pt 8pt; transform: rotate(-6deg); margin: 2px 0 7px; }
+  .stamp-top { float: right; }
+  .stamp-bottom { text-align: center; margin-top: 12px; }
+  h3 { font-size: 9pt; margin: 7px 0 4px 0; break-after: avoid; }
+  table.data tr, p, li { break-inside: avoid; }
+  ol { margin: 3px 0 7px 0; padding-left: 20px; }
+  .closing { break-inside: avoid; }
+  .sig-block { margin-top: 10px; }
+  .meta-table { table-layout: fixed; font-size: 8pt; }
+  .meta-table td.lbl { width: 18%; }
+  @page { @bottom-left { font-size: 7.5pt; width: 125mm; } }
+  body { line-height: 1.27; }
+  .waypoint { break-inside: avoid; }
+.schedule { break-inside: avoid; }
+</style>
+
+<body>
+<div class="doc-frame">
+<div class="top-banner">
+<div class="title">DIVISIONSLOGG 1. attackdivisionen (SKÅNSKA GRIPEN)</div>
+<div class="sub">1–15 januari 1987 — F 10 / DIVISIONSSTABEN</div>
+</div>
+<p>F 10 / DIVISIONSSTABEN. Bas 90 Revinge. GRUNDBEREDSKAP, startberedskap TIDSBESTÄMD 60 MIN. Förd av Major G. Stålhammar, divisionschef. Läget den 15 januari på morgonen, före OP-003.</p>
+<h2>1. rote – Adam Ett / Adam Två</h2>
+<ul>
+<li>1 jan OP-001, sjöspaning Bornholm: uppgiften inte löst. Zanders hård landning, därefter flygförbud till 8 jan.</li>
+<li>8 jan MÖ-01 och MÖ-02 GENOMFÖRDA. Samma dag OP-002: uppgiften löst i huvudsak. Lindqvist hård sättning; 37058 stod 24 h och frisläpptes 9 jan.</li>
+<li>Tillrättavisningen efter OP-001 fullgjord 8 jan.</li>
+</ul>
+<h2>Övriga rotar</h2>
+<table class="data"><thead><tr><th>Datum</th><th>Rote</th><th>Uppgift</th><th>Utfall</th><th>Tid/förare</th></tr></thead><tbody><tr><td>1 jan</td><td>4. rote Hedlund/Sjödin</td><td>Väderspaning Skåne–Hanöbukten, samtidigt med OP-001</td><td>Dis över havet, molnbas ca 2 000 m. Rutin.</td><td>1,0 h</td></tr><tr><td>1, 8, 15 jan</td><td>2. rote Stålhammar/Bengtsson</td><td>Reservrote på marken</td><td>Ingen start beordrad</td><td>–</td></tr><tr><td>2 jan</td><td>3. rote Troedsson/Pålsson</td><td>Roteflygning</td><td>Godkänd. Pålsson påpekad radiodisciplin.</td><td>1,0 h</td></tr><tr><td>5 jan</td><td>Bengtsson/Rydén</td><td>Navigering låg höjd</td><td>Godkänd</td><td>1,0 h</td></tr><tr><td>5 jan</td><td>5. rote Westerlund/Tuvesson</td><td>Navigering låg höjd</td><td>Godkänd. Westerlund något fortare än planerat.</td><td>1,1 h</td></tr><tr><td>6 jan</td><td>Hedlund/Rydén</td><td>Instrumentpass</td><td>Godkänd</td><td>1,0 h</td></tr><tr><td>7 jan</td><td>4. rote Hedlund/Sjödin</td><td>Sjömålsanfall mot bogserat mål, övning</td><td>Godkänd</td><td>1,1 h</td></tr><tr><td>9 jan</td><td>3. rote Troedsson/Pålsson</td><td>Instrumentflygning och TILS</td><td>Godkänd</td><td>1,1 h</td></tr><tr><td>12 jan</td><td>Bengtsson/Rydén</td><td>Instrument och TILS</td><td>Godkänd</td><td>1,1 h</td></tr><tr><td>13 jan</td><td>Stålhammar/Bengtsson</td><td>Kontrollflygning 37064 efter knaster på FR 22</td><td>Utan anmärkning</td><td>0,8 h</td></tr><tr><td>14 jan</td><td>5. rote Westerlund/Tuvesson</td><td>Övningsanfall med attackraketer, Kabusa</td><td>Godkänd. Tuvesson sen sättning i sidvind.</td><td>1,2 h</td></tr></tbody></table>
+<p>Metodövningarna 8 jan hade inga parallella rotar.</p>
+<h2>Flygtid i kampanjen, timmar på AJ 37</h2>
+<p>Stålhammar 0,8 · Bengtsson 2,9 · Troedsson 2,1 · Pålsson 2,1 · Hedlund 3,1 · Sjödin 2,1 · Westerlund 2,3 · Tuvesson 2,3 · Rydén 3,1.</p>
+<h2>Holm – flygplan</h2>
+<p>37042 tjänstbar efter besiktningen efter OP-002. 37058 frisläppt 9 jan. 37064 knaster på FR 22 åtgärdat efter kontrollflygningen 13 jan. 15 jan: 14 av 14 flygbara.</p>
+<h2>Ekelund – medicinskt</h2>
+<p>Zanders flygförbud 1–7 jan, flygduglig 8 jan med förbehåll om rygg, rödsyn och onödig minus-G. Övriga förare flygdugliga. Inga sjukdomsfall.</p>
+<h2>Permission och utbildning</h2>
+<p>Permission efter flygtjänsten 8 jan för Zanders, Lindqvist, Bengtsson, Pålsson, Sjödin och Tuvesson. Samma ordning planerad 15 jan.</p>
+<h2>Verkan utåt</h2>
+<p>Övriga rotars flygningar var rutin och gav inga nya underrättelser. Väderspaningen 1 jan bekräftade prognosen. Inget gick till media.</p>
+<h2>Verkan på divisionen</h2>
+<p>OP-001 löste inte uppgiften, och Zanders fick flygförbud. Därför låg 1. rote stilla 2–7 jan och divisionens flygning bestod av övning och beredskap. Efter OP-002, som löstes i huvudsak, ligger uppföljningen OP-003 kvar på Adam Ett/Adam Två. Övriga rotar får övning och reservrote.</p>
+<h2>Planerat samtidigt med OP-003 (15 jan)</h2>
+<p>Samtidigt: Adam Sju/Adam Åtta väderspaning över Hanöbukten 09.40–10.30. Adam Nio/Adam Tio roteflygning över Skåne 13.00–14.00. Adam Tre/Adam Fyra reservrote på Revinge. Utfallet förs in i nästa divisionslogg.</p>
+<p>Revinge den 15 januari 1987</p>
+<p>G. Stålhammar, Major, Divisionschef 1. attackdivisionen F 10</p>
+</div>
+</body>
+</html>

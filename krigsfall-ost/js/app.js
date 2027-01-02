@@ -100,7 +100,7 @@ window.matchMedia(SCEN_VILLKOR).addEventListener("change", () => {
 });
 
 async function hamtaAnslag() {
-  const res = await fetch(`data/anslagstavla.json?v=20270102u&t=${Date.now()}`, { cache: "no-store" });
+  const res = await fetch(`data/anslagstavla.json?v=20270102v&t=${Date.now()}`, { cache: "no-store" });
   if (!res.ok) throw new Error("data");
   return res.json();
 }
@@ -115,6 +115,7 @@ function ritaAllt() {
   ritaKlocka();
   ritaAlmanacka();
   ritaKarta();
+  ritaDivision();
   rita();
   uppdateraRadio();
 }
@@ -128,6 +129,7 @@ async function init() {
   await hamtaForare();
   await hamtaBildarkiv();
   await hamtaMetodovningar();
+  await hamtaDivision();
   state.arkiv = loadArkiv();
   lasDataArkiv();
   state.kampanj = kampanjNu();
@@ -162,6 +164,7 @@ function startaDatahamtning() {
       await hamtaForare();
       await hamtaBildarkiv();
       await hamtaMetodovningar();
+      await hamtaDivision();
       await hamtaRutter();
       lasDataArkiv();
       ritaAllt();
@@ -233,6 +236,7 @@ function bind() {
     if (senaste) startaRadio(senaste.id, true);
   });
   document.getElementById("flygbok").addEventListener("click", oppnaFlygbok);
+  document.getElementById("division-piloter")?.addEventListener("click", () => oppnaDivision("piloter"));
   document.getElementById("journal-parm")?.addEventListener("click", () => oppnaJournal());
   document.getElementById("foto-oppna").addEventListener("click", oppnaFoto);
   document.getElementById("radio-ljud").addEventListener("play", stallRadioLage);
@@ -455,6 +459,7 @@ function ritaLage() {
       <p class="lage-rad"><span>INCIDENTBEREDSKAP: ${escapeHtml(b.incident || "")}</span></p>
       <p class="lage-rad lage-vader"><span>${escapeHtml(lage.väder || "")}</span></p>
       <p class="lage-rad"><span>Flygbara Viggen: ${escapeHtml(String(state.flygbaraViggen ?? lage.viggen ?? "–"))}</span></p>
+    <p class="lage-rad lage-uppdrag"><span>Senaste uppdrag: ${escapeHtml(lage.senasteUppdragText || lage.senasteUppdrag || "–")}</span></p>
     </div>
     <div class="lage-bricka" aria-hidden="true">
       <span class="lage-krita rod"></span>
@@ -2571,7 +2576,7 @@ async function hamtaForare() {
 
 async function hamtaMetodovningar() {
   try {
-    const res = await fetch(`data/metodovningar.json?v=20270102u&t=${Date.now()}`, { cache: "no-store" });
+    const res = await fetch(`data/metodovningar.json?v=20270102w&t=${Date.now()}`, { cache: "no-store" });
     state.metodovningar = res.ok ? await res.json() : null;
   } catch {
     state.metodovningar = state.metodovningar || null;
@@ -2879,7 +2884,8 @@ function metodovningOrderHtml(ovning) {
     <p class="metod-etikett">Mål för godkänt</p>
     ${metodovningListaRader(ovning.mal)}
     ${ovning.avslutILuften ? `<p class="metod-order-meta">${escapeHtml(ovning.avslutILuften)}</p>` : ""}
-    <p class="metod-order-meta">${escapeHtml(ovning.anmarkning || "")}</p>`;
+    <p class="metod-order-meta">${escapeHtml(ovning.anmarkning || "")}</p>
+    ${ovning.rattelse ? `<p class="metod-rattelse">${escapeHtml(ovning.rattelse)}</p>` : ""}`;
 }
 
 function metodovningListaRader(varden) {
@@ -2904,7 +2910,8 @@ function metodovningSidaHtml(ovning) {
     <p>${escapeHtml(ovning.radio || ovning.radioplan || "")}</p>
     <p class="metod-etikett">Mål för godkänt</p>
     ${metodovningListaRader(ovning.mal)}
-    ${ovning.avslutILuften ? `<p class="metod-order-meta">${escapeHtml(ovning.avslutILuften)}</p>` : ""}`;
+    ${ovning.avslutILuften ? `<p class="metod-order-meta">${escapeHtml(ovning.avslutILuften)}</p>` : ""}
+    ${ovning.rattelse ? `<p class="metod-rattelse">${escapeHtml(ovning.rattelse)}</p>` : ""}`;
 }
 
 function ritaMetodovningarLasare() {
@@ -5342,7 +5349,8 @@ function oppnaBildarkiv(id = "") {
 
 function bildSokvag(s) {
   const v = String(s || "");
-  return v.startsWith("assets/anslagstavla/bildarkiv/") && !v.includes("..") ? escapeHtml(v) : "";
+  if (!v.startsWith("assets/anslagstavla/bildarkiv/") || v.includes("..")) return "";
+  return escapeHtml(v.includes("?") ? v : `${v}?v=20270102v`);
 }
 
 function ritaBildarkiv(topp = false) {
@@ -5469,6 +5477,48 @@ document.addEventListener("pointerdown", (ev) => {
   if (ev.target.closest?.(".dagbok-bilder, [data-oppna-bildarkiv], [data-oppna-rapport], [data-oppna-zanders]")) ev.stopPropagation();
 }, true);
 
+
+async function hamtaDivision() {
+  try {
+    const res = await fetch(`data/division.json?v=20270102v&t=${Date.now()}`, { cache: "no-store" });
+    state.division = res.ok ? await res.json() : null;
+  } catch {
+    state.division = state.division || null;
+  }
+}
+
+function ritaDivision() {
+  const lista = document.getElementById("division-loggar");
+  if (!lista) return;
+  const loggar = [...(state.division?.loggar || [])].sort((a, b) => String(b.datum || "").localeCompare(String(a.datum || ""), "sv"));
+  lista.innerHTML = loggar.map((logg) => `<li><button type="button" data-division-logg="${escapeHtml(logg.id)}">${escapeHtml(logg.rubrik || logg.id)}</button></li>`).join("") || "<li>Ingen divisionslogg införd.</li>";
+  lista.querySelectorAll("[data-division-logg]").forEach((knapp) => {
+    knapp.addEventListener("click", () => oppnaDivision(knapp.dataset.divisionLogg));
+  });
+}
+
+async function oppnaDivision(id) {
+  const data = state.division || {};
+  const post = id === "piloter" ? data.piloter : (data.loggar || []).find((logg) => logg.id === id);
+  if (!post?.fil) return;
+  oppnaHyllbok("division", post.rubrik || "DIVISIONEN", post.datum || "", "<p>Öppnar…</p>");
+  try {
+    const res = await fetch(`${post.fil}?v=20270102v&t=${Date.now()}`, { cache: "no-store" });
+    if (!res.ok) throw new Error("division");
+    const html = await res.text();
+    const ram = document.createElement("iframe");
+    ram.className = "division-ram-sida";
+    ram.title = post.rubrik || "DIVISIONEN";
+    ram.setAttribute("sandbox", "");
+    ram.srcdoc = html;
+    const skal = document.createElement("div");
+    skal.className = "division-ram";
+    skal.appendChild(ram);
+    document.getElementById("lasare-kropp").replaceChildren(skal);
+  } catch {
+    document.getElementById("lasare-kropp").innerHTML = "<p>Handlingen kunde inte öppnas.</p>";
+  }
+}
 
 function dagbokOversiktBilderHtml() {
   const poster = dagbokRader().filter((p) => albumForDagbok(p).length);

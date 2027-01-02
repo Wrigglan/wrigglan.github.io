@@ -12,8 +12,8 @@
     "årBakåt": 40,
     "uppdragsklocka": {
       "aktiv": false,
-      "op": "OP-001",
-      "datum": "1987-01-01",
+      "op": "OP-002",
+      "datum": "1987-01-08",
       "starttid": "09:00",
       "verklig_start": "2026-12-30T21:08:00+01:00",
       "verklig_slut": "2026-12-30T22:15:00+01:00"
@@ -60,7 +60,8 @@
     ],
     "väder": "SV 7 m/s, mulet molnbas 400 m, dis och lätt snöblandat regn, sikt 0,4–0,8 mil, +1 °C, QNH 1004 fallande",
     "viggen": 14,
-    "senasteUppdrag": "OP001"
+    "senasteUppdrag": "OP002",
+    "senasteUppdragText": "OP-002 / MÖ-02, 8 JAN 1987"
   },
   "karta": {
     "bild": "assets/anslagstavla/lappar/karta-sodra-ostersjon-1987.webp",
@@ -150,7 +151,8 @@
       "typ": "text",
       "status": "utförd",
       "fil": "assets/anslagstavla/lappar/op000-utford.md",
-      "stämpel": "UTFÖRT"
+      "stämpel": "UTFÖRT",
+      "arkiverad": true
     },
     {
       "id": "karta-op000",
@@ -174,7 +176,8 @@
       "rubrik": "Läs detta först",
       "typ": "text",
       "status": "aktiv",
-      "fil": "assets/anslagstavla/lappar/briefing-op000.md"
+      "fil": "assets/anslagstavla/lappar/briefing-op000.md",
+      "arkiverad": true
     },
     {
       "id": "beredskap-1986-12-30",
@@ -187,7 +190,8 @@
       "typ": "fjärrskrift",
       "status": "aktiv",
       "fil": "assets/anslagstavla/lappar/beredskap-1986-12-30.md",
-      "stämpel": "HEMLIG"
+      "stämpel": "HEMLIG",
+      "arkiverad": true
     },
     {
       "id": "vader-op000",
@@ -199,7 +203,8 @@
       "rubrik": "Väderlapp Sjöbo",
       "typ": "text",
       "status": "aktiv",
-      "fil": "assets/anslagstavla/lappar/vader-1986-12-30.md"
+      "fil": "assets/anslagstavla/lappar/vader-1986-12-30.md",
+      "arkiverad": true
     },
     {
       "id": "mekaniker-op000",
@@ -211,7 +216,8 @@
       "rubrik": "Klargöring inför nästa start",
       "typ": "text",
       "status": "aktiv",
-      "fil": "assets/anslagstavla/lappar/mekaniker-op000.md"
+      "fil": "assets/anslagstavla/lappar/mekaniker-op000.md",
+      "arkiverad": true
     },
     {
       "id": "hemvarn-op000",
@@ -223,7 +229,8 @@
       "rubrik": "Bevakning vid grinden",
       "typ": "text",
       "status": "aktiv",
-      "fil": "assets/anslagstavla/lappar/hemvarn-op000.md"
+      "fil": "assets/anslagstavla/lappar/hemvarn-op000.md",
+      "arkiverad": true
     },
     {
       "id": "underrattelse-op000",
@@ -235,7 +242,8 @@
       "rubrik": "Öppen lägesbild, Bornholm",
       "typ": "text",
       "status": "aktiv",
-      "fil": "assets/anslagstavla/lappar/underrattelse-op000.md"
+      "fil": "assets/anslagstavla/lappar/underrattelse-op000.md",
+      "arkiverad": true
     },
     {
       "id": "ekelund-op000",
@@ -247,7 +255,8 @@
       "rubrik": "Sömn före briefingen",
       "typ": "personlig",
       "status": "aktiv",
-      "fil": "assets/anslagstavla/lappar/ekelund-somn.md"
+      "fil": "assets/anslagstavla/lappar/ekelund-somn.md",
+      "arkiverad": true
     },
     {
       "id": "holm-op000",
@@ -259,7 +268,8 @@
       "rubrik": "Skämt från Holm",
       "typ": "personlig",
       "status": "aktiv",
-      "fil": "assets/anslagstavla/lappar/holm-skamt.md"
+      "fil": "assets/anslagstavla/lappar/holm-skamt.md",
+      "arkiverad": true
     },
     {
       "id": "hemligt-op000",
@@ -272,7 +282,8 @@
       "typ": "hemlig",
       "status": "aktiv",
       "fil": "assets/anslagstavla/lappar/hemligt-op000.md",
-      "stämpel": "HEMLIGT"
+      "stämpel": "HEMLIGT",
+      "arkiverad": true
     },
     {
       "id": "order-op001",
@@ -285,7 +296,8 @@
       "typ": "text",
       "status": "aktiv",
       "fil": "assets/anslagstavla/lappar/order-op001.md",
-      "stämpel": "ORDER"
+      "stämpel": "ORDER",
+      "arkiverad": true
     },
     {
       "id": "divisionsorder-op001-r1",
@@ -308,7 +320,8 @@
         "assets/anslagstavla/lappar/divisionsorder-op001-r1-6.webp",
         "assets/anslagstavla/lappar/divisionsorder-op001-r1-7.webp"
       ],
-      "stämpel": "HEMLIG"
+      "stämpel": "HEMLIG",
+      "arkiverad": true
     },
     {
       "id": "divisionsorder-op002-r1",
@@ -349,8 +362,7 @@
         "assets/anslagstavla/lappar/divisionsorder-op002-r2-2.webp",
         "assets/anslagstavla/lappar/divisionsorder-op002-r2-3.webp",
         "assets/anslagstavla/lappar/divisionsorder-op002-r2-4.webp",
-        "assets/anslagstavla/lappar/divisionsorder-op002-r2-5.webp",
-        "assets/anslagstavla/lappar/divisionsorder-op002-r2-6.webp"
+        "assets/anslagstavla/lappar/divisionsorder-op002-r2-5.webp"
       ],
       "stämpel": "HEMLIG"
     },
@@ -430,7 +442,8 @@
       "pdf": "assets/anslagstavla/lappar/permissionslista-1987-01-15-r2.pdf",
       "sidor": [
         "assets/anslagstavla/lappar/permissionslista-1987-01-15-r2-1.webp"
-      ]
+      ],
+      "arkiverad": true
     },
     {
       "id": "tjanstgoringslista-1987-01-08",
@@ -479,7 +492,8 @@
       "pdf": "assets/anslagstavla/lappar/permissionslista-1987-01-08.pdf",
       "sidor": [
         "assets/anslagstavla/lappar/permissionslista-1987-01-08-1.webp"
-      ]
+      ],
+      "arkiverad": true
     },
     {
       "id": "tjanstgoringslista-1987-01-01",
@@ -495,7 +509,8 @@
       "pdf": "assets/anslagstavla/lappar/tjanstgoringslista-1987-01-01.pdf",
       "sidor": [
         "assets/anslagstavla/lappar/tjanstgoringslista-1987-01-01-1.webp"
-      ]
+      ],
+      "arkiverad": true
     },
     {
       "id": "exempel-tjanst-1986-12-30",
@@ -508,7 +523,8 @@
       "typ": "tjänstgöringslista",
       "status": "aktiv",
       "fil": "assets/anslagstavla/lappar/tjanstgoringslista-1986-12-30.md",
-      "exempel": true
+      "exempel": true,
+      "arkiverad": true
     },
     {
       "id": "exempel-permission-1986-12-30",
@@ -521,7 +537,8 @@
       "typ": "permissionslista",
       "status": "aktiv",
       "fil": "assets/anslagstavla/lappar/permissionslista-1986-12-30.md",
-      "exempel": true
+      "exempel": true,
+      "arkiverad": true
     },
     {
       "id": "exempel-vaderprognos-1986-12-30",
@@ -587,7 +604,8 @@
       "status": "aktiv",
       "fil": "assets/anslagstavla/lappar/flygplansstatus-1986-12-30.md",
       "exempel": true,
-      "ersatt": true
+      "ersatt": true,
+      "arkiverad": true
     },
     {
       "id": "verkstadskort-op001-1987-01-01",
@@ -614,7 +632,8 @@
       "status": "aktiv",
       "fil": "assets/anslagstavla/lappar/sambandsschema-1986-12-30.md",
       "stämpel": "HEMLIG",
-      "exempel": true
+      "exempel": true,
+      "arkiverad": true
     },
     {
       "id": "exempel-spaning-1986-12-30",
@@ -628,7 +647,8 @@
       "status": "aktiv",
       "fil": "assets/anslagstavla/lappar/spaningsfoto-hamn.webp",
       "textfil": "assets/anslagstavla/lappar/spaningsfoto-1986-12-30.md",
-      "exempel": true
+      "exempel": true,
+      "arkiverad": true
     },
     {
       "id": "exempel-fra-1986-12-30",
@@ -642,7 +662,8 @@
       "status": "aktiv",
       "fil": "assets/anslagstavla/lappar/fra-utdrag-1986-12-30.md",
       "stämpel": "HEMLIG",
-      "exempel": true
+      "exempel": true,
+      "arkiverad": true
     },
     {
       "id": "eskaderorder-opjul86",
@@ -665,7 +686,8 @@
         "assets/anslagstavla/lappar/eskaderorder-opjul86-5.webp",
         "assets/anslagstavla/lappar/eskaderorder-opjul86-6.webp",
         "assets/anslagstavla/lappar/eskaderorder-opjul86-7.webp"
-      ]
+      ],
+      "arkiverad": true
     },
     {
       "id": "vaderprognos-1986-12-24",
@@ -677,7 +699,8 @@
       "typ": "väderprognos",
       "status": "utförd",
       "fil": "assets/anslagstavla/lappar/vaderprognos-1986-12-24.md",
-      "stämpel": "HEMLIG"
+      "stämpel": "HEMLIG",
+      "arkiverad": true
     },
     {
       "id": "beredskap-nr2-1986-12-30",
@@ -709,7 +732,8 @@
         "assets/anslagstavla/lappar/uppdragsutvardering-opjul86-rev2-1.webp",
         "assets/anslagstavla/lappar/uppdragsutvardering-opjul86-rev2-2.webp",
         "assets/anslagstavla/lappar/uppdragsutvardering-opjul86-rev2-3.webp"
-      ]
+      ],
+      "arkiverad": true
     },
     {
       "id": "halsobedomning-op001",
@@ -816,7 +840,8 @@
       "rubrik": "Flygplansstatus 8/1 – 37042 åter i tjänst",
       "typ": "flygplansstatus",
       "status": "aktiv",
-      "fil": "assets/anslagstavla/lappar/flygplansstatus-1987-01-08.md"
+      "fil": "assets/anslagstavla/lappar/flygplansstatus-1987-01-08.md",
+      "arkiverad": true
     },
     {
       "id": "friskforklaring-zanders",
@@ -937,7 +962,8 @@
       "sidor": [
         "assets/anslagstavla/lappar/tillrattavisning-op001-fullgjord-1.webp"
       ],
-      "stämpel": "FULLGJORD"
+      "stämpel": "FULLGJORD",
+      "arkiverad": true
     },
     {
       "id": "foljesedel-spaningsfilm-op002",
@@ -996,7 +1022,8 @@
           "datum": "1987-01-09",
           "stil": "ahlstrom"
         }
-      ]
+      ],
+      "arkiverad": true
     },
     {
       "id": "foljesedel-film-op002",
@@ -1051,7 +1078,8 @@
           "datum": "1987-01-08",
           "stil": "stalhammar"
         }
-      ]
+      ],
+      "arkiverad": true
     },
     {
       "id": "verkstadskort-op002",

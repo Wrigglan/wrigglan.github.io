@@ -2055,6 +2055,47 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
 }
 
 .sida { display: grid; gap: 16px; }
+.divisionen {
+  background: #efe2c0;
+  color: #241c14;
+  padding: 10px 12px 12px;
+  box-shadow: 0 8px 16px rgba(0,0,0,.28);
+}
+.divisionen h2 { margin: 0 0 8px; font-size: 16px; letter-spacing: .08em; }
+.division-piloter {
+  display: block;
+  width: 100%;
+  margin: 0 0 8px;
+  padding: 8px 10px;
+  border: 1px solid #6a4630;
+  background: #f7f1e4;
+  color: #241c14;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.division-logg-rubrik { margin: 0 0 4px; font-size: 13px; }
+.division-loggar { margin: 0; padding: 0; list-style: none; }
+.division-loggar button {
+  display: block;
+  width: 100%;
+  margin: 0 0 4px;
+  padding: 6px 8px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.division-ram { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.division-ram iframe { display: block; width: 100%; min-width: 720px; height: min(72vh, 820px); border: 0; background: #f4efe0; }
+.scen-duk .divisionen { padding: 6px 8px 6px; }
+.scen-duk .divisionen h2 { margin: 0 0 4px; font-size: clamp(12px, 1.1vmin, 15px); }
+.scen-duk .division-piloter { margin: 0 0 4px; padding: 4px 6px; font-size: clamp(11px, 1.05vmin, 14px); }
+.scen-duk .division-logg-rubrik { margin: 0 0 2px; font-size: 11px; }
+.scen-duk .division-loggar button { margin: 0; padding: 2px 4px; font-size: clamp(11px, 1.05vmin, 14px); }
 .bokhylla {
   padding: 8px 8px 10px;
   background: linear-gradient(180deg, #3a2416, #24160e);
@@ -2230,6 +2271,7 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
 .metod-uppgifter { margin-top: 12px; }
 .metod-sida.metod-order, .metod-order-sida { font-size: 12px; }
 .metod-order-meta { margin: 0 0 2px; font-size: 11px; line-height: 1.25; }
+.metod-rattelse { margin: 8px 0 0; padding: 6px 8px; border: 1.5px solid #b21e1e; font-size: 11px; line-height: 1.3; }
 .metod-rutt { list-style: none; margin: 0 0 4px; padding: 0; }
 .metod-rutt li { margin: 0 0 3px; line-height: 1.25; }
 .metod-rutt span { display: block; color: #3d4a58; font-size: 11px; }
@@ -2990,10 +3032,15 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
   .scen-duk .arkiv { grid-column: 1 / -1; margin: 0; }
   .scen-duk .arkiv h2 { font-size: 13px; margin-bottom: 4px; }
   .scen-duk .arkiv-hog .lapp { min-width: 140px; min-height: 64px; }
-  .scen-duk .arkiv-hog { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 6px; }
+  .scen-duk .arkiv-hog {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
   .scen-duk .arkiv-hog-knapp { width: auto; height: 68px; }
   .scen-duk .arkiv-hog-blad { bottom: 24px; }
-  .scen-duk .arkiv-hog-etikett { font-size: 9px; letter-spacing: 0; }
+  .scen-duk .arkiv-hog-etikett { font-size: 8px; letter-spacing: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .scen-duk .tidning-senaste.tidning-vantar { padding: 32px 8px 8px; }
   .scen-duk .arkivera-allt { padding: 4px 7px; font-size: 11px; }
   .scen-duk .sida {
@@ -3053,7 +3100,9 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
   .lapp:hover, .lapp:focus-visible { transform: rotate(calc(var(--rot, 0deg) * .45)) translateY(-2px); }
   .lapp.nyast { grid-column: span 1; }
   .foto { width: 108px; margin-top: 8px; }
-  .arkiv-hog { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .arkiv-hog { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .arkiv-hog-knapp { height: 64px; }
+  .arkiv-hog-etikett { font-size: 8px; letter-spacing: 0; }
   .vhs-lada { --kolumner: min(var(--antal, 1), 4); }
   .kassett-lada { --kolumner: min(var(--antal, 1), 2); }
   .kassett { width: min(118px, 42vw); }
@@ -4601,7 +4650,7 @@ button.konsekvens { cursor: pointer; }
 }
 @media (max-height: 1100px) and (min-width: 900px) and (orientation: landscape) and (not (pointer: coarse)) {
   .scen-duk .arkiv-hog-knapp { height: 62px; }
-  .scen-duk .arkiv-hog-etikett { font-size: 12px; }
+  .scen-duk .arkiv-hog-etikett { font-size: 8px; }
 }
 @media (max-height: 820px) and (min-width: 900px) and (orientation: landscape) and (not (pointer: coarse)) {
   .scen-duk .arkiv-hog-knapp { height: 48px; }
@@ -4611,7 +4660,7 @@ button.konsekvens { cursor: pointer; }
 @media (min-width: 900px) and (min-height: 560px) and (orientation: landscape) and (not (pointer: coarse)) {
   .scen-duk .sida {
     display: grid;
-    grid-template-rows: auto auto minmax(0, 1.15fr) minmax(0, 0.95fr);
+    grid-template-rows: auto auto auto minmax(300px, 1.2fr) minmax(108px, 0.75fr);
     min-height: 0;
     overflow: hidden;
     align-content: stretch;
@@ -4621,12 +4670,21 @@ button.konsekvens { cursor: pointer; }
     min-height: 0;
     overflow: auto;
   }
-  .scen-duk .tv-skarm { max-height: min(168px, 16vh); }
+  .scen-duk .tv-skarm { max-height: min(148px, 14vh); }
+  .scen-duk .tv-lista { max-height: 4.8em; overflow: auto; }
 }
 @media (max-height: 1100px) and (min-width: 900px) and (orientation: landscape) and (not (pointer: coarse)) {
-  .scen-duk .sida { grid-template-rows: auto auto minmax(168px, 1fr) minmax(132px, 0.8fr); }
-  .scen-duk .radio-apparat { margin: 4px 0; padding: 8px 8px 4px; }
-  .scen-duk .radio-galler { height: 36px; }
+  .scen-duk .sida { grid-template-rows: auto auto minmax(210px, 1fr) minmax(188px, 0.9fr) minmax(100px, 0.7fr); }
+  .scen-duk .bokhylla-plan { min-height: 78px; padding: 4px 4px 6px; }
+  .scen-duk .bokrygg { min-height: 70px; }
+  .scen-duk .radio { min-height: 0; overflow: auto; }
+  .scen-duk .radio .lista,
+  .scen-duk #radio-text,
+  .scen-duk .radio-kanal,
+  .scen-duk #radio-nu { display: none; }
+  .scen-duk .radio-apparat { margin: 2px 0; padding: 4px 6px 2px; max-height: 118px; overflow: hidden; }
+  .scen-duk .radio-galler { height: 28px; }
+  .scen-duk .radio-antenn { display: none; }
   .scen-duk .tv-apparat { padding: 4px 4px 0; }
   .scen-duk .tv-lada { grid-template-columns: minmax(0, 1fr); }
   .scen-duk .tv-panel,
@@ -4658,7 +4716,10 @@ button.konsekvens { cursor: pointer; }
   .scen-duk .karta-mini { width: min(100%, calc(min(14vh, 112px) * 1.936)); }
   .scen-duk .arkiv-hog-knapp { height: 64px; }
 }
-@media (max-height: 1400px) and (min-width: 900px) and (orientation: landscape) and (not (pointer: coarse)) {
+@media (max-height: 1400px) and (min-height: 1101px) and (min-width: 900px) and (orientation: landscape) and (not (pointer: coarse)) {
+  .scen-duk .sida { grid-template-rows: auto auto auto minmax(248px, 1.15fr) minmax(108px, 0.7fr); }
+  .scen-duk .bokhylla-plan { min-height: 84px; }
+  .scen-duk .bokrygg { min-height: 76px; }
   .scen-duk .tv-lada { grid-template-columns: minmax(0, 1fr); }
   .scen-duk .tv-panel,
   .scen-duk .tv-sockel { display: none; }
@@ -4671,7 +4732,10 @@ button.konsekvens { cursor: pointer; }
   .scen-duk .lage { max-height: 160px; }
   .scen-duk .karta-mini { width: min(100%, calc(96px * 1.936)); }
   .scen-duk .arkiv-hog-knapp { height: 58px; }
-  .scen-duk .sida { grid-template-rows: auto auto minmax(148px, 1fr) minmax(108px, 0.7fr); }
+  .scen-duk .sida { grid-template-rows: auto auto minmax(168px, 1fr) minmax(132px, 0.85fr) minmax(96px, 0.65fr); }
+  .scen-duk .radio-nu,
+  .scen-duk #radio-nu,
+  .scen-duk .radio-kanal { display: none; }
   .scen-duk .tv-skarm { max-height: 72px; width: min(100%, 128px); }
   .scen-duk .tv-nu,
   .scen-duk .tv-enhet .lista { display: none; }

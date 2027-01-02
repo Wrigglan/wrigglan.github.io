@@ -19,3 +19,5 @@ Löjtnant G. Holm, klargöringstroppen. Flygbara: 14 av 14 AJ 37.
 | 37083 | AJ 37 | Revinge | Flygbar | Elsystemskontroll dec 86. |
 
 Revinge har 2 skyddsvärn; övriga står under maskeringsnät på provisoriska platser. Sjöbo och Tågra: inga divisionsplan förrän vid LYSTRING.
+
+RÄTTELSE (2 januari 2027): Den kapsel som i detta dokument kallas U22/A benämns från och med nu "U 22 med registrerutrustning (försöksmodifiering)" (kortform "U 22 (reg)"). Det är en störkapsel med ett passivt registreringsläge; i läge A lyssnar och spelar den bara in. Dokumentets ursprungliga text står kvar oförändrad.
