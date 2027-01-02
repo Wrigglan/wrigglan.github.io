@@ -147,14 +147,14 @@ try {
           inne: Boolean(r && r.width > 40 && r.width <= innerWidth + 1 && r.left >= -1 && r.right <= innerWidth + 1),
         };
       });
-      if (!lista.src.includes(id) || !lista.inne) throw new Error(storlek.width + " " + id + " visas inte läsbart: " + JSON.stringify(lista));
+      if (!lista.src.includes(id + "-r2") || !lista.inne) throw new Error(storlek.width + " " + id + " visar inte den nya versionen: " + JSON.stringify(lista));
       await page.click("#lasare-stang");
     }
-    const order = page.locator('[data-oppna="divisionsorder-op003-r1"]');
-    if (!(await order.count())) throw new Error(storlek.width + " divisionsorder OP-003 rättelse 1 saknas på tavlan");
+    const order = page.locator('[data-oppna="divisionsorder-op003-r2"]');
+    if (!(await order.count())) throw new Error(storlek.width + " divisionsorder OP-003 rättelse 2 saknas på tavlan");
     const orderrubrik = await order.innerText();
-    if (!/RÄTTELSE 1/.test(orderrubrik)) throw new Error(storlek.width + " OP-003-ordern är inte märkt RÄTTELSE 1: " + orderrubrik);
-    if (await page.locator('[data-oppna="divisionsorder-op003"]').count()) throw new Error(storlek.width + " en tidigare OP-003-divisionsorder ligger kvar på tavlan");
+    if (!/RÄTTELSE 2/.test(orderrubrik)) throw new Error(storlek.width + " OP-003-ordern är inte märkt RÄTTELSE 2: " + orderrubrik);
+    if (await page.locator('[data-oppna="divisionsorder-op003-r1"]').count()) throw new Error(storlek.width + " indragen rättelse 1 ligger kvar på tavlan");
     await order.scrollIntoViewIfNeeded();
     await order.click();
     await page.waitForSelector("#lasare:not([hidden]) img");
@@ -168,7 +168,7 @@ try {
         raknare,
       };
     });
-    if (!ordersida.src.includes("divisionsorder-op003-r1-1") || !ordersida.inne || !/1 av 5/.test(ordersida.raknare)) {
+    if (!ordersida.src.includes("divisionsorder-op003-r2-1") || !ordersida.inne || !/1 av 6/.test(ordersida.raknare)) {
       throw new Error(storlek.width + " OP-003-ordern visas inte läsbart: " + JSON.stringify(ordersida));
     }
     await page.click("#lasare-stang");
@@ -297,6 +297,13 @@ try {
     if (fstRader !== fstAntal) throw new Error(storlek.width + " FST/UND-räknaren stämmer inte med innehållet");
     const fstText = await page.locator("#lasare-kropp").innerText();
     if (!/ersatt/i.test(fstText)) throw new Error(storlek.width + " ersatt bildtolkning är inte märkt i FST/UND");
+    await page.click("#lasare-stang");
+    const orderarkiv = page.locator('[data-hog="divisionsorder"]');
+    await orderarkiv.scrollIntoViewIfNeeded();
+    await orderarkiv.click();
+    await page.waitForSelector("#lasare:not([hidden]) .arkiv-lista");
+    const ordertext = await page.locator("#lasare-kropp").innerText();
+    if (!/INDRAGEN\/ERSATT AV RÄTTELSE 2/.test(ordertext)) throw new Error(storlek.width + " rättelse 1 är inte märkt indragen i arkivet");
     await page.click("#lasare-stang");
     await page.locator('[data-hog="tv-radio"]').scrollIntoViewIfNeeded();
     await page.locator('[data-hog="tv-radio"]').click();
