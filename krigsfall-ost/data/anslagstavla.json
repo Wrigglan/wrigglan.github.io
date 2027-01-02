@@ -353,6 +353,38 @@
       "stämpel": "HEMLIG"
     },
     {
+      "id": "tjanstgoringslista-1987-01-15",
+      "uppdrag": "OP003",
+      "avsändare": "Divisionschef",
+      "datum": "1987-01-15",
+      "klockslag": "08:00",
+      "ordning": 172,
+      "rubrik": "TJÄNSTGÖRINGSLISTA",
+      "typ": "tjänstgöringslista",
+      "status": "aktiv",
+      "fil": "assets/anslagstavla/lappar/tjanstgoringslista-1987-01-15-1.webp",
+      "pdf": "assets/anslagstavla/lappar/tjanstgoringslista-1987-01-15.pdf",
+      "sidor": [
+        "assets/anslagstavla/lappar/tjanstgoringslista-1987-01-15-1.webp"
+      ]
+    },
+    {
+      "id": "permissionslista-1987-01-15",
+      "uppdrag": "OP003",
+      "avsändare": "Divisionschef",
+      "datum": "1987-01-15",
+      "klockslag": "08:00",
+      "ordning": 171,
+      "rubrik": "PERMISSIONSLISTA",
+      "typ": "permissionslista",
+      "status": "aktiv",
+      "fil": "assets/anslagstavla/lappar/permissionslista-1987-01-15-1.webp",
+      "pdf": "assets/anslagstavla/lappar/permissionslista-1987-01-15.pdf",
+      "sidor": [
+        "assets/anslagstavla/lappar/permissionslista-1987-01-15-1.webp"
+      ]
+    },
+    {
       "id": "tjanstgoringslista-1987-01-08",
       "uppdrag": "OP002",
       "avsändare": "Divisionschef",

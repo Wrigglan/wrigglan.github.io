@@ -132,6 +132,24 @@ try {
     const vaderLapp = page.locator('[data-oppna="vaderprognos-1987-01-15"]');
     if (!(await vaderLapp.count())) throw new Error(storlek.width + " väderprognosen 15 januari saknas på tavlan");
     if (await page.locator('[data-oppna="vaderprognos-1987-01-08"]').count()) throw new Error(storlek.width + " den ersatta väderprognosen 8 januari ligger kvar på tavlan");
+    for (const id of ["permissionslista-1987-01-15", "tjanstgoringslista-1987-01-15"]) {
+      const lapp = page.locator(`[data-oppna="${id}"]`);
+      if (!(await lapp.count())) throw new Error(storlek.width + " " + id + " saknas på tavlan");
+      await lapp.scrollIntoViewIfNeeded();
+      await lapp.click();
+      await page.waitForSelector("#lasare:not([hidden]) img");
+      const lista = await page.evaluate(() => {
+        const img = document.querySelector("#lasare img");
+        const r = img?.getBoundingClientRect();
+        return {
+          src: img?.getAttribute("src") || "",
+          w: r?.width || 0,
+          inne: Boolean(r && r.width > 40 && r.width <= innerWidth + 1 && r.left >= -1 && r.right <= innerWidth + 1),
+        };
+      });
+      if (!lista.src.includes(id) || !lista.inne) throw new Error(storlek.width + " " + id + " visas inte läsbart: " + JSON.stringify(lista));
+      await page.click("#lasare-stang");
+    }
     const metod = await page.evaluate(async () => {
       const data = await (await fetch("data/metodovningar.json")).json();
       const ovningar = data.ovningar || [];
