@@ -150,6 +150,28 @@ try {
       if (!lista.src.includes(id) || !lista.inne) throw new Error(storlek.width + " " + id + " visas inte läsbart: " + JSON.stringify(lista));
       await page.click("#lasare-stang");
     }
+    const order = page.locator('[data-oppna="divisionsorder-op003-r1"]');
+    if (!(await order.count())) throw new Error(storlek.width + " divisionsorder OP-003 rättelse 1 saknas på tavlan");
+    const orderrubrik = await order.innerText();
+    if (!/RÄTTELSE 1/.test(orderrubrik)) throw new Error(storlek.width + " OP-003-ordern är inte märkt RÄTTELSE 1: " + orderrubrik);
+    if (await page.locator('[data-oppna="divisionsorder-op003"]').count()) throw new Error(storlek.width + " en tidigare OP-003-divisionsorder ligger kvar på tavlan");
+    await order.scrollIntoViewIfNeeded();
+    await order.click();
+    await page.waitForSelector("#lasare:not([hidden]) img");
+    const ordersida = await page.evaluate(() => {
+      const img = document.querySelector("#lasare img");
+      const r = img?.getBoundingClientRect();
+      const raknare = document.querySelector("#lasare .tidning-bladdring")?.innerText || "";
+      return {
+        src: img?.getAttribute("src") || "",
+        inne: Boolean(r && r.width > 40 && r.width <= innerWidth + 1 && r.left >= -1 && r.right <= innerWidth + 1),
+        raknare,
+      };
+    });
+    if (!ordersida.src.includes("divisionsorder-op003-r1-1") || !ordersida.inne || !/1 av 5/.test(ordersida.raknare)) {
+      throw new Error(storlek.width + " OP-003-ordern visas inte läsbart: " + JSON.stringify(ordersida));
+    }
+    await page.click("#lasare-stang");
     const metod = await page.evaluate(async () => {
       const data = await (await fetch("data/metodovningar.json")).json();
       const ovningar = data.ovningar || [];
