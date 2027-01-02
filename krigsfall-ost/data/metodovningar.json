@@ -86,6 +86,7 @@
         }
       ],
       "anmarkning": "Håll < > | för den gröna ramen och släpp för att ta en bild. Vänster Shift + < > | ger tre bilder. Ingen tidsgräns. Överflygning och hur många försök som helst är tillåtna.",
+      "rattelse": "RÄTTELSE (2 januari 2027): Den kapsel som i detta dokument kallas U22/A benämns från och med nu \"U 22 med registrerutrustning (försöksmodifiering)\" (kortform \"U 22 (reg)\"). Det är en störkapsel med ett passivt registreringsläge; i läge A lyssnar och spelar den bara in. Dokumentets ursprungliga text står kvar oförändrad.",
       "orderblad": true,
       "avslutILuften": "Avsluta i luften: välj \"Avsluta övning – räkna som landad\" i F10-radions övriga meny; det räknas som landning på Revinge, medan övriga mål gäller."
     },
@@ -161,6 +162,7 @@
         }
       ],
       "anmarkning": "En passage börjar inom 0,2 mil från fartyget. En ny passage räknas först när du varit mer än 0,3 mil bort. Fredsregler, eldförbud.",
+      "rattelse": "RÄTTELSE (2 januari 2027): Den kapsel som i detta dokument kallas U22/A benämns från och med nu \"U 22 med registrerutrustning (försöksmodifiering)\" (kortform \"U 22 (reg)\"). Det är en störkapsel med ett passivt registreringsläge; i läge A lyssnar och spelar den bara in. Dokumentets ursprungliga text står kvar oförändrad.",
       "orderblad": true,
       "avslutILuften": "Avsluta i luften: välj \"Avsluta övning – räkna som landad\" i F10-radions övriga meny; det räknas som landning på Revinge, medan övriga mål gäller."
     },
@@ -236,6 +238,7 @@
         }
       ],
       "anmarkning": "Fredsregler, eldförbud. Förs som övningsflygning. Bilder sparas som övningsbilder.",
+      "rattelse": "U 22 (reg) är en störkapsel med ett passivt registreringsläge. I läge A lyssnar och spelar den bara in.",
       "orderblad": true,
       "avslutILuften": "Avsluta i luften: välj \"Avsluta övning – räkna som landad\" i F10-radions övriga meny; det räknas som landning på Revinge, medan övriga mål gäller."
     },
@@ -311,12 +314,14 @@
         }
       ],
       "anmarkning": "Fredsregler, eldförbud. Förs som övningsflygning. Bilder sparas som övningsbilder.",
+      "rattelse": "U 22 (reg) är en störkapsel med ett passivt registreringsläge. I läge A lyssnar och spelar den bara in.",
       "orderblad": true,
       "avslutILuften": "Avsluta i luften: välj \"Avsluta övning – räkna som landad\" i F10-radions övriga meny; det räknas som landning på Revinge, medan övriga mål gäller."
     },
     {
       "id": "MO-5",
       "kod": "MÖ-05",
+      "rattelse": "U 22 (reg) är en störkapsel med ett passivt registreringsläge. I läge A lyssnar och spelar den bara in.",
       "namn": "Radarspaning med PS-37/A",
       "uppgift": "Öva sjöspaning och inmätning med radar PS-37/A i Hanöbukten mot stationära sjömål i tre grupper (M1–M3). Identifiera eko, bäring och avstånd utan visuell närpassering.",
       "brytpunkter": [
@@ -343,6 +348,7 @@
     {
       "id": "MO-6",
       "kod": "MÖ-06",
+      "rattelse": "U 22 (reg) är en störkapsel med ett passivt registreringsläge. I läge A lyssnar och spelar den bara in.",
       "namn": "ELINT mot egna radarstationer",
       "uppgift": "Öva passiv registrering med störkapseln U 22 (reg) längs Skånes syd- och ostkust mot egna svenska övningsradarstationer för att spela in bäringslinjer och pulsmönster i ELINTData.info.",
       "brytpunkter": [
@@ -368,6 +374,7 @@
     {
       "id": "MO-7",
       "kod": "MÖ-07",
+      "rattelse": "U 22 (reg) är en störkapsel med ett passivt registreringsläge. I läge A lyssnar och spelar den bara in.",
       "namn": "Fartygsigenkänning",
       "uppgift": "Öva visuell fartygsigenkänning och dokumentering med Handkamera 101B mot fyra olika stationära fartygstyper i Hanöbukten. Skilj örlogsfartyg från handelsfartyg.",
       "brytpunkter": [
@@ -394,6 +401,7 @@
     {
       "id": "MO-8",
       "kod": "MÖ-08",
+      "rattelse": "U 22 (reg) är en störkapsel med ett passivt registreringsläge. I läge A lyssnar och spelar den bara in.",
       "namn": "Låghöjdsnavigering med CK37",
       "uppgift": "Öva exakt låghöjdsnavigering (100–200 m) med CK37 och radar-/visuell fixuppdatering (B1–B4) över Skåne och sydkusten inom 0,1 mil från brytpunkterna.",
       "brytpunkter": [

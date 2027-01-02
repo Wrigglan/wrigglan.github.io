@@ -1,0 +1,17 @@
+{
+  "rubrik": "DIVISIONEN",
+  "piloter": {
+    "id": "divisionens-piloter",
+    "rubrik": "DIVISIONENS PILOTER",
+    "datum": "1987-01-15",
+    "fil": "data/division/DIVISIONENS_PILOTER.html"
+  },
+  "loggar": [
+    {
+      "id": "divisionslogg-1-15jan87",
+      "rubrik": "DIVISIONSLOGG 1–15 JANUARI 1987",
+      "datum": "1987-01-15",
+      "fil": "data/division/DIVISIONSLOGG_1-15JAN87.html"
+    }
+  ]
+}
