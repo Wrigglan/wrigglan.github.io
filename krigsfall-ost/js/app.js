@@ -1,6 +1,7 @@
 import { escapeHtml, renderMarkdown } from "./markdown.js?v=20261231aa";
 import { tillProcent } from "./projektion.js?v=20270102k";
 import { skapaKartduk } from "./kartduk.js?v=20270102k";
+import { skapaLageskarta } from "./lageskarta.js?v=20270102q";
 
 const STORE = "krigsfall-ost-anslag";
 const SETT = "krigsfall-ost-sett";
@@ -134,7 +135,9 @@ async function init() {
   forberedSett();
   await hamtaRutter();
   await hamtaKartblad();
+  await hamtaLageskarta();
   startaKartduk();
+  startaLageskarta();
   state.radio = ljudPaFranStart();
   document.getElementById("ljud-radio").checked = state.radio;
   fyllFilter();
@@ -241,6 +244,10 @@ function bind() {
   document.addEventListener("keydown", (ev) => {
     if (ev.key === "Escape" && !document.getElementById("arkiv-bekrafta").hidden) {
       stangBekrafta();
+      return;
+    }
+    if (ev.key === "Escape" && document.getElementById("lageduk") && !document.getElementById("lageduk").hidden) {
+      state.lageskarta?.stang();
       return;
     }
     if (ev.key === "Escape" && document.getElementById("kartduk") && !document.getElementById("kartduk").hidden) {
@@ -700,6 +707,23 @@ function harRotetvaa() {
   return Object.values(state.rutter || {}).some((rutt) => ruttPunkter(rutt?.rotetvaa).length >= 2);
 }
 
+function uppdragsSort(u) {
+  const kod = String(u.op || u.etikett || "").toUpperCase().replaceAll("Ö", "O").replace(/\s+/g, "");
+  const mo = kod.match(/^MO-?0*(\d+)/);
+  if (mo) return { grupp: "mo", nr: Number(mo[1]), suffix: "" };
+  const op = kod.match(/^OP-?0*(\d+)([A-Z]?)/);
+  if (op) return { grupp: "op", nr: Number(op[1]), suffix: op[2] || "" };
+  return { grupp: "ovrigt", nr: 9999, suffix: kod };
+}
+
+function sorteradeUppdrag(lista) {
+  return [...lista].sort((a, b) => {
+    const aa = uppdragsSort(a);
+    const bb = uppdragsSort(b);
+    return aa.nr - bb.nr || aa.suffix.localeCompare(bb.suffix, "sv");
+  });
+}
+
 function kartvalHtml() {
   const alla = kartUppdragFranLogg();
   const val = giltigtKartval(lastKartval(), alla);
@@ -707,11 +731,17 @@ function kartvalHtml() {
   const rote = harRotetvaa()
     ? `<button type="button" class="karta-flik karta-rote${state.visaRote ? " vald" : ""}" data-rote-val aria-pressed="${state.visaRote ? "true" : "false"}">Rotetvåa</button>`
     : "";
-  return `<div class="karta-val" role="toolbar" aria-label="Visa uppdrag på kartan">
-    ${knapp("alla", "Alla")}
-    ${knapp("senaste", "Senaste")}
-    ${alla.map((u) => knapp(u.id, u.etikett)).join("")}
-    ${rote}
+  const metod = sorteradeUppdrag(alla.filter((u) => uppdragsSort(u).grupp === "mo"));
+  const skarpa = sorteradeUppdrag(alla.filter((u) => uppdragsSort(u).grupp === "op"));
+  const ovriga = sorteradeUppdrag(alla.filter((u) => uppdragsSort(u).grupp === "ovrigt"));
+  const rad = (rubrik, lista) => lista.length
+    ? `<div class="karta-val-grupp"><span class="karta-val-rubrik">${rubrik}</span><div class="karta-val">${lista.map((u) => knapp(u.id, u.etikett)).join("")}</div></div>`
+    : "";
+  return `<div class="karta-val-rader" role="toolbar" aria-label="Visa uppdrag på kartan">
+    <div class="karta-val-grupp"><div class="karta-val">${knapp("alla", "Alla")}${knapp("senaste", "Senaste")}${rote}</div></div>
+    ${rad("Metodövningar", metod)}
+    ${rad("Skarpa uppdrag", skarpa)}
+    ${rad("Övriga", ovriga)}
   </div>`;
 }
 
@@ -1910,6 +1940,30 @@ function gradMarke(grad) {
     return `<polygon points="${x},3 ${x + 2.4},8.4 ${x + 8},8.6 ${x + 3.6},12 ${x + 5},17.4 ${x},14.2 ${x - 5},17.4 ${x - 3.6},12 ${x - 8},8.6 ${x - 2.4},8.4" fill="#d4b15a"/>`;
   }).join("");
   return `<svg viewBox="0 0 ${bredd} 22" width="${bredd}" height="22" aria-hidden="true">${stjarnor}</svg>`;
+}
+
+async function hamtaLageskarta() {
+  try {
+    const res = await fetch(`data/lageskarta/index.json?v=20270102q&t=${Date.now()}`, { cache: "no-store" });
+    state.lageskartaIndex = res.ok ? await res.json() : null;
+  } catch {
+    state.lageskartaIndex = state.lageskartaIndex || null;
+  }
+}
+
+function startaLageskarta() {
+  state.lageskarta = skapaLageskarta({
+    blad: () => state.kartblad,
+    index: () => state.lageskartaIndex,
+    stangKarta: () => state.kartduk?.stang(),
+    lagetPer: (lage) => {
+      const nu = kampanjNu();
+      if (lage.datum === nu.datum) return `${nu.datumText} ${nu.klocka}`.toUpperCase();
+      return lage.lagetPer;
+    },
+  });
+  state.lageskarta.binda();
+  state.lageskarta.oppnaFranHash();
 }
 
 async function hamtaKartblad() {
@@ -4433,7 +4487,7 @@ function arkivHogar() {
     if (!grupper.has(id)) grupper.set(id, { id, etikett: typEtikett(id), poster: [] });
     grupper.get(id).poster.push(rad);
   }
-  return [media, fstUndHog(), ...[...grupper.values()].sort((a, b) => a.etikett.localeCompare(b.etikett, "sv"))];
+  return [media, fstUndHog(), lageskartaHog(), ...[...grupper.values()].sort((a, b) => a.etikett.localeCompare(b.etikett, "sv"))];
 }
 
 function arFstUnd(post) {
@@ -4458,6 +4512,14 @@ function fstUndPoster() {
 
 function fstUndHog() {
   return { id: "fst-und", etikett: "FST/UND", poster: fstUndPoster() };
+}
+
+function lageskartaHog() {
+  const idag = kampanjNu().datum;
+  const poster = (state.lageskartaIndex?.drag || [])
+    .filter((drag) => drag.datum < idag)
+    .map((drag) => ({ post: { id: drag.id, datum: drag.datum, rubrik: drag.rubrik }, sektion: "lageskarta" }));
+  return { id: "lageskarta", etikett: "LÄGESKARTOR", poster };
 }
 
 function arkiverbaraRader() {
@@ -4499,7 +4561,7 @@ function oppnaHog(hogId) {
   const grupp = arkivHogar().find((hog) => hog.id === hogId);
   const poster = grupp?.poster || [];
   if (!grupp) return;
-  if (!poster.length && hogId !== "tv-radio" && hogId !== "fst-und") return;
+  if (!poster.length && hogId !== "tv-radio" && hogId !== "fst-und" && hogId !== "lageskarta") return;
   state.oppen = { typ: "arkivhog", id: hogId, rubrik: grupp.etikett };
   state.oppenSektion = null;
   state.tidigareFokus = document.activeElement;
@@ -4511,12 +4573,19 @@ function oppnaHog(hogId) {
     <button type="button" data-arkiv-post="${escapeHtml(rad.post.id)}" data-arkiv-sektion="${escapeHtml(rad.sektion)}">
       <span>${escapeHtml([rad.sektion === "tv" ? "TV" : rad.sektion === "radio" ? "Radio" : "", rad.post.datum, rad.post.klockslag].filter(Boolean).join(" "))} · ${escapeHtml(rad.post.rubrik || rad.post.avsändare || rad.post.id)}${rad.post.ersatt ? " · ersatt" : ""}</span>
     </button>
-    ${hogId === "fst-und" && !arArkiverad(rad.post) ? "" : `<button type="button" class="arkiv-satt-upp" data-satt-upp="${escapeHtml(rad.post.id)}" data-arkiv-sektion="${escapeHtml(rad.sektion)}">Sätt upp på tavlan igen</button>`}
+    ${(hogId === "fst-und" && !arArkiverad(rad.post)) || hogId === "lageskarta" ? "" : `<button type="button" class="arkiv-satt-upp" data-satt-upp="${escapeHtml(rad.post.id)}" data-arkiv-sektion="${escapeHtml(rad.sektion)}">Sätt upp på tavlan igen</button>`}
   </li>`).join("")}</ul>` : "<p>Inga arkiverade TV- eller radioinslag.</p>";
   document.getElementById("lasare").hidden = false;
   document.getElementById("lasare-stang").focus();
   document.querySelectorAll("[data-arkiv-post]").forEach((btn) => {
-    btn.addEventListener("click", () => oppnaArkivpost(btn.dataset.arkivPost, btn.dataset.arkivSektion));
+    btn.addEventListener("click", () => {
+      if (btn.dataset.arkivSektion === "lageskarta") {
+        stang();
+        state.lageskarta?.oppna(btn.dataset.arkivPost);
+        return;
+      }
+      oppnaArkivpost(btn.dataset.arkivPost, btn.dataset.arkivSektion);
+    });
   });
   document.querySelectorAll("[data-satt-upp]").forEach((btn) => {
     btn.addEventListener("click", () => sattUppPaTavlan(btn.dataset.sattUpp, btn.dataset.arkivSektion));

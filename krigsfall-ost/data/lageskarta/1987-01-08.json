@@ -1,0 +1,32 @@
+{
+  "id": "1987-01-08",
+  "datum": "1987-01-08",
+  "lagetPer": "8 JAN 1987 16.00",
+  "blad": "germanycw",
+  "start": { "latMin": 54.2, "latMax": 56.4, "lonMin": 12.2, "lonMax": 16.2 },
+  "orientering": "Grundberedskap kvarstår. Fst/Und:s veckorapport 081600A redovisar sovjetiskt spaningsflyg längs sydkusten, en främmande trålare söder om Karlskrona och en örlogsstyrka sydost om Bornholm vars sammansättning inte är fastställd. Luftvärnet har eldförbud.",
+  "signatur": "G. Stålhammar, Major, Divisionschef 1. attackdivisionen F 10",
+  "baser": [
+    { "namn": "F 10 Ängelholm", "lat": 56.296, "lon": 12.847, "beredskap": "FREDSTIDA FÖRBANDSORT", "sida": "egen" },
+    { "namn": "Revinge", "lat": 55.731, "lon": 13.411, "beredskap": "GRUNDBEREDSKAP · TIDSBESTÄMD 60 MIN", "sida": "egen" },
+    { "namn": "Sjöbo", "lat": 55.649, "lon": 13.629, "beredskap": "GRUNDBEREDSKAP", "sida": "egen" },
+    { "namn": "Tågra", "lat": 55.601, "lon": 13.714, "beredskap": "GRUNDBEREDSKAP", "sida": "egen" },
+    { "namn": "Sturup", "lat": 55.530, "lon": 13.372, "beredskap": "ALTERNATIVBAS", "sida": "egen" }
+  ],
+  "zoner": [
+    { "namn": "Eldförbud, grundberedskap", "typ": "vapenvila", "lat": 55.85, "lon": 13.70 },
+    { "namn": "Bornholm och Christiansø, säkerhetsmarginal", "typ": "sakerhet", "lat": 55.13, "lon": 14.92, "radieMil": 3.0 },
+    { "namn": "Främmande kust, säkerhetsmarginal", "typ": "sakerhet", "lat": 54.18, "lon": 15.55, "radieMil": 2.5 }
+  ],
+  "islage": [],
+  "fiende": [
+    { "namn": "Tu-16R längs sydkusten", "lat": 55.35, "lon": 13.90, "tid": "3 JAN DAGSLJUS", "sakerhet": "SÄKERT", "text": "Incidentroten identifierade ett sovjetiskt spaningsflygplan. Nuvarande läge osäkert." },
+    { "namn": "Oidentifierat flygplan i mörker", "lat": 55.28, "lon": 14.20, "tid": "6 JAN MÖRKER", "sakerhet": "TROLIGT", "text": "Radar och signalbild talar för Tu-16. Visuell identifiering saknas." },
+    { "namn": "Främmande trålare", "lat": 56.02, "lon": 15.58, "tid": "2–7 JAN", "sakerhet": "TROLIGT", "text": "Trålare med ovanliga antenner söder om Karlskrona. Nuvarande läge osäkert." },
+    { "namn": "Örlogsstyrka SO Bornholm", "lat": 54.90, "lon": 15.60, "tid": "8 JAN", "sakerhet": "TROLIGT", "text": "Styrkan ligger kvar. Sammansättningen är inte fastställd." },
+    { "namn": "Undervattenskontakt", "lat": 55.95, "lon": 15.72, "tid": "VECKAN FÖRE 8 JAN", "sakerhet": "TROLIGT", "text": "Marinens kontakt öster om Utklippan. Nationalitet och klass inte fastställda." },
+    { "namn": "Sändare band A", "lat": 55.28, "lon": 13.55, "tid": "1 JAN 09.05", "sakerhet": "SÄKERT", "text": "Oidentifierad sändare till sjöss söder om Kåseberga–Ystad. Identiteten är osäker." },
+    { "namn": "Sändare band B", "lat": 55.73, "lon": 13.35, "tid": "1 JAN 09.04", "sakerhet": "SÄKERT", "text": "Oidentifierad sändare på land vid Revinge. Identiteten är osäker." },
+    { "namn": "Polsk luftvärnsrapport", "lat": 54.15, "lon": 15.28, "tid": "EFTER 1 JAN", "sakerhet": "MÖJLIGT", "text": "Agentuppgift om tillrättavisning av polskt kustluftvärn. Orsak okänd." }
+  ]
+}

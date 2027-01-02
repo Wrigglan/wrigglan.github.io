@@ -1,0 +1,41 @@
+{
+  "id": "1987-01-15",
+  "datum": "1987-01-15",
+  "lagetPer": "15 JAN 1987",
+  "blad": "germanycw",
+  "start": { "latMin": 54.2, "latMax": 56.4, "lonMin": 12.2, "lonMax": 16.2 },
+  "orientering": "Krigsmakten kvarstår i grundberedskap. 1. attackdivisionen utgår från Revinge med startberedskap tidsbestämd 60 minuter. Örlogsstyrkan sydost om Bornholm saknar landstigningsfartyg sedan 10 januari. Tu-16R identifierades i mörker 13 januari. Södra Östersjön, Hanöbukten och Bornholmsgattet är isfria till sjöss. Luftvärnet har eldförbud.",
+  "signatur": "G. Stålhammar, Major, Divisionschef 1. attackdivisionen F 10",
+  "baser": [
+    { "namn": "F 10 Ängelholm", "lat": 56.296, "lon": 12.847, "beredskap": "FREDSTIDA FÖRBANDSORT", "sida": "egen" },
+    { "namn": "Revinge", "lat": 55.731, "lon": 13.411, "beredskap": "GRUNDBEREDSKAP · TIDSBESTÄMD 60 MIN", "sida": "egen" },
+    { "namn": "Sjöbo", "lat": 55.649, "lon": 13.629, "beredskap": "GRUNDBEREDSKAP · 2. och 3. div", "sida": "egen" },
+    { "namn": "Tågra", "lat": 55.601, "lon": 13.714, "beredskap": "GRUNDBEREDSKAP · spridning vid LYSTRING", "sida": "egen" },
+    { "namn": "Sturup", "lat": 55.530, "lon": 13.372, "beredskap": "ALTERNATIVBAS · J 35 och Hkp 4", "sida": "egen" }
+  ],
+  "zoner": [
+    { "namn": "Eldförbud, grundberedskap", "typ": "vapenvila", "lat": 55.85, "lon": 13.70 },
+    { "namn": "Vapenvila, vapen säkrade", "typ": "vapenvila", "lat": 55.40, "lon": 14.40 },
+    { "namn": "Bornholm minst 3,0 mil", "typ": "sakerhet", "lat": 55.13, "lon": 14.92, "radieMil": 3.0 },
+    { "namn": "Christiansø minst 3,0 mil", "typ": "sakerhet", "lat": 55.32, "lon": 15.19, "radieMil": 3.0 },
+    { "namn": "Polsk och östtysk kust minst 2,5 mil", "typ": "sakerhet", "lat": 54.18, "lon": 15.55, "radieMil": 2.5 },
+    { "namn": "Danskt luftrum och territorialvatten", "typ": "skydd", "lat": 55.10, "lon": 14.70 }
+  ],
+  "islage": [
+    { "namn": "Hanöbukten isfri", "lat": 55.75, "lon": 14.85, "text": "Isfri till sjöss" },
+    { "namn": "Bornholmsgattet isfritt", "lat": 55.25, "lon": 14.45, "text": "Isfritt till sjöss" },
+    { "namn": "Södra Östersjön isfri", "lat": 54.85, "lon": 15.20, "text": "Isfri till sjöss" },
+    { "namn": "Skyddade skånska vikar", "lat": 55.42, "lon": 14.20, "text": "Tunn is möjlig vid nattfrost" }
+  ],
+  "fiende": [
+    { "namn": "Örlogsstyrka SO Bornholm", "lat": 54.90, "lon": 15.60, "tid": "15 JAN", "sakerhet": "TROLIGT", "text": "Kvar är fregatt, robotbåt och underhållsfartyg. Landstigningsfartyget saknas sedan 10 januari." },
+    { "namn": "Landstigningsfartyg", "lat": 54.78, "lon": 15.85, "tid": "10 JAN", "sakerhet": "TROLIGT", "text": "Fartyget har lämnat styrkan. Uppgift om återgång till Baltijsk är obekräftad." },
+    { "namn": "Tu-16R längs sydkusten", "lat": 55.32, "lon": 13.85, "tid": "13 JAN MÖRKER", "sakerhet": "SÄKERT", "text": "Incidentroten identifierade Tu-16R. Planet vände utan kränkning. Nuvarande läge osäkert." },
+    { "namn": "MiG-23 över styrkan", "lat": 54.95, "lon": 15.45, "tid": "8 JAN", "sakerhet": "TROLIGT", "text": "Två MiG-23 patrullerade över styrkan under OP-002." },
+    { "namn": "Undervattenskontakt", "lat": 55.95, "lon": 15.72, "tid": "11 JAN", "sakerhet": "MÖJLIGT", "text": "Förändrad ljudbild öster om Utklippan. Nationalitet och klass inte fastställda." },
+    { "namn": "Främmande trålare", "lat": 56.02, "lon": 15.58, "tid": "2–7 JAN", "sakerhet": "TROLIGT", "text": "Inga nya iakttagelser. Nuvarande läge osäkert." },
+    { "namn": "SA-3 Mrzeżyno", "lat": 54.14, "lon": 15.29, "tid": "SEDAN 8 JAN", "sakerhet": "TROLIGT", "text": "Ingen sändning från eldledningsradar registrerad sedan 8 januari." },
+    { "namn": "Sändare band B", "lat": 55.73, "lon": 13.35, "tid": "1 JAN", "sakerhet": "TROLIGT", "text": "Sändaren vid Revinge har inte hörts igen. Identiteten är okänd." },
+    { "namn": "Polsk jagare Warszawa", "lat": 54.45, "lon": 18.65, "tid": "8–15 JAN", "sakerhet": "SÄKERT", "text": "Övade i Danzigbukten. Nuvarande läge osäkert. Inte knuten till Bornholmsstyrkan." }
+  ]
+}

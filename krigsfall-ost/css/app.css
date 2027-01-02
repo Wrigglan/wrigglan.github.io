@@ -1649,6 +1649,9 @@ h1 { margin: 2px 0; font-size: clamp(28px, 4vw, 42px); font-weight: 700; }
   flex-wrap: wrap;
   gap: 6px;
 }
+.karta-val-rader { display: flex; flex-direction: column; gap: 4px; width: 100%; }
+.karta-val-grupp { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.karta-val-rubrik { font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: #3a3228; min-width: 8.5em; }
 .karta-flik {
   border: 0;
   background: #f3e2b0;
@@ -4082,7 +4085,67 @@ button.konsekvens { cursor: pointer; }
   transform: translateX(-50%);
   display: flex;
   justify-content: center;
+  gap: 18px;
   pointer-events: none;
+  width: min(980px, 96vw);
+}
+.kartduk-kassett .kartduk-rulle { width: min(250px, 36vw); }
+.karta-oppna { align-items: flex-start; }
+.rullgardin {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  filter: drop-shadow(0 6px 8px rgba(20, 10, 4, .35));
+}
+.rullgardin-kassett { display: flex; align-items: center; gap: 0; }
+.rullgardin-duk {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: min(250px, 36vw);
+  min-height: 46px;
+  margin-top: -2px;
+  padding: 4px 8px 8px;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.28), transparent 40%),
+    repeating-linear-gradient(90deg, #efe2c0 0 7px, #e7d6ae 7px 8px);
+  border-left: 1px solid #cbb98a;
+  border-right: 1px solid #cbb98a;
+  color: #1d2a24;
+}
+.rullgardin-namn {
+  font-family: "Arial Narrow", "Franklin Gothic Medium", sans-serif;
+  font-weight: 700;
+  letter-spacing: .14em;
+  font-size: 15px;
+  line-height: 1.1;
+  text-align: center;
+}
+.rullgardin-hint { font-size: 10px; letter-spacing: .02em; color: #3d3428; margin-top: 2px; }
+.rullgardin-skena {
+  display: block;
+  width: calc(100% + 10px);
+  height: 7px;
+  margin-top: 4px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #d5d0c6, #6e6a62);
+  box-shadow: 0 2px 3px rgba(0,0,0,.28);
+}
+.rullgardin-snore { width: 2px; height: 12px; background: #5c4632; }
+.rullgardin-ring {
+  width: 14px;
+  height: 14px;
+  border: 2px solid #8a8174;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: inset 0 0 0 1px #d9d3c7;
+}
+@media (max-width: 860px) {
+  .kartduk-kassett { gap: 8px; width: min(100%, 96vw); }
+  .kartduk-kassett .kartduk-rulle, .rullgardin-duk { width: min(168px, 42vw); }
+  .rullgardin-namn { font-size: 11px; letter-spacing: .08em; }
+  .rullgardin-hint { font-size: 9px; }
 }
 .kartduk-kassett .karta-oppna { pointer-events: auto; }
 .scen-duk .ram {
@@ -4195,6 +4258,23 @@ button.konsekvens { cursor: pointer; }
 .kartduk-overlay .kartrutt-plan { fill: none; stroke: #2c261e; stroke-width: 3; stroke-dasharray: 10 8; }
 .kartduk-overlay .kartrutt-flugen { fill: none; stroke: #b4231c; stroke-width: 3; }
 .kartduk-overlay .kartrutt-rote { fill: none; stroke: #1d4f91; stroke-width: 2; }
+.lageduk-acetat { background: rgba(214, 226, 214, .35); }
+.lageduk-acetat .kartduk-lager { opacity: .88; filter: saturate(.85) contrast(.95); }
+#lageduk-overlay .lage-bas rect, #lageduk-overlay .lage-bas path { fill: none; stroke: #1d4f91; stroke-width: 3; }
+#lageduk-overlay .lage-fiende path { fill: rgba(180, 35, 28, .18); stroke: #b4231c; stroke-width: 3; }
+#lageduk-overlay text { font-family: "Segoe Print", "Comic Sans MS", cursive; font-size: 22px; paint-order: stroke; stroke: rgba(247, 241, 228, .85); stroke-width: 4px; }
+#lageduk-overlay .lage-bas text, #lageduk-overlay .lage-text.egen { fill: #1d4f91; }
+#lageduk-overlay .lage-fiende text { fill: #b4231c; }
+#lageduk-overlay .lage-beredskap { font-size: 16px; }
+#lageduk-overlay .lage-is { fill: #1a5270; font-size: 20px; }
+#lageduk-overlay .lage-zon { fill: none; stroke-width: 3; stroke-dasharray: 10 8; }
+#lageduk-overlay .lage-zon.sakerhet { stroke: #1d4f91; }
+#lageduk-overlay .lage-zon.skydd { stroke: #1d4f91; }
+#lageduk-overlay .lage-zon.vapenvila { stroke: #7a5b12; }
+.lage-stampel { border: 2px solid #7a1814; color: #7a1814; display: inline-block; padding: 2px 6px; font-weight: 700; }
+.lage-signatur { font-style: italic; }
+.karta-forklaring .prov.egen { background: #1d4f91; }
+.karta-forklaring .prov.mot { background: #b4231c; }
 .kartduk-info { overflow: auto; padding: 10px; background: #f7f0de; color: #241c14; }
 .kartduk-skala { display: inline-block; border-bottom: 3px solid #241c14; font-size: 12px; }
 .kartduk-nord { font-weight: 700; }

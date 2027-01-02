@@ -1,0 +1,8 @@
+{
+  "aktuell": "1987-01-15",
+  "drag": [
+    { "id": "1987-01-01", "datum": "1987-01-01", "rubrik": "Divisionslägeskarta 1 januari 1987", "fil": "data/lageskarta/1987-01-01.json" },
+    { "id": "1987-01-08", "datum": "1987-01-08", "rubrik": "Divisionslägeskarta 8 januari 1987", "fil": "data/lageskarta/1987-01-08.json" },
+    { "id": "1987-01-15", "datum": "1987-01-15", "rubrik": "Divisionslägeskarta 15 januari 1987", "fil": "data/lageskarta/1987-01-15.json" }
+  ]
+}
