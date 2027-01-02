@@ -1,5 +1,5 @@
 # Verkstadskort MÖ-02 – Frost och Adam Två
-Revinge 1 januari 1987. Fanjunkare G. Holm.
+Revinge 1 januari 1987. Löjtnant G. Holm.
 
 **Frost (Lt Zanders)**
 - Drifttid 0,2 h, en start. Max G 4,2, min G −0,1. Högst 520 m och 615 km/h.

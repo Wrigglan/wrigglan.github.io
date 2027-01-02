@@ -1,10 +1,10 @@
 # Verkstadskort inför OP-001 – 1. attackdivisionen, Revinge
-Fanjunkare G. Holm, klargöringstroppen. Flygbara: 14 av 14 AJ 37.
+Löjtnant G. Holm, klargöringstroppen. Flygbara: 14 av 14 AJ 37.
 
 | Individ | Typ | Bas | Status | Anmärkning |
 |---|---|---|---|---|
 | 37039 | AJ 37 | Revinge | Flygbar | Tillsyn och hydrauliköversyn 30/12. Inga öppna fel. |
-| 37042 | AJ 37 | Revinge | Klargjord – Adam Ett (Zanders) | Full tank, U22/A, KB, fälltank, 2 RB 74, Handkamera 101B i cockpit med film. Lätt bränslefukt vid kallstart under −5°C. 14,7 h till tillsyn. |
+| 37042 | AJ 37 | Revinge | Klargjord – Adam Ett (Zanders) | Full tank, U22/A, KB, fälltank, 2 RB 74, SH 37 höger undersida med film. Lätt bränslefukt vid kallstart under −5°C. 14,7 h till tillsyn. |
 | 37045 | AJ 37 | Revinge | Flygbar, reserv | CK 37-kursgivare justerad; drar lätt åt styrbord vid högfart på marken. |
 | 37049 | AJ 37 | Revinge | Flygbar, reserv | Tät hydraulik. Tillsyn utförd 30/12. |
 | 37051 | AJ 37 | Revinge | Flygbar | Radarindikator och PS-37/A kontrollerade 30/12. |

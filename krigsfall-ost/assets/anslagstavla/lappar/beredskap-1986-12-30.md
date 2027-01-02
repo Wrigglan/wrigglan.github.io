@@ -10,3 +10,5 @@ FRÅN CE 1 TILL C F 10
 
 RYDBECK ÖVLT C OP E 1
 SLUT
+
+RÄTTELSE (2 jan 2027): Incidentberedskapen är jaktflygets uppgift och flygs med J 35 Draken. Incidentroten i punkt 3 avser incidentroten J 35, inte 1. attackdivisionen. Ordertexten ovan står kvar som den utfärdades.
