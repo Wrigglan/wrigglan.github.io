@@ -353,6 +353,27 @@
       "stämpel": "HEMLIG"
     },
     {
+      "id": "divisionsorder-op003-r1",
+      "uppdrag": "OP003",
+      "avsändare": "Divisionschef",
+      "datum": "1987-01-15",
+      "klockslag": "10:30",
+      "ordning": 200,
+      "rubrik": "DIVISIONSORDER — OP-003 — RÄTTELSE 1",
+      "typ": "divisionsorder",
+      "status": "aktiv",
+      "fil": "assets/anslagstavla/lappar/divisionsorder-op003-r1-1.webp",
+      "pdf": "assets/anslagstavla/lappar/divisionsorder-op003-r1.pdf",
+      "sidor": [
+        "assets/anslagstavla/lappar/divisionsorder-op003-r1-1.webp",
+        "assets/anslagstavla/lappar/divisionsorder-op003-r1-2.webp",
+        "assets/anslagstavla/lappar/divisionsorder-op003-r1-3.webp",
+        "assets/anslagstavla/lappar/divisionsorder-op003-r1-4.webp",
+        "assets/anslagstavla/lappar/divisionsorder-op003-r1-5.webp"
+      ],
+      "stämpel": "HEMLIG"
+    },
+    {
       "id": "tjanstgoringslista-1987-01-15",
       "uppdrag": "OP003",
       "avsändare": "Divisionschef",
