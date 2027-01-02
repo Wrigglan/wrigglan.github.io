@@ -12,7 +12,8 @@
     "Övningarna har inga befallda tider.",
     "Efter landning anmäler föraren till divisionschefen att han har övat.",
     "Divisionschefen fastställer övningen och utvärderar mot målen.",
-    "Vid godkänt förs GENOMFÖRD in i förarens personakt."
+    "Vid godkänt förs GENOMFÖRD in i förarens personakt.",
+    "Kapseln heter U 22 med registrerutrustning (försöksmodifiering), kortform U 22 (reg). Den är en störkapsel med passiv registrering."
   ],
   "vader": {
     "rubrik": "FLYGVÄDERPROGNOS",
@@ -46,7 +47,7 @@
         "F1 Fotopunkt M1",
         "L1 Revinge (9052)"
       ],
-      "last": "Fälltank 1 500 l, U22/A, KB (36 patr), Handkamera 101B.",
+      "last": "Fälltank 1 500 l, U 22 med registrerutrustning (försöksmodifiering), KB (36 patr), Handkamera 101B.",
       "radio": "FR 22 special 1: 315,70 AM (Rotetvåa och Revinge torn). Special 2: 315,70 AM (Flight). Gr 10 kn 1: 142,90 AM (Puman Lfc S1). Sturup: 118,80 AM. Sjöbo: 132,40 AM.",
       "mal": [
         "Ta minst en bild med Handkamera 101B där M1 syns innanför den gröna ramen på högst 0,3 mils avstånd."
@@ -100,7 +101,7 @@
         "F3 Fotopunkt M3",
         "L1 Revinge (9052)"
       ],
-      "last": "Fälltank 1 500 l, U22/A, KB (36 patr), Handkamera 101B.",
+      "last": "Fälltank 1 500 l, U 22 (reg), KB (36 patr), Handkamera 101B.",
       "radio": "FR 22 special 1: 315,70 AM (Rotetvåa och Revinge torn). Special 2: 315,70 AM (Flight). Gr 10 kn 1: 142,90 AM (Puman Lfc S1). Sturup: 118,80 AM. Sjöbo: 132,40 AM.",
       "mal": [
         "Identifiera varje fartyg efter typ.",
@@ -175,7 +176,7 @@
         "F Fotopunkt Förbandsövning M",
         "L1 Revinge (9052)"
       ],
-      "last": "Fälltank 1 500 l, U22/A, KB (36 patr), Handkamera 101B. Inga skarpa robotar. BINGO 3 000 kg vid F, reservbas Sturup.",
+      "last": "Fälltank 1 500 l, U 22 (reg), KB (36 patr), Handkamera 101B. Inga skarpa robotar. BINGO 3 000 kg vid F, reservbas Sturup.",
       "radio": "FR 22 special 1: 315,70 AM (Rotetvåa och Revinge torn). Special 2: 315,70 AM (Flight). Gr 10 kn 1: 142,90 AM (Puman Lfc S1). Sturup: 118,80 AM. Sjöbo: 132,40 AM.",
       "mal": [
         "Samlad rote (Adam Två inom 0,30 mil) och minst en bild med Handkamera 101B: 150–350 m, 500–700 km/h, avstånd 0,25–0,45 mil.",
@@ -250,7 +251,7 @@
         "B3 Skuggning S Trelleborg",
         "L1 Revinge (9052)"
       ],
-      "last": "Fälltank 1 500 l, U22/A, KB (36 patr), Handkamera 101B. Inga skarpa robotar. BINGO 2 800 kg vid B3, reservbas Sturup.",
+      "last": "Fälltank 1 500 l, U 22 (reg), KB (36 patr), Handkamera 101B. Inga skarpa robotar. BINGO 2 800 kg vid B3, reservbas Sturup.",
       "radio": "FR 22 special 1: 315,70 AM (Rotetvåa och Revinge torn). Special 2: 315,70 AM (Flight). Gr 10 kn 1: 142,90 AM (Puman Lfc S1). Sturup: 118,80 AM. Sjöbo: 132,40 AM.",
       "mal": [
         "Visuell kontakt inom 1,0 mil från målflygplanet och anmälan SKUGGA (typ och riktning) i menyn.",
@@ -325,7 +326,7 @@
         "B3 Spaningspunkt Hanöbukten S",
         "L1 Revinge (9052)"
       ],
-      "last": "Fälltank 1 500 l, U22/A, KB (36 patr). Inga skarpa robotar. Min landningsbränsle 1 500 kg.",
+      "last": "Fälltank 1 500 l, U 22 (reg), KB (36 patr). Inga skarpa robotar. Min landningsbränsle 1 500 kg.",
       "radio": "FR 22 special 1: 315,70 AM (Rotetvåa och Revinge torn). Special 2: 315,70 AM (Flight). Gr 10 kn 1: 142,90 AM (Puman Lfc S1). Sturup: 118,80 AM. Sjöbo: 132,40 AM.",
       "mal": [
         "Minst två sjömålsgrupper inpassade och rapporterade med PS-37/A.",
@@ -343,7 +344,7 @@
       "id": "MO-6",
       "kod": "MÖ-06",
       "namn": "ELINT mot egna radarstationer",
-      "uppgift": "Öva signalspaning (ELINT) med kapsel U22/A längs Skånes syd- och ostkust mot egna svenska övningsradarstationer för att spela in bäringslinjer och pulsmönster i ELINTData.info.",
+      "uppgift": "Öva passiv registrering med störkapseln U 22 (reg) längs Skånes syd- och ostkust mot egna svenska övningsradarstationer för att spela in bäringslinjer och pulsmönster i ELINTData.info.",
       "brytpunkter": [
         "LS Revinge (9052)",
         "B1 Ystad",
@@ -351,10 +352,10 @@
         "B3 Simrishamn",
         "L1 Revinge (9052)"
       ],
-      "last": "Fälltank 1 500 l, U22/A (aktiv inspelning), KB. Inga skarpa robotar.",
+      "last": "Fälltank 1 500 l, U 22 (reg) (passiv registrering), KB. Inga skarpa robotar.",
       "radio": "FR 22 special 1: 315,70 AM (Rotetvåa och Revinge torn). Special 2: 315,70 AM (Flight). Gr 10 kn 1: 142,90 AM (Puman Lfc S1). Sturup: 118,80 AM. Sjöbo: 132,40 AM.",
       "mal": [
-        "U22/A påslagen och minst två svenska radarstationer registrerade i ELINT-filen.",
+        "U 22 (reg) påslagen och minst två svenska radarstationer registrerade i ELINT-filen.",
         "Stabil spaningshöjd och kurs längs kusten utan gränsöverträdelse.",
         "Anmälan GRIPEN före återgång och hel landning på Revinge (>= 1 500 kg)."
       ],
@@ -376,7 +377,7 @@
         "F2 Målgrupp Syd",
         "L1 Revinge (9052)"
       ],
-      "last": "Fälltank 1 500 l, U22/A, KB, Handkamera 101B. Inga skarpa robotar.",
+      "last": "Fälltank 1 500 l, U 22 (reg), KB, Handkamera 101B. Inga skarpa robotar.",
       "radio": "FR 22 special 1: 315,70 AM (Rotetvåa och Revinge torn). Special 2: 315,70 AM (Flight). Gr 10 kn 1: 142,90 AM (Puman Lfc S1). Sturup: 118,80 AM. Sjöbo: 132,40 AM.",
       "mal": [
         "Korrekt identifiering av fartygstyper i målområdet.",
@@ -402,7 +403,7 @@
         "B3 Brösarp",
         "L1 Revinge (9052)"
       ],
-      "last": "Fälltank 1 500 l, U22/A, KB. Inga skarpa robotar.",
+      "last": "Fälltank 1 500 l, U 22 (reg), KB. Inga skarpa robotar.",
       "radio": "FR 22 special 1: 315,70 AM (Rotetvåa och Revinge torn). Special 2: 315,70 AM (Flight). Gr 10 kn 1: 142,90 AM (Puman Lfc S1). Sturup: 118,80 AM. Sjöbo: 132,40 AM.",
       "mal": [
         "Passage inom 0,10 mil av samtliga brytpunkter B1–B3.",
@@ -426,7 +427,7 @@
         "B2 LB TILS Revinge",
         "L1 Revinge (9052)"
       ],
-      "last": "Fälltank 1 500 l, KB, U22/A. Startbränsle 5 691 kg, min landning 1 500 kg.",
+      "last": "Fälltank 1 500 l, KB, U 22 (reg). Startbränsle 5 691 kg, min landning 1 500 kg.",
       "radio": "FR 22 special 1: 315,70 AM (Rotetvåa och Revinge torn). Special 2: 315,70 AM (Flight). Gr 10 kn 1: 142,90 AM (Puman Lfc S1). Sturup: 118,80 AM. Sjöbo: 132,40 AM.",
       "mal": [
         "Genomförd instrumentflygning i moln på anbefallda höjder.",
@@ -449,7 +450,7 @@
         "B2 Utgång Sjöbo",
         "L1 Revinge (9052)"
       ],
-      "last": "Fälltank 1 500 l, KB, U22/A. Sjöbo torn på Gr 10 kn 4 (132,40 AM).",
+      "last": "Fälltank 1 500 l, KB, U 22 (reg). Sjöbo torn på Gr 10 kn 4 (132,40 AM).",
       "radio": "FR 22 special 1: 315,70 AM (Rotetvåa och Revinge torn). Special 2: 315,70 AM (Flight). Gr 10 kn 1: 142,90 AM (Puman Lfc S1). Sturup: 118,80 AM. Sjöbo: 132,40 AM.",
       "mal": [
         "Säker inflygning och sättning (eller studs-och-gå) på vägbasen Sjöbo.",
@@ -472,7 +473,7 @@
         "B2 Övningsområde Hanöbukten",
         "L1 Revinge (9052)"
       ],
-      "last": "Fälltank 1 500 l, KB (36 remsor / 36 facklor), U22/A. Fredsregler, eldförbud.",
+      "last": "Fälltank 1 500 l, KB (36 remsor / 36 facklor), U 22 (reg). Fredsregler, eldförbud.",
       "radio": "FR 22 special 1: 315,70 AM (Rotetvåa och Revinge torn). Special 2: 315,70 AM (Flight). Gr 10 kn 1: 142,90 AM (Puman Lfc S1). Sturup: 118,80 AM. Sjöbo: 132,40 AM.",
       "mal": [
         "Reaktion på radarvarning inom sekunder med KB-fällning.",
@@ -496,7 +497,7 @@
         "B2 Samlingspunkt Skåne S",
         "L1 Revinge (9052)"
       ],
-      "last": "Fälltank 1 500 l, KB, U22/A. Gruppfrekvens 315,70 AM på FR 22 special 1 & 2.",
+      "last": "Fälltank 1 500 l, KB, U 22 (reg). Gruppfrekvens 315,70 AM på FR 22 special 1 & 2.",
       "radio": "FR 22 special 1: 315,70 AM (Rotetvåa och Revinge torn). Special 2: 315,70 AM (Flight). Gr 10 kn 1: 142,90 AM (Puman Lfc S1). Sturup: 118,80 AM. Sjöbo: 132,40 AM.",
       "mal": [
         "Höjdseparation och tydligt anrop vid förlorad rotekontakt.",
@@ -520,7 +521,7 @@
         "M1 Skjutområde Hanöbukten",
         "L1 Revinge (9052)"
       ],
-      "last": "2× RB 04E, fälltank 1 500 l, KB, U22/A. (RB 15F utlämnas aldrig.)",
+      "last": "2× RB 04E, fälltank 1 500 l, KB, U 22 (reg). (RB 15F utlämnas aldrig.)",
       "radio": "FR 22 special 1: 315,70 AM (Rotetvåa och Revinge torn). Special 2: 315,70 AM (Flight). Gr 10 kn 1: 142,90 AM (Puman Lfc S1). Sturup: 118,80 AM. Sjöbo: 132,40 AM.",
       "mal": [
         "Radarinmätning och korrekt RB 04E-fällning på låg höjd (50–300 m) inom skjutområdet.",
@@ -568,7 +569,7 @@
         "B2 Medvind Södra Sandby",
         "L1 Revinge (9052)"
       ],
-      "last": "Fälltank 1 500 l, KB, U22/A. Fullständig checklista från kallt flygplan.",
+      "last": "Fälltank 1 500 l, KB, U 22 (reg). Fullständig checklista från kallt flygplan.",
       "radio": "FR 22 special 1: 315,70 AM (Rotetvåa och Revinge torn). Special 2: 315,70 AM (Flight). Gr 10 kn 1: 142,90 AM (Puman Lfc S1). Sturup: 118,80 AM. Sjöbo: 132,40 AM.",
       "mal": [
         "Felfri kallstart och CK37/gyro-inriktning enligt checklista utan varningslampor.",
@@ -591,7 +592,7 @@
         "B2 Reservbas Sturup (9044)",
         "L1 Revinge (9052)"
       ],
-      "last": "Fälltank 1 500 l, KB, U22/A. Reservbas Sturup (118,80 AM), nöd 121,50 AM.",
+      "last": "Fälltank 1 500 l, KB, U 22 (reg). Reservbas Sturup (118,80 AM), nöd 121,50 AM.",
       "radio": "FR 22 special 1: 315,70 AM (Rotetvåa och Revinge torn). Special 2: 315,70 AM (Flight). Gr 10 kn 1: 142,90 AM (Puman Lfc S1). Sturup: 118,80 AM. Sjöbo: 132,40 AM.",
       "mal": [
         "Korrekt nödåtgärd och omedelbar kurs mot närmaste reservbas (Sturup eller Revinge).",

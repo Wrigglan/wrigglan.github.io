@@ -123,3 +123,5 @@ M. Ekelund, leg. läk., flygläkare
 ## Förkortningar och förklaringar (till läsaren)
 
 AT = allmäntillstånd; ua = utan anmärkning; cor = hjärta; rr = regelbunden rytm; pulm = lungor; BT = blodtryck; p = puls; reg = regelbunden; vb = vid behov; neg. = negativt; bilat. = på båda sidor; Dx/sin = höger/vänster; Dg = diagnos; sjukskr. = sjukskriven; distorsio = sträckning eller stukning; columna lumbalis = ländrygg; restitutio ad integrum = fullständigt återställd; ad acta = avslutat och lagt till handlingarna.
+
+U 22 (reg) = U 22 med registrerutrustning (försöksmodifiering), störkapsel med passiv registrering.
