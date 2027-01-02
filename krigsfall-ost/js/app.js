@@ -99,7 +99,7 @@ window.matchMedia(SCEN_VILLKOR).addEventListener("change", () => {
 });
 
 async function hamtaAnslag() {
-  const res = await fetch(`data/anslagstavla.json?v=20270102m&t=${Date.now()}`, { cache: "no-store" });
+  const res = await fetch(`data/anslagstavla.json?v=20270102n&t=${Date.now()}`, { cache: "no-store" });
   if (!res.ok) throw new Error("data");
   return res.json();
 }
@@ -4052,7 +4052,8 @@ function bindTidning() {
 
 function startaTidningszoom(scen, bild) {
   const lasbar = TIDNING_LASBAR_PX / TIDNING_BROD_PX;
-  let skala = lasbar;
+  const arTidning = state.oppen?.typ === "tidning" || state.oppenSektion === "tidningar";
+  let skala = arTidning ? lasbar : Math.min(1, Math.max(0.2, (scen.clientWidth - 12) / bild.naturalWidth));
   let drag = null;
   let nyp = null;
   let flyttad = false;
