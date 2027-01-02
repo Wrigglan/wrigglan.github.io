@@ -99,7 +99,7 @@ window.matchMedia(SCEN_VILLKOR).addEventListener("change", () => {
 });
 
 async function hamtaAnslag() {
-  const res = await fetch(`data/anslagstavla.json?v=20270102k&t=${Date.now()}`, { cache: "no-store" });
+  const res = await fetch(`data/anslagstavla.json?v=20270102m&t=${Date.now()}`, { cache: "no-store" });
   if (!res.ok) throw new Error("data");
   return res.json();
 }
@@ -2517,7 +2517,7 @@ async function hamtaForare() {
 
 async function hamtaMetodovningar() {
   try {
-    const res = await fetch(`data/metodovningar.json?v=20261231aa&t=${Date.now()}`, { cache: "no-store" });
+    const res = await fetch(`data/metodovningar.json?v=20270102m&t=${Date.now()}`, { cache: "no-store" });
     state.metodovningar = res.ok ? await res.json() : null;
   } catch {
     state.metodovningar = state.metodovningar || null;
@@ -2804,8 +2804,8 @@ function metodovningOrderHtml(ovning) {
     const delar = [
       punkt.kurs && punkt.kurs !== "—" ? `kurs ${punkt.kurs}` : "",
       punkt.avst && punkt.avst !== "—" ? `${punkt.avst} mil` : "",
-      punkt.hojd ? `${punkt.hojd} m` : "",
-      punkt.fart ? (punkt.fart === "Start" ? "Start" : `${punkt.fart} km/h`) : "",
+      punkt.hojd ? (punkt.hojd === "valfri" ? "valfri" : `${punkt.hojd} m`) : "",
+      punkt.fart ? (punkt.fart === "Start" || punkt.fart === "valfri" ? punkt.fart : `${punkt.fart} km/h`) : "",
     ].filter(Boolean).join(" · ");
     return `<li><b>${escapeHtml(punkt.pkt || "")}</b> ${escapeHtml(punkt.namn || "")}<span>${escapeHtml(punkt.koord || "")}${delar ? ` · ${escapeHtml(delar)}` : ""}</span></li>`;
   }).join("");
