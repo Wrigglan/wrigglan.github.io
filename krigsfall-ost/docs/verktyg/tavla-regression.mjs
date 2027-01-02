@@ -127,6 +127,24 @@ try {
       throw new Error(storlek.width + " radiolistan visar inte inslaget 1987-01-14: " + radioNu);
     }
     if (await page.locator("#radio-spela").isDisabled()) throw new Error(storlek.width + " radions Spela senaste är avstängd");
+    const vader = await page.locator("#lage").innerText();
+    if (!vader.includes("QNH 1004") || !vader.includes("+1")) throw new Error(storlek.width + " lägesbrädet visar inte vädret 15 januari: " + vader);
+    const vaderLapp = page.locator('[data-oppna="vaderprognos-1987-01-15"]');
+    if (!(await vaderLapp.count())) throw new Error(storlek.width + " väderprognosen 15 januari saknas på tavlan");
+    if (await page.locator('[data-oppna="vaderprognos-1987-01-08"]').count()) throw new Error(storlek.width + " den ersatta väderprognosen 8 januari ligger kvar på tavlan");
+    const metod = await page.evaluate(async () => {
+      const data = await (await fetch("data/metodovningar.json")).json();
+      const ovningar = data.ovningar || [];
+      if (ovningar.length !== 16) return "metodövningarna är inte 16";
+      for (const ovning of ovningar) {
+        const text = JSON.stringify(ovning);
+        if (text.includes("Special 3") || text.includes("special 3") || text.includes("122,10")) return ovning.kod + " nämner fortfarande special 3";
+        if (!(ovning.radio || "").includes("special 1: 315,70 AM (Rotetvåa och Revinge torn)")) return ovning.kod + " saknar special 1 för rotetvåan och tornet";
+        if (!(ovning.radio || "").includes("Special 2: 315,70 AM (Flight)")) return ovning.kod + " saknar special 2 för hela roten";
+      }
+      return "";
+    });
+    if (metod) throw new Error(storlek.width + " " + metod);
     const kassett = await page.locator("#karta-oppna").innerText();
     if (!/OPERATIONSKARTA/.test(kassett)) throw new Error(storlek.width + " kartduken saknar etikett");
     if (await page.locator("#karta-mini").count()) throw new Error(storlek.width + " den gamla kartrutan finns kvar");

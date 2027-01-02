@@ -58,7 +58,7 @@
         "blink": true
       }
     ],
-    "väder": "ONO 065° 4 m/s, klart–halvklart, sikt 0,6–1 mil i dis på morgonen, −6 °C, QNH 1026",
+    "väder": "SV 7 m/s, mulet molnbas 400 m, dis och lätt snöblandat regn, sikt 4–8 km, +1 °C, QNH 1004 fallande",
     "viggen": 14,
     "senasteUppdrag": "OP001"
   },
@@ -480,7 +480,20 @@
       "rubrik": "Väderprognos torsdag 8 januari 1987, södra Skåne och södra Östersjön",
       "typ": "väderprognos",
       "status": "aktiv",
-      "fil": "assets/anslagstavla/lappar/vaderprognos-1987-01-08.md"
+      "fil": "assets/anslagstavla/lappar/vaderprognos-1987-01-08.md",
+      "arkiverad": true
+    },
+    {
+      "id": "vaderprognos-1987-01-15",
+      "uppdrag": "OP003",
+      "avsändare": "F 10 vädertjänst",
+      "datum": "1987-01-15",
+      "klockslag": "07:00",
+      "ordning": 5,
+      "rubrik": "Väderprognos och isläge torsdag 15 januari 1987, OP-003",
+      "typ": "väderprognos",
+      "status": "aktiv",
+      "fil": "assets/anslagstavla/lappar/vaderprognos-1987-01-15.md"
     },
     {
       "id": "exempel-flygstatus-1986-12-30",
