@@ -183,6 +183,10 @@ try {
         if (!(ovning.radio || "").includes("special 1: 315,70 AM (Rotetvåa och Revinge torn)")) return ovning.kod + " saknar special 1 för rotetvåan och tornet";
         if (!(ovning.radio || "").includes("Special 2: 315,70 AM (Flight)")) return ovning.kod + " saknar special 2 för hela roten";
         if (/\b\d+(?:[,.]\d+)?\s*km\b(?!\/h)/.test(text)) return ovning.kod + " anger avstånd eller sikt i km";
+        if (text.includes("U22/A")) return ovning.kod + " använder fortfarande namnet U22/A";
+      }
+      if (!(data.forfarande || []).some((rad) => String(rad).includes("U 22 med registrerutrustning (försöksmodifiering)"))) {
+        return "metodövningsboken saknar kapselns fullständiga namn";
       }
       return "";
     });

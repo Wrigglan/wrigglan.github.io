@@ -106,10 +106,10 @@
       "anmärkning": "Spränghuvud (SHU70) eller pansarspränghuvud (PSHU70). Holms klargöring lastar vald sort ur gemensam mängd."
     },
     "u22a": {
-      "namn": "Störkapsel U22/A",
+      "namn": "U 22 med registrerutrustning (försöksmodifiering)",
       "enhet": "st",
       "slag": "återanvänds",
-      "anmärkning": "Störning och passiv signalspaning. Bevarad eftersom befintliga kampanjuppdrag använder den.",
+      "anmärkning": "Kortform U 22 (reg). Störkapsel med passiv registrering. Bevarad eftersom befintliga kampanjuppdrag använder den.",
       "gammal_nyckel": "storkapsel_u22a"
     },
     "kb_boz": {
@@ -156,7 +156,7 @@
   "uteslutet": [
     "BK 90 Mjölner och annan materiel från 1990-talet eller senare finns inte i förrådet."
   ],
-  "tidsavvikelser": "Rb 15F, U22/A och Rb 74 behålls enligt etablerad kampanj och Stefans val i den alternativa historien, även om Hoggit eller bildförteckningen anger senare införande för vissa av dem.",
+  "tidsavvikelser": "Rb 15F, U 22 med registrerutrustning (försöksmodifiering) och Rb 74 behålls enligt etablerad kampanj och Stefans val i den alternativa historien, även om Hoggit eller bildförteckningen anger senare införande för vissa av dem.",
   "baser": {
     "BAS-REVINGE": {
       "namn": "Bas 90 Revinge",
