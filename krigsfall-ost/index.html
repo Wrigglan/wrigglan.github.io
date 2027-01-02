@@ -85,12 +85,37 @@
         <div class="almanacka" id="almanacka" aria-label="Almanacka"></div>
       </div>
       <div class="kartduk-kassett">
-        <button type="button" class="karta-oppna" id="karta-oppna" aria-haspopup="dialog" aria-label="Rulla ner operationskartan">
-          <span class="kartduk-lock vanster" aria-hidden="true"></span>
-          <span class="kartduk-rulle" aria-hidden="true"></span>
-          <span class="kartduk-lock hoger" aria-hidden="true"></span>
-          <span class="kartduk-snore" aria-hidden="true"></span>
-          <span class="kartduk-etikett">OPERATIONSKARTA – Klicka för att rulla ner</span>
+        <button type="button" class="karta-oppna" id="karta-oppna" aria-haspopup="dialog" aria-label="Rulla ner uppdragskartan">
+          <span class="rullgardin">
+            <span class="rullgardin-kassett">
+              <span class="kartduk-lock vanster" aria-hidden="true"></span>
+              <span class="kartduk-rulle" aria-hidden="true"></span>
+              <span class="kartduk-lock hoger" aria-hidden="true"></span>
+            </span>
+            <span class="rullgardin-duk">
+              <span class="rullgardin-namn">UPPDRAGSKARTA</span>
+              <span class="rullgardin-hint">Klicka för att rulla ner</span>
+              <span class="rullgardin-skena" aria-hidden="true"></span>
+            </span>
+            <span class="rullgardin-snore" aria-hidden="true"></span>
+            <span class="rullgardin-ring" aria-hidden="true"></span>
+          </span>
+        </button>
+        <button type="button" class="karta-oppna" id="lagekarta-oppna" aria-haspopup="dialog" aria-label="Rulla ner divisionskartan">
+          <span class="rullgardin">
+            <span class="rullgardin-kassett">
+              <span class="kartduk-lock vanster" aria-hidden="true"></span>
+              <span class="kartduk-rulle" aria-hidden="true"></span>
+              <span class="kartduk-lock hoger" aria-hidden="true"></span>
+            </span>
+            <span class="rullgardin-duk">
+              <span class="rullgardin-namn">DIVISIONSKARTA</span>
+              <span class="rullgardin-hint">Klicka för att rulla ner</span>
+              <span class="rullgardin-skena" aria-hidden="true"></span>
+            </span>
+            <span class="rullgardin-snore" aria-hidden="true"></span>
+            <span class="rullgardin-ring" aria-hidden="true"></span>
+          </span>
         </button>
       </div>
       <div class="kork" id="tavla"></div>
@@ -232,11 +257,37 @@
   </div>
   </div>
 
+  <div class="kartduk upprullad" id="lageduk" hidden>
+    <div class="kartduk-duk lageduk-duk" role="dialog" aria-modal="true" aria-labelledby="lageduk-rubrik">
+      <div class="kartduk-kant">
+        <button type="button" id="lageduk-handtag" aria-label="Rulla upp lägeskartan">Rulla upp</button>
+        <h2 id="lageduk-rubrik">Divisionskarta</h2>
+        <button type="button" id="lageduk-stang">Stäng</button>
+      </div>
+      <div class="kartduk-verktyg">
+        <button type="button" id="lageduk-in" aria-label="Zooma in">+</button>
+        <button type="button" id="lageduk-ut" aria-label="Zooma ut">−</button>
+      </div>
+      <div class="kartduk-yta">
+        <div class="kartduk-scen lageduk-acetat" id="lageduk-scen">
+          <div class="kartduk-lager" id="lageduk-lager"></div>
+          <div class="kartduk-overlay" id="lageduk-overlay"></div>
+        </div>
+        <aside class="kartduk-info" id="lageduk-info"></aside>
+      </div>
+      <div class="kartduk-fot">
+        <span class="kartduk-nord" aria-label="Nordpil">N</span>
+        <span class="kartduk-skala" id="lageduk-skala">5 mil</span>
+        <p class="karta-forklaring"><span class="prov egen"></span>Egen bas<span class="prov mot"></span>Rapporterad verksamhet</p>
+      </div>
+    </div>
+  </div>
+
   <div class="kartduk upprullad" id="kartduk" hidden>
     <div class="kartduk-duk" id="kartduk-duk" role="dialog" aria-modal="true" aria-labelledby="kartduk-rubrik">
       <div class="kartduk-kant">
         <button type="button" id="kartduk-handtag" aria-label="Rulla upp kartan">Rulla upp</button>
-        <h2 id="kartduk-rubrik">Bas och uppdrag</h2>
+        <h2 id="kartduk-rubrik">Uppdragskarta</h2>
         <button type="button" id="kartduk-stang">Stäng</button>
       </div>
       <div class="kartduk-verktyg" id="kartduk-filter"></div>
@@ -290,6 +341,6 @@
     </div>
   </div>
 
-  <script type="module" src="js/app.js?v=20270102p"></script>
+  <script type="module" src="js/app.js?v=20270102r"></script>
 </body>
 </html>

@@ -26,6 +26,7 @@ const MAL = [
   ["LÄGE", "#lage"],
   ["klocka", "#klocka"],
   ["karta", "#karta-oppna"],
+  ["lägeskarta", "#lagekarta-oppna"],
   ["kork", "#tavla"],
   ["konsekvenser", ".konsekvenser"],
   ["vykort", "#vykort-horn"],
@@ -186,7 +187,31 @@ try {
     });
     if (metod) throw new Error(storlek.width + " " + metod);
     const kassett = await page.locator("#karta-oppna").innerText();
-    if (!/OPERATIONSKARTA/.test(kassett)) throw new Error(storlek.width + " kartduken saknar etikett");
+    if (!/UPPDRAGSKARTA/.test(kassett) || !/Klicka för att rulla ner/.test(kassett)) throw new Error(storlek.width + " uppdragskartan saknar namn på duken");
+    const lageetikett = await page.locator("#lagekarta-oppna").innerText();
+    if (!/DIVISIONSKARTA/.test(lageetikett) || !/Klicka för att rulla ner/.test(lageetikett)) {
+      throw new Error(storlek.width + " divisionskartan saknar namn på duken");
+    }
+    if (await page.locator(".kartduk-etikett").count()) throw new Error(storlek.width + " den gamla etikettlappen finns kvar");
+    if (!(await page.locator("#karta-oppna .rullgardin-ring").count()) || !(await page.locator("#lagekarta-oppna .rullgardin-skena").count())) {
+      throw new Error(storlek.width + " rullgardinen saknar skena eller dragring");
+    }
+    await page.locator("#lagekarta-oppna").click();
+    await page.waitForSelector("#lageduk.nedrullad");
+    await page.waitForSelector("#lageduk-lager img");
+    await page.waitForTimeout(700);
+    const lagekarta = await page.locator("#lageduk-info").innerText();
+    if (!/LÄGET PER/.test(lagekarta) || !/15/.test(lagekarta) || !/Stålhammar/.test(lagekarta)) {
+      throw new Error(storlek.width + " lägeskartan saknar stämpel eller orientering");
+    }
+    if (/krigsmätare|krigsmatare/i.test(lagekarta)) throw new Error(storlek.width + " lägeskartan visar krigsmätare");
+    const lageinne = await page.evaluate(() => {
+      const duk = document.querySelector("#lageduk .kartduk-duk")?.getBoundingClientRect();
+      return Boolean(duk && duk.width > 40 && duk.left >= -1 && duk.right <= innerWidth + 1);
+    });
+    if (!lageinne) throw new Error(storlek.width + " lägeskartan ryms inte i fönstret");
+    await page.keyboard.press("Escape");
+    await page.waitForSelector("#lageduk", { state: "hidden" });
     if (await page.locator("#karta-mini").count()) throw new Error(storlek.width + " den gamla kartrutan finns kvar");
     await page.evaluate(() => window.scrollTo(0, 0));
     const arkivLage = await page.evaluate(() => {
@@ -217,6 +242,30 @@ try {
       return { fel: "" };
     });
     if (tackning.fel) throw new Error(storlek.width + " " + tackning.fel);
+    const filterordning = await page.evaluate(() => {
+      const rader = [...document.querySelectorAll("#kartduk-filter .karta-val-grupp")].map((grupp) => ({
+        rubrik: grupp.querySelector(".karta-val-rubrik")?.textContent || "",
+        chips: [...grupp.querySelectorAll("[data-kartval], [data-rote-val]")].map((knapp) => knapp.textContent.trim()),
+      }));
+      return rader;
+    });
+    const allmanna = filterordning[0]?.chips || [];
+    if (allmanna[0] !== "Alla" || allmanna[1] !== "Senaste") throw new Error(storlek.width + " kartfiltren börjar inte med Alla och Senaste");
+    const metodrad = filterordning.find((rad) => rad.rubrik === "Metodövningar");
+    const skarprad = filterordning.find((rad) => rad.rubrik === "Skarpa uppdrag");
+    const nummer = (text) => {
+      const mo = text.toUpperCase().replace("Ö", "O").match(/MO-?\s*0*(\d+)/);
+      if (mo) return Number(mo[1]);
+      const op = text.toUpperCase().match(/OP-?\s*0*(\d+)([A-Z]?)/);
+      return op ? Number(op[1]) + (op[2] ? (op[2].charCodeAt(0) - 64) / 10 : 0) : 999;
+    };
+    const stigande = (chips) => chips.every((chip, i) => i === 0 || nummer(chip) >= nummer(chips[i - 1]));
+    if (!metodrad || !metodrad.chips.length || !metodrad.chips.every((chip) => /MÖ-|MO-/i.test(chip)) || !stigande(metodrad.chips)) {
+      throw new Error(storlek.width + " metodövningarna är inte samlade i nummerordning");
+    }
+    if (!skarprad || !skarprad.chips.length || !skarprad.chips.every((chip) => /OP/i.test(chip)) || !stigande(skarprad.chips)) {
+      throw new Error(storlek.width + " de skarpa uppdragen är inte samlade i nummerordning");
+    }
     await page.locator('[data-kartval]').filter({ hasText: "OP-002" }).first().click();
     await page.waitForSelector("#kartduk-overlay path.kartrutt-flugen");
     const rutt = await page.evaluate(async () => {
@@ -227,7 +276,7 @@ try {
       const d = flugen?.getAttribute("d") || "";
       const steg = (d.match(/L /g) || []).length;
       const skala = document.querySelector("#kartduk-lager")?.style.transform || "";
-      const forklaring = document.querySelector(".karta-forklaring")?.textContent || "";
+      const forklaring = document.querySelector("#kartduk .karta-forklaring")?.textContent || "";
       const blad = (await (await fetch("data/karta/blad.json")).json()).blad.find((b) => b.id === "germanycw");
       async function land(lat, lon) {
         const niva = blad.nivaer[blad.nivaer.length - 1];

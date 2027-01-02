@@ -1,0 +1,22 @@
+{
+  "id": "1987-01-01",
+  "datum": "1987-01-01",
+  "lagetPer": "1 JAN 1987",
+  "blad": "germanycw",
+  "start": { "latMin": 54.2, "latMax": 56.4, "lonMin": 12.2, "lonMax": 16.2 },
+  "orientering": "Krigsmakten står i grundberedskap. 1. attackdivisionen utgår från Revinge. Svenskt luftvärn har eldförbud. Någon veckorapport från Fst/Und har ännu inte delgivits divisionen. Isläget är inte redovisat på kartan.",
+  "signatur": "G. Stålhammar, Major, Divisionschef 1. attackdivisionen F 10",
+  "baser": [
+    { "namn": "F 10 Ängelholm", "lat": 56.296, "lon": 12.847, "beredskap": "FREDSTIDA FÖRBANDSORT", "sida": "egen" },
+    { "namn": "Revinge", "lat": 55.731, "lon": 13.411, "beredskap": "GRUNDBEREDSKAP", "sida": "egen" },
+    { "namn": "Sjöbo", "lat": 55.649, "lon": 13.629, "beredskap": "GRUNDBEREDSKAP", "sida": "egen" },
+    { "namn": "Tågra", "lat": 55.601, "lon": 13.714, "beredskap": "GRUNDBEREDSKAP", "sida": "egen" },
+    { "namn": "Sturup", "lat": 55.530, "lon": 13.372, "beredskap": "ALTERNATIVBAS", "sida": "egen" }
+  ],
+  "zoner": [
+    { "namn": "Eldförbud, grundberedskap", "typ": "vapenvila", "lat": 55.85, "lon": 13.70 },
+    { "namn": "Danskt luftrum respekteras", "typ": "skydd", "lat": 55.20, "lon": 14.90 }
+  ],
+  "islage": [],
+  "fiende": []
+}
