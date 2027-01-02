@@ -1,5 +1,5 @@
 # Klargöringsprotokoll OP-001 – 37042 (Adam Ett, Lt Zanders)
-Revinge 1 januari 1987. Fanjunkare G. Holm.
+Revinge 1 januari 1987. Löjtnant G. Holm.
 
 - Drifttid: 0,8 h. En start, en landning.
 - Max G 7,2, min G −0,1. Högst 440 m och 1 000 km/h. Kärran tålde det.

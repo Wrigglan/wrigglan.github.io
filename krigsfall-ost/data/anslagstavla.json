@@ -58,7 +58,7 @@
         "blink": true
       }
     ],
-    "väder": "SV 7 m/s, mulet molnbas 400 m, dis och lätt snöblandat regn, sikt 4–8 km, +1 °C, QNH 1004 fallande",
+    "väder": "SV 7 m/s, mulet molnbas 400 m, dis och lätt snöblandat regn, sikt 0,4–0,8 mil, +1 °C, QNH 1004 fallande",
     "viggen": 14,
     "senasteUppdrag": "OP001"
   },
@@ -305,7 +305,8 @@
         "assets/anslagstavla/lappar/divisionsorder-op001-r1-3.webp",
         "assets/anslagstavla/lappar/divisionsorder-op001-r1-4.webp",
         "assets/anslagstavla/lappar/divisionsorder-op001-r1-5.webp",
-        "assets/anslagstavla/lappar/divisionsorder-op001-r1-6.webp"
+        "assets/anslagstavla/lappar/divisionsorder-op001-r1-6.webp",
+        "assets/anslagstavla/lappar/divisionsorder-op001-r1-7.webp"
       ],
       "stämpel": "HEMLIG"
     },
@@ -661,7 +662,8 @@
         "assets/anslagstavla/lappar/eskaderorder-opjul86-3.webp",
         "assets/anslagstavla/lappar/eskaderorder-opjul86-4.webp",
         "assets/anslagstavla/lappar/eskaderorder-opjul86-5.webp",
-        "assets/anslagstavla/lappar/eskaderorder-opjul86-6.webp"
+        "assets/anslagstavla/lappar/eskaderorder-opjul86-6.webp",
+        "assets/anslagstavla/lappar/eskaderorder-opjul86-7.webp"
       ]
     },
     {
@@ -828,6 +830,18 @@
       "klockslag": "09:00"
     },
     {
+      "id": "verkstadskort-mo01",
+      "uppdrag": "MÖ-01",
+      "avsändare": "Holm",
+      "datum": "1987-01-01",
+      "klockslag": "18:00",
+      "ordning": 24,
+      "rubrik": "Verkstadskort MÖ-01 – Frost",
+      "typ": "flygplansstatus",
+      "status": "aktiv",
+      "fil": "assets/anslagstavla/lappar/verkstadskort-mo01-frost.md"
+    },
+    {
       "id": "verkstadskort-mo02",
       "uppdrag": "MÖ-02",
       "avsändare": "Holm",
@@ -929,13 +943,33 @@
       "datum": "1987-01-08",
       "klockslag": "23:30",
       "ordning": 20,
-      "rubrik": "FÖLJESEDEL – SPANINGSFILM OP-002",
+      "rubrik": "FÖLJESEDEL – SPANINGSFILM OP-002 — ERSATT",
       "typ": "hemlig",
       "status": "aktiv",
+      "arkiverad": true,
+      "ersatt": true,
+      "ersattAv": "foljesedel-spaningsfilm-op002-signerad",
       "fil": "assets/anslagstavla/lappar/foljesedel-spaningsfilm-op002-1.webp",
       "pdf": "assets/anslagstavla/lappar/foljesedel-spaningsfilm-op002.pdf",
       "sidor": [
         "assets/anslagstavla/lappar/foljesedel-spaningsfilm-op002-1.webp"
+      ],
+      "stämpel": "ERSATT"
+    },
+    {
+      "id": "foljesedel-spaningsfilm-op002-signerad",
+      "uppdrag": "OP002",
+      "avsändare": "Stålhammar",
+      "datum": "1987-01-08",
+      "klockslag": "23:30",
+      "ordning": 20,
+      "rubrik": "FÖLJESEDEL – SPANINGSFILM OP-002",
+      "typ": "hemlig",
+      "status": "aktiv",
+      "fil": "assets/anslagstavla/lappar/foljesedel-spaningsfilm-op002-signerad-1.webp",
+      "pdf": "assets/anslagstavla/lappar/foljesedel-spaningsfilm-op002-signerad.pdf",
+      "sidor": [
+        "assets/anslagstavla/lappar/foljesedel-spaningsfilm-op002-signerad-1.webp"
       ],
       "stämpel": "HEMLIG",
       "underskrifter": [
@@ -951,12 +985,12 @@
         },
         {
           "roll": "Mottagare",
-          "namnteckning": "",
+          "namnteckning": "B. Ahlström",
           "namn": "B. Ahlström",
           "grad": "Kapten",
           "befattning": "Fst/Und, sektion Östersjön",
-          "ort": "",
-          "datum": "",
+          "ort": "Stockholm",
+          "datum": "1987-01-09",
           "stil": "ahlstrom"
         }
       ]
@@ -968,16 +1002,37 @@
       "datum": "1987-01-08",
       "klockslag": "22:00",
       "ordning": 22,
-      "rubrik": "Följesedel – spaningsfilm OP-002",
+      "rubrik": "Följesedel – spaningsfilm OP-002 — ERSATT",
       "typ": "text",
       "status": "aktiv",
+      "arkiverad": true,
+      "ersatt": true,
+      "ersattAv": "foljesedel-film-op002-signerad",
       "fil": "assets/anslagstavla/lappar/foljesedel-film-op002.md",
+      "stämpel": "ERSATT"
+    },
+    {
+      "id": "foljesedel-film-op002-signerad",
+      "uppdrag": "OP002",
+      "avsändare": "Holm",
+      "datum": "1987-01-08",
+      "klockslag": "22:00",
+      "ordning": 22,
+      "rubrik": "Följesedel – spaningsfilm OP-002",
+      "typ": "hemlig",
+      "status": "aktiv",
+      "fil": "assets/anslagstavla/lappar/foljesedel-film-op002-signerad-1.webp",
+      "pdf": "assets/anslagstavla/lappar/foljesedel-film-op002-signerad.pdf",
+      "sidor": [
+        "assets/anslagstavla/lappar/foljesedel-film-op002-signerad-1.webp"
+      ],
+      "stämpel": "HEMLIG",
       "underskrifter": [
         {
           "roll": "Utlämnat av",
           "namnteckning": "G. Holm",
           "namn": "G. Holm",
-          "grad": "Fanjunkare",
+          "grad": "Löjtnant",
           "befattning": "Klargöringstroppen, 1. attackdivisionen",
           "ort": "Revinge",
           "datum": "1987-01-08",
@@ -985,12 +1040,12 @@
         },
         {
           "roll": "Mottaget av",
-          "namnteckning": "",
-          "namn": "",
-          "grad": "",
-          "befattning": "Divisionen",
-          "ort": "",
-          "datum": "",
+          "namnteckning": "G. Stålhammar",
+          "namn": "G. Stålhammar",
+          "grad": "Major",
+          "befattning": "Divisionschef, 1. attackdivisionen",
+          "ort": "Revinge",
+          "datum": "1987-01-08",
           "stil": "stalhammar"
         }
       ]
@@ -1313,7 +1368,7 @@
         "uppdrag": "Metodövning Sjöspaning och fartygsidentifiering Handkamera 101B",
         "flygtid_min": 13,
         "resultat": "GENOMFÖRD",
-        "anteckning": "Start Revinge. Flygtid 13 min. AJ 37. Rote med Adam Två, avstånd 0,6–3 km, mest omkring 1,5 km. Samtliga tre fartyg i Öresund — färjan, robotbåten och handelsfartyget — korrekt identifierade och anmälda, därefter KLAR BILD. 6 av 7 foton har målet i bild, på 150–350 m och 530–585 km/h. Två passager per fartyg. Ingen landning; övningen avslutades i luften. Ingen skada. /Major G. Stålhammar.",
+        "anteckning": "Start Revinge. Flygtid 13 min. AJ 37. Rote med Adam Två, avstånd 0,06–0,3 mil, mest omkring 0,15 mil. Samtliga tre fartyg i Öresund — färjan, robotbåten och handelsfartyget — korrekt identifierade och anmälda, därefter KLAR BILD. 6 av 7 foton har målet i bild, på 150–350 m och 530–585 km/h. Två passager per fartyg. Ingen landning; övningen avslutades i luften. Ingen skada. /Major G. Stålhammar.",
         "bas": "Revinge",
         "lat": 55.727,
         "lon": 12.937,

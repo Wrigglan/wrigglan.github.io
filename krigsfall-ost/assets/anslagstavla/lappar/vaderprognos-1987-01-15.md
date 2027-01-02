@@ -6,7 +6,7 @@ Gäller torsdag 15 januari 1987 (OP-003)
 
 Område: Skåne, Hanöbukten och södra Östersjön (Bornholm)
 
-**Väderläge:** Lågtryck över södra Östersjön. Mulet med sammanhängande molntäcke, molnbas omkring 400 m. Dis och lätt snöblandat regn; sikt 0,4–0,8 mil (4–8 km). Temperatur omkring +1 °C. Lufttryck QNH 1 004 hPa, fallande.
+**Väderläge:** Lågtryck över södra Östersjön. Mulet med sammanhängande molntäcke, molnbas omkring 400 m. Dis och lätt snöblandat regn; sikt 0,4–0,8 mil. Temperatur omkring +1 °C. Lufttryck QNH 1 004 hPa, fallande.
 
 **Vind vid marken:** Sydväst, 7 meter per sekund.
 

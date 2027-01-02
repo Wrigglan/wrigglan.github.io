@@ -129,7 +129,7 @@ try {
     }
     if (await page.locator("#radio-spela").isDisabled()) throw new Error(storlek.width + " radions Spela senaste är avstängd");
     const vader = await page.locator("#lage").innerText();
-    if (!vader.includes("QNH 1004") || !vader.includes("+1")) throw new Error(storlek.width + " lägesbrädet visar inte vädret 15 januari: " + vader);
+    if (!vader.includes("QNH 1004") || !vader.includes("+1") || !vader.includes("0,4–0,8 mil")) throw new Error(storlek.width + " lägesbrädet visar inte vädret 15 januari: " + vader);
     const vaderLapp = page.locator('[data-oppna="vaderprognos-1987-01-15"]');
     if (!(await vaderLapp.count())) throw new Error(storlek.width + " väderprognosen 15 januari saknas på tavlan");
     if (await page.locator('[data-oppna="vaderprognos-1987-01-08"]').count()) throw new Error(storlek.width + " den ersatta väderprognosen 8 januari ligger kvar på tavlan");
@@ -182,6 +182,7 @@ try {
         if (text.includes("Special 3") || text.includes("special 3") || text.includes("122,10")) return ovning.kod + " nämner fortfarande special 3";
         if (!(ovning.radio || "").includes("special 1: 315,70 AM (Rotetvåa och Revinge torn)")) return ovning.kod + " saknar special 1 för rotetvåan och tornet";
         if (!(ovning.radio || "").includes("Special 2: 315,70 AM (Flight)")) return ovning.kod + " saknar special 2 för hela roten";
+        if (/\b\d+(?:[,.]\d+)?\s*km\b(?!\/h)/.test(text)) return ovning.kod + " anger avstånd eller sikt i km";
       }
       return "";
     });
@@ -330,11 +331,41 @@ try {
     await page.waitForSelector("#kartduk.nedrullad");
     await page.locator("#kartduk-stang").click();
     await page.waitForSelector("#kartduk", { state: "hidden" });
-    await page.locator('[data-oppna="foljesedel-spaningsfilm-op002"]').scrollIntoViewIfNeeded();
-    await page.locator('[data-oppna="foljesedel-spaningsfilm-op002"]').click();
+    if (await page.locator('[data-oppna="foljesedel-spaningsfilm-op002"]').count()) throw new Error(storlek.width + " den okvitterade följesedeln ligger kvar på tavlan");
+    if (await page.locator('[data-oppna="foljesedel-film-op002"]').count()) throw new Error(storlek.width + " Holms okvitterade följesedel ligger kvar på tavlan");
+    const sedel = page.locator('[data-oppna="foljesedel-spaningsfilm-op002-signerad"]');
+    if (!(await sedel.count())) throw new Error(storlek.width + " den signerade följesedeln saknas på tavlan");
+    await sedel.scrollIntoViewIfNeeded();
+    await sedel.click();
+    await page.waitForSelector("#lasare:not([hidden]) img");
+    const sedelbild = await page.evaluate(() => {
+      const img = document.querySelector("#lasare img");
+      const r = img?.getBoundingClientRect();
+      return {
+        src: img?.getAttribute("src") || "",
+        inne: Boolean(r && r.width > 40 && r.width <= innerWidth + 1 && r.left >= -1 && r.right <= innerWidth + 1),
+      };
+    });
+    if (!sedelbild.src.includes("foljesedel-spaningsfilm-op002-signerad") || !sedelbild.inne) {
+      throw new Error(storlek.width + " den signerade följesedeln visas inte läsbart: " + JSON.stringify(sedelbild));
+    }
     await page.waitForSelector("#lasare:not([hidden]) .underskrift");
     const signatur = await page.locator("#lasare .underskrift-namnteckning").first().innerText();
     if (!/Stålhammar/.test(signatur)) throw new Error(storlek.width + " följesedeln saknar Stålhammars namnteckning");
+    const kvittens = await page.locator("#lasare .underskrift-namnteckning").nth(1).innerText();
+    if (!/Ahlström/.test(kvittens)) throw new Error(storlek.width + " följesedeln saknar Ahlströms kvittens");
+    await page.click("#lasare-stang");
+    const holmsedel = page.locator('[data-oppna="foljesedel-film-op002-signerad"]');
+    if (!(await holmsedel.count())) throw new Error(storlek.width + " Holms signerade följesedel saknas på tavlan");
+    await holmsedel.scrollIntoViewIfNeeded();
+    await holmsedel.click();
+    await page.waitForSelector("#lasare:not([hidden]) img");
+    const holmbild = await page.evaluate(() => {
+      const img = document.querySelector("#lasare img");
+      const r = img?.getBoundingClientRect();
+      return Boolean(r && r.width > 40 && r.width <= innerWidth + 1 && r.left >= -1 && r.right <= innerWidth + 1);
+    });
+    if (!holmbild) throw new Error(storlek.width + " Holms signerade följesedel ryms inte i läsaren");
     await page.click("#lasare-stang");
     const fst = page.locator('[data-hog="fst-und"]');
     await fst.scrollIntoViewIfNeeded();

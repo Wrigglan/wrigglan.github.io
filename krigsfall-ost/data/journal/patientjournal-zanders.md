@@ -54,7 +54,7 @@ M. Ekelund, leg. läk., flygläkare
 
 **Anamnes:** Pat., flygförare på AJS 37, har under passet utsatts för höga G-belastningar, maximalt 7,19 G. Flygtid cirka 46 min. Vid landningen registrerades 3,53 G och en sjunkhastighet om 3,59 m/s. Teknisk anmälning från flyglinjen: hård landning. Ingen utskjutning.  
 Pat. har efter landningen anmält smärta i ländryggen. Hänvisad till MAS för undersökning och röntgen.  
-Även flygplanet har enligt uppgift tagit illa vid sig. Dess behandling handhaves av fanjunkare Holm.  
+Även flygplanet har enligt uppgift tagit illa vid sig. Dess behandling handhaves av löjtnant Holm.  
 
 **Status:** AT gott. Orienterad x 3.  
 Cor: rr, inga biljud. Pulm: ua.  
@@ -94,7 +94,7 @@ Neurol.: ua. Sensibilitet, motorik och reflexer ua bilat. Lasègue neg. bilat.
 
 **Åtgärd:** Sjukskrivning och flygförbud avslutas. FLYGDUGLIG från och med i dag, 1987-01-08.  
 Pat. ålagd att anmäla sig omgående hos flygläkaren vid förnyade ryggbesvär efter hög G-belastning eller hård landning.  
-Pat. avrådes från förnyade landningar av samma slag som den 1 januari, såväl av medicinska skäl som med hänsyn till fanjunkare Holms sinneslugn.  
+Pat. avrådes från förnyade landningar av samma slag som den 1 januari, såväl av medicinska skäl som med hänsyn till löjtnant Holms sinneslugn.  
 Inget ytterligare återbesök planerat. Friskförklaring utfärdad. Aktuell episod ad acta.  
 
 M. Ekelund, leg. läk., flygläkare

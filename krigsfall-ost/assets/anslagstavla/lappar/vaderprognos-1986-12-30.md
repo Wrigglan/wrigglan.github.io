@@ -5,7 +5,7 @@
 | Fält | Värde |
 | --- | --- |
 | Vind | 240/08 kt |
-| Sikt | 6 km, dis |
+| Sikt | 0,6 mil, dis |
 | Moln | BKN 1200 ft |
 | Temp / dagg | +1 / 0 |
 | QNH | 1018 |

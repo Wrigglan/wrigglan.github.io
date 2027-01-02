@@ -1,5 +1,5 @@
 # Verkstadskort OP-002 – 37042 och 37058
-Revinge 8 januari 1987. Fanjunkare G. Holm.
+Revinge 8 januari 1987. Löjtnant G. Holm.
 
 **37042 (Lt Zanders)**
 - Drifttid 0,8 h. En start, en landning. Sättning 1,9 m/s, 292 km/h, 1,2 G. Normal.

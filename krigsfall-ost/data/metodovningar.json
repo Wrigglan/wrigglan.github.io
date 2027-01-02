@@ -49,11 +49,11 @@
       "last": "Fälltank 1 500 l, U22/A, KB (36 patr), Handkamera 101B.",
       "radio": "FR 22 special 1: 315,70 AM (Rotetvåa och Revinge torn). Special 2: 315,70 AM (Flight). Gr 10 kn 1: 142,90 AM (Puman Lfc S1). Sturup: 118,80 AM. Sjöbo: 132,40 AM.",
       "mal": [
-        "Ta minst en bild med Handkamera 101B där M1 syns innanför den gröna ramen på högst 3 km avstånd."
+        "Ta minst en bild med Handkamera 101B där M1 syns innanför den gröna ramen på högst 0,3 mils avstånd."
       ],
       "bas": "Revinge (9052), start när föraren är klar",
       "besattning": "Rote ADAM BLÅ — Adam Ett Lt Zanders (37042), Adam Två Fk Lindqvist (37058)",
-      "vader": "Klart, -6 °C, svag vind, sikt 80 km, QNH 1026.",
+      "vader": "Klart, -6 °C, svag vind, sikt 8 mil, QNH 1026.",
       "ruttLangd": "5,78 mil",
       "rutt": [
         {
@@ -104,13 +104,13 @@
       "radio": "FR 22 special 1: 315,70 AM (Rotetvåa och Revinge torn). Special 2: 315,70 AM (Flight). Gr 10 kn 1: 142,90 AM (Puman Lfc S1). Sturup: 118,80 AM. Sjöbo: 132,40 AM.",
       "mal": [
         "Identifiera varje fartyg efter typ.",
-        "Fotografera varje fartyg med Handkamera 101B, med fartyget innanför den gröna ramen, högst 3 km bort: höjd 150–350 m, fart 500–700 km/h.",
+        "Fotografera varje fartyg med Handkamera 101B, med fartyget innanför den gröna ramen, högst 0,3 mil bort: höjd 150–350 m, fart 500–700 km/h.",
         "Anmäl varje fartyg med rätt typ via F10-menyn Anmälningar > Identifiera fartyg och anmäl därefter KLAR BILD.",
         "Genomför spaningen med högst två passager per fartyg."
       ],
       "bas": "Revinge (9052), start när föraren är klar",
       "besattning": "Rote ADAM BLÅ — Adam Ett Lt Zanders (37042), Adam Två Fk Lindqvist (37058)",
-      "vader": "Klart, -6 °C, svag vind, sikt 80 km, QNH 1026.",
+      "vader": "Klart, -6 °C, svag vind, sikt 8 mil, QNH 1026.",
       "ruttLangd": "7,92 mil",
       "rutt": [
         {
@@ -159,7 +159,7 @@
           "fart": "550"
         }
       ],
-      "anmarkning": "En passage börjar inom 2 km från fartyget. En ny passage räknas först när du varit mer än 3 km bort. Fredsregler, eldförbud.",
+      "anmarkning": "En passage börjar inom 0,2 mil från fartyget. En ny passage räknas först när du varit mer än 0,3 mil bort. Fredsregler, eldförbud.",
       "orderblad": true,
       "avslutILuften": "Avsluta i luften: välj \"Avsluta övning – räkna som landad\" i F10-radions övriga meny; det räknas som landning på Revinge, medan övriga mål gäller."
     },
